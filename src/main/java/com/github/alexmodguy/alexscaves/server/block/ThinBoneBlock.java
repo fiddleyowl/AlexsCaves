@@ -105,7 +105,7 @@ public class ThinBoneBlock extends RotatedPillarBlock implements SimpleWaterlogg
     }
 
     public FluidState getFluidState(BlockState state) {
-        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
+        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource() : super.getFluidState(state);
     }
 
     public PushReaction getPistonPushReaction(BlockState blockState) {

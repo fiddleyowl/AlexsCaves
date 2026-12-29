@@ -57,7 +57,7 @@ public class ThrownWasteDrumEntity extends Entity {
         if (this.getOnGroundFor() >= MAX_TIME && !level().isClientSide()) {
             if (this.getOnGroundFor() == MAX_TIME) {
                 BlockPos landed = this.blockPosition();
-                while (landed.getY() <= level().getMaxY() && (!level().getBlockState(landed).isAir() || !level().getBlockState(landed).getFluidState().isEmpty() && level().getBlockState(landed).getFluidState().getFluidType() != ACFluidRegistry.ACID_FLUID_TYPE.get())) {
+                while (landed.getY() <= level().getMaxY() && (!level().getBlockState(landed).isAir() || !level().getBlockState(landed).getFluidState().isEmpty() && level().getBlockState(landed).getFluidState().getType() != ACFluidRegistry.ACID_FLUID_SOURCE.get())) {
                     landed = landed.above();
                 }
                 removeWasteAt = landed;
@@ -68,7 +68,7 @@ public class ThrownWasteDrumEntity extends Entity {
             }
             if (this.getOnGroundFor() >= MAX_TIME + 15 && removeWasteAt != null) {
                 this.remove(RemovalReason.DISCARDED);
-                if (level().getFluidState(removeWasteAt).getFluidType() == ACFluidRegistry.ACID_FLUID_TYPE.get()) {
+                if (level().getFluidState(removeWasteAt).getType() == ACFluidRegistry.ACID_FLUID_SOURCE.get()) {
                     level().setBlockAndUpdate(removeWasteAt, Blocks.AIR.defaultBlockState());
                 }
             }

@@ -6,7 +6,7 @@ import com.github.alexmodguy.alexscaves.server.item.ACItemRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -21,6 +21,7 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.material.*;
+import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -114,9 +115,9 @@ public class GummyRingBlock extends DirectionalBlock implements BucketPickup, Li
     }
 
     private int getLiquidType(FluidState fluidState) {
-        if (fluidState.getType() == Fluids.WATER) {
+        if (fluidState.isSourceOfType(Fluids.WATER)) {
             return 1;
-        } else if (fluidState.getFluidType() == ACFluidRegistry.PURPLE_SODA_FLUID_TYPE.get() && fluidState.isSource()) {
+        } else if (fluidState.getType() == ACFluidRegistry.PURPLE_SODA_FLUID_SOURCE.get() && fluidState.isSource()) {
             return 2;
         }
         return 0;
@@ -133,21 +134,21 @@ public class GummyRingBlock extends DirectionalBlock implements BucketPickup, Li
 
     public FluidState getFluidState(BlockState state) {
         int liquidType = state.getValue(LIQUID_LOGGED);
-        return liquidType == 1 ? Fluids.WATER.getSource(false) : liquidType == 2 ? ACFluidRegistry.PURPLE_SODA_FLUID_SOURCE.get().getSource(false) : super.getFluidState(state);
+        return liquidType == 1 ? Fluids.WATER.getSource() : liquidType == 2 ? ACFluidRegistry.PURPLE_SODA_FLUID_SOURCE.get().getSource() : super.getFluidState(state);
     }
 
     @Override
-    public boolean canPlaceLiquid(Player player, BlockGetter getter, BlockPos blockPos, BlockState blockState, Fluid fluid) {
-        return fluid == Fluids.WATER || fluid.getFluidType() == ACFluidRegistry.PURPLE_SODA_FLUID_TYPE.get();
+    public boolean canPlaceLiquid(LivingEntity player, BlockGetter getter, BlockPos blockPos, BlockState blockState, FluidState fluid) {
+        return fluid.isSourceOfType(Fluids.WATER) || fluid.getType() == ACFluidRegistry.PURPLE_SODA_FLUID_SOURCE.get();
     }
 
     public boolean placeLiquid(LevelAccessor levelAccessor, BlockPos pos, BlockState blockState, FluidState fluidState) {
         int liquidType = blockState.getValue(LIQUID_LOGGED);
         if (liquidType == 0) {
             if (!levelAccessor.isClientSide()) {
-                if (fluidState.getType() == Fluids.WATER) {
+                if (fluidState.isSourceOfType(Fluids.WATER)) {
                     levelAccessor.setBlock(pos, blockState.setValue(LIQUID_LOGGED, 1), 3);
-                } else if (fluidState.getFluidType() == ACFluidRegistry.PURPLE_SODA_FLUID_TYPE.get()) {
+                } else if (fluidState.getType() == ACFluidRegistry.PURPLE_SODA_FLUID_SOURCE.get()) {
                     levelAccessor.setBlock(pos, blockState.setValue(LIQUID_LOGGED, 2), 3);
                 }
                 levelAccessor.scheduleTick(pos, fluidState.getType(), fluidState.getType().getTickDelay(levelAccessor));
@@ -159,7 +160,7 @@ public class GummyRingBlock extends DirectionalBlock implements BucketPickup, Li
     }
 
     @Override
-    public ItemStack pickupBlock(@javax.annotation.Nullable Player player, LevelAccessor levelAccessor, BlockPos blockPos, BlockState state) {
+    public ItemStack pickupBlock(@javax.annotation.Nullable LivingEntity player, LevelAccessor levelAccessor, BlockPos blockPos, BlockState state) {
         int liquidType = state.getValue(LIQUID_LOGGED);
         levelAccessor.setBlock(blockPos, state.setValue(LIQUID_LOGGED, 0), 3);
         if (liquidType > 0) {

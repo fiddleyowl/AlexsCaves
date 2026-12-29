@@ -10,6 +10,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -23,7 +24,6 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
-import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.material.MapColor;
@@ -105,17 +105,17 @@ public class UraniumRodBlock extends RotatedPillarBlock implements SimpleWaterlo
         return super.getStateForPlacement(context).setValue(LIQUID_LOGGED, getLiquidType(levelaccessor.getFluidState(blockpos)));
     }
 
-    public boolean canPlaceLiquid(BlockGetter getter, BlockPos blockPos, BlockState blockState, Fluid fluid) {
-        return fluid == Fluids.WATER || fluid.getFluidType() == ACFluidRegistry.ACID_FLUID_TYPE.get();
+    public boolean canPlaceLiquid(LivingEntity player, BlockGetter getter, BlockPos blockPos, BlockState blockState, FluidState fluid) {
+        return fluid.isSourceOfType(Fluids.WATER) || fluid.getType() == ACFluidRegistry.ACID_FLUID_SOURCE.get();
     }
 
     public boolean placeLiquid(LevelAccessor levelAccessor, BlockPos pos, BlockState blockState, FluidState fluidState) {
         int liquidType = blockState.getValue(LIQUID_LOGGED);
         if (liquidType == 0) {
             if (!levelAccessor.isClientSide()) {
-                if (fluidState.getType() == Fluids.WATER) {
+                if (fluidState.isSourceOfType(Fluids.WATER)) {
                     levelAccessor.setBlock(pos, blockState.setValue(LIQUID_LOGGED, 1), 3);
-                } else if (fluidState.getFluidType() == ACFluidRegistry.ACID_FLUID_TYPE.get()) {
+                } else if (fluidState.getType() == ACFluidRegistry.ACID_FLUID_SOURCE.get()) {
                     levelAccessor.setBlock(pos, blockState.setValue(LIQUID_LOGGED, 2), 3);
                 }
                 levelAccessor.scheduleTick(pos, fluidState.getType(), fluidState.getType().getTickDelay(levelAccessor));
@@ -127,7 +127,7 @@ public class UraniumRodBlock extends RotatedPillarBlock implements SimpleWaterlo
         }
     }
 
-    public ItemStack pickupBlock(LevelAccessor levelAccessor, BlockPos blockPos, BlockState state) {
+    public ItemStack pickupBlock(@javax.annotation.Nullable LivingEntity player, LevelAccessor levelAccessor, BlockPos blockPos, BlockState state) {
         int liquidType = state.getValue(LIQUID_LOGGED);
         if (liquidType > 0) {
             levelAccessor.setBlock(blockPos, state.setValue(LIQUID_LOGGED, 0), 3);
@@ -148,7 +148,7 @@ public class UraniumRodBlock extends RotatedPillarBlock implements SimpleWaterlo
 
     public FluidState getFluidState(BlockState state) {
         int liquidType = state.getValue(LIQUID_LOGGED);
-        return liquidType == 1 ? Fluids.WATER.getSource(false) : liquidType == 2 ? ACFluidRegistry.ACID_FLUID_SOURCE.get().getSource(false) : super.getFluidState(state);
+        return liquidType == 1 ? Fluids.WATER.getSource() : liquidType == 2 ? ACFluidRegistry.ACID_FLUID_SOURCE.get().getSource() : super.getFluidState(state);
     }
 
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> blockStateBuilder) {
@@ -156,9 +156,9 @@ public class UraniumRodBlock extends RotatedPillarBlock implements SimpleWaterlo
     }
 
     public static int getLiquidType(FluidState fluidState) {
-        if (fluidState.getType() == Fluids.WATER) {
+        if (fluidState.isSourceOfType(Fluids.WATER)) {
             return 1;
-        } else if (fluidState.getFluidType() == ACFluidRegistry.ACID_FLUID_TYPE.get() && fluidState.isSource()) {
+        } else if (fluidState.getType() == ACFluidRegistry.ACID_FLUID_SOURCE.get() && fluidState.isSource()) {
             return 2;
         }
         return 0;

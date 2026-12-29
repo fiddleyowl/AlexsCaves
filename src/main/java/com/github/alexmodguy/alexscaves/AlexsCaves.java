@@ -133,7 +133,6 @@ public class AlexsCaves {
         ACRecipeRegistry.TYPE_DEF_REG.register(modEventBus);
         ACAdvancementTriggerRegistry.DEF_REG.register(modEventBus);
         ACFrogRegistry.DEF_REG.register(modEventBus);
-        ACFluidRegistry.FLUID_TYPE_DEF_REG.register(modEventBus);
         ACFluidRegistry.FLUID_DEF_REG.register(modEventBus);
         ACLootTableRegistry.GLOBAL_LOOT_MODIFIER_DEF_REG.register(modEventBus);
         ACLootTableRegistry.LOOT_FUNCTION_DEF_REG.register(modEventBus);

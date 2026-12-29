@@ -3,38 +3,52 @@ package com.github.alexmodguy.alexscaves.server.block.fluid;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.client.particle.ACParticleRegistry;
 import com.github.alexmodguy.alexscaves.server.block.ACBlockRegistry;
+import com.github.alexmodguy.alexscaves.server.misc.ACSoundRegistry;
+import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.SoundAction;
 import net.neoforged.neoforge.common.SoundActions;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.FluidType;
+import net.neoforged.neoforge.fluids.BaseFlowingFluid;
 import org.jetbrains.annotations.Nullable;
 
 
-public class AcidFluidType extends FluidType {
+public class AcidFluidType extends BaseFlowingFluid {
 
     public static final Identifier FLUID_STILL = Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "block/acid_still");
     public static final Identifier FLUID_FLOWING = Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "block/acid_flowing");
     public static final Identifier OVERLAY = Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "textures/misc/under_acid.png");
 
     public AcidFluidType(Properties properties) {
-        super(properties);
+        super(properties, () -> (LiquidBlock) ACBlockRegistry.ACID.get());
     }
 
-    public boolean move(FluidState state, LivingEntity entity, Vec3 movementVector, double gravity) {
+    @Override
+    public Optional<SoundEvent> getPickupSound() {
+        return Optional.of(ACSoundRegistry.ACID_SUBMERGE.get());
+    }
+
+    @Override
+    public SoundEvent getSound(SoundAction action) {
+        return action == SoundActions.BUCKET_EMPTY ? ACSoundRegistry.ACID_UNSUBMERGE.get() : super.getSound(action);
+    }
+
+    @Override
+    public boolean move(LivingEntity entity, Vec3 movementVector, double gravity) {
         double d9 = entity.getY();
         float f4 = 0.8F;
         float f5 = 0.02F;
@@ -78,12 +92,12 @@ public class AcidFluidType extends FluidType {
 
     @Override
     public boolean isVaporizedOnPlacement(Level level, BlockPos pos, FluidStack stack) {
-        return level.dimensionType().ultraWarm();
+        return level.environmentAttributes().getValue(EnvironmentAttributes.WATER_EVAPORATES, pos);
     }
 
     @Override
-    public void onVaporize(@Nullable Player player, Level level, BlockPos pos, FluidStack stack) {
-        SoundEvent sound = this.getSound(player, level, pos, SoundActions.FLUID_VAPORIZE);
+    public void onVaporize(@Nullable LivingEntity player, Level level, BlockPos pos, FluidStack stack) {
+        SoundEvent sound = this.getSound(SoundActions.FLUID_VAPORIZE);
         level.playSound(player, pos, sound != null ? sound : SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.5F, 2.6F + (level.getRandom().nextFloat() - level.getRandom().nextFloat()) * 0.8F);
 
         for (int l = 0; l < 8; ++l) {

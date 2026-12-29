@@ -23,7 +23,7 @@ public class ACSpawnPlacementTypes {
         if (entityType != null && level.getWorldBorder().isWithinBounds(pos)) {
             FluidState fluidState = level.getFluidState(pos);
             BlockPos blockpos = pos.above();
-            return fluidState.getFluidType() == ACFluidRegistry.ACID_FLUID_TYPE.get() 
+            return fluidState.getType() == ACFluidRegistry.ACID_FLUID_SOURCE.get()
                     && !level.getBlockState(blockpos).isRedstoneConductor(level, blockpos);
         }
         return false;
@@ -37,7 +37,7 @@ public class ACSpawnPlacementTypes {
         if (entityType != null && level.getWorldBorder().isWithinBounds(pos)) {
             FluidState fluidState = level.getFluidState(pos);
             BlockPos blockpos = pos.above();
-            return fluidState.getFluidType() == ACFluidRegistry.PURPLE_SODA_FLUID_TYPE.get() 
+            return fluidState.getType() == ACFluidRegistry.PURPLE_SODA_FLUID_SOURCE.get()
                     && !level.getBlockState(blockpos).isRedstoneConductor(level, blockpos);
         }
         return false;

@@ -26,7 +26,7 @@ public class PurpleSodaBubbleParticle extends SingleQuadParticle {
     }
 
     private static boolean isPurpleSoda(Fluid fluid) {
-        return fluid == ACFluidRegistry.PURPLE_SODA_FLUID_SOURCE.get() || fluid == ACFluidRegistry.PURPLE_SODA_FLUID_FLOWING.get();
+        return fluid == ACFluidRegistry.PURPLE_SODA_FLUID_SOURCE.get();
     }
 
     public void tick() {
