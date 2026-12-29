@@ -1,13 +1,15 @@
 package com.github.alexmodguy.alexscaves.client.model.layered;
 
+import com.github.alexthe666.citadel.client.event.EventLivingRenderer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
+import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.world.entity.LivingEntity;
 
-public class DarknessArmorModel  extends HumanoidModel {
+public class DarknessArmorModel  extends HumanoidModel<HumanoidRenderState> {
 
     public ModelPart rTail1;
     public ModelPart rTail2;
@@ -51,7 +53,13 @@ public class DarknessArmorModel  extends HumanoidModel {
         return LayerDefinition.create(meshdefinition, 128, 128);
     }
 
-    public DarknessArmorModel withAnimations(LivingEntity entity) {
+    @Override
+    public void setupAnim(HumanoidRenderState state) {
+        super.setupAnim(state);
+        LivingEntity entity = state.getRenderData(EventLivingRenderer.ENTITY);
+        if (entity == null) {
+            return;
+        }
         float partialTick = Minecraft.getInstance().getDeltaTracker().getRealtimeDeltaTicks();
         float limbSwingAmount = entity.walkAnimation.speed(partialTick);
         float ageInTicks = entity.tickCount + partialTick;
@@ -76,6 +84,5 @@ public class DarknessArmorModel  extends HumanoidModel {
         this.lTail2.yRot = horns2Flap;
         this.rTail2.yRot = -horns2Flap;
 
-        return this;
     }
 }

@@ -1,15 +1,17 @@
 package com.github.alexmodguy.alexscaves.client.model.layered;
 
+import com.github.alexthe666.citadel.client.event.EventLivingRenderer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
+import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.decoration.ArmorStand;
 
-public class HazmatArmorModel extends HumanoidModel {
+public class HazmatArmorModel extends HumanoidModel<HumanoidRenderState> {
 
     public ModelPart mask;
     public ModelPart breather1;
@@ -58,7 +60,13 @@ public class HazmatArmorModel extends HumanoidModel {
         return LayerDefinition.create(meshdefinition, 128, 128);
     }
 
-    public HazmatArmorModel withAnimations(LivingEntity entity) {
+    @Override
+    public void setupAnim(HumanoidRenderState state) {
+        super.setupAnim(state);
+        LivingEntity entity = state.getRenderData(EventLivingRenderer.ENTITY);
+        if (entity == null) {
+            return;
+        }
         float partialTick = Minecraft.getInstance().getDeltaTracker().getRealtimeDeltaTicks();
         float f = entity.tickCount + partialTick;
         float fromRads = (float) Mth.wrapDegrees(Math.toDegrees(this.head.yRot - this.body.yRot));
@@ -76,7 +84,6 @@ public class HazmatArmorModel extends HumanoidModel {
         this.breather2.xScale = breathScale1;
         this.breather2.yScale = breathScale1;
         this.breather2.zScale = breathScale2;
-        return this;
     }
 
 }
