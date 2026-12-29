@@ -44,19 +44,24 @@ import com.mojang.blaze3d.vertex.BufferUploader;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.serialization.MapCodec;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.color.block.BlockTintSource;
+import net.minecraft.client.color.item.ItemTintSource;
+import net.minecraft.client.core.registries.ClientRegistries;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.*;
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
+import net.minecraft.client.renderer.item.properties.numeric.RangeSelectItemModelProperty;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.entity.FallingBlockRenderer;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
-import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.client.sounds.SoundEngine;
 import net.minecraft.client.sounds.SoundManager;
@@ -70,6 +75,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.ItemOwner;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -77,6 +83,7 @@ import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.saveddata.maps.MapDecoration;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.*;
@@ -89,6 +96,7 @@ import net.neoforged.fml.ModContainer;
 import javax.annotation.Nullable;
 import java.util.*;
 import java.util.stream.Collectors;
+import net.neoforged.neoforge.registries.RegisterEvent;
 
 public class ClientProxy extends CommonProxy {
 
@@ -167,7 +175,7 @@ public class ClientProxy extends CommonProxy {
     public void commonInit(IEventBus modEventBus) {
         setupParticles(modEventBus);
         modEventBus.addListener(this::registerKeybinds);
-        modEventBus.addListener(this::onItemColors);
+        modEventBus.addListener(this::registerItemProperties);
         modEventBus.addListener(this::onBlockColors);
         modEventBus.addListener(this::onRegisterTooltips);
         modEventBus.addListener(ClientLayerRegistry::addLayers);
@@ -309,61 +317,10 @@ public class ClientProxy extends CommonProxy {
         NeoForge.EVENT_BUS.register(new ClientEvents());
         Sheets.addWoodType(ACBlockRegistry.PEWEN_WOOD_TYPE);
         Sheets.addWoodType(ACBlockRegistry.THORNWOOD_WOOD_TYPE);
-        ItemProperties.register(ACItemRegistry.HOLOCODER.get(), Identifier.withDefaultNamespace("bound"),
-                (stack, level, living, j) -> {
-                    return HolocoderItem.isBound(stack) ? 1.0F : 0.0F;
-                });
-        ItemProperties.register(ACItemRegistry.DINOSAUR_NUGGET.get(), Identifier.withDefaultNamespace("nugget"),
-                (stack, level, living, j) -> {
-                    return (stack.getCount() % 4) / 4F;
-                });
-        ItemProperties.register(ACItemRegistry.LIMESTONE_SPEAR.get(), Identifier.withDefaultNamespace("throwing"),
-                (stack, level, living, j) -> {
-                    return living != null && living.isUsingItem() && living.getUseItem() == stack ? 1.0F : 0.0F;
-                });
-        ItemProperties.register(ACItemRegistry.EXTINCTION_SPEAR.get(),
-                Identifier.withDefaultNamespace("throwing"), (stack, level, living, j) -> {
-                    return living != null && living.isUsingItem() && living.getUseItem() == stack ? 1.0F : 0.0F;
-                });
-        ItemProperties.register(ACItemRegistry.REMOTE_DETONATOR.get(), Identifier.withDefaultNamespace("active"),
-                (stack, level, living, j) -> {
-                    return RemoteDetonatorItem.isActive(stack) ? 1.0F : 0.0F;
-                });
-        ItemProperties.register(ACItemRegistry.MAGIC_CONCH.get(), Identifier.withDefaultNamespace("tooting"),
-                (stack, level, living, j) -> {
-                    return living != null && living.isUsingItem() && living.getUseItem() == stack ? 1.0F : 0.0F;
-                });
-        ItemProperties.register(ACItemRegistry.ORTHOLANCE.get(), Identifier.withDefaultNamespace("charging"),
-                (stack, level, living, j) -> {
-                    return living != null && living.isUsingItem() && living.getUseItem() == stack ? 1.0F : 0.0F;
-                });
-        ItemProperties.register(ACItemRegistry.TOTEM_OF_POSSESSION.get(),
-                Identifier.withDefaultNamespace("totem"), (stack, level, living, j) -> {
-                    return TotemOfPossessionItem.isBound(stack)
-                            ? living != null && living.isUsingItem() && living.getUseItem() == stack ? 1.0F : 0.5F
-                            : 0.0F;
-                });
-        ItemProperties.register(ACItemRegistry.CANDY_CANE_HOOK.get(), Identifier.withDefaultNamespace("cast"),
-                (stack, level, holder, i) -> {
-                    return holder != null && CandyCaneHookItem.isActive(stack) ? 1.0F : 0.0F;
-                });
-        ItemProperties.register(ACItemRegistry.SACK_OF_SATING.get(), Identifier.withDefaultNamespace("open"),
-                (stack, level, living, j) -> {
-                    return level != null && SackOfSatingItem.isChewing(stack, level.getGameTime()) ? 1.0F
-                            : stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).isEmpty()
-                                    || living instanceof Player player && player.containerMenu != null
-                                            && SackOfSatingItem.calculateWholeStackHungerValue(
-                                                    player.containerMenu.getCarried(), player) > 0 ? 0.5F : 0.0F;
-                });
-        ItemProperties.register(ACItemRegistry.FROSTMINT_SPEAR.get(), Identifier.withDefaultNamespace("throwing"),
-                (stack, level, living, j) -> {
-                    return living != null && living.isUsingItem() && living.getUseItem() == stack ? 1.0F : 0.0F;
-                });
         blockedParticleLocations.clear();
         PostEffectRegistry.registerEffect(IRRADIATED_SHADER);
         PostEffectRegistry.registerEffect(HOLOGRAM_SHADER);
         PostEffectRegistry.registerEffect(PURPLE_WITCH_SHADER);
-        // Menu screens are now registered via RegisterMenuScreensEvent in commonInit
         hasACSplashText = random.nextInt(300) == 0;
         ItemBlockRenderTypes.setRenderLayer(ACFluidRegistry.ACID_FLUID_SOURCE.get(), RenderType.cutoutMipped());
         ItemBlockRenderTypes.setRenderLayer(ACFluidRegistry.ACID_FLUID_FLOWING.get(), RenderType.cutoutMipped());
@@ -506,34 +463,82 @@ public class ClientProxy extends CommonProxy {
         registry.register(modEventBus);
     }
 
-    public void onItemColors(RegisterColorHandlersEvent.Item event) {
-        event.register(
-                (stack, colorIn) -> colorIn != 1 ? -1
-                        : CaveInfoItem.getBiomeColorOf(Minecraft.getInstance().level, stack, false) | 0xFF000000,
-                ACItemRegistry.CAVE_TABLET.get());
-        event.register(
-                (stack, colorIn) -> colorIn != 1 ? -1
-                        : CaveInfoItem.getBiomeColorOf(Minecraft.getInstance().level, stack, false) | 0xFF000000,
-                ACItemRegistry.CAVE_CODEX.get());
-        event.register((stack, colorIn) -> colorIn != 0 ? -1 : GazingPearlItem.getPearlColor(stack),
-                ACItemRegistry.GAZING_PEARL.get());
-        event.register((stack, colorIn) -> colorIn != 0 ? -1 : JellyBeanItem.getBeanColor(stack),
-                ACItemRegistry.JELLY_BEAN.get());
-        event.register(
-                (stack, colorIn) -> colorIn != 1 ? -1
-                        : BiomeTreatItem.getBiomeTreatColorOf(Minecraft.getInstance().level, stack) | 0xFF000000,
-                ACItemRegistry.BIOME_TREAT.get());
+    private void registerItemProperties(RegisterEvent event) {
+        for (ModelProperty property : ModelProperty.values()) {
+            Identifier id = Identifier.fromNamespaceAndPath(AlexsCaves.MODID, property.name().toLowerCase(Locale.ROOT));
+            event.register(ClientRegistries.RANGE_SELECT_ITEM_MODEL_PROPERTY_TYPE, id, property::type);
+        }
+        event.register(ClientRegistries.ITEM_TINT_SOURCE_TYPE, Identifier.parse("alexscaves:color"), () -> ItemColor.CODEC);
     }
 
-    public void onBlockColors(RegisterColorHandlersEvent.Block event) {
-        event.register(
-                (blockState, blockAndTintGetter, blockPos, colorIn) -> colorIn != 0 ? -1
-                        : FrostedChocolateBlock.calculateFrostingColor(blockPos),
-                ACBlockRegistry.BLOCK_OF_FROSTED_CHOCOLATE.get());
-        event.register(
-                (blockState, blockAndTintGetter, blockPos, colorIn) -> colorIn != 0 ? -1
-                        : FrostedChocolateBlock.calculateFrostingColor(blockPos),
-                ACBlockRegistry.BLOCK_OF_FROSTING.get());
+    private enum ModelProperty implements RangeSelectItemModelProperty {
+        BOUND, NUGGET, ACTIVE, TOTEM, CAST, OPEN;
+
+        private final MapCodec<ModelProperty> codec = MapCodec.unit(this);
+
+        @Override
+        public MapCodec<ModelProperty> type() {
+            return codec;
+        }
+
+        @Override
+        public float get(ItemStack stack, ClientLevel level, ItemOwner owner, int seed) {
+            LivingEntity living = owner == null ? null : owner.asLivingEntity();
+            return switch (this) {
+                case BOUND -> HolocoderItem.isBound(stack) ? 1.0F : 0.0F;
+                case NUGGET -> (stack.getCount() % 4) / 4F;
+                case ACTIVE -> RemoteDetonatorItem.isActive(stack) ? 1.0F : 0.0F;
+                case TOTEM -> TotemOfPossessionItem.isBound(stack)
+                        ? living != null && living.isUsingItem() && living.getUseItem() == stack ? 1.0F : 0.5F
+                        : 0.0F;
+                case CAST -> living != null && CandyCaneHookItem.isActive(stack) ? 1.0F : 0.0F;
+                case OPEN -> level != null && SackOfSatingItem.isChewing(stack, level.getGameTime()) ? 1.0F
+                        : stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).isEmpty()
+                                || living instanceof Player player && player.containerMenu != null
+                                        && SackOfSatingItem.calculateWholeStackHungerValue(
+                                                player.containerMenu.getCarried(), player) > 0 ? 0.5F : 0.0F;
+            };
+        }
+    }
+
+    private record ItemColor() implements ItemTintSource {
+        private static final MapCodec<ItemColor> CODEC = MapCodec.unit(new ItemColor());
+
+        @Override
+        public MapCodec<ItemColor> type() {
+            return CODEC;
+        }
+
+        @Override
+        public int calculate(ItemStack stack, ClientLevel level, LivingEntity owner) {
+            if (stack.is(ACItemRegistry.CAVE_TABLET.get()) || stack.is(ACItemRegistry.CAVE_CODEX.get())) {
+                return CaveInfoItem.getBiomeColorOf(Minecraft.getInstance().level, stack, false) | 0xFF000000;
+            }
+            if (stack.is(ACItemRegistry.GAZING_PEARL.get())) {
+                return GazingPearlItem.getPearlColor(stack);
+            }
+            if (stack.is(ACItemRegistry.JELLY_BEAN.get())) {
+                return JellyBeanItem.getBeanColor(stack) | 0xFF000000;
+            }
+            if (stack.is(ACItemRegistry.BIOME_TREAT.get())) {
+                return BiomeTreatItem.getBiomeTreatColorOf(Minecraft.getInstance().level, stack) | 0xFF000000;
+            }
+            return -1;
+        }
+    }
+
+    public void onBlockColors(RegisterColorHandlersEvent.BlockTintSources event) {
+        event.register(List.of(new BlockTintSource() {
+            @Override
+            public int color(BlockState state) {
+                return FrostedChocolateBlock.calculateFrostingColor(null);
+            }
+
+            @Override
+            public int colorInWorld(BlockState state, BlockAndTintGetter level, BlockPos pos) {
+                return FrostedChocolateBlock.calculateFrostingColor(pos);
+            }
+        }), ACBlockRegistry.BLOCK_OF_FROSTED_CHOCOLATE.get(), ACBlockRegistry.BLOCK_OF_FROSTING.get());
     }
 
     private void onRegisterTooltips(RegisterClientTooltipComponentFactoriesEvent registry) {

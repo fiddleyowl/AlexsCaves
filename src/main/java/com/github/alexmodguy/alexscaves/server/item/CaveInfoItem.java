@@ -42,7 +42,7 @@ public class CaveInfoItem extends Item {
 
     public static int getBiomeColorOf(Level level, ItemStack stack, boolean darken) {
         CustomData customData = stack.get(DataComponents.CUSTOM_DATA);
-        if (customData != null && customData.copyTag().getBoolean("Rainbow")) {
+        if (customData != null && customData.copyTag().getBooleanOr("Rainbow", false)) {
             float hue = (System.currentTimeMillis() % 4000) / 4000f;
             int rainbow = Color.HSBtoRGB(hue, 1f, 0.8f);
             return rainbow;

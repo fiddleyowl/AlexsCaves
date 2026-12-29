@@ -29,7 +29,7 @@ public class GazingPearlItem extends Item {
         CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
         if(tag.getBoolean("HasReputation")){
             float shine = (float) (Math.sin(System.currentTimeMillis() / 4000F) + 1F) * 0.5F;
-            int reputation = tag.getInt("Reputation");
+            int reputation = tag.getIntOr("Reputation", 0);
             int color = 100 - reputation;
             int rainbow = Color.HSBtoRGB(color / 200F, shine * 0.3F + 0.7F,  1F);
             return rainbow;
