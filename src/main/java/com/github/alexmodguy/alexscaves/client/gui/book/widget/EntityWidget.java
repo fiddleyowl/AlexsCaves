@@ -31,6 +31,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.world.level.BaseSpawner;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
@@ -73,6 +74,9 @@ public class EntityWidget extends BookWidget {
             EntityType type = BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.parse(entityId));
             if (type != null) {
                 actualRenderEntity = type.create(Minecraft.getInstance().level, EntitySpawnReason.LOAD);
+                if (actualRenderEntity != null) {
+                    BaseSpawner.SET_DISPLAY_ENTITY_ID.process(actualRenderEntity);
+                }
                 if (actualRenderEntity instanceof LivingEntity living && nbt != null && !nbt.isEmpty()) {
                     try {
                         ((LivingEntityAccessor) living).alexscaves$readAdditionalSaveData(TagValueInput.create(ProblemReporter.DISCARDING, living.registryAccess(), TagParser.parseCompoundFully(nbt)));

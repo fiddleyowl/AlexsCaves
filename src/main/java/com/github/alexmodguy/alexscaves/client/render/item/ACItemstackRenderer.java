@@ -33,6 +33,7 @@ import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.BaseSpawner;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
 
@@ -378,6 +379,9 @@ public class ACItemstackRenderer implements SpecialModelRenderer<ItemStack> {
                 if(Minecraft.getInstance().player != null && Minecraft.getInstance().player.isUsingItem() && pullAmount > 0 && type != null && Minecraft.getInstance().level != null){
                     if(renderedDreadbowArrow == null || renderedDreadbowArrow.getType() != type || renderedDreadbowArrow.level() != level){
                         renderedDreadbowArrow = type.create(Minecraft.getInstance().level, EntitySpawnReason.LOAD);
+                        if (renderedDreadbowArrow != null) {
+                            BaseSpawner.SET_DISPLAY_ENTITY_ID.process(renderedDreadbowArrow);
+                        }
                     }
                     EntityRenderDispatcher manager = Minecraft.getInstance().getEntityRenderDispatcher();
                     poseStack.pushPose();
