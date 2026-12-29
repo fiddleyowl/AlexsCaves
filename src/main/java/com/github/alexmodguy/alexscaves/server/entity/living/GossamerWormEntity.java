@@ -2,6 +2,7 @@ package com.github.alexmodguy.alexscaves.server.entity.living;
 
 import com.github.alexmodguy.alexscaves.server.entity.ai.AnimalRandomlySwimGoal;
 import com.github.alexthe666.citadel.server.entity.EntityFluidHelper;
+import com.github.alexthe666.citadel.server.entity.IMultipartEntity;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.item.component.CustomData;
@@ -48,7 +49,7 @@ import net.neoforged.neoforge.entity.PartEntity;
 import javax.annotation.Nonnull;
 import java.util.EnumSet;
 
-public class GossamerWormEntity extends WaterAnimal implements Bucketable {
+public class GossamerWormEntity extends WaterAnimal implements Bucketable, IMultipartEntity {
 
     private static final EntityDataAccessor<Boolean> FROM_BUCKET = SynchedEntityData.defineId(GossamerWormEntity.class, EntityDataSerializers.BOOLEAN);
 

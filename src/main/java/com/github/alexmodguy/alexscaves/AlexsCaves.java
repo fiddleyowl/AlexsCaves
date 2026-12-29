@@ -171,8 +171,6 @@ public class AlexsCaves {
         registrar.playToClient(UpdateMagneticDataMessage.TYPE, UpdateMagneticDataMessage.CODEC,
                 UpdateMagneticDataMessage::handle);
         // Client-to-server messages
-        registrar.playToServer(MultipartEntityMessage.TYPE, MultipartEntityMessage.CODEC,
-                MultipartEntityMessage::handle);
         registrar.playToServer(SpelunkeryTableChangeMessage.TYPE, SpelunkeryTableChangeMessage.CODEC,
                 SpelunkeryTableChangeMessage::handle);
         registrar.playToServer(PlayerJumpFromMagnetMessage.TYPE, PlayerJumpFromMagnetMessage.CODEC,

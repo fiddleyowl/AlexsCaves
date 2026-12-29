@@ -8,11 +8,13 @@ import com.github.alexmodguy.alexscaves.server.entity.ACEntityRegistry;
 import com.github.alexmodguy.alexscaves.server.item.ACItemRegistry;
 import com.github.alexmodguy.alexscaves.server.misc.ACAdvancementTriggerRegistry;
 import com.github.alexmodguy.alexscaves.server.misc.ACSoundRegistry;
+import com.github.alexthe666.citadel.server.entity.IMultipartEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
@@ -35,7 +37,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-public class QuarrySmasherEntity extends Entity {
+public class QuarrySmasherEntity extends Entity implements IMultipartEntity {
 
     public final QuarrySmasherHeadEntity headPart;
     public final QuarrySmasherHeadEntity[] allParts;
@@ -405,8 +407,8 @@ public class QuarrySmasherEntity extends Entity {
     }
 
     @Override
-    public boolean hurt(DamageSource damageSource, float damageValue) {
-        if (this.isInvulnerableTo(damageSource)) {
+    public boolean hurtServer(ServerLevel level, DamageSource damageSource, float damageValue) {
+        if (this.isInvulnerableToBase(damageSource)) {
             return false;
         } else {
             damageSustained += damageValue;
@@ -415,10 +417,10 @@ public class QuarrySmasherEntity extends Entity {
                 this.playSound(SoundEvents.ITEM_BREAK);
                 if (!this.isRemoved()) {
                     for (int i = 0; i < 1 + random.nextInt(1); i++) {
-                        this.spawnAtLocation(ACItemRegistry.AZURE_NEODYMIUM_INGOT.get());
+                        this.spawnAtLocation(level, ACItemRegistry.AZURE_NEODYMIUM_INGOT.get());
                     }
                     for (int i = 0; i < 1 + random.nextInt(1); i++) {
-                        this.spawnAtLocation(ACItemRegistry.SCARLET_NEODYMIUM_INGOT.get());
+                        this.spawnAtLocation(level, ACItemRegistry.SCARLET_NEODYMIUM_INGOT.get());
                     }
                 }
                 this.remove(RemovalReason.KILLED);

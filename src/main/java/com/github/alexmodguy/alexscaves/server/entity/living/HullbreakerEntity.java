@@ -13,6 +13,7 @@ import com.github.alexthe666.citadel.animation.Animation;
 import com.github.alexthe666.citadel.animation.AnimationHandler;
 import com.github.alexthe666.citadel.animation.IAnimatedEntity;
 import com.github.alexthe666.citadel.server.entity.EntityFluidHelper;
+import com.github.alexthe666.citadel.server.entity.IMultipartEntity;
 import net.minecraft.util.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -61,7 +62,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Predicate;
 
-public class HullbreakerEntity extends WaterAnimal implements IAnimatedEntity, KaijuMob {
+public class HullbreakerEntity extends WaterAnimal implements IAnimatedEntity, KaijuMob, IMultipartEntity {
 
     public static final Animation ANIMATION_PUZZLE = Animation.create(60);
     public static final Animation ANIMATION_BITE = Animation.create(20);

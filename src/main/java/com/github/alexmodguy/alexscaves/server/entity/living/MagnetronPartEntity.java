@@ -1,10 +1,8 @@
 package com.github.alexmodguy.alexscaves.server.entity.living;
 
-import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.server.entity.util.MagnetronJoint;
-import com.github.alexmodguy.alexscaves.server.message.MultipartEntityMessage;
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -59,28 +57,25 @@ public class MagnetronPartEntity extends PartEntity<MagnetronEntity> {
     }
 
     @Override
-    public InteractionResult interact(Player player, InteractionHand hand) {
+    public InteractionResult interact(Player player, InteractionHand hand, Vec3 location) {
         MagnetronEntity parent = this.getParent();
         if (parent == null) {
             return InteractionResult.PASS;
         } else {
             this.playSound(SoundEvents.ITEM_BREAK);
-            if (player.level().isClientSide()) {
-                AlexsCaves.sendMSGToServer(new MultipartEntityMessage(parent.getId(), player.getId(), 0));
-            }
-            return parent.interact(player, hand);
+            return parent.interact(player, hand, location.add(this.position()).subtract(parent.position()));
         }
     }
 
     @Override
-    public boolean save(CompoundTag tag) {
+    public boolean save(ValueOutput tag) {
         return false;
     }
 
     @Override
-    public boolean canBeCollidedWith() {
+    public boolean canBeCollidedWith(Entity other) {
         MagnetronEntity parent = this.getParent();
-        return parent != null && parent.canBeCollidedWith();
+        return parent != null && parent.canBeCollidedWith(other);
     }
 
 
@@ -91,20 +86,17 @@ public class MagnetronPartEntity extends PartEntity<MagnetronEntity> {
     }
 
     @Override
-    public boolean hurt(DamageSource source, float amount) {
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
         MagnetronEntity parent = this.getParent();
-        if (!this.isInvulnerableTo(source) && parent != null) {
-            Entity player = source.getEntity();
-            if (player != null && player.level().isClientSide()) {
-                AlexsCaves.sendMSGToServer(new MultipartEntityMessage(parent.getId(), player.getId(), 1));
-            }
+        if (parent != null && !this.isInvulnerableToBase(source) && source.getDirectEntity() instanceof Player player) {
+            return parent.hurtServer(level, source, amount);
         }
         return false;
     }
 
     @Override
-    public boolean is(Entity entityIn) {
-        return this == entityIn || this.getParent() == entityIn;
+    public Entity getGraphRoot() {
+        return this.getParent().getGraphRoot();
     }
 
     @Override
