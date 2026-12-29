@@ -4,7 +4,7 @@ package com.github.alexmodguy.alexscaves.server.entity;
  * Provides enum extension parameters for custom MobCategory values.
  * These methods are referenced by enumextensions.json to provide constructor parameters.
  * 
- * MobCategory constructor: (int ordinal, String name, String serializedName, int max, boolean isFriendly, boolean isPersistent, int despawnDistance)
+ * MobCategory constructor: (int ordinal, String name, String serializedName, String debugName, int max, boolean isFriendly, boolean isPersistent, int despawnDistance)
  * 
  * Original 1.20 Forge definitions:
  * CAVE_CREATURE = MobCategory.create("cave_creature", "alexscaves:cave_creature", 10, true, true, 128)
@@ -20,10 +20,11 @@ public class ACMobCategoryEnumParams {
     public static Object getCaveCreatureParameter(int idx, Class<?> type) {
         return switch (idx) {
             case 0 -> "alexscaves:cave_creature"; // name (also used as serializedName)
-            case 1 -> 10;                          // max spawn count
-            case 2 -> true;                        // isFriendly
-            case 3 -> true;                        // isPersistent  
-            case 4 -> 128;                         // despawnDistance
+            case 1 -> "Cave Creatures";            // debugName
+            case 2 -> 10;                          // max spawn count
+            case 3 -> true;                        // isFriendly
+            case 4 -> true;                        // isPersistent
+            case 5 -> 128;                         // despawnDistance
             default -> throw new IllegalArgumentException("Unexpected parameter index: " + idx);
         };
     }
@@ -35,10 +36,11 @@ public class ACMobCategoryEnumParams {
     public static Object getDeepSeaCreatureParameter(int idx, Class<?> type) {
         return switch (idx) {
             case 0 -> "alexscaves:deep_sea_creature"; // name (also used as serializedName)
-            case 1 -> 20;                              // max spawn count
-            case 2 -> true;                            // isFriendly
-            case 3 -> false;                           // isPersistent (different from cave creature)
-            case 4 -> 128;                             // despawnDistance
+            case 1 -> "Deep Sea Creatures";            // debugName
+            case 2 -> 20;                              // max spawn count
+            case 3 -> true;                            // isFriendly
+            case 4 -> false;                           // isPersistent (different from cave creature)
+            case 5 -> 128;                             // despawnDistance
             default -> throw new IllegalArgumentException("Unexpected parameter index: " + idx);
         };
     }
