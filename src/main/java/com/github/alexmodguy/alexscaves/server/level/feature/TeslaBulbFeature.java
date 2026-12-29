@@ -32,7 +32,7 @@ public class TeslaBulbFeature extends Feature<NoneFeatureConfiguration> {
             return false;
         }
         if (ceiling) {
-            while ((level.getBlockState(generateAt).getFluidState().is(Fluids.WATER) || !level.getBlockState(generateAt).isFaceSturdy(level, generateAt, Direction.DOWN)) && generateAt.getY() < level.getMaxBuildHeight()) {
+            while ((level.getBlockState(generateAt).getFluidState().is(Fluids.WATER) || !level.getBlockState(generateAt).isFaceSturdy(level, generateAt, Direction.DOWN)) && generateAt.getY() <= level.getMaxY()) {
                 generateAt.move(0, 1, 0);
             }
         } else {
@@ -49,7 +49,7 @@ public class TeslaBulbFeature extends Feature<NoneFeatureConfiguration> {
         for (int i = 0; i < 4 + randomsource.nextInt(4); i++) {
             BlockPos offset = below.offset(randomsource.nextInt(8) - 4, ceiling ? -3 : 3, randomsource.nextInt(8) - 4);
             if (ceiling) {
-                while (!level.getBlockState(offset).isFaceSturdy(level, offset, Direction.DOWN) && offset.getY() < level.getMaxBuildHeight()) {
+                while (!level.getBlockState(offset).isFaceSturdy(level, offset, Direction.DOWN) && offset.getY() <= level.getMaxY()) {
                     offset = offset.above();
                 }
             } else {

@@ -61,7 +61,7 @@ public class OceanTrenchStructurePiece extends AbstractCaveGenerationStructurePi
                 float seaFloorExtra = (1.0F + ACMath.sampleNoise2D(carveX - 800, carveZ - 212, 20)) * 5;
                 int minY = (int) (level.getMinY() + 2 + seaFloorExtra);
                 for (int y = priorHeight + 3; y >= minY; y--) {
-                    carve.set(carveX, Mth.clamp(y, minY, level.getMaxBuildHeight()), carveZ);
+                    carve.set(carveX, Mth.clamp(y, minY, level.getMaxY() + 1), carveZ);
                     if (carve.getY() > seaLevel - 2) {
                         continue;
                     }

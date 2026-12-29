@@ -53,10 +53,10 @@ public class ThrownWasteDrumEntity extends Entity {
                 this.setDeltaMovement(this.getDeltaMovement().multiply(0.2D, 1, 0.2D));
             }
         }
-        if (this.getOnGroundFor() >= MAX_TIME && !level().isClientSide) {
+        if (this.getOnGroundFor() >= MAX_TIME && !level().isClientSide()) {
             if (this.getOnGroundFor() == MAX_TIME) {
                 BlockPos landed = this.blockPosition();
-                while (landed.getY() < level().getMaxBuildHeight() && (!level().getBlockState(landed).isAir() || !level().getBlockState(landed).getFluidState().isEmpty() && level().getBlockState(landed).getFluidState().getFluidType() != ACFluidRegistry.ACID_FLUID_TYPE.get())) {
+                while (landed.getY() <= level().getMaxY() && (!level().getBlockState(landed).isAir() || !level().getBlockState(landed).getFluidState().isEmpty() && level().getBlockState(landed).getFluidState().getFluidType() != ACFluidRegistry.ACID_FLUID_TYPE.get())) {
                     landed = landed.above();
                 }
                 removeWasteAt = landed;

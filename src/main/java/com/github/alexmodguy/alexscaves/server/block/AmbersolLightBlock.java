@@ -54,14 +54,14 @@ public class AmbersolLightBlock extends Block {
     }
 
     public BlockPos getTopOfColumn(BlockPos current, LevelReader levelReader, Predicate<BlockState> predicate) {
-        while (current.getY() < levelReader.getMaxBuildHeight() && predicate.test(levelReader.getBlockState(current))) {
+        while (current.getY() <= levelReader.getMaxY() && predicate.test(levelReader.getBlockState(current))) {
             current = current.above();
         }
         return current;
     }
 
     public BlockPos getTopOfColumnLight(BlockPos current, LevelReader levelReader) {
-        while (current.getY() < levelReader.getMaxBuildHeight() && testSkylight(levelReader, levelReader.getBlockState(current), current)) {
+        while (current.getY() <= levelReader.getMaxY() && testSkylight(levelReader, levelReader.getBlockState(current), current)) {
             current = current.above();
         }
         return current;
@@ -82,7 +82,7 @@ public class AmbersolLightBlock extends Block {
         }
         if (levelAccessor.getBlockState(blockPos.below()).getBlock() != this) {
             BlockPos top = getTopOfColumn(blockPos, levelAccessor, state2 -> !state2.is(ACBlockRegistry.AMBERSOL.get()));
-            levelAccessor.scheduleTick(new BlockPos(top), ACBlockRegistry.AMBERSOL.get(), 3);
+            levelAccessor.scheduleTick(top.immutable(), ACBlockRegistry.AMBERSOL.get(), 3);
         }
         if (!state.canSurvive(levelAccessor, blockPos)) {
             return Blocks.AIR.defaultBlockState();

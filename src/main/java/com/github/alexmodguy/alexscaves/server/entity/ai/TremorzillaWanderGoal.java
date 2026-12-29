@@ -57,7 +57,7 @@ public class TremorzillaWanderGoal extends Goal {
         int surfaceY;
         BlockPos.MutableBlockPos move = new BlockPos.MutableBlockPos();
         move.set(tremorzilla.getX(), tremorzilla.getY(), tremorzilla.getZ());
-        while (move.getY() < tremorzilla.level().getMaxBuildHeight() && !tremorzilla.level().getFluidState(move).isEmpty()) {
+        while (move.getY() <= tremorzilla.level().getMaxY() && !tremorzilla.level().getFluidState(move).isEmpty()) {
             move.move(0, 1, 0);
         }
         surfaceY = move.getY();

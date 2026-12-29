@@ -37,12 +37,12 @@ public class CeilingFrostmintFeature extends Feature<NoneFeatureConfiguration> {
             }
         }
         if (aboveSoda) {
-            for (scanPos.set(context.origin()); scanPos.getY() >= worldgenlevel.getMaxBuildHeight() - 3; scanPos.move(0, 1, 0)) {
+            for (scanPos.set(context.origin()); scanPos.getY() >= worldgenlevel.getMaxY() - 2; scanPos.move(0, 1, 0)) {
                 if (!worldgenlevel.isEmptyBlock(scanPos)) {
                     break;
                 }
             }
-            if (scanPos.getY() >= worldgenlevel.getMaxBuildHeight() - 3) {
+            if (scanPos.getY() >= worldgenlevel.getMaxY() - 2) {
                 return false;
             } else {
                 BlockPos blockpos = scanPos.immutable();

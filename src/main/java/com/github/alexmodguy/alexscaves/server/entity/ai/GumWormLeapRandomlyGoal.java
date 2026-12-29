@@ -110,7 +110,7 @@ public class GumWormLeapRandomlyGoal extends Goal {
                 checkBefore.set(check);
                 check.move(0, -1, 0);
             }
-            while (!entity.level().isEmptyBlock(check) && check.getY() < entity.level().getMaxBuildHeight()) {
+            while (!entity.level().isEmptyBlock(check) && check.getY() <= entity.level().getMaxY()) {
                 checkBefore.set(check);
                 check.move(0, 1, 0);
             }

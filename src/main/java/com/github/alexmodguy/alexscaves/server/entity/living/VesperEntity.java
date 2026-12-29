@@ -151,7 +151,7 @@ public class VesperEntity extends Monster implements IAnimatedEntity, Underzealo
         if (!captured && capturedProgress > 0F) {
             capturedProgress--;
         }
-        if (!level().isClientSide) {
+        if (!level().isClientSide()) {
             if (captured) {
                 this.setFlying(false);
                 this.setHanging(false);
@@ -207,7 +207,7 @@ public class VesperEntity extends Monster implements IAnimatedEntity, Underzealo
         }
         AnimationHandler.INSTANCE.updateAnimations(this);
         tickRotation((float) this.getDeltaMovement().y * 2 * -(float) (180F / (float) Math.PI));
-        if (isBeingSacrificed && this.isPassenger() && !level().isClientSide) {
+        if (isBeingSacrificed && this.isPassenger() && !level().isClientSide()) {
             sacrificeTime--;
             if (sacrificeTime < 10) {
                 this.level().broadcastEntityEvent(this, (byte) 61);
@@ -365,7 +365,7 @@ public class VesperEntity extends Monster implements IAnimatedEntity, Underzealo
         BlockPos above = this.blockPosition();
         int upBy = 100;
         int k = 0;
-        while (world.isEmptyBlock(above) && above.getY() < level().getMaxBuildHeight() && k < upBy) {
+        while (world.isEmptyBlock(above) && above.getY() <= level().getMaxY() && k < upBy) {
             above = above.above();
             k++;
         }
@@ -390,7 +390,7 @@ public class VesperEntity extends Monster implements IAnimatedEntity, Underzealo
             BlockPos.MutableBlockPos above = new BlockPos.MutableBlockPos();
             above.set(blockPos);
             int k = 0;
-            while (levelAccessor.isEmptyBlock(above) && above.getY() < levelAccessor.getMaxBuildHeight()) {
+            while (levelAccessor.isEmptyBlock(above) && above.getY() <= levelAccessor.getMaxY()) {
                 above.move(0, 1, 0);
                 k++;
                 if (k > 5) {

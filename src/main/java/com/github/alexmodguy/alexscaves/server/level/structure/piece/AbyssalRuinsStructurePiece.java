@@ -116,7 +116,7 @@ public class AbyssalRuinsStructurePiece extends TemplateStructurePiece {
 
     private void spawnSubmarine(ServerLevelAccessor level, BlockPos pos, boolean totaled) {
         SubmarineEntity submarine = ACEntityRegistry.SUBMARINE.get().create(level.getLevel());
-        while (level.getBlockState(pos).getFluidState().isEmpty() && !level.isEmptyBlock(pos) && pos.getY() < level.getMaxBuildHeight()) {
+        while (level.getBlockState(pos).getFluidState().isEmpty() && !level.isEmptyBlock(pos) && pos.getY() <= level.getMaxY()) {
             pos = pos.above();
         }
         Vec3 vec31 = Vec3.atCenterOf(pos);

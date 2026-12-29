@@ -40,7 +40,7 @@ public class GuanoPileFeature extends Feature<NoneFeatureConfiguration> {
             for (int z = -radius; z <= radius; z++) {
                 int placedLayers = 0;
                 side.set(pileBottom.getX() + x, pileBottom.getY() + placedLayers, pileBottom.getZ() + z);
-                while (!level.getBlockState(side).canBeReplaced() && side.getY() < level.getMaxBuildHeight()) {
+                while (!level.getBlockState(side).canBeReplaced() && side.getY() <= level.getMaxY()) {
                     side.move(0, 1, 0);
                 }
                 while (level.getBlockState(side).canBeReplaced() && side.getY() > level.getMinY()) {

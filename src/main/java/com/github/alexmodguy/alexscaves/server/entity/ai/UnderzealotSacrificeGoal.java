@@ -209,7 +209,7 @@ public class UnderzealotSacrificeGoal extends Goal {
     private Vec3 groundOf(Vec3 in) {
         BlockPos origin = BlockPos.containing(in);
         BlockPos.MutableBlockPos blockPos = origin.mutable();
-        while (!entity.level().isEmptyBlock(blockPos) && blockPos.getY() < entity.level().getMaxBuildHeight()) {
+        while (!entity.level().isEmptyBlock(blockPos) && blockPos.getY() <= entity.level().getMaxY()) {
             blockPos.move(0, 1, 0);
         }
         while (entity.level().isEmptyBlock(blockPos.below()) && blockPos.getY() > entity.level().getMinY()) {

@@ -133,7 +133,7 @@ public class SubterranodonFlightGoal extends Goal {
         } else {
             Vec3 ground = groundPosition(heightAdjusted);
             BlockPos ceiling = BlockPos.containing(ground).above(2);
-            while (ceiling.getY() < entity.level().getMaxBuildHeight() && !entity.level().getBlockState(ceiling).isSolid()) {
+            while (ceiling.getY() <= entity.level().getMaxY() && !entity.level().getBlockState(ceiling).isSolid()) {
                 ceiling = ceiling.above();
             }
             float randCeilVal = 0.5F + entity.getRandom().nextFloat() * 0.2F;
@@ -188,7 +188,7 @@ public class SubterranodonFlightGoal extends Goal {
         BlockPos.MutableBlockPos ground = new BlockPos.MutableBlockPos();
         ground.set(airPosition.x, airPosition.y, airPosition.z);
         boolean flag = false;
-        while (ground.getY() < entity.level().getMaxBuildHeight() && !entity.level().getBlockState(ground).isSolid() && entity.level().getFluidState(ground).isEmpty()){
+        while (ground.getY() <= entity.level().getMaxY() && !entity.level().getBlockState(ground).isSolid() && entity.level().getFluidState(ground).isEmpty()){
             ground.move(0, 1, 0);
             flag = true;
         }

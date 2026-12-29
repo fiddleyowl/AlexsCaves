@@ -68,7 +68,7 @@ public class DonutArchStructurePiece extends StructurePiece {
     }
 
     private static BoundingBox createBoundingBox(BlockPos origin, Direction direction) {
-        ChunkPos chunkPos = new ChunkPos(origin);
+        ChunkPos chunkPos = ChunkPos.containing(origin);
         return new BoundingBox(chunkPos.getMinBlockX(), origin.getY() - 2, chunkPos.getMinBlockZ(), chunkPos.getMaxBlockX(), origin.getY() + 16, chunkPos.getMaxBlockZ());
     }
 
@@ -106,7 +106,7 @@ public class DonutArchStructurePiece extends StructurePiece {
         for (int x = 0; x < 16; x++) {
             for (int z = 0; z < 16; z++) {
                 for (int y = 15; y >= 0; y--) {
-                    pos.set(cornerX + x, Mth.clamp(cornerY + y, level.getMinY(), level.getMaxBuildHeight()), cornerZ + z);
+                    pos.set(cornerX + x, Mth.clamp(cornerY + y, level.getMinY(), level.getMaxY() + 1), cornerZ + z);
                     double forwardsNoise1 = (ACMath.sampleNoise2D(direction.getAxis() == Direction.Axis.X ? pos.getZ() : pos.getX(), pos.getY(), 20) + 1.0D) * 0.5D;
                     double length = 15 - 4 * forwardsNoise1;
                     double frostingNoise = (ACMath.sampleNoise2D(direction.getAxis() == Direction.Axis.X ? pos.getZ() : pos.getX(), pos.getY(), 10) + 1.0D) * 0.5D;

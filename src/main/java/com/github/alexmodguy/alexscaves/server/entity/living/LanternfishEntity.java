@@ -394,7 +394,7 @@ public class LanternfishEntity extends WaterAnimal implements Bucketable {
             BlockPos.MutableBlockPos move = new BlockPos.MutableBlockPos();
             BlockPos base;
             move.set(fish.getX(), fish.getY() + 1, fish.getZ());
-            while (move.getY() < level().getMaxBuildHeight() && level().getFluidState(move).is(FluidTags.WATER)) {
+            while (move.getY() <= level().getMaxY() && level().getFluidState(move).is(FluidTags.WATER)) {
                 move.move(0, 5, 0);
             }
             surfaceY = move.getY();

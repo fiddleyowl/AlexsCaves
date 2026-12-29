@@ -95,7 +95,7 @@ public class GloomothFlightGoal extends Goal {
         } else {
             Vec3 ground = groundPosition(heightAdjusted);
             BlockPos ceiling = BlockPos.containing(ground).above(2);
-            while (ceiling.getY() < entity.level().getMaxBuildHeight() && !entity.level().getBlockState(ceiling).isSolid()) {
+            while (ceiling.getY() <= entity.level().getMaxY() && !entity.level().getBlockState(ceiling).isSolid()) {
                 ceiling = ceiling.above();
             }
             float randCeilVal = 0.3F + entity.getRandom().nextFloat() * 0.5F;

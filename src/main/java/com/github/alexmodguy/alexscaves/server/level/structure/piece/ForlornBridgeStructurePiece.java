@@ -140,10 +140,10 @@ public class ForlornBridgeStructurePiece extends StructurePiece {
     private void buildChain(WorldGenLevel level, BlockPos above) {
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         pos.set(above);
-        if (level.canSeeSky(pos) || level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, above.getX(), above.getZ()) >= level.getMaxBuildHeight()) {
+        if (level.canSeeSky(pos) || level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, above.getX(), above.getZ()) >= level.getMaxY() + 1) {
             return;
         }
-        while (!checkedGetBlock(level, pos).isSolid() && pos.getY() < level.getMaxBuildHeight() && !level.canSeeSky(pos)) {
+        while (!checkedGetBlock(level, pos).isSolid() && pos.getY() <= level.getMaxY() && !level.canSeeSky(pos)) {
             checkedSetBlock(level, pos, Blocks.CHAIN.defaultBlockState());
             pos.move(0, 1, 0);
         }

@@ -89,7 +89,7 @@ public class CaveBiomeMapWorldWorker implements WorldWorkerManager.IWorker {
                 nextPos.move(sampleDirection, SAMPLE_INCREMENT);
             }
 
-            int[] searchedHeights = Mth.outFromOrigin(y, serverLevel.getMinY() + 1, serverLevel.getMaxBuildHeight(), height).toArray();
+            int[] searchedHeights = Mth.outFromOrigin(y, serverLevel.getMinY() + 1, serverLevel.getMaxY() + 1, height).toArray();
 
             int nextBlockX = nextPos.getX();
             int nextBlockZ = nextPos.getZ();

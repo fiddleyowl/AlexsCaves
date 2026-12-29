@@ -75,7 +75,7 @@ public class IceCreamScoopFeature extends Feature<IceCreamScoopFeatureConfigurat
         }
         if(randomsource.nextFloat() < 0.5F){
             pos.set(genAt.getX(), genAt.getY() - 6, genAt.getZ());
-            while (level.getBlockState(pos).getBlock() instanceof IceCreamBlock && pos.getY() < level.getMaxBuildHeight() || pos.getY() < genAt.getY()){
+            while (level.getBlockState(pos).getBlock() instanceof IceCreamBlock && pos.getY() <= level.getMaxY() || pos.getY() < genAt.getY()){
                 boolean iceCreamOn = level.getBlockState(pos).getBlock() instanceof IceCreamBlock;
                 pos.move(0, 1, 0);
                 if(iceCreamOn && !(level.getBlockState(pos).getBlock() instanceof IceCreamBlock)){

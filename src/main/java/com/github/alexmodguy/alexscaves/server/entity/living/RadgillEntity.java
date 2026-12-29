@@ -215,11 +215,11 @@ public class RadgillEntity extends WaterAnimal implements Bucketable {
                 this.saveToBucketTag(itemstack1);
                 ItemStack itemstack2 = ItemUtils.createFilledResult(itemstack, player, itemstack1, false);
                 player.setItemInHand(hand, itemstack2);
-                if (!level().isClientSide) {
+                if (!level().isClientSide()) {
                     CriteriaTriggers.FILLED_BUCKET.trigger((ServerPlayer) player, itemstack1);
                 }
                 this.discard();
-                return InteractionResult.sidedSuccess(this.level().isClientSide);
+                return InteractionResult.sidedSuccess(this.level().isClientSide());
             }
         }
         return type;
@@ -288,7 +288,7 @@ public class RadgillEntity extends WaterAnimal implements Bucketable {
             BlockPos fishPos = RadgillEntity.this.blockPosition();
             for (int i = 0; i < 15; i++) {
                 BlockPos offset = fishPos.offset(RadgillEntity.this.random.nextInt(16) - 8, 0, RadgillEntity.this.random.nextInt(16) - 8);
-                while (isLiquidAt(offset) && offset.getY() < level().getMaxBuildHeight()) {
+                while (isLiquidAt(offset) && offset.getY() <= level().getMaxY()) {
                     offset = offset.above();
                 }
                 if (!isLiquidAt(offset) && isLiquidAt(offset.below())) {

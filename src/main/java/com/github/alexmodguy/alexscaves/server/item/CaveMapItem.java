@@ -50,7 +50,7 @@ public class CaveMapItem extends Item implements UpdatesStackTags {
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack itemstack = player.getItemInHand(hand);
         if (!isLoading(itemstack) && !isFilled(itemstack)) {
-            if (!level.isClientSide) {
+            if (!level.isClientSide()) {
                 CompoundTag tag = getOrCreateCustomTag(itemstack);
                 UUID uuid;
                 if (!tag.contains("MapUUID")) {

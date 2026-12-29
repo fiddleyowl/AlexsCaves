@@ -88,7 +88,7 @@ public class SulfurStackFeature extends Feature<NoneFeatureConfiguration> {
         }
         level.setBlock(placeAt, crystal, 3);
         BlockPos drip = placeAt.above();
-        while (level.isEmptyBlock(drip) && drip.getY() < level.getMaxBuildHeight()) {
+        while (level.isEmptyBlock(drip) && drip.getY() <= level.getMaxY()) {
             drip = drip.above();
         }
         if (level.getFluidState(drip).isEmpty()) {

@@ -155,7 +155,7 @@ public class UnderzealotEntity extends Monster implements PackAnimal, IAnimatedE
         if (!isPraying() && prayingProgress > 0.0F) {
             prayingProgress--;
         }
-        if (!level().isClientSide) {
+        if (!level().isClientSide()) {
             if (this.isCarrying() && this.isPackFollower()) {
                 for (Entity passenger : this.getPassengers()) {
                     passenger.stopRiding();
@@ -233,7 +233,7 @@ public class UnderzealotEntity extends Monster implements PackAnimal, IAnimatedE
     public BlockPos findReemergePos(BlockPos origin, int range) {
         for (int i = 0; i < 15; i++) {
             BlockPos blockPos = origin.offset(this.getRandom().nextInt(range) - range / 2, this.getRandom().nextInt(range) - range / 2, this.getRandom().nextInt(range) - range / 2);
-            while (!level().isEmptyBlock(blockPos) && blockPos.getY() < level().getMaxBuildHeight()) {
+            while (!level().isEmptyBlock(blockPos) && blockPos.getY() <= level().getMaxY()) {
                 blockPos = blockPos.above();
             }
             while (level().isEmptyBlock(blockPos.below()) && blockPos.getY() > level().getMinY()) {

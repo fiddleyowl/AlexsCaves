@@ -41,7 +41,7 @@ public class TubeWormFeature extends Feature<NoneFeatureConfiguration> {
                     wormAttachDirection = randomDirection;
                     wormAttachedToPos = randomPos;
                 } else {
-                    while (level.getBlockState(wormAt).isFaceSturdy(level, wormAt.above(), Direction.DOWN) && wormAt.getY() < level.getMaxBuildHeight()) {
+                    while (level.getBlockState(wormAt).isFaceSturdy(level, wormAt.above(), Direction.DOWN) && wormAt.getY() <= level.getMaxY()) {
                         wormAt = wormAt.above();
                     }
                     while (!level.getBlockState(wormAt).getFluidState().isEmpty() && wormAt.getY() > level.getMinY()) {

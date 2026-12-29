@@ -63,8 +63,8 @@ public class UndergroundRuinsFeature extends Feature<UndergroundRuinsFeatureConf
         int i = randomsource.nextInt(config.structures.size());
         StructureTemplateManager structuretemplatemanager = level.getLevel().getServer().getStructureManager();
         StructureTemplate structuretemplate = structuretemplatemanager.getOrCreate(config.structures.get(i));
-        ChunkPos chunkpos = new ChunkPos(blockpos);
-        BoundingBox boundingbox = new BoundingBox(chunkpos.getMinBlockX() - 16, level.getMinY(), chunkpos.getMinBlockZ() - 16, chunkpos.getMaxBlockX() + 16, level.getMaxBuildHeight(), chunkpos.getMaxBlockZ() + 16);
+        ChunkPos chunkpos = ChunkPos.containing(blockpos);
+        BoundingBox boundingbox = new BoundingBox(chunkpos.getMinBlockX() - 16, level.getMinY(), chunkpos.getMinBlockZ() - 16, chunkpos.getMaxBlockX() + 16, level.getMaxY() + 1, chunkpos.getMaxBlockZ() + 16);
         StructurePlaceSettings structureplacesettings = (new StructurePlaceSettings()).setRotation(rotation).setBoundingBox(boundingbox).setRandom(randomsource);
         structureplacesettings = modifyPlacementSettings(structureplacesettings);
         Vec3i vec3i = structuretemplate.getSize(rotation);

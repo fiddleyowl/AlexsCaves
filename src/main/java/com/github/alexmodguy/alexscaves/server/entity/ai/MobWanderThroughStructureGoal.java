@@ -70,7 +70,7 @@ public class MobWanderThroughStructureGoal extends RandomStrollGoal {
                 while(mob.level().getBlockState(randomCenter).isAir() && randomCenter.getY() > mob.level().getMinY()){
                     randomCenter = randomCenter.below();
                 }
-                while(!mob.level().getBlockState(randomCenter).isAir() && randomCenter.getY() < mob.level().getMaxBuildHeight()){
+                while(!mob.level().getBlockState(randomCenter).isAir() && randomCenter.getY() <= mob.level().getMaxY()){
                     randomCenter = randomCenter.above();
                 }
                 return Vec3.atCenterOf(randomCenter.offset(mob.getRandom().nextInt(2) - 1, 0, mob.getRandom().nextInt(2) - 1));

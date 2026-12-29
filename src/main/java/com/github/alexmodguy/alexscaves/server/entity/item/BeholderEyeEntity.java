@@ -61,7 +61,7 @@ public class BeholderEyeEntity extends Entity implements PossessesCamera {
         super.tick();
         Entity usingPlayer = getUsingPlayer();
         if (usingPlayer == null) {
-            if (!level().isClientSide && loadingChunks) {
+            if (!level().isClientSide() && loadingChunks) {
                 loadingChunks = false;
                 loadChunksAround(false);
             }
@@ -69,7 +69,7 @@ public class BeholderEyeEntity extends Entity implements PossessesCamera {
                 this.discard();
             }
         } else {
-            if (!level().isClientSide && hasTakenFullControlOfCamera && !loadingChunks) {
+            if (!level().isClientSide() && hasTakenFullControlOfCamera && !loadingChunks) {
                 loadingChunks = true;
                 loadChunksAround(true);
             }
@@ -78,7 +78,7 @@ public class BeholderEyeEntity extends Entity implements PossessesCamera {
                 living.yya = 0;
                 living.xxa = 0;
             }
-            if (level().isClientSide) {
+            if (level().isClientSide()) {
                 Player clientSidePlayer = AlexsCaves.PROXY.getClientSidePlayer();
                 if (usingPlayer == clientSidePlayer) {
                     if (AlexsCaves.PROXY.isKeyDown(4)) {
@@ -185,7 +185,7 @@ public class BeholderEyeEntity extends Entity implements PossessesCamera {
         if (id == null) {
             return null;
         } else {
-            if (level().isClientSide) {
+            if (level().isClientSide()) {
                 return level().getPlayerByUUID(id);
             } else {
                 return level().getServer().getPlayerList().getPlayer(id);
@@ -227,16 +227,16 @@ public class BeholderEyeEntity extends Entity implements PossessesCamera {
     private void loadChunksAround(boolean load) {
         if (this.level() instanceof ServerLevel serverLevel) {
             if(this.getUsingPlayer() instanceof ServerPlayer serverPlayer){
-                ChunkPos playerChunkPos = new ChunkPos(serverPlayer.blockPosition());
-                TICKET_CONTROLLER.forceChunk(serverLevel, this, playerChunkPos.x, playerChunkPos.z, load, load);
+                ChunkPos playerChunkPos = ChunkPos.containing(serverPlayer.blockPosition());
+                TICKET_CONTROLLER.forceChunk(serverLevel, this, playerChunkPos.x(), playerChunkPos.z(), load, load);
             }
-            ChunkPos chunkPos = new ChunkPos(this.blockPosition());
+            ChunkPos chunkPos = ChunkPos.containing(this.blockPosition());
             int dist = Math.max(LOAD_CHUNK_DISTANCE, serverLevel.getServer().getPlayerList().getViewDistance() / 2);
             for (int i = -dist; i <= dist; i++) {
                 for (int j = -dist; j <= dist; j++) {
-                    TICKET_CONTROLLER.forceChunk(serverLevel, this, chunkPos.x + i, chunkPos.z + j, load, load);
+                    TICKET_CONTROLLER.forceChunk(serverLevel, this, chunkPos.x() + i, chunkPos.z() + j, load, load);
                     if (load && this.getUsingPlayer() instanceof ServerPlayer serverPlayer) {
-                        serverPlayer.connection.send(new ClientboundLevelChunkWithLightPacket(level().getChunk(chunkPos.x + i, chunkPos.z + j), level().getLightEngine(), (BitSet)null, (BitSet)null));
+                        serverPlayer.connection.send(new ClientboundLevelChunkWithLightPacket(level().getChunk(chunkPos.x() + i, chunkPos.z() + j), level().getLightEngine(), (BitSet)null, (BitSet)null));
                     }
                 }
             }

@@ -71,7 +71,7 @@ public class CorrodentDigRandomlyGoal extends Goal {
                 break;
             }
             if (surface) {
-                while (!entity.level().isEmptyBlock(check) && check.getY() < entity.level().getMaxBuildHeight()) {
+                while (!entity.level().isEmptyBlock(check) && check.getY() <= entity.level().getMaxY()) {
                     check.move(0, 1, 0);
                 }
                 if (entity.level().isEmptyBlock(check)) {

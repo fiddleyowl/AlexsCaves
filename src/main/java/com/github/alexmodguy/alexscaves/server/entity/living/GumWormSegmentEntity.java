@@ -115,7 +115,7 @@ public class GumWormSegmentEntity extends Entity implements ICustomCollisions, K
     }
 
     public Entity getHeadEntity() {
-        if (!level().isClientSide) {
+        if (!level().isClientSide()) {
             UUID id = getHeadUUID();
             return id == null ? null : ((ServerLevel) level()).getEntity(id);
         } else {
@@ -125,7 +125,7 @@ public class GumWormSegmentEntity extends Entity implements ICustomCollisions, K
     }
 
     public Entity getFrontEntity() {
-        if (!level().isClientSide) {
+        if (!level().isClientSide()) {
             UUID id = getFrontEntityUUID();
             return id == null ? null : ((ServerLevel) level()).getEntity(id);
         } else {
@@ -135,7 +135,7 @@ public class GumWormSegmentEntity extends Entity implements ICustomCollisions, K
     }
 
     public Entity getBackEntity() {
-        if (!level().isClientSide) {
+        if (!level().isClientSide()) {
             UUID id = getBackEntityUUID();
             return id == null ? null : ((ServerLevel) level()).getEntity(id);
         } else {
@@ -259,7 +259,7 @@ public class GumWormSegmentEntity extends Entity implements ICustomCollisions, K
         Entity head = getHeadEntity();
         Entity front = getFrontEntity();
         Entity back = getBackEntity();
-        if (level().isClientSide) {
+        if (level().isClientSide()) {
             if (head instanceof GumWormEntity gumWorm) {
                 this.renderHurtFlag = gumWorm.hurtTime > 0 || gumWorm.deathTime > 0;
                 lastZRotDirection = gumWorm.getZRotDirection();
@@ -451,7 +451,7 @@ public class GumWormSegmentEntity extends Entity implements ICustomCollisions, K
     private Vec3 calculateLightAbovePosition() {
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
         mutableBlockPos.set(this.getBlockX(), this.getBlockY() - 1, this.getBlockZ());
-        while (mutableBlockPos.getY() < level().getMaxBuildHeight() && level().getBlockState(mutableBlockPos).isSuffocating(level(), mutableBlockPos)) {
+        while (mutableBlockPos.getY() <= level().getMaxY() && level().getBlockState(mutableBlockPos).isSuffocating(level(), mutableBlockPos)) {
             mutableBlockPos.move(0, 1, 0);
         }
         return new Vec3(this.getX(), mutableBlockPos.getY(), this.getZ());

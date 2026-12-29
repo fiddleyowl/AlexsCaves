@@ -107,7 +107,7 @@ public class VesperFlyAndHangGoal extends Goal {
         } else {
             Vec3 ground = groundPosition(heightAdjusted);
             BlockPos ceiling = BlockPos.containing(ground).above(2);
-            while (ceiling.getY() < entity.level().getMaxBuildHeight() && !entity.level().getBlockState(ceiling).isSolid()) {
+            while (ceiling.getY() <= entity.level().getMaxY() && !entity.level().getBlockState(ceiling).isSolid()) {
                 ceiling = ceiling.above();
             }
             float randCeilVal = 0.3F + entity.getRandom().nextFloat() * 0.5F;
@@ -134,7 +134,7 @@ public class VesperFlyAndHangGoal extends Goal {
         BlockPos.MutableBlockPos ground = new BlockPos.MutableBlockPos();
         ground.set(airPosition.x, airPosition.y, airPosition.z);
         boolean flag = false;
-        while (ground.getY() < entity.level().getMaxBuildHeight() && !entity.level().getBlockState(ground).isSolid() && entity.level().getFluidState(ground).isEmpty()){
+        while (ground.getY() <= entity.level().getMaxY() && !entity.level().getBlockState(ground).isSolid() && entity.level().getFluidState(ground).isEmpty()){
             ground.move(0, 1, 0);
             flag = true;
         }
@@ -154,7 +154,7 @@ public class VesperFlyAndHangGoal extends Goal {
             if (!this.entity.level().isEmptyBlock(blockpos1) ||!this.entity.level().isLoaded(blockpos1)) {
                 continue;
             }
-            while (this.entity.level().isEmptyBlock(blockpos1) && blockpos1.getY() < this.entity.level().getMaxBuildHeight()) {
+            while (this.entity.level().isEmptyBlock(blockpos1) && blockpos1.getY() <= this.entity.level().getMaxY()) {
                 blockpos1 = blockpos1.above();
             }
             if (blockpos1.getY() > entity.getY() - 1 && entity.canHangFrom(blockpos1, entity.level().getBlockState(blockpos1)) && hasLineOfToPos(blockpos1)) {

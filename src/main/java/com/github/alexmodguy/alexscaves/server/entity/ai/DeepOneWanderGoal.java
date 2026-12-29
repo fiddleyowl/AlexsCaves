@@ -67,7 +67,7 @@ public class DeepOneWanderGoal extends Goal {
         int surfaceY;
         BlockPos.MutableBlockPos move = new BlockPos.MutableBlockPos();
         move.set(mob.getX(), mob.getY(), mob.getZ());
-        while (move.getY() < mob.level().getMaxBuildHeight() && mob.level().getFluidState(move).is(FluidTags.WATER)) {
+        while (move.getY() <= mob.level().getMaxY() && mob.level().getFluidState(move).is(FluidTags.WATER)) {
             move.move(0, 5, 0);
         }
         surfaceY = move.getY();
