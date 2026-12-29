@@ -3,8 +3,7 @@ package com.github.alexmodguy.alexscaves.mixin.client;
 
 import com.github.alexmodguy.alexscaves.client.gui.ACAdvancementTabs;
 import net.minecraft.advancements.AdvancementHolder;
-import net.minecraft.advancements.DisplayInfo;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.advancements.AdvancementTab;
 import net.minecraft.client.gui.screens.advancements.AdvancementWidget;
 import net.minecraft.util.Mth;
@@ -43,10 +42,6 @@ public class AdvancementTabMixin {
 
     @Shadow
     @Final
-    private DisplayInfo display;
-
-    @Shadow
-    @Final
     private AdvancementWidget root;
 
     // In 1.21, the map key type changed from Advancement to AdvancementHolder
@@ -56,17 +51,17 @@ public class AdvancementTabMixin {
 
 
     @Inject(
-            method = {"Lnet/minecraft/client/gui/screens/advancements/AdvancementTab;drawContents(Lnet/minecraft/client/gui/GuiGraphics;II)V"},
+            method = {"Lnet/minecraft/client/gui/screens/advancements/AdvancementTab;extractContents(Lnet/minecraft/client/gui/GuiGraphicsExtractor;II)V"},
             remap = true,
             cancellable = true,
             at = @At(value = "HEAD")
     )
-    private void ac_drawContents(GuiGraphics guiGraphics, int topX, int topY, CallbackInfo ci) {
+    private void ac_drawContents(GuiGraphicsExtractor guiGraphics, int topX, int topY, CallbackInfo ci) {
         if (ACAdvancementTabs.isAlexsCavesWidget(((AdvancementWidgetAccessor)root).getAdvancementNode().holder())) {
             ci.cancel();
             guiGraphics.enableScissor(topX, topY, topX + 234, topY + 113);
-            guiGraphics.pose().pushPose();
-            guiGraphics.pose().translate((float) topX, (float) topY, 0.0F);
+            guiGraphics.pose().pushMatrix();
+            guiGraphics.pose().translate((float) topX, (float) topY);
             if (!this.centered) {
                 this.scrollX = (double) (117 - (this.maxX + this.minX) / 2);
                 this.scrollY = (double) (56 - (this.maxY + this.minY) / 2);
@@ -77,21 +72,23 @@ public class AdvancementTabMixin {
             int i = Mth.floor(this.scrollX);
             int j = Mth.floor(this.scrollY);
             ACAdvancementTabs.setDimensions(width, height);
-            ACAdvancementTabs.renderTabBackground(guiGraphics, topX, topY, this.display, this.scrollX, this.scrollY);
-            this.root.drawConnectivity(guiGraphics, i, j, true);
-            this.root.drawConnectivity(guiGraphics, i, j, false);
-            this.root.draw(guiGraphics, i, j);
-            guiGraphics.pose().popPose();
+            ACAdvancementTabs.renderTabBackground(guiGraphics, topX, topY, this.scrollX, this.scrollY);
+            this.root.extractConnectivity(guiGraphics, i, j, true);
+            this.root.extractConnectivity(guiGraphics, i, j, false);
+            this.root.extractRenderState(guiGraphics, i, j);
+            guiGraphics.pose().popMatrix();
             guiGraphics.disableScissor();
         }
     }
 
     @Inject(
-            method = {"Lnet/minecraft/client/gui/screens/advancements/AdvancementTab;drawTooltips(Lnet/minecraft/client/gui/GuiGraphics;IIII)V"},
+            method = {"Lnet/minecraft/client/gui/screens/advancements/AdvancementTab;extractTooltips(Lnet/minecraft/client/gui/GuiGraphicsExtractor;II)V"},
             remap = true,
             at = @At(value = "HEAD")
     )
-    private void ac_drawTooltips(GuiGraphics guiGraphics, int mouseX, int mouseY, int topX, int topY, CallbackInfo ci) {
+    private void ac_drawTooltips(GuiGraphicsExtractor guiGraphics, int topX, int topY, CallbackInfo ci) {
+        int mouseX = guiGraphics.mouseX() - topX - 9;
+        int mouseY = guiGraphics.mouseY() - topY - 18;
         if (ACAdvancementTabs.isAlexsCavesWidget(((AdvancementWidgetAccessor)root).getAdvancementNode().holder())) {
             int i = Mth.floor(this.scrollX);
             int j = Mth.floor(this.scrollY);
