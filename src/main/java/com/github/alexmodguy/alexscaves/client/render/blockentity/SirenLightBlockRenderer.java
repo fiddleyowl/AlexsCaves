@@ -7,22 +7,24 @@ import com.github.alexmodguy.alexscaves.client.render.ACRenderTypes;
 import com.github.alexmodguy.alexscaves.server.block.SirenLightBlock;
 import com.github.alexmodguy.alexscaves.server.block.blockentity.SirenLightBlockEntity;
 import com.github.alexmodguy.alexscaves.server.misc.ACMath;
+import com.github.alexthe666.citadel.client.render.CitadelBlockEntityRenderer;
+import com.github.alexthe666.citadel.client.render.GeometryBuffer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 
 import static net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY;
 
-public class SirenLightBlockRenderer<T extends SirenLightBlockEntity> implements BlockEntityRenderer<T> {
+public class SirenLightBlockRenderer<T extends SirenLightBlockEntity> implements CitadelBlockEntityRenderer<T> {
 
     private static final SirenLightModel MODEL = new SirenLightModel();
     private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "textures/entity/siren_light.png");
@@ -33,7 +35,7 @@ public class SirenLightBlockRenderer<T extends SirenLightBlockEntity> implements
     }
 
     @Override
-    public void render(T light, float partialTicks, PoseStack poseStack, MultiBufferSource bufferIn, int combinedLightIn, int combinedOverlayIn) {
+    public void render(T light, float partialTicks, PoseStack poseStack, SubmitNodeCollector bufferIn, int combinedLightIn, int combinedOverlayIn) {
         poseStack.pushPose();
         BlockState state = light.getBlockState();
         Direction dir = state.getValue(SirenLightBlock.FACING);
@@ -57,7 +59,7 @@ public class SirenLightBlockRenderer<T extends SirenLightBlockEntity> implements
         float b = (float) (color & 255) / 255F;
         float rotation = light.getSirenRotation(partialTicks);
         MODEL.setupAnim(null, rotation, 0, 0, 0, 0);
-        MODEL.renderToBuffer(poseStack, bufferIn.getBuffer(RenderTypes.entityCutout(TEXTURE)), combinedLightIn, combinedOverlayIn, ColorUtil.packColor(1.0F, 1.0F, 1.0F, 1.0F));
+        MODEL.renderToBuffer(poseStack, GeometryBuffer.submit(bufferIn, RenderTypes.entityCutout(TEXTURE)), combinedLightIn, combinedOverlayIn, ColorUtil.packColor(1.0F, 1.0F, 1.0F, 1.0F));
         float f = light.getOnProgress(partialTicks);
         if (f > 0.0F) {
             float length = f * 1.25F;
@@ -70,7 +72,7 @@ public class SirenLightBlockRenderer<T extends SirenLightBlockEntity> implements
             poseStack.rotate(Axis.ZN.rotationDegrees(90));
             PoseStack.Pose posestack$pose = poseStack.last();
             Matrix4f matrix4f1 = posestack$pose.pose();
-            VertexConsumer lightConsumer = bufferIn.getBuffer(ACRenderTypes.getNucleeperLights());
+            VertexConsumer lightConsumer = GeometryBuffer.submit(bufferIn, ACRenderTypes.getNucleeperLights());
             shineOriginVertex(lightConsumer, matrix4f1, 0, 0, r, g, b);
             shineLeftCornerVertex(lightConsumer, matrix4f1, length, width, 0, 0, r, g, b);
             shineRightCornerVertex(lightConsumer, matrix4f1, length, width, 0, 0, r, g, b);
@@ -85,7 +87,7 @@ public class SirenLightBlockRenderer<T extends SirenLightBlockEntity> implements
 
             poseStack.popPose();
         }
-        MODEL.renderToBuffer(poseStack, bufferIn.getBuffer(RenderTypes.entityTranslucent(COLOR_TEXTURE)), state.getValue(SirenLightBlock.POWERED) ? 240 : combinedLightIn, combinedOverlayIn, ColorUtil.packColor(r, g, b, 1.0F));
+        MODEL.renderToBuffer(poseStack, GeometryBuffer.submit(bufferIn, RenderTypes.entityTranslucent(COLOR_TEXTURE)), state.getValue(SirenLightBlock.POWERED) ? 240 : combinedLightIn, combinedOverlayIn, ColorUtil.packColor(r, g, b, 1.0F));
         poseStack.popPose();
     }
 
@@ -104,5 +106,10 @@ public class SirenLightBlockRenderer<T extends SirenLightBlockEntity> implements
 
     public int getViewDistance() {
         return 128;
+    }
+
+    @Override
+    public AABB getRenderBoundingBox(T blockEntity) {
+        return blockEntity.getRenderBoundingBox();
     }
 }

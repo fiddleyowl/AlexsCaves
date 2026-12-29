@@ -4,17 +4,18 @@ import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.client.model.BeholderModel;
 import com.github.alexmodguy.alexscaves.client.render.ColorUtil;
 import com.github.alexmodguy.alexscaves.server.block.blockentity.BeholderBlockEntity;
+import com.github.alexthe666.citadel.client.render.CitadelBlockEntityRenderer;
+import com.github.alexthe666.citadel.client.render.GeometryBuffer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 
-public class BeholderBlockRenderer<T extends BeholderBlockEntity> implements BlockEntityRenderer<T> {
+public class BeholderBlockRenderer<T extends BeholderBlockEntity> implements CitadelBlockEntityRenderer<T> {
 
     private static final BeholderModel MODEL = new BeholderModel();
     private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "textures/entity/beholder.png");
@@ -26,14 +27,14 @@ public class BeholderBlockRenderer<T extends BeholderBlockEntity> implements Blo
     }
 
     @Override
-    public void render(T beholder, float partialTicks, PoseStack poseStack, MultiBufferSource bufferIn, int combinedLightIn, int combinedOverlayIn) {
+    public void render(T beholder, float partialTicks, PoseStack poseStack, SubmitNodeCollector bufferIn, int combinedLightIn, int combinedOverlayIn) {
         poseStack.pushPose();
         poseStack.translate(0.5F, 1.5F, 0.5F);
         poseStack.rotate(Axis.XP.rotationDegrees(-180));
-        MODEL.hideEye(beholder.isFirstPersonView(Minecraft.getInstance().cameraEntity));
+        MODEL.hideEye(beholder.isFirstPersonView(Minecraft.getInstance().getCameraEntity()));
         MODEL.setupAnim(null, beholder.getEyeXRot(partialTicks), beholder.getEyeYRot(partialTicks), beholder.age + partialTicks, 0, 0);
-        MODEL.renderToBuffer(poseStack, bufferIn.getBuffer(RenderTypes.entityCutout(TEXTURE)), combinedLightIn, combinedOverlayIn, ColorUtil.packColor(1.0F, 1.0F, 1.0F, 1.0F));
-        MODEL.renderToBuffer(poseStack, bufferIn.getBuffer(RenderTypes.eyes(TEXTURE_EYE)), combinedLightIn, combinedOverlayIn, ColorUtil.packColor(1.0F, 1.0F, 1.0F, 1.0F));
+        MODEL.renderToBuffer(poseStack, GeometryBuffer.submit(bufferIn, RenderTypes.entityCutout(TEXTURE)), combinedLightIn, combinedOverlayIn, ColorUtil.packColor(1.0F, 1.0F, 1.0F, 1.0F));
+        MODEL.renderToBuffer(poseStack, GeometryBuffer.submit(bufferIn, RenderTypes.eyes(TEXTURE_EYE)), combinedLightIn, combinedOverlayIn, ColorUtil.packColor(1.0F, 1.0F, 1.0F, 1.0F));
         poseStack.popPose();
 
     }

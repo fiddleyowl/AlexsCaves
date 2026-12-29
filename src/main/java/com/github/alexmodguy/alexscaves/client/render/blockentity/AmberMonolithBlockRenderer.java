@@ -2,7 +2,10 @@ package com.github.alexmodguy.alexscaves.client.render.blockentity;
 
 import com.github.alexmodguy.alexscaves.client.model.SauropodBaseModel;
 import com.github.alexmodguy.alexscaves.client.render.ColorUtil;
+import com.github.alexmodguy.alexscaves.client.render.entity.CustomBookEntityRenderer;
 import com.github.alexmodguy.alexscaves.server.block.blockentity.AmberMonolithBlockEntity;
+import com.github.alexthe666.citadel.client.render.CitadelBlockEntityRenderer;
+import com.github.alexthe666.citadel.client.render.GeometryBuffer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -11,20 +14,20 @@ import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.EntityModel;
-import net.minecraft.client.model.HumanoidModel;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
+import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 
-public class AmberMonolithBlockRenderer<T extends AmberMonolithBlockEntity> implements BlockEntityRenderer<T> {
+public class AmberMonolithBlockRenderer<T extends AmberMonolithBlockEntity> implements CitadelBlockEntityRenderer<T> {
 
 
     protected final RandomSource random = RandomSource.create();
@@ -33,7 +36,7 @@ public class AmberMonolithBlockRenderer<T extends AmberMonolithBlockEntity> impl
     }
 
     @Override
-    public void render(T amber, float partialTicks, PoseStack poseStack, MultiBufferSource bufferIn, int combinedLightIn, int combinedOverlayIn) {
+    public void render(T amber, float partialTicks, PoseStack poseStack, SubmitNodeCollector bufferIn, int combinedLightIn, int combinedOverlayIn) {
         Entity currentEntity = amber.getDisplayEntity(Minecraft.getInstance().level);
         float age = amber.tickCount + partialTicks;
         float spin = amber.getRotation(partialTicks);
@@ -53,9 +56,9 @@ public class AmberMonolithBlockRenderer<T extends AmberMonolithBlockEntity> impl
         poseStack.popPose();
     }
 
-    public static <E extends Entity> void renderEntityInAmber(E entityIn, double x, double y, double z, float yaw, float partialTicks, PoseStack matrixStack, MultiBufferSource bufferIn, float transparency) {
+    public static <E extends Entity> void renderEntityInAmber(E entityIn, double x, double y, double z, float yaw, float partialTicks, PoseStack matrixStack, SubmitNodeCollector bufferIn, float transparency) {
 
-        EntityRenderer<? super E> render = null;
+        EntityRenderer<? super E, ?> render = null;
         EntityRenderDispatcher manager = Minecraft.getInstance().getEntityRenderDispatcher();
         try {
             render = manager.getRenderer(entityIn);
@@ -83,33 +86,26 @@ public class AmberMonolithBlockRenderer<T extends AmberMonolithBlockEntity> impl
                 entityIn.xRotO = 0;
                 entityIn.setYRot(0);
                 entityIn.yRotO = 0;
-                if (render instanceof LivingEntityRenderer<?, ?> renderer && renderer.getModel() != null) {
+                if (render instanceof LivingEntityRenderer renderer && renderer.getModel() != null) {
+                    LivingEntityRenderState amberState = (LivingEntityRenderState) renderer.createRenderState(living, partialTicks);
                     EntityModel model = renderer.getModel();
-                    VertexConsumer ivertexbuilder = bufferIn.getBuffer(RenderTypes.entityTranslucent(render.getTextureLocation(entityIn)));
+                    VertexConsumer ivertexbuilder = GeometryBuffer.submit(bufferIn, RenderTypes.entityTranslucent(renderer.getTextureLocation(amberState)));
                     matrixStack.pushPose();
-                    boolean shouldSit = entityIn.isPassenger() && (entityIn.getVehicle() != null && entityIn.getVehicle().shouldRiderSit());
-                    model.young = living.isBaby();
-                    model.riding = shouldSit;
-                    model.attackTime = living.getAttackAnim(partialTicks);
-                    boolean prevCrouching = false;
-                    if (model instanceof HumanoidModel<?> humanoidModel) {
-                        prevCrouching = humanoidModel.crouching;
-                        humanoidModel.crouching = false;
+                    amberState.walkAnimationPos = 0.0F;
+                    amberState.walkAnimationSpeed = 0.0F;
+                    amberState.ageInTicks = -0.1F;
+                    amberState.yRot = 0.0F;
+                    amberState.xRot = 0.0F;
+                    if (amberState instanceof HumanoidRenderState humanoid) {
+                        humanoid.isCrouching = false;
                     }
-                    if(model instanceof SauropodBaseModel sauropodBaseModel){
-                        sauropodBaseModel.straighten = true;
+                    if (model instanceof SauropodBaseModel) {
+                        amberState.setRenderData(CustomBookEntityRenderer.STRAIGHTEN, true);
                     }
-                    model.setupAnim(living, 0.0F, 0.0F, -0.1F, 0.0F, 0.0F);
-
-                    if(model instanceof SauropodBaseModel sauropodBaseModel){
-                        sauropodBaseModel.straighten = false;
-                    }
+                    model.setupAnim(amberState);
                     matrixStack.scale(living.getScale(), -living.getScale(), living.getScale());
                     model.renderToBuffer(matrixStack, ivertexbuilder, 240, OverlayTexture.NO_OVERLAY, ColorUtil.packColor(0.3F, 0.16F, 0.2F, transparency));
                     matrixStack.popPose();
-                    if (model instanceof HumanoidModel<?> humanoidModel) {
-                        humanoidModel.crouching = prevCrouching;
-                    }
                 }
                 entityIn.setXRot(xRot);
                 entityIn.xRotO = xRotOld;
@@ -120,7 +116,6 @@ public class AmberMonolithBlockRenderer<T extends AmberMonolithBlockEntity> impl
                 living.yBodyRot = yBodyRot;
                 living.yBodyRotO = yBodyRotOld;
             }
-            Minecraft.getInstance().getMainRenderTarget().bindWrite(false);
         } catch (Throwable throwable3) {
             CrashReport crashreport = CrashReport.forThrowable(throwable3, "Rendering entity in world");
             CrashReportCategory crashreportcategory = crashreport.addCategory("Entity being rendered");

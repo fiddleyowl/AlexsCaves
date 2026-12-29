@@ -6,18 +6,20 @@ import com.github.alexmodguy.alexscaves.client.render.ColorUtil;
 import com.github.alexmodguy.alexscaves.client.render.ACRenderTypes;
 import com.github.alexmodguy.alexscaves.server.block.NuclearFurnaceBlock;
 import com.github.alexmodguy.alexscaves.server.block.blockentity.NuclearFurnaceBlockEntity;
+import com.github.alexthe666.citadel.client.render.CitadelBlockEntityRenderer;
+import com.github.alexthe666.citadel.client.render.GeometryBuffer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 
-public class NuclearFurnaceBlockRenderer<T extends NuclearFurnaceBlockEntity> implements BlockEntityRenderer<T> {
+public class NuclearFurnaceBlockRenderer<T extends NuclearFurnaceBlockEntity> implements CitadelBlockEntityRenderer<T> {
 
     private static final NuclearFurnaceModel MODEL = new NuclearFurnaceModel();
     private static final Identifier OFF_TEXTURE = Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "textures/entity/nuclear_furnace/nuclear_furnace_off.png");
@@ -36,15 +38,15 @@ public class NuclearFurnaceBlockRenderer<T extends NuclearFurnaceBlockEntity> im
     }
 
     @Override
-    public void render(T furnace, float partialTicks, PoseStack poseStack, MultiBufferSource bufferIn, int combinedLightIn, int combinedOverlayIn) {
+    public void render(T furnace, float partialTicks, PoseStack poseStack, SubmitNodeCollector bufferIn, int combinedLightIn, int combinedOverlayIn) {
         poseStack.pushPose();
         BlockState state = furnace.getBlockState();
         Direction dir = state.getValue(NuclearFurnaceBlock.FACING);
         poseStack.rotate(Axis.ZN.rotationDegrees(180));
         poseStack.translate(0.0F, -1.5F, 0.0F);
         MODEL.setupAnim(null, dir.toYRot() - 180, furnace.getCriticality(), furnace.age + partialTicks, furnace.getWasteScale(), 0);
-        MODEL.renderToBuffer(poseStack, bufferIn.getBuffer(getRenderTypeFor(furnace, false)), combinedLightIn, combinedOverlayIn, ColorUtil.packColor(1.0F, 1.0F, 1.0F, 1.0F));
-        MODEL.renderToBuffer(poseStack, bufferIn.getBuffer(getRenderTypeFor(furnace, true)), 240, combinedOverlayIn, ColorUtil.packColor(1.0F, 1.0F, 1.0F, 1.0F));
+        MODEL.renderToBuffer(poseStack, GeometryBuffer.submit(bufferIn, getRenderTypeFor(furnace, false)), combinedLightIn, combinedOverlayIn, ColorUtil.packColor(1.0F, 1.0F, 1.0F, 1.0F));
+        MODEL.renderToBuffer(poseStack, GeometryBuffer.submit(bufferIn, getRenderTypeFor(furnace, true)), 240, combinedOverlayIn, ColorUtil.packColor(1.0F, 1.0F, 1.0F, 1.0F));
         poseStack.popPose();
     }
 
@@ -61,5 +63,10 @@ public class NuclearFurnaceBlockRenderer<T extends NuclearFurnaceBlockEntity> im
             }
             return glow ? ACRenderTypes.getEyesAlphaEnabled(ON_TEXTURE_GLOW) : RenderTypes.entityCutout(ON_TEXTURE);
         }
+    }
+
+    @Override
+    public AABB getRenderBoundingBox(T blockEntity) {
+        return blockEntity.getRenderBoundingBox();
     }
 }

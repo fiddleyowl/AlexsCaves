@@ -2,17 +2,18 @@ package com.github.alexmodguy.alexscaves.client.render.blockentity;
 
 import com.github.alexmodguy.alexscaves.client.render.ACRenderTypes;
 import com.github.alexmodguy.alexscaves.server.block.blockentity.AmbersolBlockEntity;
+import com.github.alexthe666.citadel.client.render.CitadelBlockEntityRenderer;
+import com.github.alexthe666.citadel.client.render.GeometryBuffer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
-import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.LevelRenderer;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
@@ -22,7 +23,7 @@ import java.util.*;
 
 import static net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY;
 
-public class AmbersolBlockRenderer<T extends AmbersolBlockEntity> implements BlockEntityRenderer<T> {
+public class AmbersolBlockRenderer<T extends AmbersolBlockEntity> implements CitadelBlockEntityRenderer<T> {
 
     private static final Map<BlockPos, AmbersolBlockEntity> allOnScreen = new HashMap<>();
     private static final float HALF_SQRT_3 = (float) (Math.sqrt(3.0D) / 2.0D);
@@ -38,19 +39,18 @@ public class AmbersolBlockRenderer<T extends AmbersolBlockEntity> implements Blo
     public AmbersolBlockRenderer(BlockEntityRendererProvider.Context rendererDispatcherIn) {
     }
 
-    public static void renderEntireBatch(LevelRenderer levelRenderer, PoseStack poseStack, int renderTick, Camera camera, float partialTick) {
+    public static void renderEntireBatch(PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera, float partialTick) {
         if (!allOnScreen.isEmpty()) {
             List<BlockPos> sortedPoses = new ArrayList<BlockPos>(allOnScreen.keySet());
             Collections.sort(sortedPoses, (blockPos1, blockPos2) -> sortBlockPos(camera, blockPos1, blockPos2));
             poseStack.pushPose();
-            Vec3 cameraPos = camera.getPosition();
+            Vec3 cameraPos = camera.pos;
             poseStack.translate(-cameraPos.x, -cameraPos.y, -cameraPos.z);
-            MultiBufferSource.BufferSource multibuffersource$buffersource = Minecraft.getInstance().renderBuffers().bufferSource();
             for (BlockPos pos : sortedPoses) {
                 Vec3 blockAt = Vec3.atCenterOf(pos);
                 poseStack.pushPose();
                 poseStack.translate(blockAt.x, blockAt.y, blockAt.z);
-                renderAt(allOnScreen.get(pos), partialTick, poseStack, multibuffersource$buffersource);
+                renderAt(allOnScreen.get(pos), partialTick, poseStack, collector);
                 poseStack.popPose();
             }
             poseStack.popPose();
@@ -58,14 +58,14 @@ public class AmbersolBlockRenderer<T extends AmbersolBlockEntity> implements Blo
         allOnScreen.clear();
     }
 
-    private static int sortBlockPos(Camera camera, BlockPos blockPos1, BlockPos blockPos2) {
-        double d1 = camera.getPosition().distanceTo(Vec3.atCenterOf(blockPos1));
-        double d2 = camera.getPosition().distanceTo(Vec3.atCenterOf(blockPos2));
+    private static int sortBlockPos(CameraRenderState camera, BlockPos blockPos1, BlockPos blockPos2) {
+        double d1 = camera.pos.distanceTo(Vec3.atCenterOf(blockPos1));
+        double d2 = camera.pos.distanceTo(Vec3.atCenterOf(blockPos2));
         return Double.compare(d2, d1);
     }
 
     @Override
-    public void render(T ambersol, float partialTicks, PoseStack matrixStackIn, MultiBufferSource bufferIn, int combinedLightIn, int combinedOverlayIn) {
+    public void render(T ambersol, float partialTicks, PoseStack matrixStackIn, SubmitNodeCollector bufferIn, int combinedLightIn, int combinedOverlayIn) {
         if (!ambersol.isRemoved()) {
             allOnScreen.put(ambersol.getBlockPos(), ambersol);
         } else {
@@ -74,7 +74,7 @@ public class AmbersolBlockRenderer<T extends AmbersolBlockEntity> implements Blo
 
     }
 
-    private static void renderAt(AmbersolBlockEntity ambersol, float partialTicks, PoseStack matrixStackIn, MultiBufferSource bufferIn) {
+    private static void renderAt(AmbersolBlockEntity ambersol, float partialTicks, PoseStack matrixStackIn, SubmitNodeCollector bufferIn) {
         float scale = 1.0F;
         float time = 0;
         if (Minecraft.getInstance().getCameraEntity() != null) {
@@ -82,12 +82,12 @@ public class AmbersolBlockRenderer<T extends AmbersolBlockEntity> implements Blo
             time = Minecraft.getInstance().getCameraEntity().tickCount + partialTicks;
         }
         if (scale > 0.0F) {
-            Quaternionf camera = Minecraft.getInstance().getEntityRenderDispatcher().cameraOrientation();
+            Quaternionf camera = Minecraft.getInstance().getEntityRenderDispatcher().camera.rotation();
             float time1 = time * ambersol.getRotSpeed() * 0.3F;
             float time2 = time * 0.1F;
             matrixStackIn.pushPose();
             matrixStackIn.rotate(camera);
-            VertexConsumer lightConsumer = bufferIn.getBuffer(ACRenderTypes.getAmbersolShine());
+            VertexConsumer lightConsumer = GeometryBuffer.submit(bufferIn, ACRenderTypes.getAmbersolShine());
             int lights = ambersol.getLights();
             matrixStackIn.rotate(Axis.ZN.rotationDegrees(ambersol.getRotOffset()));
             for (int i = 0; i < lights; i++) {
@@ -109,7 +109,7 @@ public class AmbersolBlockRenderer<T extends AmbersolBlockEntity> implements Blo
             //minecrafts janky render system wont do transparent blocks unless you render a selection box behind it.
             PoseStack.Pose posestack$pose = matrixStackIn.last();
             Matrix4f matrix4f = posestack$pose.pose();
-            VertexConsumer lines = bufferIn.getBuffer(RenderTypes.lines());
+            VertexConsumer lines = GeometryBuffer.submit(bufferIn, RenderTypes.lines());
             matrixStackIn.popPose();
         }
     }
@@ -128,5 +128,10 @@ public class AmbersolBlockRenderer<T extends AmbersolBlockEntity> implements Blo
 
     public int getViewDistance() {
         return 256;
+    }
+
+    @Override
+    public AABB getRenderBoundingBox(T blockEntity) {
+        return blockEntity.getRenderBoundingBox();
     }
 }

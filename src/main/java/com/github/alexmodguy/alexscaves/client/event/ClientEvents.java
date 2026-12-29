@@ -269,20 +269,11 @@ public class ClientEvents {
         CorrodentRenderer.renderEntireBatch(event.getPoseStack(), event.getSubmitNodeCollector(), event.getLevelRenderState().cameraRenderState);
         LicowitchRenderer.renderEntireBatch(event.getPoseStack(), event.getSubmitNodeCollector(), event.getLevelRenderState().cameraRenderState,
                 event.getLevelRenderState().worldPartialTicks);
-    }
-
-    @SubscribeEvent
-    public void postRenderStage(RenderLevelStageEvent event) {
-        if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_ENTITIES) {
-            RenderSystem.runAsFancy(() -> HologramProjectorBlockRenderer.renderEntireBatch(event.getLevelRenderer(),
-                    event.getPoseStack(), event.getRenderTick(), event.getCamera(),
-                    event.getPartialTick().getGameTimeDeltaPartialTick(false)));
-        }
-        if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS
-                && AlexsCaves.CLIENT_CONFIG.ambersolShines.get()) {
-            RenderSystem.runAsFancy(() -> AmbersolBlockRenderer.renderEntireBatch(event.getLevelRenderer(),
-                    event.getPoseStack(), event.getRenderTick(), event.getCamera(),
-                    event.getPartialTick().getGameTimeDeltaPartialTick(false)));
+        HologramProjectorBlockRenderer.renderEntireBatch(event.getPoseStack(), event.getSubmitNodeCollector(), event.getLevelRenderState().cameraRenderState,
+                event.getLevelRenderState().worldPartialTicks);
+        if (AlexsCaves.CLIENT_CONFIG.ambersolShines.get()) {
+            AmbersolBlockRenderer.renderEntireBatch(event.getPoseStack(), event.getSubmitNodeCollector(), event.getLevelRenderState().cameraRenderState,
+                    event.getLevelRenderState().worldPartialTicks);
         }
     }
 

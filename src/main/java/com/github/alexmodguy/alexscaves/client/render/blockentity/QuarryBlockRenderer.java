@@ -5,16 +5,17 @@ import com.github.alexmodguy.alexscaves.client.model.QuarryGrinderModel;
 import com.github.alexmodguy.alexscaves.client.render.ColorUtil;
 import com.github.alexmodguy.alexscaves.server.block.QuarryBlock;
 import com.github.alexmodguy.alexscaves.server.block.blockentity.QuarryBlockEntity;
+import com.github.alexthe666.citadel.client.render.CitadelBlockEntityRenderer;
+import com.github.alexthe666.citadel.client.render.GeometryBuffer;
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.state.BlockState;
 
-public class QuarryBlockRenderer<T extends QuarryBlockEntity> implements BlockEntityRenderer<T> {
+public class QuarryBlockRenderer<T extends QuarryBlockEntity> implements CitadelBlockEntityRenderer<T> {
 
     private static final QuarryGrinderModel GRINDER_MODEL = new QuarryGrinderModel();
     private static final Identifier GRINDER_TEXTURE = Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "textures/entity/quarry_grinder.png");
@@ -23,7 +24,7 @@ public class QuarryBlockRenderer<T extends QuarryBlockEntity> implements BlockEn
     }
 
     @Override
-    public void render(T valve, float partialTicks, PoseStack poseStack, MultiBufferSource bufferIn, int combinedLightIn, int combinedOverlayIn) {
+    public void render(T valve, float partialTicks, PoseStack poseStack, SubmitNodeCollector bufferIn, int combinedLightIn, int combinedOverlayIn) {
         poseStack.pushPose();
         BlockState state = valve.getBlockState();
         Direction dir = state.getValue(QuarryBlock.FACING);
@@ -39,7 +40,7 @@ public class QuarryBlockRenderer<T extends QuarryBlockEntity> implements BlockEn
         poseStack.rotate(dir.getOpposite().getRotation());
         float spin = valve.getGrindRotation(partialTicks);
         GRINDER_MODEL.setupAnim(null, spin, 0, 0, 0, 0);
-        GRINDER_MODEL.renderToBuffer(poseStack, bufferIn.getBuffer(RenderTypes.entityCutout(GRINDER_TEXTURE)), combinedLightIn, combinedOverlayIn, ColorUtil.packColor(1.0F, 1.0F, 1.0F, 1.0F));
+        GRINDER_MODEL.renderToBuffer(poseStack, GeometryBuffer.submit(bufferIn, RenderTypes.entityCutout(GRINDER_TEXTURE)), combinedLightIn, combinedOverlayIn, ColorUtil.packColor(1.0F, 1.0F, 1.0F, 1.0F));
         poseStack.popPose();
     }
 }

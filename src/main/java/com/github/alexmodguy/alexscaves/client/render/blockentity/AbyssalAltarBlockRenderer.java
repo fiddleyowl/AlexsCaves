@@ -1,21 +1,21 @@
 package com.github.alexmodguy.alexscaves.client.render.blockentity;
 
 import com.github.alexmodguy.alexscaves.server.block.blockentity.AbyssalAltarBlockEntity;
+import com.github.alexthe666.citadel.client.render.CitadelBlockEntityRenderer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.client.renderer.entity.ItemRenderer;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.AABB;
 
-public class AbyssalAltarBlockRenderer<T extends AbyssalAltarBlockEntity> implements BlockEntityRenderer<T> {
+public class AbyssalAltarBlockRenderer<T extends AbyssalAltarBlockEntity> implements CitadelBlockEntityRenderer<T> {
 
     protected final RandomSource random = RandomSource.create();
 
@@ -23,7 +23,7 @@ public class AbyssalAltarBlockRenderer<T extends AbyssalAltarBlockEntity> implem
     }
 
     @Override
-    public void render(T altar, float partialTicks, PoseStack poseStack, MultiBufferSource bufferIn, int combinedLightIn, int combinedOverlayIn) {
+    public void render(T altar, float partialTicks, PoseStack poseStack, SubmitNodeCollector bufferIn, int combinedLightIn, int combinedOverlayIn) {
         ItemStack itemStack = altar.getDisplayStack();
         if (!itemStack.isEmpty()) {
             int i = Item.getId(itemStack.getItem()) + itemStack.getDamageValue();
@@ -36,10 +36,10 @@ public class AbyssalAltarBlockRenderer<T extends AbyssalAltarBlockEntity> implem
             poseStack.translate(0, 0, slideBy);
             poseStack.rotate(Axis.XP.rotationDegrees(90));
             poseStack.scale(0.5F, 0.5F, 0.5F);
-            ItemRenderer renderer = Minecraft.getInstance().getItemRenderer();
-            BakedModel bakedModel = renderer.getModel(itemStack, altar.getLevel(), null, 0);
+            ItemStackRenderState item = new ItemStackRenderState();
+            Minecraft.getInstance().getItemModelResolver().updateForTopItem(item, itemStack, ItemDisplayContext.FIXED, altar.getLevel(), null, 0);
 
-            boolean flag = bakedModel.isGui3d();
+            boolean flag = item.getModelBoundingBox().getZsize() > 0.0625F;
             if (!flag) {
                 float f7 = -0.0F * (float) (j - 1) * 0.5F;
                 float f8 = -0.0F * (float) (j - 1) * 0.5F;
@@ -62,7 +62,7 @@ public class AbyssalAltarBlockRenderer<T extends AbyssalAltarBlockEntity> implem
                     }
                 }
 
-                renderer.render(itemStack, ItemDisplayContext.FIXED, false, poseStack, bufferIn, combinedLightIn, OverlayTexture.NO_OVERLAY, bakedModel);
+                item.submit(poseStack, bufferIn, combinedLightIn, OverlayTexture.NO_OVERLAY, 0);
                 poseStack.popPose();
                 if (!flag) {
                     poseStack.translate(0.0, 0.0, 0.09375F);
@@ -91,5 +91,10 @@ public class AbyssalAltarBlockRenderer<T extends AbyssalAltarBlockEntity> implem
 
     public int getViewDistance() {
         return 128;
+    }
+
+    @Override
+    public AABB getRenderBoundingBox(T blockEntity) {
+        return blockEntity.getRenderBoundingBox();
     }
 }
