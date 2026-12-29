@@ -7,6 +7,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 public class MultipartEntityMessage implements CustomPacketPayload {
@@ -52,7 +53,7 @@ public class MultipartEntityMessage implements CustomPacketPayload {
                 Entity parent = player.level().getEntity(message.parentId);
                 if (parent != null && parent.isMultipartEntity() && player.distanceTo(parent) < 16) {
                     if (message.type == 0) {
-                        parent.interact(player, player.getUsedItemHand());
+                        parent.interact(player, player.getUsedItemHand(), Vec3.ZERO);
                     } else if (message.type == 1) {
                         // Use player's attack method to properly calculate damage with weapons, enchantments, crits, etc.
                         player.attack(parent);

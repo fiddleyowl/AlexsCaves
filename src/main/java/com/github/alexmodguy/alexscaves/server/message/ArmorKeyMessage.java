@@ -6,7 +6,6 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
@@ -54,7 +53,7 @@ public class ArmorKeyMessage implements CustomPacketPayload {
             Player playerSided = context.player();
             if (playerSided != null) {
                 Entity keyPresser = playerSided.level().getEntity(message.playerId);
-                EquipmentSlot equipmentSlot1 = EquipmentSlot.values()[Mth.clamp(message.equipmentSlot, 0, EquipmentSlot.values().length - 1)];
+                EquipmentSlot equipmentSlot1 = EquipmentSlot.values()[Math.clamp(message.equipmentSlot, 0, EquipmentSlot.values().length - 1)];
                 if (keyPresser != null && keyPresser instanceof Player player) {
                     ItemStack stack = player.getItemBySlot(equipmentSlot1);
                     if (stack.getItem() instanceof KeybindUsingArmor armor) {
