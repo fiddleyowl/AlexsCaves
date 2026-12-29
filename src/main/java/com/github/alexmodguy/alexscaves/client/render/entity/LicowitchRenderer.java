@@ -78,7 +78,7 @@ public class LicowitchRenderer extends CitadelMobRenderer<LicowitchEntity, Licow
                 TELEPORTING_MODEL.setupAnim(licowitch, licowitch.walkAnimation.position(partialTick), licowitch.walkAnimation.speed(partialTick), licowitch.tickCount + partialTick, netHeadYaw, headPitch);
                 TELEPORTING_MODEL.renderToBuffer(posestack, textureBuffer, 240, OverlayTexture.pack(0.0F, licowitch.hurtTime > 0 || licowitch.deathTime > 0), ColorUtil.packColor(1.0F, 1.0F - (1F - progress), 1.0F, progress));
                 PostEffectRegistry.renderEffectForNextTick(ClientProxy.PURPLE_WITCH_SHADER);
-                VertexConsumer witchEffectBuffer = GeometryBuffer.submit(bufferSource, ACRenderTypes.getPurpleWitch(LicowitchRenderer.TEXTURE));
+                VertexConsumer witchEffectBuffer = GeometryBuffer.submit(PostEffectRegistry.getSubmitNodeCollector(ClientProxy.PURPLE_WITCH_SHADER), ACRenderTypes.getPurpleWitch(LicowitchRenderer.TEXTURE));
                 TELEPORTING_MODEL.renderToBuffer(posestack, witchEffectBuffer, 240, OverlayTexture.pack(0.0F, licowitch.hurtTime > 0 || licowitch.deathTime > 0), ColorUtil.packColor(1.0F, 0.0F, 1.0F, progress));
                 posestack.popPose();
             }
@@ -190,7 +190,7 @@ public class LicowitchRenderer extends CitadelMobRenderer<LicowitchEntity, Licow
                         PostEffectRegistry.renderEffectForNextTick(ClientProxy.PURPLE_WITCH_SHADER);
                         VertexConsumer textureBuffer2 = GeometryBuffer.submit(bufferIn, RenderTypes.entityTranslucentCull(LicowitchRenderer.this.getTextureLocation(witch)));
                         this.getParentModel().renderToBuffer(poseStack, textureBuffer2, packedLightIn, LivingEntityRenderer.getOverlayCoords(state, 0.0F), ColorUtil.packColor(1.0F, 1.0F - progress, 1.0F, progress));
-                        VertexConsumer witchEffectBuffer2 = GeometryBuffer.submit(bufferIn, ACRenderTypes.getPurpleWitch(LicowitchRenderer.this.getTextureLocation(witch)));
+                        VertexConsumer witchEffectBuffer2 = GeometryBuffer.submit(PostEffectRegistry.getSubmitNodeCollector(ClientProxy.PURPLE_WITCH_SHADER), ACRenderTypes.getPurpleWitch(LicowitchRenderer.this.getTextureLocation(witch)));
                         this.getParentModel().renderToBuffer(poseStack, witchEffectBuffer2, packedLightIn, LivingEntityRenderer.getOverlayCoords(state, 0.0F), ColorUtil.packColor(1.0F, 0.0F, 1.0F, progress));
                     }
                 }

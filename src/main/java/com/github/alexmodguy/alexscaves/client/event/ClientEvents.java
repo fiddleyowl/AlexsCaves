@@ -27,6 +27,7 @@ import com.github.alexthe666.citadel.client.event.EventGetOutlineColor;
 import com.github.alexthe666.citadel.client.event.EventLivingRenderer;
 import com.github.alexthe666.citadel.client.event.EventPosePlayerHand;
 import com.github.alexthe666.citadel.client.event.EventRenderSplashText;
+import com.github.alexthe666.citadel.client.render.GeometryBuffer;
 import com.github.alexthe666.citadel.client.tick.ClientTickRateTracker;
 import com.github.alexthe666.citadel.server.tick.TickRateTracker;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -45,6 +46,7 @@ import net.minecraft.advancements.AdvancementHolder;
 import com.github.alexmodguy.alexscaves.mixin.client.AdvancementTabAccessor;
 import com.github.alexmodguy.alexscaves.mixin.client.AdvancementWidgetAccessor;
 import com.github.alexmodguy.alexscaves.mixin.client.AdvancementsScreenAccessor;
+import net.minecraft.client.renderer.LevelTargetBundle;
 import net.minecraft.client.renderer.fog.FogRenderer;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -86,7 +88,6 @@ import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 
 import com.github.alexmodguy.alexscaves.mixin.client.CameraAccessor;
-import com.github.alexmodguy.alexscaves.mixin.client.GameRendererAccessor;
 
 import java.util.Arrays;
 import java.util.UUID;
@@ -104,11 +105,11 @@ public class ClientEvents {
     private static final Identifier ARMOR_HUD_OVERLAYS = Identifier.fromNamespaceAndPath(AlexsCaves.MODID,
             "textures/misc/armor_hud_overlays.png");
     private static final Identifier SUBMARINE_SHADER = Identifier.fromNamespaceAndPath(AlexsCaves.MODID,
-            "shaders/post/submarine_light.json");
+            "submarine_light");
     private static final Identifier WATCHER_SHADER = Identifier.fromNamespaceAndPath(AlexsCaves.MODID,
-            "shaders/post/watcher_perspective.json");
+            "watcher_perspective");
     private static final Identifier SUGAR_RUSH_SHADER = Identifier.fromNamespaceAndPath(AlexsCaves.MODID,
-            "shaders/post/sugar_rush.json");
+            "sugar_rush");
     private static final Identifier TRAIL_TEXTURE = Identifier.fromNamespaceAndPath(AlexsCaves.MODID,
             "textures/particle/teletor_trail.png");
 
@@ -143,31 +144,38 @@ public class ClientEvents {
 
     @SubscribeEvent
     public void preRenderLiving(RenderLivingEvent.Pre event) {
-        if (event.getEntity() instanceof HeadRotationEntityAccessor magnetic) {
+        LivingEntity entity = event.getRenderState().getRenderData(EventLivingRenderer.ENTITY);
+        if (entity == null) {
+            return;
+        }
+        if (entity instanceof HeadRotationEntityAccessor magnetic) {
             magnetic.setMagnetHeadRotation();
         }
 
-        if (ClientProxy.blockedEntityRenders.contains(event.getEntity().getUUID())) {
-            if (!AlexsCaves.PROXY.isFirstPersonPlayer(event.getEntity())) {
+        if (ClientProxy.blockedEntityRenders.contains(entity.getUUID())) {
+            if (!AlexsCaves.PROXY.isFirstPersonPlayer(entity)) {
                 NeoForge.EVENT_BUS
-                        .post(new RenderLivingEvent.Post(event.getEntity(), event.getRenderer(), event.getPartialTick(),
-                                event.getPoseStack(), event.getMultiBufferSource(), event.getPackedLight()));
+                        .post(new RenderLivingEvent.Post(event.getRenderState(), event.getRenderer(), event.getPartialTick(),
+                                event.getPoseStack(), event.getSubmitNodeCollector()));
                 event.setCanceled(true);
             }
-            ClientProxy.blockedEntityRenders.remove(event.getEntity().getUUID());
+            ClientProxy.blockedEntityRenders.remove(entity.getUUID());
         }
     }
 
     @SubscribeEvent
     public void postRenderLiving(RenderLivingEvent.Post event) {
-        LivingEntity entity = event.getEntity();
+        LivingEntity entity = event.getRenderState().getRenderData(EventLivingRenderer.ENTITY);
+        if (entity == null) {
+            return;
+        }
         float partialTick = event.getPartialTick();
         if (entity instanceof HeadRotationEntityAccessor magnetic) {
             magnetic.resetMagnetHeadRotation();
         }
         if (!Minecraft.getInstance().options.getCameraType().isFirstPerson()) {
             RaygunRenderHelper.renderRaysFor(entity, entity.getPosition(partialTick), event.getPoseStack(),
-                    event.getMultiBufferSource(), partialTick, false, 0);
+                    event.getSubmitNodeCollector(), partialTick, false, 0);
         }
         if (entity.hasEffect(ACEffectRegistry.DARKNESS_INCARNATE) && entity.isAlive()) {
             Vec3 trailOffset = new Vec3(0, entity.getBbHeight() * 0.5F, 0);
@@ -180,10 +188,9 @@ public class ClientEvents {
             Vec3 topAngleVec = new Vec3(0, trailHeight, 0);
             Vec3 bottomAngleVec = new Vec3(0, -trailHeight, 0);
             Vec3 drawFrom = trailOffset;
-            VertexConsumer vertexconsumer = event.getMultiBufferSource()
-                    .getBuffer(RenderTypes.entityTranslucent(TRAIL_TEXTURE));
+            VertexConsumer vertexconsumer = GeometryBuffer.submit(event.getSubmitNodeCollector(), RenderTypes.entityTranslucent(TRAIL_TEXTURE));
             float trailA = DarknessIncarnateEffect.getIntensity(entity, partialTick, 20F);
-            int packedLightIn = event.getPackedLight();
+            int packedLightIn = event.getRenderState().lightCoords;
             while (samples < sampleSize) {
                 Vec3 sample = AlexsCaves.PROXY.getDarknessTrailPosFor(entity, samples + 5, partialTick)
                         .subtract(x, y, z).add(trailOffset);
@@ -224,20 +231,41 @@ public class ClientEvents {
     }
 
     private static void attemptLoadShader(Identifier resourceLocation) {
-        GameRenderer renderer = Minecraft.getInstance().gameRenderer;
+        Minecraft minecraft = Minecraft.getInstance();
         if (ClientProxy.shaderLoadAttemptCooldown <= 0) {
-            renderer.loadEffect(resourceLocation);
-            if (!((GameRendererAccessor) renderer).isEffectActive()) {
+            if (minecraft.getShaderManager().isPostEffectValid(resourceLocation, LevelTargetBundle.MAIN_TARGETS)) {
+                minecraft.gameRenderer.getRequestedPostEffects().add(resourceLocation);
+            } else {
                 ClientProxy.shaderLoadAttemptCooldown = 12000;
-                AlexsCaves.LOGGER.warn(
-                        "Alex's Caves could not load the shader {}, will attempt to load shader in 30 seconds",
-                        resourceLocation);
+                AlexsCaves.LOGGER.warn("Alex's Caves could not load the shader {}", resourceLocation);
             }
         }
     }
 
     @SubscribeEvent
+    public void extractCameraEffect(ExtractLevelRenderStateEvent event) {
+        Entity player = Minecraft.getInstance().getCameraEntity();
+        boolean firstPerson = Minecraft.getInstance().options.getCameraType().isFirstPerson();
+        if (firstPerson && player != null && player.isPassenger() && player.getVehicle() instanceof SubmarineEntity submarine
+                && SubmarineRenderer.isFirstPersonFloodlightsMode(submarine)) {
+            attemptLoadShader(SUBMARINE_SHADER);
+        } else if (firstPerson && player instanceof PossessesCamera || player instanceof LivingEntity afflicted
+                && afflicted.hasEffect(ACEffectRegistry.DARKNESS_INCARNATE)) {
+            attemptLoadShader(WATCHER_SHADER);
+        } else if (player instanceof LivingEntity afflicted && afflicted.hasEffect(ACEffectRegistry.SUGAR_RUSH)
+                && AlexsCaves.CLIENT_CONFIG.sugarRushSaturationEffect.get()) {
+            attemptLoadShader(SUGAR_RUSH_SHADER);
+        }
+    }
+
+    @SubscribeEvent
     public void submitEntityEffects(SubmitCustomGeometryEvent event) {
+        if (Minecraft.getInstance().options.getCameraType().isFirstPerson() && Minecraft.getInstance().getCameraEntity() instanceof LivingEntity living) {
+            RaygunRenderHelper.renderRaysFor(living, event.getLevelRenderState().cameraRenderState.pos, event.getPoseStack(),
+                    event.getSubmitNodeCollector(), event.getLevelRenderState().worldPartialTicks, true, 2);
+            RaygunRenderHelper.renderRaysFor(living, event.getLevelRenderState().cameraRenderState.pos, event.getPoseStack(),
+                    event.getSubmitNodeCollector(), event.getLevelRenderState().worldPartialTicks, true, 1);
+        }
         CorrodentRenderer.renderEntireBatch(event.getPoseStack(), event.getSubmitNodeCollector(), event.getLevelRenderState().cameraRenderState);
         LicowitchRenderer.renderEntireBatch(event.getPoseStack(), event.getSubmitNodeCollector(), event.getLevelRenderState().cameraRenderState,
                 event.getLevelRenderState().worldPartialTicks);
@@ -245,56 +273,7 @@ public class ClientEvents {
 
     @SubscribeEvent
     public void postRenderStage(RenderLevelStageEvent event) {
-        Entity player = Minecraft.getInstance().getCameraEntity();
-        boolean firstPerson = Minecraft.getInstance().options.getCameraType().isFirstPerson();
-        if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_SKY) {
-            if (firstPerson && player instanceof LivingEntity living) {
-                MultiBufferSource.BufferSource multibuffersource$buffersource = Minecraft.getInstance().renderBuffers()
-                        .bufferSource();
-                Vec3 cameraPos = event.getCamera().getPosition();
-                RaygunRenderHelper.renderRaysFor(living, cameraPos, event.getPoseStack(),
-                        multibuffersource$buffersource, event.getPartialTick().getGameTimeDeltaPartialTick(false), true,
-                        2);
-            }
-            GameRenderer renderer = Minecraft.getInstance().gameRenderer;
-            if (firstPerson && player.isPassenger() && player.getVehicle() instanceof SubmarineEntity submarine
-                    && SubmarineRenderer.isFirstPersonFloodlightsMode(submarine)) {
-                if (renderer.currentEffect() == null
-                        || !SUBMARINE_SHADER.toString().equals(renderer.currentEffect().getName())) {
-                    attemptLoadShader(SUBMARINE_SHADER);
-                }
-            } else if (renderer.currentEffect() != null
-                    && SUBMARINE_SHADER.toString().equals(renderer.currentEffect().getName())) {
-                renderer.checkEntityPostEffect(null);
-            } else if (firstPerson && player instanceof PossessesCamera || player instanceof LivingEntity afflicted
-                    && afflicted.hasEffect(ACEffectRegistry.DARKNESS_INCARNATE)) {
-                if (renderer.currentEffect() == null
-                        || !WATCHER_SHADER.toString().equals(renderer.currentEffect().getName())) {
-                    attemptLoadShader(WATCHER_SHADER);
-                }
-            } else if (renderer.currentEffect() != null
-                    && WATCHER_SHADER.toString().equals(renderer.currentEffect().getName())) {
-                renderer.checkEntityPostEffect(null);
-            } else if (player instanceof LivingEntity afflicted && afflicted.hasEffect(ACEffectRegistry.SUGAR_RUSH)
-                    && AlexsCaves.CLIENT_CONFIG.sugarRushSaturationEffect.get()) {
-                if (renderer.currentEffect() == null
-                        || !SUGAR_RUSH_SHADER.toString().equals(renderer.currentEffect().getName())) {
-                    attemptLoadShader(SUGAR_RUSH_SHADER);
-                }
-            } else if (renderer.currentEffect() != null
-                    && SUGAR_RUSH_SHADER.toString().equals(renderer.currentEffect().getName())) {
-                renderer.checkEntityPostEffect(null);
-            }
-        }
         if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_ENTITIES) {
-            if (firstPerson && player instanceof LivingEntity living) {
-                MultiBufferSource.BufferSource multibuffersource$buffersource = Minecraft.getInstance().renderBuffers()
-                        .bufferSource();
-                Vec3 cameraPos = event.getCamera().getPosition();
-                RaygunRenderHelper.renderRaysFor(living, cameraPos, event.getPoseStack(),
-                        multibuffersource$buffersource, event.getPartialTick().getGameTimeDeltaPartialTick(false), true,
-                        1);
-            }
             RenderSystem.runAsFancy(() -> HologramProjectorBlockRenderer.renderEntireBatch(event.getLevelRenderer(),
                     event.getPoseStack(), event.getRenderTick(), event.getCamera(),
                     event.getPartialTick().getGameTimeDeltaPartialTick(false)));

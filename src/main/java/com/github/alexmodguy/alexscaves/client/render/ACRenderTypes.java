@@ -367,7 +367,7 @@ public class ACRenderTypes {
                     .sortOnUpload()
                     .createRenderSetup()));
 
-    public static RenderType getRaygunRay(Identifier locationIn, boolean irradiated) {
+    public static RenderType getRaygunRay(Identifier locationIn) {
         return RAYGUN_RAY.apply(locationIn);
     }
 
@@ -380,7 +380,7 @@ public class ACRenderTypes {
                     .sortOnUpload()
                     .createRenderSetup()));
 
-    public static RenderType getTremorzillaBeam(Identifier locationIn, boolean irradiated) {
+    public static RenderType getTremorzillaBeam(Identifier locationIn) {
         return TREMORZILLA_BEAM.apply(locationIn);
     }
 

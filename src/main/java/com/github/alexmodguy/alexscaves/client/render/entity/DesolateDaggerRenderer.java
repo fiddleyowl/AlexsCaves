@@ -1,8 +1,10 @@
 package com.github.alexmodguy.alexscaves.client.render.entity;
 
+import com.github.alexmodguy.alexscaves.client.ClientProxy;
 import com.github.alexmodguy.alexscaves.server.entity.item.DesolateDaggerEntity;
 import com.github.alexthe666.citadel.client.render.CitadelEntityRenderer;
 import com.github.alexthe666.citadel.client.render.GeometryBuffer;
+import com.github.alexthe666.citadel.client.shader.PostEffectRegistry;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.QuadInstance;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -68,7 +70,7 @@ public class DesolateDaggerRenderer extends CitadelEntityRenderer<DesolateDagger
             public void submitItem(PoseStack pose, ItemDisplayContext context, int lightCoords, int overlayCoords, int outline, int[] tints, ItemQuads quads, ItemStackRenderState.FoilType foil) {
                 renderQuadList(pose.last(), GeometryBuffer.submit(source, Sheets.translucentItemSheet()), color, quads.all(), lightCoords, overlayCoords);
                 if (glow != null) {
-                    renderQuadList(pose.last(), GeometryBuffer.submit(source, glow), -1, quads.all(), lightCoords, overlayCoords);
+                    renderQuadList(pose.last(), GeometryBuffer.submit(PostEffectRegistry.getSubmitNodeCollector(ClientProxy.PURPLE_WITCH_SHADER), glow), -1, quads.all(), lightCoords, overlayCoords);
                 }
             }
         }, light, overlay, 0);

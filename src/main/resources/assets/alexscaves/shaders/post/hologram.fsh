@@ -1,15 +1,17 @@
-#version 150
+#version 330
+#extension GL_ARB_separate_shader_objects : require
+
+#include <minecraft:globals.glsl>
 
 uniform sampler2D DiffuseSampler;
 
-in vec2 texCoord;
-in vec2 oneTexel;
+layout(std140) uniform HologramConfig {
+    vec2 Frequency;
+    vec2 WobbleAmount;
+};
 
-uniform float Time;
-uniform vec2 Frequency;
-uniform vec2 WobbleAmount;
-
-out vec4 fragColor;
+layout(location = 0) in vec2 texCoord;
+layout(location = 0) out vec4 fragColor;
 
 vec3 hue(float h)
 {
@@ -48,6 +50,7 @@ vec3 RGBtoHSV(vec3 rgb) {
 }
 
 void main() {
+    float Time = fract(GameTime * 1200.0);
     float xOffset = sin(texCoord.y * Frequency.x + Time * 3.1415926535 * 2.0) * WobbleAmount.x;
     float yOffset = cos(texCoord.x * Frequency.y + Time * 3.1415926535 * 2.0) * WobbleAmount.y;
     float lineScale = sin(texCoord.y * 512 + Time * 3.1415926535 * 16.0);

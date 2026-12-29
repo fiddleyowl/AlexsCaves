@@ -142,10 +142,10 @@ public class TremorzillaRenderer extends CitadelMobRenderer<TremorzillaEntity, T
             Identifier resourceLocation = entity.getAltSkin() == 2 ? TEXTURE_TECTONIC_BEAM_INNER : entity.getAltSkin() == 1 ? TEXTURE_RETRO_BEAM_INNER : TEXTURE_BEAM_INNER;
             if (AlexsCaves.CLIENT_CONFIG.radiationGlowEffect.get() && glowSecondPass) {
                 PostEffectRegistry.renderEffectForNextTick(ClientProxy.IRRADIATED_SHADER);
-                vertexconsumer = GeometryBuffer.submit(source, ACRenderTypes.getTremorzillaBeam(resourceLocation, true));
+                vertexconsumer = GeometryBuffer.submit(PostEffectRegistry.getSubmitNodeCollector(ClientProxy.IRRADIATED_SHADER), ACRenderTypes.getTremorzillaBeam(resourceLocation));
                 endAlpha = 0.5F;
             } else {
-                vertexconsumer = GeometryBuffer.submit(source, ACRenderTypes.getTremorzillaBeam(resourceLocation, false));
+                vertexconsumer = GeometryBuffer.submit(source, ACRenderTypes.getTremorzillaBeam(resourceLocation));
             }
             speed = 0.5F;
         } else {
@@ -153,9 +153,9 @@ public class TremorzillaRenderer extends CitadelMobRenderer<TremorzillaEntity, T
             Identifier resourceLocation = entity.getAltSkin() == 2 ? TEXTURE_TECTONIC_BEAM_OUTER : entity.getAltSkin() == 1 ? TEXTURE_RETRO_BEAM_OUTER : TEXTURE_BEAM_OUTER;
             if (AlexsCaves.CLIENT_CONFIG.radiationGlowEffect.get()) {
                 PostEffectRegistry.renderEffectForNextTick(ClientProxy.IRRADIATED_SHADER);
-                vertexconsumer = GeometryBuffer.submit(source, ACRenderTypes.getTremorzillaBeam(resourceLocation, true));
+                vertexconsumer = GeometryBuffer.submit(PostEffectRegistry.getSubmitNodeCollector(ClientProxy.IRRADIATED_SHADER), ACRenderTypes.getTremorzillaBeam(resourceLocation));
             } else {
-                vertexconsumer = GeometryBuffer.submit(source, ACRenderTypes.getTremorzillaBeam(resourceLocation, false));
+                vertexconsumer = GeometryBuffer.submit(source, ACRenderTypes.getTremorzillaBeam(resourceLocation));
             }
             width += 0.25F;
             speed = 1F;
@@ -186,9 +186,9 @@ public class TremorzillaRenderer extends CitadelMobRenderer<TremorzillaEntity, T
             VertexConsumer endVertexConsumer;
             if (AlexsCaves.CLIENT_CONFIG.radiationGlowEffect.get() && glowSecondPass) {
                 PostEffectRegistry.renderEffectForNextTick(ClientProxy.IRRADIATED_SHADER);
-                endVertexConsumer = GeometryBuffer.submit(source, ACRenderTypes.getTremorzillaBeam(getEndBeamTexture(entity), true));
+                endVertexConsumer = GeometryBuffer.submit(PostEffectRegistry.getSubmitNodeCollector(ClientProxy.IRRADIATED_SHADER), ACRenderTypes.getTremorzillaBeam(getEndBeamTexture(entity)));
             } else {
-                endVertexConsumer = GeometryBuffer.submit(source, ACRenderTypes.getTremorzillaBeam(getEndBeamTexture(entity), false));
+                endVertexConsumer = GeometryBuffer.submit(source, ACRenderTypes.getTremorzillaBeam(getEndBeamTexture(entity)));
             }
             poseStack.pushPose();
             poseStack.translate(0, 0, length - 1.5F);
@@ -258,7 +258,7 @@ public class TremorzillaRenderer extends CitadelMobRenderer<TremorzillaEntity, T
                 VertexConsumer spikeGlowConsumer;
                 if (AlexsCaves.CLIENT_CONFIG.radiationGlowEffect.get()) {
                     PostEffectRegistry.renderEffectForNextTick(ClientProxy.IRRADIATED_SHADER);
-                    spikeGlowConsumer = GeometryBuffer.submit(bufferIn, ACRenderTypes.getTremorzillaBeam(tremorzilla.getAltSkin() == 2 ? TEXTURE_TECTONIC_GLOW_POWERED : tremorzilla.getAltSkin() == 1 ? TEXTURE_RETRO_GLOW_POWERED : TEXTURE_GLOW_POWERED, true));
+                    spikeGlowConsumer = GeometryBuffer.submit(PostEffectRegistry.getSubmitNodeCollector(ClientProxy.IRRADIATED_SHADER), ACRenderTypes.getTremorzillaBeam(tremorzilla.getAltSkin() == 2 ? TEXTURE_TECTONIC_GLOW_POWERED : tremorzilla.getAltSkin() == 1 ? TEXTURE_RETRO_GLOW_POWERED : TEXTURE_GLOW_POWERED));
                 } else {
                     spikeGlowConsumer = normalGlowConsumer;
                 }

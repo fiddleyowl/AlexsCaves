@@ -51,7 +51,6 @@
     "client.ClientLevelDataMixin",
     "client.ClientLevelMixin",
     "client.ClientPacketListenerMixin",
-    "client.GameRendererAccessor",
     "client.GameRendererMixin",
     "client.HumanoidArmorLayerMixin",
     "client.ItemFrameRendererMixin",

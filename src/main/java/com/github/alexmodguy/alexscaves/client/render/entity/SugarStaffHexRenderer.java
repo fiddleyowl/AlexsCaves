@@ -43,7 +43,7 @@ public class SugarStaffHexRenderer extends CitadelEntityRenderer<SugarStaffHexEn
         poseStack.translate(0, randomYOffset, 0);
         poseStack.rotate(Axis.YP.rotationDegrees(randomRotation + 3.0F * tickCount));
         poseStack.scale(scale, scale, scale);
-        renderHex(poseStack, multiBufferSource, ACRenderTypes.getPurpleWitch(TEXTURE), 1F, 1F, 1F - alpha2, 1F);
+        renderHex(poseStack, PostEffectRegistry.getSubmitNodeCollector(ClientProxy.PURPLE_WITCH_SHADER), ACRenderTypes.getPurpleWitch(TEXTURE), 1F, 1F, 1F - alpha2, 1F);
         for(int i = 0; i < 5; i++){
             float f = (1F - i / 5F) * 0.5F;
             float bob = (float) (Math.sin(tickCount * 0.2F + i) * 0.005F);

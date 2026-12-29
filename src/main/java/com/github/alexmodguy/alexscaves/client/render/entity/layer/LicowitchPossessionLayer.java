@@ -65,7 +65,7 @@ public class LicowitchPossessionLayer<T extends LivingEntity & PossessedByLicowi
                 float possessAlpha = (float) (0.35F + (1F + Math.sin(ageInTicks * 0.2F)) * 0.15F);
                 PostEffectRegistry.renderEffectForNextTick(ClientProxy.PURPLE_WITCH_SHADER);
                 model.renderToBuffer(poseStack, GeometryBuffer.submit(bufferIn, RenderTypes.entityTranslucent(texture)), packedLightIn, LivingEntityRenderer.getOverlayCoords(state, 0.0F), ColorUtil.packColor(possessAlpha, 1.0F, 0.3F, 1.0F));
-                model.renderToBuffer(poseStack, GeometryBuffer.submit(bufferIn, ACRenderTypes.getPurpleWitch(texture)), packedLightIn, LivingEntityRenderer.getOverlayCoords(state, 0), ColorUtil.packColor(1.0F, 1F, 1F, 1F));
+                model.renderToBuffer(poseStack, GeometryBuffer.submit(PostEffectRegistry.getSubmitNodeCollector(ClientProxy.PURPLE_WITCH_SHADER), ACRenderTypes.getPurpleWitch(texture)), packedLightIn, LivingEntityRenderer.getOverlayCoords(state, 0), ColorUtil.packColor(1.0F, 1F, 1F, 1F));
             }
         }
     }

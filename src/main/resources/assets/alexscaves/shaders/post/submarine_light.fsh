@@ -1,25 +1,27 @@
-#version 150
+#version 330
+#extension GL_ARB_separate_shader_objects : require
+
+#include <minecraft:globals.glsl>
 
 uniform sampler2D DiffuseSampler;
 uniform sampler2D DiffuseDepthSampler;
 
-uniform mat4 ProjMat;
-uniform vec2 OutSize;
-uniform vec2 ScreenSize;
-uniform float _FOV;
+layout(std140) uniform ViewConfig {
+    float _FOV;
+};
 
-in vec2 texCoord;
-out vec4 fragColor;
+layout(location = 0) in vec2 texCoord;
+layout(location = 0) out vec4 fragColor;
 
 float near = 0.1;
 float far = 1000.0;
 float exposure = 100.1;
 float AOE = 15.;
 
-float LinearizeDepth(float depth) 
+float LinearizeDepth(float depth)
 {
-    float z = depth * 2.0f - 1.0f;
-    return (near * far) / (far + near - z * (far - near));    
+    float z = 1.0f - depth * 2.0f;
+    return (near * far) / (far + near - z * (far - near));
 }
 
 void main(){

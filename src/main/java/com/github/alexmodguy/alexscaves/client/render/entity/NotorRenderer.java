@@ -105,7 +105,7 @@ public class NotorRenderer extends CitadelMobRenderer<NotorEntity, NotorModel> {
                 PoseStack.Pose posestack$pose = poseStack.last();
                 Matrix4f matrix4f1 = posestack$pose.pose();
                 PostEffectRegistry.renderEffectForNextTick(ClientProxy.HOLOGRAM_SHADER);
-                VertexConsumer lightConsumer = GeometryBuffer.submit(source, ACRenderTypes.getHologramLights());
+                VertexConsumer lightConsumer = GeometryBuffer.submit(PostEffectRegistry.getSubmitNodeCollector(ClientProxy.HOLOGRAM_SHADER), ACRenderTypes.getHologramLights());
                 shineOriginVertex(lightConsumer, matrix4f1, 0, 0);
                 shineLeftCornerVertex(lightConsumer, matrix4f1, length, width, 0, 0);
                 shineRightCornerVertex(lightConsumer, matrix4f1, length, width, 0, 0);
@@ -157,7 +157,7 @@ public class NotorRenderer extends CitadelMobRenderer<NotorEntity, NotorModel> {
                         texture = gummyBearRenderer.getOutsideTextureLocation(gummyBearEntity);
                         model = GummyBearRenderer.OUTSIDE_MODEL;
                     }
-                    VertexConsumer ivertexbuilder = GeometryBuffer.submit(bufferIn, ACRenderTypes.getHologram(texture));
+                    VertexConsumer ivertexbuilder = GeometryBuffer.submit(PostEffectRegistry.getSubmitNodeCollector(ClientProxy.HOLOGRAM_SHADER), ACRenderTypes.getHologram(texture));
                     matrixStack.pushPose();
                     hologram.walkAnimationPos = 0.0F;
                     hologram.walkAnimationSpeed = 0.0F;
@@ -196,7 +196,7 @@ public class NotorRenderer extends CitadelMobRenderer<NotorEntity, NotorModel> {
                     matrixStack.pushPose();
                     matrixStack.translate(0, -1, 0);
                     matrixStack.scale(-living.getScale(), -living.getScale(), living.getScale());
-                    VertexConsumer ivertexbuilder = GeometryBuffer.submit(bufferIn, ACRenderTypes.getHologram(slimeRenderer.getTextureLocation(ferrouslime)));
+                    VertexConsumer ivertexbuilder = GeometryBuffer.submit(PostEffectRegistry.getSubmitNodeCollector(ClientProxy.HOLOGRAM_SHADER), ACRenderTypes.getHologram(slimeRenderer.getTextureLocation(ferrouslime)));
                     FerrouslimeRenderer.FERROUSLIME_MODEL.setupAnim(ferrouslime, 0.0F, 0.0F, -0.1F, 0.0F, 0.0F);
                     FerrouslimeRenderer.FERROUSLIME_MODEL.renderToBuffer(matrixStack, ivertexbuilder, 240, OverlayTexture.NO_OVERLAY, -1);
                     matrixStack.popPose();
@@ -254,7 +254,7 @@ public class NotorRenderer extends CitadelMobRenderer<NotorEntity, NotorModel> {
             VertexConsumer ivertexbuilder2;
             if (entitylivingbaseIn.getBeamProgress(partialTicks) > 0) {
                 PostEffectRegistry.renderEffectForNextTick(ClientProxy.HOLOGRAM_SHADER);
-                ivertexbuilder2 = GeometryBuffer.submit(bufferIn, ACRenderTypes.getHologram(TEXTURE_EYES));
+                ivertexbuilder2 = GeometryBuffer.submit(PostEffectRegistry.getSubmitNodeCollector(ClientProxy.HOLOGRAM_SHADER), ACRenderTypes.getHologram(TEXTURE_EYES));
             } else {
                 ivertexbuilder2 = GeometryBuffer.submit(bufferIn, RenderTypes.eyes(TEXTURE_EYES));
             }

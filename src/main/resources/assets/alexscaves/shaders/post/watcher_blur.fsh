@@ -1,21 +1,17 @@
-#version 150
+#version 330
+#extension GL_ARB_separate_shader_objects : require
+
+#include <minecraft:globals.glsl>
 
 uniform sampler2D DiffuseSampler;
 uniform sampler2D BlurSampler;
 
-uniform mat4 ProjMat;
-uniform vec2 OutSize;
-uniform vec2 ScreenSize;
-uniform float _FOV;
+layout(std140) uniform ViewConfig {
+    float _FOV;
+};
 
-in vec2 texCoord;
-in vec2 scaledCoord;
-
-uniform vec2 InSize;
-uniform vec4 Scissor;
-uniform vec4 Vignette;
-
-out vec4 fragColor;
+layout(location = 0) in vec2 texCoord;
+layout(location = 0) out vec4 fragColor;
 
 void main() {
     vec4 ScaledTexel = texture(DiffuseSampler, texCoord);

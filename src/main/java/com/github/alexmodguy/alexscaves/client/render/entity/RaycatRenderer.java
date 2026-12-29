@@ -49,7 +49,7 @@ public class RaycatRenderer extends CitadelMobRenderer<RaycatEntity, RaycatModel
         if (translucent) {
             return RenderTypes.entityTranslucentCull(resourcelocation);
         } else if (normal) {
-            return sepia ? null : AlexsCaves.CLIENT_CONFIG.radiationGlowEffect.get() ? ACRenderTypes.getRadiationGlow(resourcelocation) : RenderTypes.entityTranslucent(resourcelocation);
+            return sepia || AlexsCaves.CLIENT_CONFIG.radiationGlowEffect.get() ? null : RenderTypes.entityTranslucent(resourcelocation);
         } else {
             return outline ? RenderTypes.outline(resourcelocation) : null;
         }
@@ -118,6 +118,10 @@ public class RaycatRenderer extends CitadelMobRenderer<RaycatEntity, RaycatModel
         }
 
         public void submit(PoseStack matrixStackIn, SubmitNodeCollector bufferIn, int packedLightIn, CitadelMobRenderer.State<RaycatEntity> state, float netHeadYaw, float headPitch) {
+            if (!sepia && !state.isInvisible && AlexsCaves.CLIENT_CONFIG.radiationGlowEffect.get()) {
+                VertexConsumer glow = GeometryBuffer.submit(PostEffectRegistry.getSubmitNodeCollector(ClientProxy.IRRADIATED_SHADER), ACRenderTypes.getRadiationGlow(TEXTURE));
+                this.getParentModel().renderToBuffer(matrixStackIn, glow, packedLightIn, LivingEntityRenderer.getOverlayCoords(state, 0), -1);
+            }
             VertexConsumer ivertexbuilder1 = GeometryBuffer.submit(bufferIn, RaycatRenderer.this.sepia ? ACRenderTypes.getBookWidget(TEXTURE, true) : RenderTypes.entityCutout(TEXTURE));
             this.getParentModel().renderToBuffer(matrixStackIn, ivertexbuilder1, packedLightIn, LivingEntityRenderer.getOverlayCoords(state, 0.0F), -1);
             VertexConsumer ivertexbuilder2 = GeometryBuffer.submit(bufferIn, RaycatRenderer.this.sepia ? ACRenderTypes.getBookWidget(TEXTURE_EYES, true) : ACRenderTypes.getEyesAlphaEnabled(TEXTURE_EYES));

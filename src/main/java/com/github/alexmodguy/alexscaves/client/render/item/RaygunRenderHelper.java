@@ -5,12 +5,13 @@ import com.github.alexmodguy.alexscaves.client.ClientProxy;
 import com.github.alexmodguy.alexscaves.client.render.ACRenderTypes;
 import com.github.alexmodguy.alexscaves.server.enchantment.ACEnchantmentRegistry;
 import com.github.alexmodguy.alexscaves.server.item.RaygunItem;
+import com.github.alexthe666.citadel.client.render.GeometryBuffer;
 import com.github.alexthe666.citadel.client.shader.PostEffectRegistry;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
@@ -30,7 +31,7 @@ public class RaygunRenderHelper {
 
     private static final Identifier RAYGUN_RAY = Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "textures/entity/raygun/raygun_ray.png");
     private static final Identifier RAYGUN_BLUE_RAY = Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "textures/entity/raygun/raygun_blue_ray.png");
-    private static void renderRay(PoseStack poseStack, MultiBufferSource bufferSource, Vec3 vec3, float useAmount, float offset, boolean irradiated, boolean blue) {
+    private static void renderRay(PoseStack poseStack, SubmitNodeCollector bufferSource, Vec3 vec3, float useAmount, float offset, boolean irradiated, boolean blue) {
         float f2 = -1.0F * (offset * 0.25F % 1.0F);
         poseStack.pushPose();
         float length = (float) (vec3.length());
@@ -51,7 +52,7 @@ public class RaygunRenderHelper {
         if(irradiated){
             PostEffectRegistry.renderEffectForNextTick(ClientProxy.IRRADIATED_SHADER);
         }
-        VertexConsumer ivertexbuilder = bufferSource.getBuffer(ACRenderTypes.getRaygunRay(blue ? RAYGUN_BLUE_RAY : RAYGUN_RAY, irradiated));
+        VertexConsumer ivertexbuilder = GeometryBuffer.submit(irradiated ? PostEffectRegistry.getSubmitNodeCollector(ClientProxy.IRRADIATED_SHADER) : bufferSource, ACRenderTypes.getRaygunRay(blue ? RAYGUN_BLUE_RAY : RAYGUN_RAY));
         PoseStack.Pose matrixstack$entry = poseStack.last();
         poseStack.pushPose();
         Matrix4f matrix4f = matrixstack$entry.pose();
@@ -72,7 +73,7 @@ public class RaygunRenderHelper {
         p_229108_0_.addVertex(p_229108_1_, x, y, z).setColor(p_229108_6_, p_229108_7_, p_229108_8_, 255).setUv(u, v).setOverlay(OverlayTexture.NO_OVERLAY).setLight(240).setNormal(0.0F, 1.0F, 0.0F);
     }
 
-    public static void renderRaysFor(LivingEntity entity,  Vec3 rayFrom, PoseStack poseStack, MultiBufferSource bufferSource, float partialTick, boolean firstPerson, int firstPersonPass) {
+    public static void renderRaysFor(LivingEntity entity,  Vec3 rayFrom, PoseStack poseStack, SubmitNodeCollector bufferSource, float partialTick, boolean firstPerson, int firstPersonPass) {
         if (entity.getItemInHand(InteractionHand.MAIN_HAND).getItem() instanceof RaygunItem && entity.isUsingItem()) {
             ItemStack stack = entity.getItemInHand(InteractionHand.MAIN_HAND);
             float useRaygunAmount = RaygunItem.getUseTime(stack) / 5F;
@@ -129,8 +130,8 @@ public class RaygunRenderHelper {
         int i = left ? -1 : 1;
         if(firstPerson){
             double d7 = 1000.0D / (double) Minecraft.getInstance().getEntityRenderDispatcher().options.fov().get().intValue();
-            Vec3 vec3 = Minecraft.getInstance().getEntityRenderDispatcher().camera.getNearPlane().getPointOnPlane((float)i * 0.35F, -0.25F);
-            float f = entity.getAttackAnim(partialTicks);
+            Vec3 vec3 = Minecraft.getInstance().getEntityRenderDispatcher().camera.getNearPlane(Minecraft.getInstance().options.fov().get()).getPointOnPlane((float)i * 0.35F, -0.25F);
+            float f = entity.getSwingAnimation(partialTicks);
             float f1 = Mth.sin(Mth.sqrt(f) * (float) Math.PI);
             vec3 = vec3.scale(d7);
             vec3 = vec3.yRot(f1 * 0.5F);

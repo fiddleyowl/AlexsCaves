@@ -92,7 +92,7 @@ public class ACPotionEffectLayer extends RenderLayer {
                     && AlexsCaves.CLIENT_CONFIG.radiationGlowEffect.get()) {
                 PostEffectRegistry.renderEffectForNextTick(ClientProxy.IRRADIATED_SHADER);
                 int level = living.getEffect(ACEffectRegistry.IRRADIATED).getAmplifier() + 1;
-                VertexConsumer ivertexbuilder = GeometryBuffer.submit(bufferIn, level >= IrradiatedEffect.BLUE_LEVEL
+                VertexConsumer ivertexbuilder = GeometryBuffer.submit(PostEffectRegistry.getSubmitNodeCollector(ClientProxy.IRRADIATED_SHADER), level >= IrradiatedEffect.BLUE_LEVEL
                         ? ACRenderTypes.getBlueRadiationGlow(parent.getTextureLocation(livingState))
                         : ACRenderTypes.getRadiationGlow(parent.getTextureLocation(livingState)));
                 float alpha = level >= IrradiatedEffect.BLUE_LEVEL ? 0.9F : Math.min(level * 0.33F, 1F);
