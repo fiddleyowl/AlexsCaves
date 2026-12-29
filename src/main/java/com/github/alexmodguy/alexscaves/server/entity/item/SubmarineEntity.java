@@ -277,7 +277,7 @@ public class SubmarineEntity extends Entity implements KeybindUsingMount {
         super.addPassenger(passenger);
         if (this.isControlledByLocalInstance() && this.lSteps > 0) {
             this.lSteps = 0;
-            this.absMoveTo(this.lx, this.ly, this.lz, (float) this.lyr, (float) this.lxr);
+            this.absSnapTo(this.lx, this.ly, this.lz, (float) this.lyr, (float) this.lxr);
         }
     }
 

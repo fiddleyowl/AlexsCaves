@@ -342,7 +342,7 @@ public abstract class SauropodBaseEntity extends DinosaurEntity implements Shake
                                     currentBlocksInChunk++;
                                 } else {
                                     CrushedBlockEntity crushed = ACEntityRegistry.CRUSHED_BLOCK.get().create(level());
-                                    crushed.moveTo(Vec3.atCenterOf(center.above(y)));
+                                    crushed.snapTo(Vec3.atCenterOf(center.above(y)));
                                     crushed.setAllBlockData(FallingTreeBlockEntity.createTagFromData(dataPerYLevel));
                                     crushed.setPlacementCooldown(10);
                                     crushed.setDropChance(dropChance);
@@ -357,7 +357,7 @@ public abstract class SauropodBaseEntity extends DinosaurEntity implements Shake
                 }
                 if (!dataPerYLevel.isEmpty()) {
                     CrushedBlockEntity crushed = ACEntityRegistry.CRUSHED_BLOCK.get().create(level());
-                    crushed.moveTo(Vec3.atCenterOf(center.above(y)));
+                    crushed.snapTo(Vec3.atCenterOf(center.above(y)));
                     crushed.setAllBlockData(FallingTreeBlockEntity.createTagFromData(dataPerYLevel));
                     crushed.setDropChance(dropChance);
                     crushed.setPlacementCooldown(1);

@@ -541,7 +541,7 @@ public class TremorzillaEntity extends DinosaurEntity implements KeybindUsingMou
                 this.setTameAttempts(this.getTameAttempts() + 1);
                 if (this.getTameAttempts() >= 4 && getRandom().nextInt(3) == 0) {
                     this.tame(lastFedPlayer);
-                    this.clearRestriction();
+                    this.clearHome();
                     this.level().broadcastEntityEvent(this, (byte) 7);
                 } else {
                     this.level().broadcastEntityEvent(this, (byte) 6);
@@ -875,7 +875,7 @@ public class TremorzillaEntity extends DinosaurEntity implements KeybindUsingMou
             strength *= 1.0D - this.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE);
         }
         if (!(strength <= 0.0D)) {
-            this.hasImpulse = true;
+            this.needsSync = true;
             Vec3 vec3 = this.getDeltaMovement();
             Vec3 vec31 = (new Vec3(x, 0.0D, z)).normalize().scale(strength);
             target.setDeltaMovement(vec3.x / 2.0D - vec31.x, this.onGround() ? Math.min(0.4D, vec3.y / 2.0D + strength) : vec3.y, vec3.z / 2.0D - vec31.z);

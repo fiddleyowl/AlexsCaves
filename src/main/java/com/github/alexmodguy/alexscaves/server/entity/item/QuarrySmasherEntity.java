@@ -179,7 +179,7 @@ public class QuarrySmasherEntity extends Entity {
             BlockPos quarry = getQuarryPos();
             boolean flag = false;
             for (ItemEntity itemEntity : level().getEntitiesOfClass(ItemEntity.class, this.headPart.getBoundingBox().inflate(2, 4, 2))) {
-                itemEntity.hasImpulse = true;
+                itemEntity.needsSync = true;
                 if (!pulledItems.contains(itemEntity)) {
                     pulledItems.add(itemEntity);
                 }
@@ -224,7 +224,7 @@ public class QuarrySmasherEntity extends Entity {
         super.addPassenger(passenger);
         if (this.isControlledByLocalInstance() && this.lSteps > 0) {
             this.lSteps = 0;
-            this.absMoveTo(this.lx, this.ly, this.lz, (float) this.lyr, (float) this.lxr);
+            this.absSnapTo(this.lx, this.ly, this.lz, (float) this.lyr, (float) this.lxr);
         }
     }
 

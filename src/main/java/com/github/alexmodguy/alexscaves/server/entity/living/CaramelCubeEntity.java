@@ -101,7 +101,7 @@ public class CaramelCubeEntity extends Monster implements PossessedByLicowitch {
     public void jumpFromGround() {
         Vec3 vec3 = this.getDeltaMovement();
         this.setDeltaMovement(vec3.x, this.getJumpPower(), vec3.z);
-        this.hasImpulse = true;
+        this.needsSync = true;
     }
 
     protected float getJumpPower() {
@@ -319,7 +319,7 @@ public class CaramelCubeEntity extends Monster implements PossessedByLicowitch {
                     slime.setNoAi(flag);
                     slime.setInvulnerable(this.isInvulnerable());
                     slime.setSlimeSize(j, true);
-                    slime.moveTo(this.getX() + (double) f1, this.getY() + 0.5D, this.getZ() + (double) f2, this.random.nextFloat() * 360.0F, 0.0F);
+                    slime.snapTo(this.getX() + (double) f1, this.getY() + 0.5D, this.getZ() + (double) f2, this.random.nextFloat() * 360.0F, 0.0F);
                     this.level().addFreshEntity(slime);
                 }
             }
