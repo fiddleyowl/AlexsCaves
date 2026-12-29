@@ -59,10 +59,6 @@ public class CommonProxy {
         return 1.0F;
     }
 
-    public Object getISTERProperties() {
-        return null;
-    }
-
     public Object getArmorProperties() {
         return null;
     }

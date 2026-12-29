@@ -130,7 +130,6 @@ public class ClientProxy extends CommonProxy {
     private static final it.unimi.dsi.fastutil.ints.Int2IntMap BUBBLED_EFFECT_TICKS = new it.unimi.dsi.fastutil.ints.Int2IntOpenHashMap();
     public static final Int2ObjectMap<AbstractTickableSoundInstance> ENTITY_SOUND_INSTANCE_MAP = new Int2ObjectOpenHashMap<>();
     public static final Map<BlockEntity, AbstractTickableSoundInstance> BLOCK_ENTITY_SOUND_INSTANCE_MAP = new HashMap<>();
-    private final ACItemRenderProperties isterProperties = new ACItemRenderProperties();
     private final ACArmorRenderProperties armorProperties = new ACArmorRenderProperties();
     public static boolean spelunkeryTutorialComplete;
     public static boolean hasACSplashText = false;
@@ -173,6 +172,7 @@ public class ClientProxy extends CommonProxy {
         modEventBus.addListener(this::onRegisterTooltips);
         modEventBus.addListener(ClientLayerRegistry::addLayers);
         modEventBus.addListener(this::bakeModels);
+        modEventBus.addListener(ACItemRenderProperties::registerModels);
         modEventBus.addListener(ACRenderTypes::registerPipelines);
         setupRenderers(modEventBus);
     }
@@ -635,11 +635,6 @@ public class ClientProxy extends CommonProxy {
             return Minecraft.getInstance().options.keyShift.isDown();
         }
         return false;
-    }
-
-    @Override
-    public Object getISTERProperties() {
-        return isterProperties;
     }
 
     @Override

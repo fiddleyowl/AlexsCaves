@@ -1,37 +1,35 @@
 package com.github.alexmodguy.alexscaves.client.gui.book.widget;
 
-import com.github.alexmodguy.alexscaves.client.gui.book.CaveBookScreen;
 import com.github.alexmodguy.alexscaves.client.render.ACRenderTypes;
 import com.github.alexmodguy.alexscaves.client.render.item.ACItemstackRenderer;
+import com.github.alexthe666.citadel.client.render.GeometryBuffer;
 import com.google.gson.annotations.Expose;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.QuadInstance;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.math.Axis;
+import java.util.HashMap;
+import java.util.Map;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.SubmitNodeStorage;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.client.renderer.texture.TextureAtlas;
-import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.core.Direction;
+import net.minecraft.client.resources.model.geometry.ItemQuads;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.TagParser;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
-import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.model.data.ModelData;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
-import javax.annotation.Nullable;
-import java.util.List;
 import net.minecraft.core.registries.Registries;
 
 public class ItemWidget extends BookWidget {
@@ -46,8 +44,6 @@ public class ItemWidget extends BookWidget {
     @Expose(serialize = false, deserialize = false)
     private ItemStack actualItem = ItemStack.EMPTY;
 
-    private static final RenderType SEPIA_ITEM_RENDER_TYPE = ACRenderTypes.getBookWidget(TextureAtlas.LOCATION_BLOCKS, true);
-
     public ItemWidget(int displayPage, String item, String nbt, boolean sepia, int x, int y, float scale) {
         super(displayPage, Type.ITEM, x, y, scale);
         this.item = item;
@@ -55,13 +51,13 @@ public class ItemWidget extends BookWidget {
         this.sepia = sepia;
     }
 
-    public void render(PoseStack poseStack, MultiBufferSource.BufferSource bufferSource, float partialTicks, boolean onFlippingPage) {
+    public void render(PoseStack poseStack, SubmitNodeCollector bufferSource, float partialTicks, boolean onFlippingPage) {
         if (actualItem == null && item != null) {
-            actualItem = new ItemStack(BuiltInRegistries.ITEM.get(Identifier.parse(item)));
+            actualItem = new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(item)));
             if (nbt != null && !nbt.isEmpty()) {
                 CompoundTag parsedTag = null;
                 try {
-                    parsedTag = TagParser.parseTag(nbt);
+                    parsedTag = TagParser.parseCompoundFully(nbt);
                 } catch (CommandSyntaxException e) {
                     e.printStackTrace();
                 }
@@ -83,15 +79,13 @@ public class ItemWidget extends BookWidget {
 
     }
 
-    public static void renderItem(ItemStack itemStack, PoseStack poseStack, MultiBufferSource.BufferSource bufferSource, boolean sepia, float scale){
+    public static void renderItem(ItemStack itemStack, PoseStack poseStack, SubmitNodeCollector bufferSource, boolean sepia, float scale){
         if(itemStack == null){
             return;
         }
-        BakedModel bakedmodel = Minecraft.getInstance().getItemRenderer().getModel(itemStack, Minecraft.getInstance().level, null, 0);
         poseStack.pushPose();
         try {
             poseStack.scale(scale, scale, scale);
-            CaveBookScreen.fixLighting();
             if (!sepia) {
                 poseStack.rotate(Axis.YP.rotationDegrees(180F));
                 poseStack.rotate(Axis.ZP.rotationDegrees(180F));
@@ -100,52 +94,44 @@ public class ItemWidget extends BookWidget {
                 poseStack.scale(-1F, 1F, 1F);
                 ACItemstackRenderer.sepiaFlag = true;
             }
-            if (sepia && !bakedmodel.isCustomRenderer()) {
-                renderSepiaItem(poseStack, bakedmodel, itemStack, bufferSource);
-            } else {
-                Minecraft.getInstance().getItemRenderer().render(itemStack, ItemDisplayContext.GUI, false, poseStack, bufferSource, 240, OverlayTexture.NO_OVERLAY, bakedmodel);
-            }
             if (sepia) {
-                ACItemstackRenderer.sepiaFlag = false;
+                renderSepiaItem(poseStack, itemStack, bufferSource);
+            } else {
+                ItemStackRenderState item = new ItemStackRenderState();
+                Minecraft.getInstance().getItemModelResolver().updateForTopItem(item, itemStack, ItemDisplayContext.GUI, Minecraft.getInstance().level, null, 0);
+                item.submit(poseStack, bufferSource, 240, OverlayTexture.NO_OVERLAY, 0);
             }
         } catch (Exception e) {
             e.printStackTrace();
+        } finally {
+            if (sepia) {
+                ACItemstackRenderer.sepiaFlag = false;
+            }
+            poseStack.popPose();
         }
-        poseStack.popPose();
     }
 
-    public static void renderSepiaItem(PoseStack poseStack, BakedModel bakedmodel, ItemStack itemStack, MultiBufferSource.BufferSource bufferSource){
-        poseStack.pushPose();
-        bakedmodel = net.neoforged.neoforge.client.ClientHooks.handleCameraTransforms(poseStack, bakedmodel, ItemDisplayContext.GUI, false);
-        poseStack.translate(-0.5F, -0.5F, -0.5F);
-        for (net.minecraft.client.renderer.rendertype.RenderType rt : bakedmodel.getRenderTypes(itemStack, false)) {
-            renderModel(poseStack.last(), bufferSource.getBuffer(SEPIA_ITEM_RENDER_TYPE), 1.0F, null, bakedmodel, 1.0F, 1.0F, 1.0F, 240, OverlayTexture.NO_OVERLAY, ModelData.EMPTY, rt);
-        }
-        poseStack.popPose();
-    }
-    private static void renderModel(PoseStack.Pose p_111068_, VertexConsumer p_111069_, float alpha, @Nullable BlockState p_111070_, BakedModel p_111071_, float p_111072_, float p_111073_, float p_111074_, int p_111075_, int p_111076_, ModelData modelData, net.minecraft.client.renderer.rendertype.RenderType renderType) {
-        RandomSource randomsource = RandomSource.create();
-        long i = 42L;
+    public static void renderSepiaItem(PoseStack poseStack, ItemStack itemStack, SubmitNodeCollector bufferSource) {
+        ItemStackRenderState item = new ItemStackRenderState();
+        Minecraft.getInstance().getItemModelResolver().updateForTopItem(item, itemStack, ItemDisplayContext.GUI, Minecraft.getInstance().level, null, 0);
+        item.submit(poseStack, new SubmitNodeStorage() {
+            @Override
+            public void submitItem(PoseStack pose, ItemDisplayContext context, int light, int overlay, int outline, int[] tints, ItemQuads quads, ItemStackRenderState.FoilType foil) {
+                QuadInstance instance = new QuadInstance();
+                instance.setLightCoords(light);
+                instance.setOverlayCoords(overlay);
+                Map<Identifier, VertexConsumer> buffers = new HashMap<>();
+                for (BakedQuad quad : quads.all()) {
+                    Identifier atlas = quad.materialInfo().sprite().atlasLocation();
+                    VertexConsumer buffer = buffers.computeIfAbsent(atlas, id -> GeometryBuffer.submit(bufferSource, ACRenderTypes.getBookWidget(id, true)));
+                    buffer.putBakedQuad(pose.last(), quad, instance);
+                }
+            }
 
-        for (Direction direction : Direction.values()) {
-            randomsource.setSeed(42L);
-            renderQuadList(p_111068_, p_111069_, p_111072_, p_111073_, p_111074_, alpha, p_111071_.getQuads(p_111070_, direction, randomsource, modelData, renderType), p_111075_, p_111076_);
-        }
-
-        randomsource.setSeed(42L);
-        renderQuadList(p_111068_, p_111069_, p_111072_, p_111073_, p_111074_, alpha, p_111071_.getQuads(p_111070_, (Direction) null, randomsource, modelData, renderType), p_111075_, p_111076_);
-    }
-
-    private static void renderQuadList(PoseStack.Pose p_111059_, VertexConsumer p_111060_, float p_111061_, float p_111062_, float p_111063_, float alpha, List<BakedQuad> p_111064_, int p_111065_, int p_111066_) {
-        for (BakedQuad bakedquad : p_111064_) {
-            float f;
-            float f1;
-            float f2;
-            f = Math.clamp(p_111061_, 0.0F, 1.0F);
-            f1 = Math.clamp(p_111062_, 0.0F, 1.0F);
-            f2 = Math.clamp(p_111063_, 0.0F, 1.0F);
-            p_111060_.putBulkData(p_111059_, bakedquad, new float[]{1.0F, 1.0F, 1.0F, 1.0F}, f, f1, f2, alpha, new int[]{p_111065_, p_111065_, p_111065_, p_111065_}, p_111066_, false);
-        }
-
+            @Override
+            public void submitCustomGeometry(PoseStack pose, RenderType type, SubmitNodeCollector.CustomGeometryRenderer geometry) {
+                bufferSource.submitCustomGeometry(pose, type, geometry);
+            }
+        }, 240, OverlayTexture.NO_OVERLAY, 0);
     }
 }

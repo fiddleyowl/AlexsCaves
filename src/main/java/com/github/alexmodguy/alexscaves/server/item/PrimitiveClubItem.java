@@ -22,7 +22,6 @@ import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
-import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 
 public class PrimitiveClubItem extends Item {
 
@@ -119,11 +118,6 @@ public class PrimitiveClubItem extends Item {
             return createAttributesForSwiftwoodLevel(Math.clamp(swift, 0, 3));
         }
         return createDefaultAttributes();
-    }
-
-    @Override
-    public void initializeClient(java.util.function.Consumer<IClientItemExtensions> consumer) {
-        consumer.accept((IClientItemExtensions) AlexsCaves.PROXY.getISTERProperties());
     }
 
     @Override

@@ -3,7 +3,7 @@ package com.github.alexmodguy.alexscaves.client.gui.book.widget;
 import com.google.gson.annotations.Expose;
 import com.google.gson.annotations.SerializedName;
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 
 public abstract class BookWidget {
 
@@ -47,7 +47,7 @@ public abstract class BookWidget {
         return scale;
     }
 
-    public abstract void render(PoseStack poseStack, MultiBufferSource.BufferSource bufferSource, float partialTicks, boolean onFlippingPage);
+    public abstract void render(PoseStack poseStack, SubmitNodeCollector bufferSource, float partialTicks, boolean onFlippingPage);
 
     public enum Type {
 
