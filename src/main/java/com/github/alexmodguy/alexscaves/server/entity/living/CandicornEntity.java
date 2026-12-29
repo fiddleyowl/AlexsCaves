@@ -554,7 +554,9 @@ public class CandicornEntity extends TamableAnimal implements KeybindUsingMount,
                 itemstack.hurtAndBreak(1, player, hand == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND);
                 this.level().playSound((Player) null, this, SoundEvents.SHEEP_SHEAR, SoundSource.PLAYERS, 1.0F, 1.0F);
                 this.setSaddled(false);
-                this.spawnAtLocation(Items.SADDLE);
+                if (this.level() instanceof ServerLevel dropLevel) {
+                    this.spawnAtLocation(dropLevel, Items.SADDLE);
+                }
                 return InteractionResult.SUCCESS;
             } else if (isTame() && isOwnedBy(player) && !isFood(itemstack)) {
                 if (player.isShiftKeyDown()) {
@@ -719,10 +721,10 @@ public class CandicornEntity extends TamableAnimal implements KeybindUsingMount,
     }
 
     @Override
-    protected void dropEquipment() {
-        super.dropEquipment();
+    protected void dropEquipment(ServerLevel level) {
+        super.dropEquipment(level);
         if (this.isSaddled()) {
-            this.spawnAtLocation(Items.SADDLE);
+            this.spawnAtLocation(level, Items.SADDLE);
         }
     }
 
@@ -799,8 +801,8 @@ public class CandicornEntity extends TamableAnimal implements KeybindUsingMount,
     }
 
     @Override
-    protected boolean shouldDropLoot() {
-        return super.shouldDropLoot() && getPossessedByLicowitchId() == -1;
+    protected boolean shouldDropLoot(ServerLevel level) {
+        return super.shouldDropLoot(level) && getPossessedByLicowitchId() == -1;
     }
 
     @Override

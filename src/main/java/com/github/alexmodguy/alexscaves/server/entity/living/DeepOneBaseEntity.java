@@ -49,6 +49,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
 import net.minecraft.world.level.storage.ValueInput;
@@ -298,8 +299,8 @@ public abstract class DeepOneBaseEntity extends PathfinderMob implements IAnimat
     }
 
     @Override
-    protected boolean shouldDropLoot() {
-        return true;
+    protected boolean shouldDropLoot(ServerLevel level) {
+        return level.getGameRules().get(GameRules.MOB_DROPS);
     }
 
     private List<ItemStack> generateBarterLoot() {

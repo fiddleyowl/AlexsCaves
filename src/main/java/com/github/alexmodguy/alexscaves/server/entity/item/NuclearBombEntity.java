@@ -167,7 +167,9 @@ public class NuclearBombEntity extends Entity {
             player.swing(hand);
             this.playSound(ACSoundRegistry.NUCLEAR_BOMB_DEFUSE.get());
             this.remove(RemovalReason.KILLED);
-            this.spawnAtLocation(new ItemStack(ACBlockRegistry.NUCLEAR_BOMB.get()));
+            if (this.level() instanceof ServerLevel dropLevel) {
+                this.spawnAtLocation(dropLevel, new ItemStack(ACBlockRegistry.NUCLEAR_BOMB.get()));
+            }
             if (!player.getAbilities().instabuild) {
                 itemStack.hurtAndBreak(1, player, hand == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND);
             }

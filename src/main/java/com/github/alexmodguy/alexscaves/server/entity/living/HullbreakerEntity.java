@@ -156,7 +156,7 @@ public class HullbreakerEntity extends WaterAnimal implements IAnimatedEntity, K
 
 
     @Override
-    public ItemEntity spawnAtLocation(ItemStack stack) {
+    public ItemEntity spawnAtLocation(ServerLevel level, ItemStack stack) {
         ItemEntity itementity = new ItemEntity(this.level(), this.getX(), this.getY() + (double)1, this.getZ(), stack);
         if (itementity != null) {
             if(this.headPart != null){
@@ -183,7 +183,9 @@ public class HullbreakerEntity extends WaterAnimal implements IAnimatedEntity, K
             }
             if(this.getAnimation() == ANIMATION_DIE && this.getAnimationTick() > 10 && this.getAnimationTick() % 7 == 0 && collectedLoot && !deathItems.isEmpty()){
                 ItemStack randomItem = Util.getRandom(deathItems, getRandom());
-                spawnAtLocation(randomItem.copy());
+                if (level() instanceof ServerLevel dropLevel) {
+                    spawnAtLocation(dropLevel, randomItem.copy());
+                }
                 deathItems.remove(randomItem);
             }
         }
@@ -209,7 +211,7 @@ public class HullbreakerEntity extends WaterAnimal implements IAnimatedEntity, K
     }
 
     @Override
-    protected void dropFromLootTable(DamageSource damageSource, boolean b) {
+    protected void dropFromLootTable(ServerLevel level, DamageSource damageSource, boolean b) {
 
     }
 
@@ -301,7 +303,7 @@ public class HullbreakerEntity extends WaterAnimal implements IAnimatedEntity, K
         }
         boolean flag = false;
         AABB damageBox = this.headPart.getBoundingBox().inflate(1.2F).move(this.calculateViewVector(this.getXRot(), this.getYRot()));
-        if (!level().isClientSide() && net.neoforged.neoforge.event.EventHooks.canEntityGrief(level(), this) && this.getTarget() instanceof Player) {
+        if (level() instanceof ServerLevel griefLevel && net.neoforged.neoforge.event.EventHooks.canEntityGrief(griefLevel, this) && this.getTarget() instanceof Player) {
             for (int a = (int) Math.round(damageBox.minX); a <= (int) Math.round(damageBox.maxX); a++) {
                 for (int b = (int) Math.round(damageBox.minY) - 1; (b <= (int) Math.round(damageBox.maxY) + 1) && (b <= 127); b++) {
                     for (int c = (int) Math.round(damageBox.minZ); c <= (int) Math.round(damageBox.maxZ); c++) {

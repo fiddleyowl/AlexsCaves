@@ -174,8 +174,8 @@ public class CaramelCubeEntity extends Monster implements PossessedByLicowitch {
     }
 
     @Override
-    protected boolean shouldDropLoot() {
-        return super.shouldDropLoot() && getPossessedByLicowitchId() == -1;
+    protected boolean shouldDropLoot(ServerLevel level) {
+        return super.shouldDropLoot(level) && getPossessedByLicowitchId() == -1;
     }
 
     @Override
@@ -329,9 +329,9 @@ public class CaramelCubeEntity extends Monster implements PossessedByLicowitch {
         super.remove(reason);
     }
 
-    protected void dropFromLootTable(DamageSource source, boolean b) {
+    protected void dropFromLootTable(ServerLevel level, DamageSource source, boolean b) {
         if (this.getSlimeSize() == 0) {
-            super.dropFromLootTable(source, b);
+            super.dropFromLootTable(level, source, b);
         }
     }
 

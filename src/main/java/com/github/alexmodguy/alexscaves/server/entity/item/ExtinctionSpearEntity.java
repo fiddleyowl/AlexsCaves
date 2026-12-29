@@ -12,6 +12,7 @@ import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.damagesource.DamageSource;
@@ -72,7 +73,9 @@ public class ExtinctionSpearEntity extends AbstractArrow {
         if ((this.inGround || this.isNoPhysics()) && entity != null) {
             if (!this.isAcceptibleReturnOwner()) {
                 if (!this.level().isClientSide() && this.pickup == AbstractArrow.Pickup.ALLOWED) {
-                    this.spawnAtLocation(this.getDefaultPickupItem(), 0.1F);
+                    if (this.level() instanceof ServerLevel dropLevel) {
+                        this.spawnAtLocation(dropLevel, this.getDefaultPickupItem(), 0.1F);
+                    }
                 }
 
                 this.discard();

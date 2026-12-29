@@ -585,7 +585,9 @@ public class VallumraptorEntity extends DinosaurEntity implements IAnimatedEntit
         }
         if (this.getAnimation() == ANIMATION_GRAB && this.getAnimationTick() > 15) {
             if (!this.getItemInHand(InteractionHand.MAIN_HAND).isEmpty() && !this.level().isClientSide()) {
-                this.spawnAtLocation(this.getItemInHand(InteractionHand.MAIN_HAND), 0.0F);
+                if (this.level() instanceof ServerLevel dropLevel) {
+                    this.spawnAtLocation(dropLevel, this.getItemInHand(InteractionHand.MAIN_HAND), 0.0F);
+                }
             }
             this.take(e, 1);
             ItemStack duplicate = e.getItem().copy();

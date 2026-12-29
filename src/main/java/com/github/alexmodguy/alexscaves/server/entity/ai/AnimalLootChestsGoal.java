@@ -4,6 +4,7 @@ import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.server.entity.util.ChestThief;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
@@ -143,7 +144,9 @@ public class AnimalLootChestsGoal extends MoveToBlockGoal {
                             ItemStack duplicate = stack.copy();
                             duplicate.setCount(1);
                             if (!this.entity.getItemInHand(InteractionHand.MAIN_HAND).isEmpty() && !this.entity.level().isClientSide()) {
-                                this.entity.spawnAtLocation(this.entity.getItemInHand(InteractionHand.MAIN_HAND), 0.0F);
+                                if (this.entity.level() instanceof ServerLevel dropLevel) {
+                                    this.entity.spawnAtLocation(dropLevel, this.entity.getItemInHand(InteractionHand.MAIN_HAND), 0.0F);
+                                }
                             }
                             this.entity.setItemInHand(InteractionHand.MAIN_HAND, duplicate);
                             stack.shrink(1);

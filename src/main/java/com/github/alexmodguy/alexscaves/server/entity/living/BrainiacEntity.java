@@ -14,6 +14,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
@@ -230,10 +231,10 @@ public class BrainiacEntity extends Monster implements IAnimatedEntity {
         return id == -1 ? null : level().getEntity(id);
     }
 
-    protected void dropEquipment() {
-        super.dropEquipment();
+    protected void dropEquipment(ServerLevel level) {
+        super.dropEquipment(level);
         if (this.hasBarrel() && shouldDropBlocks()) {
-            this.spawnAtLocation(new ItemStack(ACBlockRegistry.WASTE_DRUM.get()));
+            this.spawnAtLocation(level, new ItemStack(ACBlockRegistry.WASTE_DRUM.get()));
         }
     }
 

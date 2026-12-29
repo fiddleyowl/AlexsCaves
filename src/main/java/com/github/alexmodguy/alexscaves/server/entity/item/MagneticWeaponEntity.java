@@ -266,7 +266,7 @@ public class MagneticWeaponEntity extends Entity {
     private void plopItem(){
         if(!spawnedItem){
             spawnedItem = true;
-            ItemEntity itementity = this.spawnAtLocation(this.getItemStack());
+            ItemEntity itementity = this.level() instanceof ServerLevel dropLevel ? this.spawnAtLocation(dropLevel, this.getItemStack()) : null;
             if (itementity != null) {
                 itementity.setNoPickUpDelay();
             }

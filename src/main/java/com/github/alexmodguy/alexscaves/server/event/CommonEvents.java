@@ -129,7 +129,9 @@ public class CommonEvents {
         if (event.getEntity().getType() == EntityTypes.MAGMA_CUBE && event.getSource() != null && event.getSource().getEntity() instanceof Frog frog) {
             // In 1.21, getVariant() returns Holder<FrogVariant>, use is() to compare
             if (frog.getVariant().is(ACFrogRegistry.PRIMORDIAL)) {
-                event.getEntity().spawnAtLocation(new ItemStack(ACBlockRegistry.CARMINE_FROGLIGHT.get()));
+                if (event.getEntity().level() instanceof ServerLevel dropLevel) {
+                    event.getEntity().spawnAtLocation(dropLevel, new ItemStack(ACBlockRegistry.CARMINE_FROGLIGHT.get()));
+                }
             }
         }
         if (!event.getEntity().level().isClientSide() && event.getEntity() instanceof Mob mob && event.getSource() != null && event.getSource().getDirectEntity() instanceof LivingEntity directSource && directSource.getItemInHand(InteractionHand.MAIN_HAND).is(ACItemRegistry.PRIMITIVE_CLUB.get())) {
@@ -164,10 +166,14 @@ public class CommonEvents {
         }
         if (event.getEntity() instanceof Player) {
             if (event.getEntity().getUUID().toString().equals("71363abe-fd03-49c9-940d-aae8b8209b7c")) {
-                event.getEntity().spawnAtLocation(new ItemStack(ACItemRegistry.GREEN_SOYLENT.get(), 1 + event.getEntity().getRandom().nextInt(9)));
+                if (event.getEntity().level() instanceof ServerLevel dropLevel) {
+                    event.getEntity().spawnAtLocation(dropLevel, new ItemStack(ACItemRegistry.GREEN_SOYLENT.get(), 1 + event.getEntity().getRandom().nextInt(9)));
+                }
             }
             if (event.getEntity().getUUID().toString().equals("4a463319-625c-4b86-a4e7-8b700f023a60")) {
-                event.getEntity().spawnAtLocation(new ItemStack(ACItemRegistry.STINKY_FISH.get(), 1));
+                if (event.getEntity().level() instanceof ServerLevel dropLevel) {
+                    event.getEntity().spawnAtLocation(dropLevel, new ItemStack(ACItemRegistry.STINKY_FISH.get(), 1));
+                }
             }
         }
     }
@@ -482,7 +488,9 @@ public class CommonEvents {
                         event.getLevel().playSound(player, player.getX(), player.getY(), player.getZ(), SoundEvents.BOTTLE_FILL, SoundSource.NEUTRAL, 1.0F, 1.0F);
                         player.awardStat(Stats.ITEM_USED.get(Items.GLASS_BOTTLE));
                         if (!player.addItem(new ItemStack(ACItemRegistry.PURPLE_SODA_BOTTLE.get()))) {
-                            player.spawnAtLocation(new ItemStack(ACItemRegistry.PURPLE_SODA_BOTTLE.get()));
+                            if (player.level() instanceof ServerLevel dropLevel) {
+                                player.spawnAtLocation(dropLevel, new ItemStack(ACItemRegistry.PURPLE_SODA_BOTTLE.get()));
+                            }
                         }
                         player.swing(event.getHand());
                         if (!player.isCreative()) {

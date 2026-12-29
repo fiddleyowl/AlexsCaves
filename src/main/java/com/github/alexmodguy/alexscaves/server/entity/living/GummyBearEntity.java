@@ -278,8 +278,8 @@ public class GummyBearEntity extends Animal implements IDancesToJukebox, IAnimat
     }
 
     @Override
-    protected boolean shouldDropLoot() {
-        return super.shouldDropLoot() && getPossessedByLicowitchId() == -1;
+    protected boolean shouldDropLoot(ServerLevel level) {
+        return super.shouldDropLoot(level) && getPossessedByLicowitchId() == -1;
     }
 
     @Override
@@ -488,7 +488,9 @@ public class GummyBearEntity extends Animal implements IDancesToJukebox, IAnimat
             if (this.getAnimation() == ANIMATION_BACKSCRATCH) {
                 if (this.getAnimationTick() % 15 == 0 && this.getAnimationTick() > 0) {
                     if (jellybeansToMake > 0) {
-                        spawnAtLocation(createJellybean(), 1.0F + random.nextFloat());
+                        if (level() instanceof ServerLevel dropLevel) {
+                            spawnAtLocation(dropLevel, createJellybean(), 1.0F + random.nextFloat());
+                        }
                         jellybeansToMake--;
                     }
                 }

@@ -265,8 +265,8 @@ public class TeletorEntity extends Monster {
         return this.getEyePosition().add(helmet);
     }
 
-    protected void dropEquipment() {
-        super.dropEquipment();
+    protected void dropEquipment(ServerLevel level) {
+        super.dropEquipment(level);
         Entity weapon = this.getWeapon();
         if (weapon instanceof MagneticWeaponEntity magneticWeapon) {
             ItemStack itemstack = magneticWeapon.getItemStack();
@@ -275,7 +275,7 @@ public class TeletorEntity extends Monster {
                 if (itemstack.isDamageableItem()) {
                     itemstack.setDamageValue(itemstack.getMaxDamage() - this.random.nextInt(1 + this.random.nextInt(Math.max(itemstack.getMaxDamage() - 3, 1))));
                 }
-                this.spawnAtLocation(itemstack);
+                this.spawnAtLocation(level, itemstack);
             }
             magneticWeapon.remove(RemovalReason.KILLED);
         }

@@ -39,7 +39,7 @@ import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Blocks;
@@ -279,7 +279,7 @@ public class MagnetronEntity extends Monster implements IMultipartEntity {
         if (!this.isAlive() && shouldDropBlocks()) {
             if (this.isFormed()) {
                 for (MagnetronPartEntity part : allParts) {
-                    if (part.getBlockState() != null && level().getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) {
+                    if (part.getBlockState() != null && (level() instanceof ServerLevel ruleLevel && ruleLevel.getGameRules().get(GameRules.MOB_GRIEFING))) {
                         BlockPos placeAt = part.blockPosition();
                         while (!level().getBlockState(placeAt).isAir() && placeAt.getY() <= level().getMaxY()) {
                             placeAt = placeAt.above();
@@ -550,7 +550,7 @@ public class MagnetronEntity extends Monster implements IMultipartEntity {
                 if (entity.getBlockState() == null && entity.getStartPosition() != null) {
                     BlockState state = level().getBlockState(entity.getStartPosition());
                     saved.add(state);
-                    if (level().getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING) && !level().isClientSide()) {
+                    if (level() instanceof ServerLevel ruleLevel && ruleLevel.getGameRules().get(GameRules.MOB_GRIEFING)) {
                         level().destroyBlock(entity.getStartPosition(), false);
                     }
                 }

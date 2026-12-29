@@ -9,12 +9,13 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.DirectionalPlaceContext;
-import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -64,12 +65,12 @@ public class FallingGuanoEntity extends FallingBlockEntity {
                 this.setDeltaMovement(this.getDeltaMovement().add(0.0D, -0.04D, 0.0D));
             }
             this.move(MoverType.SELF, this.getDeltaMovement());
-            if (!this.level().isClientSide()) {
+            if (this.level() instanceof ServerLevel dropLevel) {
                 BlockPos blockpos = this.blockPosition();
                 if (!this.onGround()) {
                     if (!this.level().isClientSide() && (this.time > 100 && (blockpos.getY() <= this.level().getMinY() || blockpos.getY() > this.level().getMaxY() + 1) || this.time > 600)) {
-                        if (this.dropItem && this.level().getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS)) {
-                            this.spawnAtLocation(block);
+                        if (this.dropItem && dropLevel.getGameRules().get(GameRules.ENTITY_DROPS)) {
+                            this.spawnAtLocation(dropLevel, block);
                         }
 
                         this.discard();
@@ -113,21 +114,21 @@ public class FallingGuanoEntity extends FallingBlockEntity {
                                 if (aboveState.canBeReplaced(new DirectionalPlaceContext(this.level(), abovePos, Direction.DOWN, ItemStack.EMPTY, Direction.UP))) {
                                     this.level().setBlockAndUpdate(abovePos, setAboveState);
                                 } else {
-                                    this.spawnAtLocation(block);
+                                    this.spawnAtLocation(dropLevel, block);
                                 }
                                 this.discard();
                                 flag5 = true;
                             }
-                            if (!flag5 && this.dropItem && this.level().getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS)) {
+                            if (!flag5 && this.dropItem && dropLevel.getGameRules().get(GameRules.ENTITY_DROPS)) {
                                 this.discard();
                                 this.callOnBrokenAfterFall(block, blockpos);
-                                this.spawnAtLocation(block);
+                                this.spawnAtLocation(dropLevel, block);
                             }
                         } else {
                             this.discard();
-                            if (this.dropItem && this.level().getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS)) {
+                            if (this.dropItem && dropLevel.getGameRules().get(GameRules.ENTITY_DROPS)) {
                                 this.callOnBrokenAfterFall(block, blockpos);
-                                this.spawnAtLocation(block);
+                                this.spawnAtLocation(dropLevel, block);
                             }
                         }
                     } else {

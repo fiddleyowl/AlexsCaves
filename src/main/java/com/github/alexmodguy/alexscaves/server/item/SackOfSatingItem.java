@@ -91,7 +91,7 @@ public class SackOfSatingItem extends Item {
                 }
                 int wholeHunger = calculateWholeStackHungerValue(foodStack, player);
                 setHunger(sackStack, getHunger(sackStack) + wholeHunger);
-                ItemStack containerItem = foodStack.getItem().getCraftingRemainingItem() != null ? new ItemStack(foodStack.getItem().getCraftingRemainingItem(), foodStack.getCount()) : ItemStack.EMPTY;
+                ItemStack containerItem = foodStack.getCraftingRemainder() != null ? foodStack.getCraftingRemainder().withCount(foodStack.getCount()).create() : ItemStack.EMPTY;
                 if(!containerItem.isEmpty() && containerItem.is(Items.BOWL)){
                     if(!player.addItem(containerItem)){
                         player.drop(containerItem, false);
