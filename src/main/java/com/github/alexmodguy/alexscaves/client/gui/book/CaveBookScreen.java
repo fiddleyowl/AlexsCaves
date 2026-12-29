@@ -2,23 +2,26 @@ package com.github.alexmodguy.alexscaves.client.gui.book;
 
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.client.model.CaveBookModel;
+import com.github.alexmodguy.alexscaves.client.render.ACRenderTypes;
 import com.github.alexmodguy.alexscaves.server.misc.ACSoundRegistry;
 import com.github.alexmodguy.alexscaves.server.misc.CaveBookProgress;
-import com.mojang.blaze3d.systems.RenderSystem;
+import com.github.alexthe666.citadel.client.render.GeometryBuffer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.navigation.ScreenRectangle;
+import net.minecraft.client.gui.render.pip.PictureInPictureRenderer;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.state.gui.pip.PictureInPictureRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.neoforged.neoforge.client.NeoForgeRenderTypes;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
-import org.joml.Vector3f;
 
 import javax.annotation.Nullable;
 import java.io.BufferedReader;
@@ -126,7 +129,7 @@ public class CaveBookScreen extends Screen {
         }
         if (isBookOpened()) {
             if(openBookProgress == 0F){
-                Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(ACSoundRegistry.CAVE_BOOK_OPEN.get(), 1.0F));
+                Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(ACSoundRegistry.CAVE_BOOK_OPEN));
             }
             if(openBookProgress < 1F){
                 openBookProgress += 0.1F;
@@ -209,15 +212,66 @@ public class CaveBookScreen extends Screen {
         }
     }
 
-    public void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        guiGraphics.fillGradient(0, 0, this.width, this.height, -1000, -1072689136, -804253680);
+    public void extractBackground(GuiGraphicsExtractor guiGraphics) {
+        guiGraphics.fillGradient(0, 0, this.width, this.height, -1072689136, -804253680);
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float fakePartialTickThatsZeroForSomeReason) {
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+        super.extractRenderState(guiGraphics);
+        int mouseX = guiGraphics.mouseX();
+        int mouseY = guiGraphics.mouseY();
         float partialTick = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
-        PoseStack poseStack = guiGraphics.pose();
-        MultiBufferSource.BufferSource bufferSource = Minecraft.getInstance().renderBuffers().bufferSource();
+        float ageInTicks = tickCount + partialTick;
+        float openGuiAmount = Math.min(ageInTicks, 5F) / 5F;
+        float invOpenGuiAmount = 1F - openGuiAmount;
+        float bookScale = 221 - invOpenGuiAmount * 180F;
+        int i = this.width / 2;
+        int j = this.height / 2;
+        float mouseLeanX = (mouseX - i) / (float) bookScale;
+        float mouseLeanY = (mouseY - j) / (float) bookScale;
+        this.hoveringPageLeft = mouseLeanX < -MOUSE_LEAN_THRESHOLD && canGoLeft();
+        this.hoveringPageRight = mouseLeanX > MOUSE_LEAN_THRESHOLD && canGoRight();
+        if(currentEntry != null){
+            currentEntry.mouseOver(this, entryPageNumber, mouseLeanX, mouseLeanY);
+        }
+        guiGraphics.submitPictureInPictureRenderState(new BookState(this, mouseX, mouseY, partialTick, 0, 0, width, height, 1.0F, guiGraphics.peekScissorStack()));
+        if(unlockTooltip){
+            List<Component> list = new ArrayList<>();
+            list.add(Component.translatable("book.alexscaves.page_locked_0").withStyle(ChatFormatting.GRAY));
+            list.add(Component.translatable("book.alexscaves.page_locked_1").withStyle(ChatFormatting.GRAY));
+            guiGraphics.setTooltipForNextFrame(this.font, list, Optional.empty(), mouseX - 5, mouseY - 5);
+        }
+    }
+
+    public record BookState(CaveBookScreen screen, int mouseX, int mouseY, float partialTick, int x0, int y0, int x1, int y1,
+                            float scale, ScreenRectangle scissorArea) implements PictureInPictureRenderState {
+        public ScreenRectangle bounds() {
+            return PictureInPictureRenderState.getBounds(x0, y0, x1, y1, scissorArea);
+        }
+    }
+
+    public static class BookRenderer extends PictureInPictureRenderer<BookState> {
+        public Class<BookState> getRenderStateClass() {
+            return BookState.class;
+        }
+
+        protected void renderToTexture(BookState state, PoseStack poseStack, SubmitNodeCollector collector) {
+            poseStack.scale(1.0F, 1.0F, -1.0F);
+            poseStack.translate(-state.x1() * 0.5F, -state.y1() * 0.5F, 0);
+            state.screen().renderBook(poseStack, collector, state.mouseX(), state.mouseY(), state.partialTick());
+        }
+
+        protected float getTranslateY(int height, int guiScale) {
+            return height / 2.0F;
+        }
+
+        protected String getTextureLabel() {
+            return "alexscaves_cave_book";
+        }
+    }
+
+    private void renderBook(PoseStack poseStack, SubmitNodeCollector bufferSource, int mouseX, int mouseY, float partialTick) {
         float ageInTicks = tickCount + partialTick;
         float openGuiAmount = Math.min(ageInTicks, 5F) / 5F;
         float invOpenGuiAmount = 1F - openGuiAmount;
@@ -231,8 +285,6 @@ public class CaveBookScreen extends Screen {
         int j = this.height / 2;
         float mouseLeanX = (mouseX - i) / (float) bookScale;
         float mouseLeanY = (mouseY - j) / (float) bookScale;
-        this.hoveringPageLeft = mouseLeanX < -MOUSE_LEAN_THRESHOLD && canGoLeft();
-        this.hoveringPageRight = mouseLeanX > MOUSE_LEAN_THRESHOLD && canGoRight();
         poseStack.pushPose();
         poseStack.translate(i + invOpenGuiAmount * i * 0.5F, j + 6 + 15 * pageFlipBump, 100.0F);
         poseStack.rotate(Axis.XP.rotationDegrees(90F));
@@ -242,54 +294,42 @@ public class CaveBookScreen extends Screen {
         poseStack.pushPose();
         BOOK_MODEL.setupAnim(null, openBookAmount, pageAngle, pageUp, -20 * (openBookAmount) - 10 * pageFlipBump, 0);
         BOOK_MODEL.mouseOver(mouseLeanX, mouseLeanY, ageInTicks, flip, canGoLeft(), canGoRight());
-        BOOK_MODEL.renderToBuffer(poseStack, bufferSource.getBuffer(NeoForgeRenderTypes.getUnlitTranslucent(BOOK_TEXTURE)), 240, OverlayTexture.NO_OVERLAY, -1);
-        renderBookContents(poseStack, mouseX, mouseY, partialTick);
-        guiGraphics.flush();
+        BOOK_MODEL.renderToBuffer(poseStack, GeometryBuffer.submit(bufferSource, ACRenderTypes.getCaveBook(BOOK_TEXTURE)), 240, OverlayTexture.NO_OVERLAY, -1);
+        renderBookContents(poseStack, bufferSource, mouseX, mouseY, partialTick);
         poseStack.popPose();
         poseStack.popPose();
-        if(currentEntry != null){
-            currentEntry.mouseOver(this, entryPageNumber, mouseLeanX, mouseLeanY);
-        }
-        super.render(guiGraphics, mouseX, mouseY, fakePartialTickThatsZeroForSomeReason);
-        this.renderBackground(guiGraphics, mouseX, mouseY, partialTick);
-        if(unlockTooltip){
-            List<Component> list = new ArrayList<>();
-            list.add(Component.translatable("book.alexscaves.page_locked_0").withStyle(ChatFormatting.GRAY));
-            list.add(Component.translatable("book.alexscaves.page_locked_1").withStyle(ChatFormatting.GRAY));
-            guiGraphics.renderTooltip(this.font, list, Optional.empty(), mouseX - 5, mouseY - 5);
-        }
     }
 
-    private void renderBookContents(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+    private void renderBookContents(PoseStack poseStack, SubmitNodeCollector bufferSource, int mouseX, int mouseY, float partialTick) {
         boolean left = hoveringPageLeft || decrementingPage;
         boolean right = hoveringPageRight || incrementingPage;
         float flip = prevFlipProgress + (flipProgress - prevFlipProgress) * partialTick;
         if (left) {
-            renderForPageType(leftPageRenderer, 2, poseStack, mouseX, mouseY, partialTick);
+            renderForPageType(leftPageRenderer, 2, poseStack, bufferSource, mouseX, mouseY, partialTick);
         } else if (flip < 0.9F) {
-            renderForPageType(leftPageRenderer, 0, poseStack, mouseX, mouseY, partialTick);
+            renderForPageType(leftPageRenderer, 0, poseStack, bufferSource, mouseX, mouseY, partialTick);
         }
         if (right) {
-            renderForPageType(rightPageRenderer, 3, poseStack, mouseX, mouseY, partialTick);
+            renderForPageType(rightPageRenderer, 3, poseStack, bufferSource, mouseX, mouseY, partialTick);
         } else if (flip < 0.9F) {
-            renderForPageType(rightPageRenderer, 1, poseStack, mouseX, mouseY, partialTick);
+            renderForPageType(rightPageRenderer, 1, poseStack, bufferSource, mouseX, mouseY, partialTick);
         }
         if (incrementingPage) {
-            renderForPageType(nextLeftPageRenderer, 2, poseStack, mouseX, mouseY, partialTick);
+            renderForPageType(nextLeftPageRenderer, 2, poseStack, bufferSource, mouseX, mouseY, partialTick);
             if(flip > 0.1F){
-                renderForPageType(nextRightPageRenderer, 1, poseStack, mouseX, mouseY, partialTick);
+                renderForPageType(nextRightPageRenderer, 1, poseStack, bufferSource, mouseX, mouseY, partialTick);
             }
         }
         if (decrementingPage) {
-            renderForPageType(prevRightPageRenderer, 3, poseStack, mouseX, mouseY, partialTick);
+            renderForPageType(prevRightPageRenderer, 3, poseStack, bufferSource, mouseX, mouseY, partialTick);
             if(flip > 0.1F) {
-                renderForPageType(prevLeftPageRenderer, 0, poseStack, mouseX, mouseY, partialTick);
+                renderForPageType(prevLeftPageRenderer, 0, poseStack, bufferSource, mouseX, mouseY, partialTick);
             }
         }
     }
 
     //"kind" - what kind of transform. 0 = left page, 1 = right page, 2 = right side of flipping page, 3 = left side of flipping page
-    private void renderForPageType(PageRenderer contents, int kind, PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+    private void renderForPageType(PageRenderer contents, int kind, PoseStack poseStack, SubmitNodeCollector bufferSource, int mouseX, int mouseY, float partialTick) {
         poseStack.pushPose();
         BOOK_MODEL.translateToPage(poseStack, Math.min(kind, 2));
         switch (kind) {
@@ -314,7 +354,7 @@ public class CaveBookScreen extends Screen {
             poseStack.rotate(Axis.YP.rotationDegrees(180F));
         }
         poseStack.scale(1F, 1F, 0.01F);
-        contents.renderPage(this, poseStack, mouseX, mouseY, partialTick, kind >= 2);
+        contents.renderPage(this, poseStack, bufferSource, mouseX, mouseY, partialTick, kind >= 2);
         poseStack.popPose();
     }
 
@@ -332,10 +372,11 @@ public class CaveBookScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        double mouseX = event.x();
         int i = this.width / 2;
         float distFromMiddleX = (float) ((mouseX - i) / (float) 220);
-        boolean prev = super.mouseClicked(mouseX, mouseY, button);
+        boolean prev = super.mouseClicked(event, doubleClick);
         if (!prev) {
             if(currentEntry != null && currentEntry.consumeMouseClick(this)){
                 return true;
@@ -349,11 +390,11 @@ public class CaveBookScreen extends Screen {
                 if (!decrementingPage && !incrementingPage) {
                     if (distFromMiddleX < -MOUSE_LEAN_THRESHOLD && canGoLeft()) {
                         decrementingPage = true;
-                        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(ACSoundRegistry.CAVE_BOOK_TURN.get(), 1.0F));
+                        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(ACSoundRegistry.CAVE_BOOK_TURN));
                         return true;
                     } else if (distFromMiddleX > MOUSE_LEAN_THRESHOLD && canGoRight()) {
                         incrementingPage = true;
-                        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(ACSoundRegistry.CAVE_BOOK_TURN.get(), 1.0F));
+                        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(ACSoundRegistry.CAVE_BOOK_TURN));
                         return true;
                     }
                 }
@@ -404,15 +445,9 @@ public class CaveBookScreen extends Screen {
         nextEntryJSON = changePageTo;
         if(goingForwards){
             closeBookForTicks = 10;
-            Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(ACSoundRegistry.CAVE_BOOK_CLOSE.get(), 1.0F));
+            Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(ACSoundRegistry.CAVE_BOOK_CLOSE));
         }
         return  true;
-    }
-
-    public static void fixLighting(){
-        Vector3f light0 = new Vector3f(1, 1.0F, -1.0F);
-        Vector3f light1 = new Vector3f(1, 1.0F, -1.0F);
-        RenderSystem.setShaderLights(light0, light1);
     }
 
     public int getEntryVisiblity(String linkTo) {

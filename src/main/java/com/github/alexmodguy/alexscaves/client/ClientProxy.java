@@ -182,6 +182,8 @@ public class ClientProxy extends CommonProxy {
         modEventBus.addListener(this::bakeModels);
         modEventBus.addListener(ACItemRenderProperties::registerModels);
         modEventBus.addListener(ACRenderTypes::registerPipelines);
+        modEventBus.addListener((RegisterPictureInPictureRenderersEvent event) ->
+                event.register(CaveBookScreen.BookState.class, CaveBookScreen.BookRenderer::new));
         setupRenderers(modEventBus);
     }
 

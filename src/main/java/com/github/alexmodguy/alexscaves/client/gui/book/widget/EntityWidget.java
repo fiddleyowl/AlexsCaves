@@ -3,10 +3,9 @@ package com.github.alexmodguy.alexscaves.client.gui.book.widget;
 import com.github.alexmodguy.alexscaves.client.render.ACRenderTypes;
 import com.github.alexmodguy.alexscaves.client.render.entity.CustomBookEntityRenderer;
 import com.github.alexmodguy.alexscaves.mixin.LivingEntityAccessor;
+import com.github.alexthe666.citadel.client.render.GeometryBuffer;
 import com.google.gson.annotations.Expose;
 import com.google.gson.annotations.SerializedName;
-import com.mojang.blaze3d.platform.Lighting;
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -16,15 +15,18 @@ import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.EntityModel;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.nbt.TagParser;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -66,11 +68,11 @@ public class EntityWidget extends BookWidget {
     }
 
 
-    public void render(PoseStack poseStack, MultiBufferSource.BufferSource bufferSource, float partialTicks, boolean onFlippingPage) {
+    public void render(PoseStack poseStack, SubmitNodeCollector bufferSource, float partialTicks, boolean onFlippingPage) {
         if (actualRenderEntity == null) {
-            EntityType type = BuiltInRegistries.ENTITY_TYPE.get(Identifier.parse(entityId));
+            EntityType type = BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.parse(entityId));
             if (type != null) {
-                actualRenderEntity = type.create(Minecraft.getInstance().level);
+                actualRenderEntity = type.create(Minecraft.getInstance().level, EntitySpawnReason.LOAD);
                 if (actualRenderEntity instanceof LivingEntity living && nbt != null && !nbt.isEmpty()) {
                     try {
                         ((LivingEntityAccessor) living).alexscaves$readAdditionalSaveData(TagValueInput.create(ProblemReporter.DISCARDING, living.registryAccess(), TagParser.parseCompoundFully(nbt)));
@@ -79,6 +81,9 @@ public class EntityWidget extends BookWidget {
                     }
                 }
             }
+        }
+        if (actualRenderEntity == null) {
+            return;
         }
         float entityScale = 100.0F * getScale();
         float entityBBSize = Math.max(actualRenderEntity.getBbWidth(), actualRenderEntity.getBbHeight());
@@ -91,9 +96,7 @@ public class EntityWidget extends BookWidget {
         poseStack.rotate(Axis.XP.rotationDegrees(rotX));
         poseStack.rotate(Axis.YP.rotationDegrees(rotY));
         poseStack.rotate(Axis.ZP.rotationDegrees(rotZ));
-        Lighting.setupForEntityInInventory();
         renderEntityInSepia(actualRenderEntity, 0, partialTicks, poseStack, bufferSource, 240);
-        Lighting.setupFor3DItems();
         poseStack.popPose();
     }
 
@@ -103,7 +106,7 @@ public class EntityWidget extends BookWidget {
     }
 
 
-    private void renderEntityInSepia(Entity entityIn, float yaw, float partialTicks, PoseStack matrixStack, MultiBufferSource bufferIn, int packedLight) {
+    private void renderEntityInSepia(Entity entityIn, float yaw, float partialTicks, PoseStack matrixStack, SubmitNodeCollector bufferIn, int packedLight) {
         EntityRenderer render = null;
         EntityRenderDispatcher manager = Minecraft.getInstance().getEntityRenderDispatcher();
         try {
@@ -115,26 +118,32 @@ public class EntityWidget extends BookWidget {
                     }
                     matrixStack.rotate(Axis.YP.rotationDegrees(180));
                     matrixStack.rotate(Axis.ZP.rotationDegrees(180));
-                    RenderSystem.runAsFancy(() -> {
-                        manager.render(entityIn, 0.0D, 0.0D, 0.0D, 0.0F, 0.0F, matrixStack, bufferIn, packedLight);
-                    });
-                    if(sepia) {
-                        customBookEntityRenderer.setSepiaFlag(false);
+                    try {
+                        EntityRenderState state = manager.extractEntity(entityIn, 0.0F);
+                        state.lightCoords = packedLight;
+                        manager.submit(state, Minecraft.getInstance().gameRenderer.gameRenderState().levelRenderState.cameraRenderState,
+                                0.0D, 0.0D, 0.0D, matrixStack, bufferIn);
+                    } finally {
+                        if(sepia) {
+                            customBookEntityRenderer.setSepiaFlag(false);
+                        }
                     }
-                }else if (render instanceof LivingEntityRenderer<?, ?> renderer) {
+                }else if (render instanceof LivingEntityRenderer renderer) {
                     EntityModel model = renderer.getModel();
-                    VertexConsumer ivertexbuilder = bufferIn.getBuffer(ACRenderTypes.getBookWidget(render.getTextureLocation(entityIn), sepia));
+                    LivingEntityRenderState state = (LivingEntityRenderState) renderer.createRenderState(living, partialTicks);
+                    VertexConsumer ivertexbuilder = GeometryBuffer.submit(bufferIn, ACRenderTypes.getBookWidget(renderer.getTextureLocation(state), sepia));
                     matrixStack.pushPose();
-                    boolean shouldSit = entityIn.isPassenger() && (entityIn.getVehicle() != null && entityIn.getVehicle().shouldRiderSit());
-                    model.young = living.isBaby();
-                    model.riding = shouldSit;
-                    model.setupAnim(living, 0.0F, 0.0F, 1.0F, 0.0F, 0.0F);
+                    state.walkAnimationPos = 0.0F;
+                    state.walkAnimationSpeed = 0.0F;
+                    state.ageInTicks = 1.0F;
+                    state.yRot = 0.0F;
+                    state.xRot = 0.0F;
+                    model.setupAnim(state);
                     matrixStack.scale(living.getScale(), living.getScale(), living.getScale());
                     model.renderToBuffer(matrixStack, ivertexbuilder, packedLight, OverlayTexture.NO_OVERLAY, -1);
                     matrixStack.popPose();
                 }
             }
-            Minecraft.getInstance().getMainRenderTarget().bindWrite(true);
         } catch (Throwable throwable3) {
             CrashReport crashreport = CrashReport.forThrowable(throwable3, "Rendering entity in world");
             CrashReportCategory crashreportcategory = crashreport.addCategory("Entity being rendered");

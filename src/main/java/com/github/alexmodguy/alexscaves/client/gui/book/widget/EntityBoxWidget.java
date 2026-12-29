@@ -1,12 +1,12 @@
 package com.github.alexmodguy.alexscaves.client.gui.book.widget;
 
 import com.github.alexmodguy.alexscaves.client.render.ACRenderTypes;
+import com.github.alexthe666.citadel.client.render.GeometryBuffer;
 import com.google.gson.annotations.Expose;
 import com.google.gson.annotations.SerializedName;
-import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.resources.Identifier;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
@@ -51,7 +51,7 @@ public class EntityBoxWidget extends EntityWidget {
         this.entityYOffset = entityYOffset;
     }
 
-    public void render(PoseStack poseStack, MultiBufferSource.BufferSource bufferSource, float partialTicks, boolean onFlippingPage) {
+    public void render(PoseStack poseStack, SubmitNodeCollector bufferSource, float partialTicks, boolean onFlippingPage) {
         if (this.borderTexture == null) {
             this.borderTexture = Identifier.parse(borderImage);
         }
@@ -59,13 +59,12 @@ public class EntityBoxWidget extends EntityWidget {
         poseStack.translate(this.entityXOffset * getScale(), this.entityYOffset * getScale(), 0);
         super.render(poseStack, bufferSource, partialTicks, onFlippingPage);
         poseStack.popPose();
-        VertexConsumer vertexconsumer = bufferSource.getBuffer(ACRenderTypes.getBookWidget(this.borderTexture, this.isSepia()));
+        VertexConsumer vertexconsumer = GeometryBuffer.submit(bufferSource, ACRenderTypes.getBookWidget(this.borderTexture, this.isSepia()));
 
         float endUV = PIX_WIDTH_CORNER + PIX_WIDTH_LINE;
         float endSub = PIX_WIDTH_CORNER / 2F;
         float endUV1 = endUV + PIX_WIDTH_CORNER;
 
-        Lighting.setupForFlatItems();
         poseStack.pushPose();
         poseStack.translate(0, 0, 2);
         poseStack.translate(getX() - boxWidth * 0.5F * boxScale, getY() - boxHeight * 0.5F * boxScale, -15);

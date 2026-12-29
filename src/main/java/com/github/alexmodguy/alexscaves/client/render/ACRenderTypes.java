@@ -313,6 +313,19 @@ public class ACRenderTypes {
         return (showBackground ? CAVE_MAP_BACKGROUND : CAVE_MAP_BACKGROUND_CULLED).apply(locationIn);
     }
 
+    // The page background must remain unlit when the covers rotate.
+    private static final RenderPipeline CAVE_BOOK_PIPELINE = pipeline("cave_book", entity(EntityRenderPipelineVariant.EYES),
+            BlendFunction.TRANSLUCENT, DepthStencilState.DEFAULT, false);
+    private static final Function<Identifier, RenderType> CAVE_BOOK = Util.memoize(texture ->
+            RenderType.create("cave_book", RenderSetup.nonOitBuilder(CAVE_BOOK_PIPELINE)
+                    .withTexture("Sampler0", texture)
+                    .sortOnUpload()
+                    .createRenderSetup()));
+
+    public static RenderType getCaveBook(Identifier texture) {
+        return CAVE_BOOK.apply(texture);
+    }
+
     private static final RenderPipeline BOOK_WIDGET_PIPELINE = pipeline("book_widget", ACInternalShaders.shadedEntity("sepia"),
             BlendFunction.TRANSLUCENT, DepthStencilState.DEFAULT, false);
     private static final Function<Identifier, RenderType> BOOK_WIDGET = Util.memoize(texture ->

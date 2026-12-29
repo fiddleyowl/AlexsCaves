@@ -2,17 +2,28 @@ package com.github.alexmodguy.alexscaves.client.gui.book.widget;
 
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.client.render.ACRenderTypes;
+import com.github.alexmodguy.alexscaves.server.recipe.RecipeCaveMap;
+import com.github.alexthe666.citadel.ClientProxy;
+import com.github.alexthe666.citadel.client.render.GeometryBuffer;
 import com.github.alexthe666.citadel.recipe.SpecialRecipeInGuideBook;
 import com.google.gson.annotations.Expose;
 import com.google.gson.annotations.SerializedName;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import java.util.List;
+import java.util.Optional;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.core.Holder;
 import net.minecraft.core.NonNullList;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.*;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.display.SlotDisplayContext;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 
@@ -27,7 +38,7 @@ public class CraftingRecipeWidget extends BookWidget {
     private boolean sepia;
 
     @Expose(serialize = false, deserialize = false)
-    private Recipe recipe;
+    private Recipe<?> recipe;
 
     private static final int GRID_TEXTURE_SIZE = 64;
 
@@ -43,7 +54,7 @@ public class CraftingRecipeWidget extends BookWidget {
         this.sepia = sepia;
     }
 
-    public void render(PoseStack poseStack, MultiBufferSource.BufferSource bufferSource, float partialTicks, boolean onFlippingPage) {
+    public void render(PoseStack poseStack, SubmitNodeCollector bufferSource, float partialTicks, boolean onFlippingPage) {
         if (recipe == null && recipeId != null) {
             recipe = getRecipeByName(recipeId);
             if(recipe instanceof AbstractCookingRecipe){
@@ -53,7 +64,7 @@ public class CraftingRecipeWidget extends BookWidget {
         if(recipe != null){
             float itemScale = 16.0F;
             float playerTicks = Minecraft.getInstance().player.tickCount;
-            VertexConsumer vertexconsumer = bufferSource.getBuffer(ACRenderTypes.getBookWidget(smelting ? SMELTING_GRID_TEXTURE : CRAFTING_GRID_TEXTURE, sepia));
+            VertexConsumer vertexconsumer = GeometryBuffer.submit(bufferSource, ACRenderTypes.getBookWidget(smelting ? SMELTING_GRID_TEXTURE : CRAFTING_GRID_TEXTURE, sepia));
             poseStack.pushPose();
             poseStack.translate(getX(), getY(), 0);
             poseStack.scale(getScale(), getScale(), 1);
@@ -73,23 +84,14 @@ public class CraftingRecipeWidget extends BookWidget {
             poseStack.popPose();
 
 
-            if(smelting){
+            if(recipe instanceof AbstractCookingRecipe cooking){
                 poseStack.pushPose();
                 poseStack.translate(43, -15, 0);
                 poseStack.scale(1.35F, 1.35F, 1);
-                ItemWidget.renderItem(recipe.getResultItem(Minecraft.getInstance().level.registryAccess()), poseStack, bufferSource, sepia, itemScale * 1.25F);
+                ItemWidget.renderItem(getDisplayResult(recipe), poseStack, bufferSource, sepia, itemScale * 1.25F);
                 poseStack.popPose();
 
-                Ingredient ing = (Ingredient) recipe.getIngredients().get(0);
-                ItemStack stack = ItemStack.EMPTY;
-                if (!ing.isEmpty()) {
-                    if (ing.getItems().length > 1) {
-                        int currentIndex = (int) ((playerTicks / 20F) % ing.getItems().length);
-                        stack = ing.getItems()[currentIndex];
-                    } else {
-                        stack = ing.getItems()[0];
-                    }
-                }
+                ItemStack stack = getDisplayStack(cooking.input(), playerTicks);
 
                 poseStack.pushPose();
                 poseStack.translate(-27.5F, -12.5F, 0);
@@ -100,10 +102,17 @@ public class CraftingRecipeWidget extends BookWidget {
                 poseStack.pushPose();
                 poseStack.translate(57, 2, 0);
                 poseStack.scale(1.35F, 1.35F, 1);
-                ItemWidget.renderItem(recipe.getResultItem(Minecraft.getInstance().level.registryAccess()), poseStack, bufferSource, sepia, itemScale * 1.25F);
+                ItemWidget.renderItem(getDisplayResult(recipe), poseStack, bufferSource, sepia, itemScale * 1.25F);
                 poseStack.popPose();
 
-                NonNullList<Ingredient> ingredients = recipe instanceof SpecialRecipeInGuideBook ? ((SpecialRecipeInGuideBook)recipe).getDisplayIngredients() : recipe.getIngredients();
+                List<Optional<Ingredient>> ingredients;
+                if (recipe instanceof SpecialRecipeInGuideBook special) {
+                    ingredients = special.getDisplayIngredients().stream().map(Optional::ofNullable).toList();
+                } else if (recipe instanceof ShapedRecipe shaped) {
+                    ingredients = shaped.getIngredients();
+                } else {
+                    ingredients = recipe.placementInfo().ingredients().stream().map(Optional::of).toList();
+                }
                 NonNullList<ItemStack> displayedStacks = NonNullList.create();
                 int width = 3;
                 int height = 3;
@@ -114,16 +123,7 @@ public class CraftingRecipeWidget extends BookWidget {
                 int renderY = 0;
                 int renderX = 0;
                 for (int i = 0; i < ingredients.size(); i++) {
-                    Ingredient ing =  ingredients.get(i);
-                    ItemStack stack = ItemStack.EMPTY;
-                    if (!ing.isEmpty()) {
-                        if (ing.getItems().length > 1) {
-                            int currentIndex = (int) ((playerTicks / 20F) % ing.getItems().length);
-                            stack = ing.getItems()[currentIndex];
-                        } else {
-                            stack = ing.getItems()[0];
-                        }
-                    }
+                    ItemStack stack = ingredients.get(i).map(ingredient -> getDisplayStack(ingredient, playerTicks)).orElse(ItemStack.EMPTY);
                     if(i % width == 0){
                         if(i != 0){
                             renderY++;
@@ -145,16 +145,30 @@ public class CraftingRecipeWidget extends BookWidget {
         }
     }
 
-    private Recipe getRecipeByName(String registryName) {
-        try {
-            RecipeManager manager = Minecraft.getInstance().level.getRecipeManager();
-            var holder = manager.byKey(Identifier.parse(registryName));
-            if (holder.isPresent()) {
-                return holder.get().value();
-            }
-        } catch (Exception e) {
-            e.printStackTrace();
+    private ItemStack getDisplayStack(Ingredient ingredient, float playerTicks) {
+        List<Holder<Item>> choices = ingredient.items().toList();
+        if (choices.isEmpty()) {
+            return ItemStack.EMPTY;
         }
-        return null;
+        int currentIndex = (int) ((playerTicks / 20F) % choices.size());
+        return new ItemStack(choices.get(currentIndex));
+    }
+
+    private ItemStack getDisplayResult(Recipe<?> recipe) {
+        if (recipe instanceof RecipeCaveMap caveMap) {
+            return caveMap.getResultItem(Minecraft.getInstance().level.registryAccess());
+        }
+        return recipe.display().stream().findFirst()
+                .map(display -> display.result().resolveForFirstStack(SlotDisplayContext.fromLevel(Minecraft.getInstance().level)))
+                .orElse(ItemStack.EMPTY);
+    }
+
+    private Recipe<?> getRecipeByName(String registryName) {
+        Identifier id = Identifier.tryParse(registryName);
+        if (id == null) {
+            return null;
+        }
+        RecipeHolder<?> holder = ClientProxy.bookRecipes.byKey(ResourceKey.create(Registries.RECIPE, id));
+        return holder == null ? null : holder.value();
     }
 }
