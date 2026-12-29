@@ -7,21 +7,26 @@ import com.github.alexmodguy.alexscaves.client.model.PewenBoatModel;
 import com.github.alexmodguy.alexscaves.client.model.ThornwoodBoatModel;
 import com.github.alexmodguy.alexscaves.server.entity.util.AlexsCavesBoat;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.entity.state.BoatRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.vehicle.Boat;
+import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
 import org.joml.Quaternionf;
 
 import java.util.HashMap;
 
-public class AlexsCavesBoatRenderer<T extends Boat & AlexsCavesBoat> extends EntityRenderer<T> {
+public class AlexsCavesBoatRenderer<T extends AbstractBoat & AlexsCavesBoat> extends EntityRenderer<T, AlexsCavesBoatRenderer.State> {
+
+    public static class State extends BoatRenderState {
+        AlexsCavesBoat.Type type;
+    }
 
     private final HashMap<AlexsCavesBoat.Type, Identifier> textureMap = new HashMap<>();
     private final HashMap<AlexsCavesBoat.Type, ACBoatModel> modelMap = new HashMap<>();
@@ -42,46 +47,57 @@ public class AlexsCavesBoatRenderer<T extends Boat & AlexsCavesBoat> extends Ent
     }
 
     @Override
-    public void render(T entity, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource bufferIn, int packedLightIn) {
-        ACBoatModel model = modelMap.get(entity.getACBoatType());
+    public State createRenderState() {
+        return new State();
+    }
+
+    @Override
+    public void extractRenderState(T entity, State state, float partialTicks) {
+        super.extractRenderState(entity, state, partialTicks);
+        state.type = entity.getACBoatType();
+        state.yRot = entity.getYRot(partialTicks);
+        state.hurtTime = entity.getHurtTime() - partialTicks;
+        state.damageTime = Math.max(entity.getDamage() - partialTicks, 0.0F);
+        state.hurtDir = entity.getHurtDir();
+        state.bubbleAngle = entity.getBubbleAngle(partialTicks);
+        state.isUnderWater = entity.isUnderWater();
+        state.rowingTimeLeft = entity.getRowingTime(0, partialTicks);
+        state.rowingTimeRight = entity.getRowingTime(1, partialTicks);
+    }
+
+    @Override
+    public void submit(State state, PoseStack poseStack, SubmitNodeCollector bufferIn, CameraRenderState camera) {
+        ACBoatModel model = modelMap.get(state.type);
         poseStack.pushPose();
         poseStack.translate(0.0F, 1.5F, 0.0F);
-        poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - entityYaw));
-        float f = (float) entity.getHurtTime() - partialTicks;
-        float f1 = entity.getDamage() - partialTicks;
-        if (f1 < 0.0F) {
-            f1 = 0.0F;
-        }
-
+        poseStack.rotateDegrees(Axis.YP, 180.0F - state.yRot);
+        float f = state.hurtTime;
+        float f1 = state.damageTime;
         if (f > 0.0F) {
-            poseStack.mulPose(Axis.XP.rotationDegrees(Mth.sin(f) * f * f1 / 10.0F * (float) entity.getHurtDir()));
+            poseStack.rotateDegrees(Axis.XP, Mth.sin(f) * f * f1 / 10.0F * (float) state.hurtDir);
         }
 
-        float f2 = entity.getBubbleAngle(partialTicks);
+        float f2 = state.bubbleAngle;
         if (!Mth.equal(f2, 0.0F)) {
-            poseStack.mulPose((new Quaternionf()).setAngleAxis(entity.getBubbleAngle(partialTicks) * ((float) Math.PI / 180F), 1.0F, 0.0F, 1.0F));
+            poseStack.rotate((new Quaternionf()).setAngleAxis(f2 * ((float) Math.PI / 180F), 1.0F, 0.0F, 1.0F));
         }
 
         poseStack.scale(-1.0F, -1.0F, 1.0F);
         if (isChest) {
             poseStack.pushPose();
             poseStack.translate(0.0F, -0.25F, 0.5F);
-            CHEST_MODEL.renderToBuffer(poseStack, bufferIn.getBuffer(RenderType.entityCutoutNoCull(CHEST_TEXTURE)), packedLightIn, OverlayTexture.NO_OVERLAY, -1);
+            bufferIn.submitModel(CHEST_MODEL, state, poseStack, RenderTypes.entityCutout(CHEST_TEXTURE), state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
             poseStack.popPose();
         }
-        model.setupAnim(entity, partialTicks, 0.0F, -0.1F, 0.0F, 0.0F);
-        VertexConsumer vertexconsumer = bufferIn.getBuffer(RenderType.entityCutoutNoCull(getTextureLocation(entity)));
-        model.renderToBuffer(poseStack, vertexconsumer, packedLightIn, OverlayTexture.NO_OVERLAY, -1);
-        if (!entity.isUnderWater()) {
-            VertexConsumer vertexconsumer1 = bufferIn.getBuffer(RenderType.waterMask());
-            model.getWaterMask().render(poseStack, vertexconsumer1, packedLightIn, OverlayTexture.NO_OVERLAY);
+        bufferIn.submitModel(model, state, poseStack, RenderTypes.entityCutout(textureMap.get(state.type)), state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
+        if (!state.isUnderWater) {
+            bufferIn.submitCustomGeometry(poseStack, RenderTypes.waterMask(), (pose, vertices) -> {
+                PoseStack maskStack = new PoseStack();
+                maskStack.last().set(pose);
+                model.getWaterMask().render(maskStack, vertices, state.lightCoords, OverlayTexture.NO_OVERLAY);
+            });
         }
         poseStack.popPose();
-        super.render(entity, entityYaw, partialTicks, poseStack, bufferIn, packedLightIn);
-    }
-
-    @Override
-    public Identifier getTextureLocation(T entity) {
-        return textureMap.get(entity.getACBoatType());
+        super.submit(state, poseStack, bufferIn, camera);
     }
 }

@@ -6,7 +6,9 @@ package com.github.alexmodguy.alexscaves.client.model;// Made with Blockbench 4.
 import com.github.alexthe666.citadel.client.model.AdvancedModelBox;
 import com.github.alexthe666.citadel.client.model.basic.BasicModelPart;
 import com.google.common.collect.ImmutableList;
-import net.minecraft.world.entity.vehicle.Boat;
+import net.minecraft.client.renderer.entity.state.BoatRenderState;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
 
 public class PewenBoatModel extends ACBoatModel {
     private final AdvancedModelBox bottom;
@@ -86,8 +88,16 @@ public class PewenBoatModel extends ACBoatModel {
     }
 
     @Override
-    public void setupAnim(Boat entity, float partialTicks, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
+    public void setupAnim(AbstractBoat entity, float partialTicks, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
         this.resetToDefaultPose();
-        setupPaddleAnims(entity, paddle_left, paddle_right, partialTicks);
+        setupPaddleAnims(entity.getRowingTime(0, partialTicks), entity.getRowingTime(1, partialTicks), paddle_left, paddle_right);
+    }
+
+    @Override
+    public void setupAnim(EntityRenderState state) {
+        this.resetToDefaultPose();
+        if (state instanceof BoatRenderState boat) {
+            setupPaddleAnims(boat.rowingTimeLeft, boat.rowingTimeRight, paddle_left, paddle_right);
+        }
     }
 }
