@@ -31,7 +31,6 @@ import com.github.alexthe666.citadel.client.event.EventRenderSplashText;
 import com.github.alexthe666.citadel.client.render.GeometryBuffer;
 import com.github.alexthe666.citadel.client.tick.ClientTickRateTracker;
 import com.github.alexthe666.citadel.server.tick.TickRateTracker;
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.datafixers.util.Either;
@@ -50,10 +49,10 @@ import com.github.alexmodguy.alexscaves.mixin.client.AdvancementWidgetAccessor;
 import com.github.alexmodguy.alexscaves.mixin.client.AdvancementsScreenAccessor;
 import net.minecraft.client.renderer.LevelTargetBundle;
 import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.fog.FogRenderer;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.MapRenderState;
+import net.minecraft.client.renderer.state.level.SkyRenderState;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -63,6 +62,8 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.attribute.EnvironmentAttribute;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
@@ -71,6 +72,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.FogType;
 import net.minecraft.world.phys.AABB;
@@ -94,6 +96,8 @@ import com.github.alexmodguy.alexscaves.mixin.client.CameraAccessor;
 import java.util.Arrays;
 import java.util.UUID;
 
+import org.joml.Vector3fc;
+import org.joml.Vector4f;
 import static net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY;
 
 public class ClientEvents {
@@ -802,23 +806,39 @@ public class ClientEvents {
         }
     }
 
-    @SubscribeEvent(priority = EventPriority.LOWEST)
-    public void fogRender(ViewportEvent.RenderFog event) {
-        if (event.isCanceled()) {
-            // another mod has cancelled fog rendering.
+    @SubscribeEvent
+    public void onExtractSky(ExtractLevelRenderStateEvent event) {
+        SkyRenderState sky = event.getRenderState().skyRenderState;
+        float partialTick = event.getRenderState().worldPartialTicks;
+        float override = ClientProxy.acSkyOverrideAmount;
+        float primordialBoss = AlexsCaves.PROXY.getPrimordialBossActiveAmount(partialTick);
+        if (sky.skybox != DimensionType.Skybox.OVERWORLD || !AlexsCaves.CLIENT_CONFIG.biomeSkyOverrides.get()
+                || override <= 0.0F && primordialBoss <= 0.0F) {
             return;
         }
-        // some mods incorrectly set the RenderSystem fog start and end directly, so
-        // this will have to do as a band-aid...
-        float defaultFarPlaneDistance = RenderSystem.getShaderFogEnd();
-        float defaultNearPlaneDistance = RenderSystem.getShaderFogStart();
+        Vec3 color = new Vec3(sky.skyColor);
+        if (override > 0.0F) {
+            // Use the daytime independent sky of cave biomes.
+            Vec3 sampledVec3 = ClientProxy.processSkyColor(ClientProxy.acSkyOverrideColor, partialTick);
+            color = color.add(sampledVec3.subtract(color).scale(override));
+            // Remove sunrises inside cave biomes.
+            sky.sunriseAndSunsetColor = new Vector4f(sky.sunriseAndSunsetColor).mul(1F, 1F, 1F, 1F - override);
+            // Use the "rain level" to hide the sun and moon in the cave biomes.
+            sky.rainBrightness = Math.min(sky.rainBrightness, 1F - override);
+            sky.starBrightness *= sky.rainBrightness;
+        }
+        sky.skyColor = ClientProxy.processSkyColor(color, partialTick).toVector3f();
+    }
+
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public void fogRender(ViewportEvent.RenderFog event) {
+        float defaultFarPlaneDistance = event.getFarPlaneDistance();
+        float defaultNearPlaneDistance = event.getNearPlaneDistance();
 
         Entity player = Minecraft.getInstance().getCameraEntity();
-        FluidState fluidstate = player.level().getFluidState(event.getCamera().getBlockPosition());
-        BlockState blockState = player.level().getBlockState(event.getCamera().getBlockPosition());
-        if (!fluidstate.isEmpty()
-                && fluidstate.getType().getFluidType().equals(ACFluidRegistry.ACID_FLUID_TYPE.get())) {
-            event.setCanceled(true);
+        FluidState fluidstate = player.level().getFluidState(event.getCamera().blockPosition());
+        BlockState blockState = player.level().getBlockState(event.getCamera().blockPosition());
+        if (fluidstate.is(ACFluidRegistry.ACID_FLUID_SOURCE.get())) {
             float farness = 10.0F;
             if (Minecraft.getInstance().player.hasEffect(ACEffectRegistry.DEEPSIGHT)) {
                 farness *= 1.0F + 1.5F
@@ -828,9 +848,7 @@ public class ClientEvents {
             event.setNearPlaneDistance(0.0F);
             return;
         }
-        if (!fluidstate.isEmpty()
-                && fluidstate.getType().getFluidType().equals(ACFluidRegistry.PURPLE_SODA_FLUID_TYPE.get())) {
-            event.setCanceled(true);
+        if (fluidstate.is(ACFluidRegistry.PURPLE_SODA_FLUID_SOURCE.get())) {
             float farness = 20.0F;
             float nearness = -8.0F;
             if (Minecraft.getInstance().player.hasEffect(ACEffectRegistry.DEEPSIGHT)) {
@@ -844,7 +862,6 @@ public class ClientEvents {
         }
         if (blockState.is(ACBlockRegistry.PRIMAL_MAGMA.get())
                 || blockState.is(ACBlockRegistry.FISSURE_PRIMAL_MAGMA.get())) {
-            event.setCanceled(true);
             float farness = 2.0F;
             if (Minecraft.getInstance().player.hasEffect(ACEffectRegistry.DEEPSIGHT)) {
                 farness *= 1.0F + 1.5F
@@ -862,11 +879,9 @@ public class ClientEvents {
                         * DeepsightEffect.getIntensity(Minecraft.getInstance().player, (float) event.getPartialTick());
             }
             if (farness != 1.0F) {
-                event.setCanceled(true);
                 event.setFarPlaneDistance(defaultFarPlaneDistance * farness);
             }
-        } else if (event.getMode() == FogRenderer.FogMode.FOG_TERRAIN
-                && AlexsCaves.CLIENT_CONFIG.biomeSkyFogOverrides.get()) {
+        } else if (AlexsCaves.CLIENT_CONFIG.biomeSkyFogOverrides.get()) {
             float nearness = lastSampledFogNearness;
             float primordialBossAmount = AlexsCaves.PROXY.getPrimordialBossActiveAmount((float) event.getPartialTick());
             boolean flag = Math.abs(nearness) - 1.0F < 0.01F;
@@ -875,7 +890,6 @@ public class ClientEvents {
                 nearness *= (1.0F - primordialBossAmount * 0.75F);
             }
             if (flag) {
-                event.setCanceled(true);
                 event.setNearPlaneDistance(defaultNearPlaneDistance * nearness);
             }
         }
@@ -884,19 +898,17 @@ public class ClientEvents {
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public void fogColor(ViewportEvent.ComputeFogColor event) {
         Entity player = Minecraft.getInstance().player;
-        BlockState blockState = player.level().getBlockState(event.getCamera().getBlockPosition());
+        BlockState blockState = player.level().getBlockState(event.getCamera().blockPosition());
         if (blockState.is(ACBlockRegistry.PRIMAL_MAGMA.get())
                 || blockState.is(ACBlockRegistry.FISSURE_PRIMAL_MAGMA.get())) {
             event.setRed(1F);
             event.setGreen(0.4F);
             event.setBlue((float) (0));
-        } else if (player.getEyeInFluidType() != null
-                && player.getEyeInFluidType().equals(ACFluidRegistry.ACID_FLUID_TYPE.get())) {
+        } else if (player.getFluidInteraction().isEyeInFluid(ACFluidRegistry.ACID_FLUID_SOURCE.get())) {
             event.setRed((float) (0));
             event.setGreen((float) (1));
             event.setBlue((float) (0));
-        } else if (player.getEyeInFluidType() != null
-                && player.getEyeInFluidType().equals(ACFluidRegistry.PURPLE_SODA_FLUID_TYPE.get())) {
+        } else if (player.getFluidInteraction().isEyeInFluid(ACFluidRegistry.PURPLE_SODA_FLUID_SOURCE.get())) {
             event.setRed(0.6F);
             event.setGreen(0.1F);
             event.setBlue(0.85F);
@@ -1029,33 +1041,14 @@ public class ClientEvents {
         return farness;
     }
 
-    private static Vec3 calculateBiomeFogColor(Entity player) {
-        int i = Minecraft.getInstance().options.biomeBlendRadius().get();
-        Vec3 vec3;
-        if (i == 0) {
-            vec3 = ((ClientLevel) player.level()).effects().getBrightnessDependentFogColor(Vec3.fromRGB24(player.level()
-                    .getBiomeManager().getNoiseBiomeAtPosition(player.blockPosition()).value().getFogColor()), 1.0F);
-        } else {
-            vec3 = ((ClientLevel) player.level()).effects()
-                    .getBrightnessDependentFogColor(BiomeSampler.sampleBiomesVec3(player.level(), player.position(),
-                            biomeHolder -> Vec3.fromRGB24(biomeHolder.value().getFogColor())), 1.0F);
+    private static Vec3 calculateBiomeColor(Entity player, EnvironmentAttribute<Vector3fc> attribute, boolean blend) {
+        // Read the dimension and biome colors before time-of-day modifiers darken the sky.
+        Vector3fc base = player.level().dimensionType().attributes().applyModifier(attribute, attribute.defaultValue());
+        if (!blend) {
+            return new Vec3(player.level().getBiome(player.blockPosition()).value().getAttributes().applyModifier(attribute, base));
         }
-        return vec3;
-    }
-
-    private Vec3 calculateBiomeWaterFogColor(Entity player) {
-        int i = Minecraft.getInstance().options.biomeBlendRadius().get();
-        Vec3 vec3;
-        if (i == 0) {
-            vec3 = ((ClientLevel) player.level()).effects().getBrightnessDependentFogColor(Vec3.fromRGB24(player.level()
-                    .getBiomeManager().getNoiseBiomeAtPosition(player.blockPosition()).value().getWaterFogColor()),
-                    1.0F);
-        } else {
-            vec3 = ((ClientLevel) player.level()).effects()
-                    .getBrightnessDependentFogColor(BiomeSampler.sampleBiomesVec3(player.level(), player.position(),
-                            biomeHolder -> Vec3.fromRGB24(biomeHolder.value().getWaterFogColor())), 1.0F);
-        }
-        return vec3;
+        return BiomeSampler.sampleBiomesVec3(player.level(), player.position(),
+                biomeHolder -> new Vec3(biomeHolder.value().getAttributes().applyModifier(attribute, base)));
     }
 
     @SubscribeEvent
@@ -1072,9 +1065,7 @@ public class ClientEvents {
         if (cameraEntity != null) {
             ClientProxy.acSkyOverrideAmount = ACBiomeRegistry.calculateBiomeSkyOverride(cameraEntity);
             if (ClientProxy.acSkyOverrideAmount > 0) {
-                ClientProxy.acSkyOverrideColor = BiomeSampler.sampleBiomesVec3(Minecraft.getInstance().level,
-                        Minecraft.getInstance().getCameraEntity().position(),
-                        biomeHolder -> Vec3.fromRGB24(biomeHolder.value().getSkyColor()));
+                ClientProxy.acSkyOverrideColor = calculateBiomeColor(cameraEntity, EnvironmentAttributes.SKY_COLOR, true);
             }
             ClientProxy.lastBiomeLightColorPrev = ClientProxy.lastBiomeLightColor;
             ClientProxy.lastBiomeLightColor = calculateBiomeLightColor(cameraEntity);
@@ -1083,8 +1074,9 @@ public class ClientEvents {
             lastSampledFogNearness = calculateBiomeFogNearness(cameraEntity);
             lastSampledWaterFogFarness = calculateBiomeWaterFogFarness(cameraEntity);
             if (cameraEntity.level() instanceof ClientLevel) { // fixes crash with beholder
-                lastSampledFogColor = calculateBiomeFogColor(cameraEntity);
-                lastSampledWaterFogColor = calculateBiomeWaterFogColor(cameraEntity);
+                boolean blend = Minecraft.getInstance().options.biomeBlendRadius().get() != 0;
+                lastSampledFogColor = calculateBiomeColor(cameraEntity, EnvironmentAttributes.FOG_COLOR, blend);
+                lastSampledWaterFogColor = calculateBiomeColor(cameraEntity, EnvironmentAttributes.WATER_FOG_COLOR, blend);
             }
         }
         if (ClientProxy.renderNukeSkyDarkFor > 0) {

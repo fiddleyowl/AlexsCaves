@@ -4,7 +4,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.biome.BiomeManager;
+import net.minecraft.core.QuartPos;
 import net.minecraft.world.phys.Vec3;
 
 public class BiomeSampler {
@@ -19,6 +19,7 @@ public class BiomeSampler {
         return sampleBiomesFloatQuart(level, pos.subtract(2.0D, 2.0D, 2.0D).scale(0.25D), floatFetcher);
     }
 
+    // Biomes are now stored per block. Sample the center of each old quart cell.
     public static Vec3 sampleBiomesVec3Quart(LevelReader level, Vec3 quartPos, Vec3Fetcher vec3Fetcher){
         int i = Mth.floor(quartPos.x());
         int j = Mth.floor(quartPos.y());
@@ -28,7 +29,6 @@ public class BiomeSampler {
         double d2 = quartPos.z() - (double)k;
         double d3 = 0.0D;
         Vec3 vec3 = Vec3.ZERO;
-        BiomeManager biomeManager = level.getBiomeManager();
 
         for(int l = 0; l < 6; ++l) {
             double d4 = Mth.lerp(d0, GAUSSIAN_SAMPLE_KERNEL[l + 1], GAUSSIAN_SAMPLE_KERNEL[l]);
@@ -43,7 +43,7 @@ public class BiomeSampler {
                     int i2 = k - 2 + l1;
                     double d7 = d4 * d5 * d6;
                     d3 += d7;
-                    vec3 = vec3.add(vec3Fetcher.fetch(biomeManager.getNoiseBiomeAtQuart(i1, k1, i2)).scale(d7));
+                    vec3 = vec3.add(vec3Fetcher.fetch(level.getBiome(QuartPos.toBlock(i1) + 2, QuartPos.toBlock(k1) + 2, QuartPos.toBlock(i2) + 2)).scale(d7));
                 }
             }
         }
@@ -60,7 +60,6 @@ public class BiomeSampler {
         double d2 = quartPos.z() - (double)k;
         double d3 = 0.0D;
         float f = 0;
-        BiomeManager biomeManager = level.getBiomeManager();
 
         for(int l = 0; l < 6; ++l) {
             double d4 = Mth.lerp(d0, GAUSSIAN_SAMPLE_KERNEL[l + 1], GAUSSIAN_SAMPLE_KERNEL[l]);
@@ -75,7 +74,7 @@ public class BiomeSampler {
                     int i2 = k - 2 + l1;
                     double d7 = d4 * d5 * d6;
                     d3 += d7;
-                    f +=  floatFetcher.fetch(biomeManager.getNoiseBiomeAtQuart(i1, k1, i2)) * d7;
+                    f +=  floatFetcher.fetch(level.getBiome(QuartPos.toBlock(i1) + 2, QuartPos.toBlock(k1) + 2, QuartPos.toBlock(i2) + 2)) * d7;
                 }
             }
         }

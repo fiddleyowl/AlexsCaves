@@ -144,9 +144,9 @@ public class ClientProxy extends CommonProxy {
     public static boolean hasACSplashText = false;
     public static CameraType lastPOV = CameraType.FIRST_PERSON;
     public static int shaderLoadAttemptCooldown = 0;
-    public static Vec3 lastBiomeLightColor = Vec3.ZERO;
+    public static Vec3 lastBiomeLightColor = new Vec3(1, 1, 1);
     public static float lastBiomeAmbientLightAmount = 0;
-    public static Vec3 lastBiomeLightColorPrev = Vec3.ZERO;
+    public static Vec3 lastBiomeLightColorPrev = lastBiomeLightColor;
     public static float lastBiomeAmbientLightAmountPrev = 0;
     public static Map<UUID, Integer> bossBarRenderTypes = new HashMap<>();
     private static Entity lastCameraEntity;
