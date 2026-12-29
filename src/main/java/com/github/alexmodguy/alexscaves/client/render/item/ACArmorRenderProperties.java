@@ -64,6 +64,11 @@ public class ACArmorRenderProperties implements IClientItemExtensions {
     }
 
     @Override
+    public Identifier getArmorTexture(ItemStack stack, EquipmentClientInfo.LayerType type, EquipmentClientInfo.Layer layer, Identifier _default) {
+        return layer.textureId().withPath(path -> "textures/armor/" + path + ".png");
+    }
+
+    @Override
     public Model getGenericArmorModel(ItemStack itemStack, EquipmentClientInfo.LayerType layerType, Model _default) {
         Equippable equippable = itemStack.get(DataComponents.EQUIPPABLE);
         if (equippable == null || equippable.slot().getType() != EquipmentSlot.Type.HUMANOID_ARMOR) {

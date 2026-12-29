@@ -1,39 +1,27 @@
 package com.github.alexmodguy.alexscaves.server.item;
 
-import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.client.particle.ACParticleRegistry;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.resources.Identifier;
-import net.minecraft.world.item.ArmorItem;
-import net.minecraft.world.item.ArmorMaterial;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.equipment.ArmorType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 
-import javax.annotation.Nullable;
-
-public class HazmatArmorItem extends ArmorItem {
+public class HazmatArmorItem extends Item {
 
     private final ACArmorMaterial acMaterial;
 
-    public HazmatArmorItem(ACArmorMaterial armorMaterial, Type slot) {
-        super(armorMaterial.getHolder(), slot, new Properties().durability(armorMaterial.getDurabilityForType(slot)));
+    public HazmatArmorItem(Item.Properties properties, ACArmorMaterial armorMaterial, ArmorType slot) {
+        super(properties.humanoidArmor(armorMaterial.getMaterial(), slot).durability(armorMaterial.getDurabilityForType(slot)));
         this.acMaterial = armorMaterial;
     }
 
-    @SuppressWarnings("removal")
     @Override
-    public void initializeClient(java.util.function.Consumer<IClientItemExtensions> consumer) {
-        consumer.accept((IClientItemExtensions) AlexsCaves.PROXY.getArmorProperties());
-    }
-
-    @Override
-    public void inventoryTick(ItemStack stack, Level level, Entity entity, int slotId, boolean isSelected) {
-        super.inventoryTick(stack, level, entity, slotId, isSelected);
+    public void clientInventoryTick(ItemStack stack, Level level, Entity entity, EquipmentSlot slot) {
         // Moved from onArmorTick - check if worn on head slot
         if (entity instanceof Player player && player.getItemBySlot(EquipmentSlot.HEAD) == stack) {
             if (stack.is(ACItemRegistry.HAZMAT_MASK.get()) && Math.cos(player.tickCount * 0.05F) >= 0.9F) {
@@ -47,16 +35,6 @@ public class HazmatArmorItem extends ArmorItem {
                     level.addParticle(ACParticleRegistry.HAZMAT_BREATHE.get(), eyes.x + rightOffset.x, eyes.y + rightOffset.y, eyes.z + rightOffset.z, (level.getRandom().nextFloat() - 0.5F) * 0.1F, (level.getRandom().nextFloat() - 0.5F) * 0.1F, (level.getRandom().nextFloat() - 0.5F) * 0.1F);
                 }
             }
-        }
-    }
-
-    @Override
-    @Nullable
-    public Identifier getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot, ArmorMaterial.Layer layer, boolean innerModel) {
-        if (slot == EquipmentSlot.LEGS) {
-            return Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "textures/armor/hazmat_suit_1.png");
-        } else {
-            return Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "textures/armor/hazmat_suit_0.png");
         }
     }
 

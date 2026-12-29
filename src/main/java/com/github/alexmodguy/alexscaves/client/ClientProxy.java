@@ -344,6 +344,13 @@ public class ClientProxy extends CommonProxy {
     }
 
     private void registerClientExtensions(RegisterClientExtensionsEvent event) {
+        event.registerItem(armorProperties,
+                ACItemRegistry.PRIMORDIAL_HELMET, ACItemRegistry.PRIMORDIAL_TUNIC, ACItemRegistry.PRIMORDIAL_PANTS,
+                ACItemRegistry.HAZMAT_MASK, ACItemRegistry.HAZMAT_CHESTPLATE, ACItemRegistry.HAZMAT_LEGGINGS,
+                ACItemRegistry.HAZMAT_BOOTS, ACItemRegistry.DIVING_HELMET, ACItemRegistry.DIVING_CHESTPLATE,
+                ACItemRegistry.DIVING_LEGGINGS, ACItemRegistry.DIVING_BOOTS, ACItemRegistry.HOOD_OF_DARKNESS,
+                ACItemRegistry.CLOAK_OF_DARKNESS, ACItemRegistry.RAINBOUNCE_BOOTS, ACItemRegistry.GINGERBREAD_HELMET,
+                ACItemRegistry.GINGERBREAD_CHESTPLATE, ACItemRegistry.GINGERBREAD_LEGGINGS, ACItemRegistry.GINGERBREAD_BOOTS);
         event.registerFluid(new IClientFluidExtensions() {
             @Override
             public Identifier getRenderOverlayTexture(Minecraft mc) {
