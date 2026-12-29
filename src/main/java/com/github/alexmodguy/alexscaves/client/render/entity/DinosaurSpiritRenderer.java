@@ -42,13 +42,13 @@ public class DinosaurSpiritRenderer  extends EntityRenderer<DinosaurSpiritEntity
                 double d1 = playerPos.z - dinoPos.z;
                 double d2 = playerPos.x - dinoPos.x;
                 float f = (-((float) Mth.atan2(d2, d1)) * (180F / (float) Math.PI));
-                poseStack.mulPose(Axis.YP.rotationDegrees(-f));
+                poseStack.rotate(Axis.YP.rotationDegrees(-f));
             }
         }else{
-            poseStack.mulPose(Axis.YP.rotationDegrees(180 - entityIn.getViewYRot(partialTicks)));
+            poseStack.rotate(Axis.YP.rotationDegrees(180 - entityIn.getViewYRot(partialTicks)));
         }
         poseStack.scale(-1.0F, -1.0F, 1.0F);
-        poseStack.mulPose(Axis.XN.rotationDegrees(entityIn.getViewXRot(partialTicks)));
+        poseStack.rotate(Axis.XN.rotationDegrees(entityIn.getViewXRot(partialTicks)));
         VertexConsumer ivertexbuilder;
         float ghostAlpha = entityIn.getFadeIn(partialTicks);
         boolean prevBaby;

@@ -9,9 +9,9 @@ import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix3f;
@@ -86,10 +86,10 @@ public class AmbersolBlockRenderer<T extends AmbersolBlockEntity> implements Blo
             float time1 = time * ambersol.getRotSpeed() * 0.3F;
             float time2 = time * 0.1F;
             matrixStackIn.pushPose();
-            matrixStackIn.mulPose(camera);
+            matrixStackIn.rotate(camera);
             VertexConsumer lightConsumer = bufferIn.getBuffer(ACRenderTypes.getAmbersolShine());
             int lights = ambersol.getLights();
-            matrixStackIn.mulPose(Axis.ZN.rotationDegrees(ambersol.getRotOffset()));
+            matrixStackIn.rotate(Axis.ZN.rotationDegrees(ambersol.getRotOffset()));
             for (int i = 0; i < lights; i++) {
                 float length = (float) (3F + Math.sin(time2 + i * 2)) * scale;
                 float width = (float) (1F - 0.2F * Math.abs(Math.cos(time2 - i * Math.PI * 0.5F))) * scale;
@@ -97,7 +97,7 @@ public class AmbersolBlockRenderer<T extends AmbersolBlockEntity> implements Blo
                 float u = 0;
                 float v = 0;
                 matrixStackIn.pushPose();
-                matrixStackIn.mulPose(Axis.ZN.rotationDegrees(time1 - (i / (float) lights * 360)));
+                matrixStackIn.rotate(Axis.ZN.rotationDegrees(time1 - (i / (float) lights * 360)));
                 PoseStack.Pose posestack$pose = matrixStackIn.last();
                 Matrix4f matrix4f = posestack$pose.pose();
                 shineOriginVertex(lightConsumer, matrix4f, j, u, v);
@@ -109,7 +109,7 @@ public class AmbersolBlockRenderer<T extends AmbersolBlockEntity> implements Blo
             //minecrafts janky render system wont do transparent blocks unless you render a selection box behind it.
             PoseStack.Pose posestack$pose = matrixStackIn.last();
             Matrix4f matrix4f = posestack$pose.pose();
-            VertexConsumer lines = bufferIn.getBuffer(RenderType.lines());
+            VertexConsumer lines = bufferIn.getBuffer(RenderTypes.lines());
             matrixStackIn.popPose();
         }
     }

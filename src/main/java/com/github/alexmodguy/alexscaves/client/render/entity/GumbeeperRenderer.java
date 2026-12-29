@@ -18,6 +18,7 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
@@ -59,11 +60,11 @@ public class GumbeeperRenderer extends MobRenderer<GumbeeperEntity, GumbeeperMod
     protected RenderType getRenderType(GumbeeperEntity deepOneMageEntity, boolean normal, boolean translucent, boolean outline) {
         Identifier resourcelocation = this.getTextureLocation(deepOneMageEntity);
         if (translucent) {
-            return RenderType.itemEntityTranslucentCull(resourcelocation);
+            return RenderTypes.entityTranslucentCull(resourcelocation);
         } else if (normal) {
-            return sepia ? ACRenderTypes.getBookWidget(resourcelocation, true) : RenderType.entityCutoutNoCull(resourcelocation);
+            return sepia ? ACRenderTypes.getBookWidget(resourcelocation, true) : RenderTypes.entityCutout(resourcelocation);
         } else {
-            return outline ? RenderType.outline(resourcelocation) : null;
+            return outline ? RenderTypes.outline(resourcelocation) : null;
         }
     }
 
@@ -74,7 +75,7 @@ public class GumbeeperRenderer extends MobRenderer<GumbeeperEntity, GumbeeperMod
         }
 
         public void render(PoseStack poseStack, MultiBufferSource bufferIn, int packedLightIn, GumbeeperEntity entitylivingbaseIn, float limbSwing, float limbSwingAmount, float partialTicks, float ageInTicks, float netHeadYaw, float headPitch) {
-            VertexConsumer ivertexbuilder2 = bufferIn.getBuffer(sepia ? ACRenderTypes.getBookWidget(TEXTURE_GLASS, true) : RenderType.entityTranslucentCull(TEXTURE_GLASS));
+            VertexConsumer ivertexbuilder2 = bufferIn.getBuffer(sepia ? ACRenderTypes.getBookWidget(TEXTURE_GLASS, true) : RenderTypes.entityTranslucentCull(TEXTURE_GLASS));
             this.getParentModel().renderToBuffer(poseStack, ivertexbuilder2, packedLightIn, LivingEntityRenderer.getOverlayCoords(entitylivingbaseIn, 0.0F), -1);
             float explodeProgress = entitylivingbaseIn.getExplodeProgress(partialTicks);
             float alpha = (float)(Math.sin(ageInTicks * 1.2F) + 1F) * 0.5F * explodeProgress * 0.8F;

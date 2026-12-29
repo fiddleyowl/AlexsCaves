@@ -358,6 +358,6 @@ public class DeepOneMageModel extends AdvancedEntityModel<DeepOneMageEntity> imp
             bigTentacleleftArm.translateAndRotate(poseStack);
             poseStack.translate(0.4F, -0.6F, -0.1);
         }
-        poseStack.mulPose(Axis.YP.rotationDegrees(-90));
+        poseStack.rotate(Axis.YP.rotationDegrees(-90));
     }
 }

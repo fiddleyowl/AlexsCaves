@@ -31,10 +31,10 @@ public class AbyssalAltarBlockRenderer<T extends AbyssalAltarBlockEntity> implem
             int j = this.getModelCount(itemStack);
             poseStack.pushPose();
             poseStack.translate(0.5F, 1.02F, 0.5F);
-            poseStack.mulPose(Axis.YP.rotationDegrees(altar.getItemAngle()));
+            poseStack.rotate(Axis.YP.rotationDegrees(altar.getItemAngle()));
             float slideBy = altar.getItem(0).isEmpty() ? 0.5F * (1F - altar.getSlideProgress(partialTicks)) : 0.5F * altar.getSlideProgress(partialTicks);
             poseStack.translate(0, 0, slideBy);
-            poseStack.mulPose(Axis.XP.rotationDegrees(90));
+            poseStack.rotate(Axis.XP.rotationDegrees(90));
             poseStack.scale(0.5F, 0.5F, 0.5F);
             ItemRenderer renderer = Minecraft.getInstance().getItemRenderer();
             BakedModel bakedModel = renderer.getModel(itemStack, altar.getLevel(), null, 0);

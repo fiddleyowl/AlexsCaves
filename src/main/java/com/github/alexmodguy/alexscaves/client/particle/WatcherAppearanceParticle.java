@@ -14,6 +14,7 @@ import net.minecraft.client.particle.ParticleProvider;
 import net.minecraft.client.particle.ParticleRenderType;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.resources.Identifier;
@@ -22,7 +23,7 @@ import net.minecraft.util.FastColor;
 public class WatcherAppearanceParticle extends Particle {
     private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "textures/entity/watcher_appearance.png");
     private final WatcherModel model = new WatcherModel();
-    private final RenderType renderType = RenderType.entityTranslucent(TEXTURE);
+    private final RenderType renderType = RenderTypes.entityTranslucent(TEXTURE);
 
     private WatcherAppearanceParticle(ClientLevel lvl, double x, double y, double z) {
         super(lvl, x, y, z);
@@ -47,8 +48,8 @@ public class WatcherAppearanceParticle extends Particle {
         
         PoseStack posestack = new PoseStack();
         posestack.pushPose();
-        posestack.mulPose(camera.rotation());
-        posestack.mulPose(Axis.YP.rotationDegrees(180F));
+        posestack.rotate(camera.rotation());
+        posestack.rotate(Axis.YP.rotationDegrees(180F));
         posestack.translate(0.0D, 0F, -1.2F);
         posestack.scale(-scale, -scale, scale);
         posestack.translate(0.0D, 0.5F, 2 + (1F - initalFlip));

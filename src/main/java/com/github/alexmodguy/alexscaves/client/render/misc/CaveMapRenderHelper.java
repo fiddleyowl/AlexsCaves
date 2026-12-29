@@ -22,7 +22,7 @@ public class CaveMapRenderHelper {
         poseStack.translate(f * 0.125F, -0.125F, 0.0F);
         if (!Minecraft.getInstance().player.isInvisible()) {
             poseStack.pushPose();
-            poseStack.mulPose(Axis.ZP.rotationDegrees(f * 10.0F));
+            poseStack.rotate(Axis.ZP.rotationDegrees(f * 10.0F));
             poseStack.translate(0F, 0F, 0.5F);
             poseStack.scale(scale, scale, scale);
             renderPlayerArm(poseStack, bufferSource, packedLight, animation1, animation2, arm);
@@ -36,16 +36,16 @@ public class CaveMapRenderHelper {
         float f4 = 0.4F * Mth.sin(f1 * ((float) Math.PI * 2F));
         float f5 = -0.3F * Mth.sin(animation2 * (float) Math.PI);
         poseStack.translate(f * f3, f4 - 0.3F * f2, f5);
-        poseStack.mulPose(Axis.XP.rotationDegrees(f2 * -45.0F));
-        poseStack.mulPose(Axis.YP.rotationDegrees(f * f2 * -30.0F));
+        poseStack.rotate(Axis.XP.rotationDegrees(f2 * -45.0F));
+        poseStack.rotate(Axis.YP.rotationDegrees(f * f2 * -30.0F));
         poseStack.scale(scale, scale, scale);
         renderCaveMap(poseStack, bufferSource, packedLight, caveMapItem, false);
         poseStack.popPose();
     }
 
     public static void renderCaveMap(PoseStack poseStack, MultiBufferSource multiBufferSource, int light, ItemStack caveMapItem, boolean showBackground) {
-        poseStack.mulPose(Axis.YP.rotationDegrees(180.0F));
-        poseStack.mulPose(Axis.ZP.rotationDegrees(180.0F));
+        poseStack.rotate(Axis.YP.rotationDegrees(180.0F));
+        poseStack.rotate(Axis.ZP.rotationDegrees(180.0F));
         poseStack.scale(0.38F, 0.38F, 0.38F);
         poseStack.translate(-0.5F, -0.5F, 0.0F);
         poseStack.scale(0.0078125F, 0.0078125F, 0.0078125F);
@@ -67,17 +67,17 @@ public class CaveMapRenderHelper {
         poseStack.translate(0.0F, -f1 / 2.0F, f2);
         float f3 = calculateMapTilt(xRot);
         poseStack.translate(0.0F, 0.04F + animation1 * -1.2F + f3 * -0.5F, -0.72F);
-        poseStack.mulPose(Axis.XP.rotationDegrees(f3 * -85.0F));
+        poseStack.rotate(Axis.XP.rotationDegrees(f3 * -85.0F));
         if (!Minecraft.getInstance().player.isInvisible()) {
             poseStack.pushPose();
-            poseStack.mulPose(Axis.YP.rotationDegrees(90.0F));
+            poseStack.rotate(Axis.YP.rotationDegrees(90.0F));
             renderMapHand(poseStack, multiBufferSource, packedLight, HumanoidArm.RIGHT);
             renderMapHand(poseStack, multiBufferSource, packedLight, HumanoidArm.LEFT);
             poseStack.popPose();
         }
 
         float f4 = Mth.sin(f * (float) Math.PI);
-        poseStack.mulPose(Axis.XP.rotationDegrees(f4 * 20.0F));
+        poseStack.rotate(Axis.XP.rotationDegrees(f4 * 20.0F));
         poseStack.scale(2.0F, 2.0F, 2.0F);
         renderCaveMap(poseStack, multiBufferSource, packedLight, caveMapItem, false);
     }
@@ -87,9 +87,9 @@ public class CaveMapRenderHelper {
         PlayerRenderer playerrenderer = (PlayerRenderer)Minecraft.getInstance().getEntityRenderDispatcher().<AbstractClientPlayer>getRenderer(Minecraft.getInstance().player);
         poseStack.pushPose();
         float f = humanoidArm == HumanoidArm.RIGHT ? 1.0F : -1.0F;
-        poseStack.mulPose(Axis.YP.rotationDegrees(92.0F));
-        poseStack.mulPose(Axis.XP.rotationDegrees(45.0F));
-        poseStack.mulPose(Axis.ZP.rotationDegrees(f * -41.0F));
+        poseStack.rotate(Axis.YP.rotationDegrees(92.0F));
+        poseStack.rotate(Axis.XP.rotationDegrees(45.0F));
+        poseStack.rotate(Axis.ZP.rotationDegrees(f * -41.0F));
         poseStack.translate(f * 0.3F, -1.1F, 0.45F);
         if (humanoidArm == HumanoidArm.RIGHT) {
             playerrenderer.renderRightHand(poseStack, bufferSource, i, Minecraft.getInstance().player);
@@ -108,17 +108,17 @@ public class CaveMapRenderHelper {
         float f3 = 0.4F * Mth.sin(f1 * ((float)Math.PI * 2F));
         float f4 = -0.4F * Mth.sin(animation2 * (float)Math.PI);
         poseStack.translate(f * (f2 + 0.64000005F), f3 + -0.6F + animation1 * -0.6F, f4 + -0.71999997F);
-        poseStack.mulPose(Axis.YP.rotationDegrees(f * 45.0F));
+        poseStack.rotate(Axis.YP.rotationDegrees(f * 45.0F));
         float f5 = Mth.sin(animation2 * animation2 * (float)Math.PI);
         float f6 = Mth.sin(f1 * (float)Math.PI);
-        poseStack.mulPose(Axis.YP.rotationDegrees(f * f6 * 70.0F));
-        poseStack.mulPose(Axis.ZP.rotationDegrees(f * f5 * -20.0F));
+        poseStack.rotate(Axis.YP.rotationDegrees(f * f6 * 70.0F));
+        poseStack.rotate(Axis.ZP.rotationDegrees(f * f5 * -20.0F));
         AbstractClientPlayer abstractclientplayer = Minecraft.getInstance().player;
         RenderSystem.setShaderTexture(0, abstractclientplayer.getSkin().texture());
         poseStack.translate(f * -1.0F, 3.6F, 3.5F);
-        poseStack.mulPose(Axis.ZP.rotationDegrees(f * 120.0F));
-        poseStack.mulPose(Axis.XP.rotationDegrees(200.0F));
-        poseStack.mulPose(Axis.YP.rotationDegrees(f * -135.0F));
+        poseStack.rotate(Axis.ZP.rotationDegrees(f * 120.0F));
+        poseStack.rotate(Axis.XP.rotationDegrees(200.0F));
+        poseStack.rotate(Axis.YP.rotationDegrees(f * -135.0F));
         poseStack.translate(f * 5.6F, 0.0F, 0.0F);
         PlayerRenderer playerrenderer = (PlayerRenderer)Minecraft.getInstance().getEntityRenderDispatcher().<AbstractClientPlayer>getRenderer(abstractclientplayer);
         if (flag) {

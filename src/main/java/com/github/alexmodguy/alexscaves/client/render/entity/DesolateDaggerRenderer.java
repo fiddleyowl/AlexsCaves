@@ -36,9 +36,9 @@ public class DesolateDaggerRenderer extends EntityRenderer<DesolateDaggerEntity>
         double stab = Math.max(entity.getStab(partialTicks), Math.sin(ageInTicks * 0.1F) * 0.2F);
         poseStack.pushPose();
         poseStack.translate(0.0D, 0.5D, 0.0D);
-        poseStack.mulPose(Axis.YN.rotationDegrees(Mth.lerp(partialTicks, entity.yRotO, entity.getYRot()) + 90.0F));
-        poseStack.mulPose(Axis.ZN.rotationDegrees((float) (Mth.lerp(partialTicks, entity.xRotO, entity.getXRot()) + 5F * Math.sin(ageInTicks * 0.2F))));
-        poseStack.mulPose(Axis.ZN.rotationDegrees(45));
+        poseStack.rotate(Axis.YN.rotationDegrees(Mth.lerp(partialTicks, entity.yRotO, entity.getYRot()) + 90.0F));
+        poseStack.rotate(Axis.ZN.rotationDegrees((float) (Mth.lerp(partialTicks, entity.xRotO, entity.getXRot()) + 5F * Math.sin(ageInTicks * 0.2F))));
+        poseStack.rotate(Axis.ZN.rotationDegrees(45));
         poseStack.translate(-0.5D, -0.5D, -0.5D);
         float f = 1.0F;
         float f1 = 0;

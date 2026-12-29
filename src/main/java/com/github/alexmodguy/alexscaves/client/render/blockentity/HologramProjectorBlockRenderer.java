@@ -111,7 +111,7 @@ public class HologramProjectorBlockRenderer<T extends HologramProjectorBlockEnti
         poseStack.popPose();
         poseStack.pushPose();
         poseStack.translate(0F, -0.2F, 0F);
-        poseStack.mulPose(Axis.YP.rotationDegrees(180 - cameraY));
+        poseStack.rotate(Axis.YP.rotationDegrees(180 - cameraY));
         PoseStack.Pose posestack$pose1 = poseStack.last();
         Matrix4f matrix4f2 = posestack$pose1.pose();
         shineOriginVertex(lightConsumer, matrix4f2, 0, 0);
@@ -122,14 +122,14 @@ public class HologramProjectorBlockRenderer<T extends HologramProjectorBlockEnti
             poseStack.pushPose();
             poseStack.scale(1, amount, 1);
             poseStack.translate(0, length + 1.5F, 0);
-            poseStack.mulPose(Axis.YN.rotationDegrees(180 - cameraY + projectorBlockEntity.getRotation(partialTicks)));
+            poseStack.rotate(Axis.YN.rotationDegrees(180 - cameraY + projectorBlockEntity.getRotation(partialTicks)));
             renderPlayerHologram(projectorBlockEntity.getLastPlayerUUID(), partialTicks, poseStack, bufferIn, 240);
             poseStack.popPose();
         } else if (holoEntity != null) {
             poseStack.pushPose();
             poseStack.scale(1, amount, 1);
             poseStack.translate(0, length + 1.5F, 0);
-            poseStack.mulPose(Axis.YN.rotationDegrees(180 - cameraY + projectorBlockEntity.getRotation(partialTicks)));
+            poseStack.rotate(Axis.YN.rotationDegrees(180 - cameraY + projectorBlockEntity.getRotation(partialTicks)));
             renderEntityInHologram(holoEntity, 0, 0, 0, 0, partialTicks, poseStack, bufferIn, 240);
             poseStack.popPose();
         }

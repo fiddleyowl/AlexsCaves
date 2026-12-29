@@ -10,11 +10,11 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import org.joml.Matrix3f;
@@ -66,13 +66,13 @@ public class MineGuardianRenderer extends MobRenderer<MineGuardianEntity, MineGu
             float extraX = (float) (scanProgress * (Math.sin(ticks * 0.1F) * 3));
             poseStack.pushPose();
             poseStack.translate(0, 0.5F, 0);
-            poseStack.mulPose(Axis.YN.rotationDegrees(bodyYaw));
+            poseStack.rotate(Axis.YN.rotationDegrees(bodyYaw));
             poseStack.translate(extraX * 0.5F / 16F, 0.25F, 0.75F);
-            poseStack.mulPose(Axis.YP.rotationDegrees((float) (Math.sin(ticks * 0.1F) * 32 * scanProgress)));
+            poseStack.rotate(Axis.YP.rotationDegrees((float) (Math.sin(ticks * 0.1F) * 32 * scanProgress)));
             model.translateToEye(poseStack);
             poseStack.pushPose();
-            poseStack.mulPose(Axis.XP.rotationDegrees(90));
-            poseStack.mulPose(Axis.YP.rotationDegrees(90));
+            poseStack.rotate(Axis.XP.rotationDegrees(90));
+            poseStack.rotate(Axis.YP.rotationDegrees(90));
             poseStack.translate(0F, -0.5F, 0F);
             PoseStack.Pose posestack$pose = poseStack.last();
             Matrix4f matrix4f1 = posestack$pose.pose();
@@ -95,7 +95,7 @@ public class MineGuardianRenderer extends MobRenderer<MineGuardianEntity, MineGu
         public void render(PoseStack poseStack, MultiBufferSource bufferIn, int packedLightIn, MineGuardianEntity entitylivingbaseIn, float limbSwing, float limbSwingAmount, float partialTicks, float ageInTicks, float netHeadYaw, float headPitch) {
             float explodeProgress = entitylivingbaseIn.getExplodeProgress(partialTicks);
             if (!entitylivingbaseIn.isEyeClosed()) {
-                VertexConsumer ivertexbuilder1 = bufferIn.getBuffer(RenderType.eyes(TEXTURE_EYE));
+                VertexConsumer ivertexbuilder1 = bufferIn.getBuffer(RenderTypes.eyes(TEXTURE_EYE));
                 this.getParentModel().renderToBuffer(poseStack, ivertexbuilder1, packedLightIn, LivingEntityRenderer.getOverlayCoords(entitylivingbaseIn, 0.0F), -1);
             }
             VertexConsumer ivertexbuilder4 = bufferIn.getBuffer(ACRenderTypes.getEyesAlphaEnabled(TEXTURE_EXPLODE));

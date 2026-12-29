@@ -32,8 +32,8 @@ public class CandicornRiderLayer extends RenderLayer<CandicornEntity, CandicornM
                 poseStack.pushPose();
                 getParentModel().translateToSaddle(poseStack);
                 poseStack.translate(0, 0.55F, 0.1F);
-                poseStack.mulPose(Axis.XN.rotationDegrees(180F));
-                poseStack.mulPose(Axis.YN.rotationDegrees(360 - bodyYaw));
+                poseStack.rotate(Axis.XN.rotationDegrees(180F));
+                poseStack.rotate(Axis.YN.rotationDegrees(360 - bodyYaw));
                 AlexsCaves.PROXY.releaseRenderingEntity(passenger.getUUID());
                 renderPassenger(passenger, 0, 0, 0, 0, partialTicks, poseStack, bufferIn, packedLightIn);
                 AlexsCaves.PROXY.blockRenderingEntity(passenger.getUUID());

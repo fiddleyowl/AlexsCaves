@@ -14,6 +14,7 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.entity.PartEntity;
 
@@ -38,11 +39,11 @@ public class HullbreakerRenderer extends MobRenderer<HullbreakerEntity, Hullbrea
     protected RenderType getRenderType(HullbreakerEntity mob, boolean normal, boolean translucent, boolean outline) {
         Identifier resourcelocation = this.getTextureLocation(mob);
         if (translucent) {
-            return RenderType.itemEntityTranslucentCull(resourcelocation);
+            return RenderTypes.entityTranslucentCull(resourcelocation);
         } else if (normal) {
-            return sepia ? ACRenderTypes.getBookWidget(resourcelocation, true) : RenderType.entityTranslucent(resourcelocation);
+            return sepia ? ACRenderTypes.getBookWidget(resourcelocation, true) : RenderTypes.entityTranslucent(resourcelocation);
         } else {
-            return outline ? RenderType.outline(resourcelocation) : null;
+            return outline ? RenderTypes.outline(resourcelocation) : null;
         }
     }
 

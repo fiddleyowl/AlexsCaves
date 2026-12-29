@@ -14,10 +14,10 @@ import net.minecraft.ReportedException;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
@@ -72,13 +72,13 @@ public class SubmarineRenderer extends EntityRenderer<SubmarineEntity> {
         float submarinePitch = entity.getViewXRot(partialTicks);
         poseStack.pushPose();
         poseStack.translate(0.0D, 1.5D, 0.0D);
-        poseStack.mulPose(Axis.YP.rotationDegrees(180 - submarineYaw));
+        poseStack.rotate(Axis.YP.rotationDegrees(180 - submarineYaw));
         poseStack.scale(-1.0F, -1.0F, 1.0F);
-        poseStack.mulPose(Axis.XN.rotationDegrees(submarinePitch));
+        poseStack.rotate(Axis.XN.rotationDegrees(submarinePitch));
         poseStack.translate(0, 0, 0);
         if (entity.getWaterHeight() > 0 && entity.getWaterHeight() < 1.6F) {
-            poseStack.mulPose(Axis.ZP.rotationDegrees((float) (Math.sin(ageInTicks * 0.1F) * 0.5F)));
-            poseStack.mulPose(Axis.XP.rotationDegrees((float) (Math.sin(ageInTicks * 0.1F + 1.3F) * 0.5F)));
+            poseStack.rotate(Axis.ZP.rotationDegrees((float) (Math.sin(ageInTicks * 0.1F) * 0.5F)));
+            poseStack.rotate(Axis.XP.rotationDegrees((float) (Math.sin(ageInTicks * 0.1F + 1.3F) * 0.5F)));
         }
         poseStack.pushPose();
         MODEL.setupAnim(entity, 0.0F, 0.0F, ageInTicks, 0.0F, 0.0F);
@@ -89,21 +89,21 @@ public class SubmarineRenderer extends EntityRenderer<SubmarineEntity> {
             AlexsCaves.PROXY.releaseRenderingEntity(passenger.getUUID());
             poseStack.pushPose();
             poseStack.translate(0, 0.65F, -0.75F);
-            poseStack.mulPose(Axis.XN.rotationDegrees(180F));
-            poseStack.mulPose(Axis.YN.rotationDegrees(360 - submarineYaw));
+            poseStack.rotate(Axis.XN.rotationDegrees(180F));
+            poseStack.rotate(Axis.YN.rotationDegrees(360 - submarineYaw));
             renderPassenger(passenger, 0, 0, 0, 0, partialTicks, poseStack, source, lightIn);
             poseStack.popPose();
             AlexsCaves.PROXY.blockRenderingEntity(passenger.getUUID());
         }
-        VertexConsumer textureBuffer = source.getBuffer(RenderType.entityCutoutNoCull(getSubmarineBaseTexture(entity)));
+        VertexConsumer textureBuffer = source.getBuffer(RenderTypes.entityCutout(getSubmarineBaseTexture(entity)));
         MODEL.renderToBuffer(poseStack, textureBuffer, lightIn, OverlayTexture.NO_OVERLAY, -1);
-        VertexConsumer damageBuffer = source.getBuffer(RenderType.entityTranslucent(getSubmarineDamageTexture(entity)));
+        VertexConsumer damageBuffer = source.getBuffer(RenderTypes.entityTranslucent(getSubmarineDamageTexture(entity)));
         MODEL.renderToBuffer(poseStack, damageBuffer, lightIn, OverlayTexture.NO_OVERLAY, -1);
         if (entity.getDamageLevel() <= 3) {
             VertexConsumer buttonsBuffer = source.getBuffer(ACRenderTypes.getEyesAlphaEnabled(TEXTURE_BUTTONS));
             MODEL.renderToBuffer(poseStack, buttonsBuffer, lightIn, OverlayTexture.NO_OVERLAY, ColorUtil.packColor(1.0F, 1.0F, 1.0F, entity.getSonarFlashAmount(partialTicks)));
             if (entity.areLightsOn() && entity.isVehicle()) {
-                VertexConsumer glowBuffer = source.getBuffer(RenderType.eyes(TEXTURE_GLOW));
+                VertexConsumer glowBuffer = source.getBuffer(RenderTypes.eyes(TEXTURE_GLOW));
                 MODEL.renderToBuffer(poseStack, glowBuffer, lightIn, OverlayTexture.NO_OVERLAY, -1);
             }
         }
@@ -125,9 +125,9 @@ public class SubmarineRenderer extends EntityRenderer<SubmarineEntity> {
             float width = 0.45F;
             poseStack.pushPose();
             poseStack.translate(0, 0.75F, -2.4F);
-            poseStack.mulPose(Axis.YN.rotationDegrees(submarineYaw));
-            poseStack.mulPose(Axis.YP.rotationDegrees(yRot));
-            poseStack.mulPose(Axis.XN.rotationDegrees(90 - xRot));
+            poseStack.rotate(Axis.YN.rotationDegrees(submarineYaw));
+            poseStack.rotate(Axis.YP.rotationDegrees(yRot));
+            poseStack.rotate(Axis.XN.rotationDegrees(90 - xRot));
             poseStack.scale(3, 1, 1);
             poseStack.translate(0, -1, 0F);
             PoseStack.Pose posestack$pose = poseStack.last();

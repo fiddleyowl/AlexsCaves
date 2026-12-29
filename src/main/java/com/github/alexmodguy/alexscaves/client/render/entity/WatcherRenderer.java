@@ -13,6 +13,7 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
@@ -137,7 +138,7 @@ public class WatcherRenderer extends MobRenderer<WatcherEntity, WatcherModel> {
     @Nullable
     protected RenderType getRenderType(WatcherEntity entity, boolean visible, boolean invisible, boolean glowing) {
         Identifier resourcelocation = this.getTextureLocation(entity);
-        return RenderType.entityTranslucent(resourcelocation);
+        return RenderTypes.entityTranslucent(resourcelocation);
     }
 
     public Identifier getTextureLocation(WatcherEntity entity) {
@@ -151,7 +152,7 @@ public class WatcherRenderer extends MobRenderer<WatcherEntity, WatcherModel> {
         }
 
         public void render(PoseStack poseStack, MultiBufferSource bufferIn, int packedLightIn, WatcherEntity entitylivingbaseIn, float limbSwing, float limbSwingAmount, float partialTicks, float ageInTicks, float netHeadYaw, float headPitch) {
-            VertexConsumer ivertexbuilder1 = bufferIn.getBuffer(RenderType.entityCutoutNoCull(TEXTURE_MOTH));
+            VertexConsumer ivertexbuilder1 = bufferIn.getBuffer(RenderTypes.entityCutout(TEXTURE_MOTH));
             this.getParentModel().renderToBuffer(poseStack, ivertexbuilder1, packedLightIn, LivingEntityRenderer.getOverlayCoords(entitylivingbaseIn, 0.0F), -1);
             VertexConsumer ivertexbuilder2 = bufferIn.getBuffer(ACRenderTypes.getEyesAlphaEnabled(TEXTURE_EYESPOTS));
             this.getParentModel().renderToBuffer(poseStack, ivertexbuilder2, packedLightIn, LivingEntityRenderer.getOverlayCoords(entitylivingbaseIn, 0.0F), ColorUtil.packColor(1.0F, 1.0F, 1.0F, 0.66F));

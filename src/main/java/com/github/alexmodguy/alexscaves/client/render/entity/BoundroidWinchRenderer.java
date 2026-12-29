@@ -9,12 +9,12 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -55,7 +55,7 @@ public class BoundroidWinchRenderer extends MobRenderer<BoundroidWinchEntity, Bo
     protected void setupRotations(BoundroidWinchEntity entity, PoseStack poseStack, float ptich, float yaw, float partialTicks) {
         if (isEntityUpsideDown(entity)) {
             poseStack.translate(0.0F, entity.getBbHeight() + 0.1F, 0.0F);
-            poseStack.mulPose(Axis.ZP.rotationDegrees(180.0F));
+            poseStack.rotate(Axis.ZP.rotationDegrees(180.0F));
         }
     }
 
@@ -66,7 +66,7 @@ public class BoundroidWinchRenderer extends MobRenderer<BoundroidWinchEntity, Bo
         Vec3 chainTo = entity.getChainTo(partialTicks).subtract(translateFrom);
         Vec3 chainFrom = entity.getChainFrom(partialTicks).add(modelOffset).subtract(translateFrom).subtract(chainTo);
 
-        VertexConsumer chainBuffer = source.getBuffer(RenderType.entityCutoutNoCull(TEXTURE_CHAIN));
+        VertexConsumer chainBuffer = source.getBuffer(RenderTypes.entityCutout(TEXTURE_CHAIN));
         int overlayHurtEffect = getOverlayCoords(entity, this.getWhiteOverlayProgress(entity, partialTicks));
         poseStack.pushPose();
         poseStack.translate(chainTo.x, chainTo.y, chainTo.z);
@@ -92,8 +92,8 @@ public class BoundroidWinchRenderer extends MobRenderer<BoundroidWinchEntity, Bo
         float chainOffset = chainWidth * -0.5F;
         float chainLength = (float) to.length();
         poseStack.pushPose();
-        poseStack.mulPose(Axis.YP.rotationDegrees(rotY));
-        poseStack.mulPose(Axis.XP.rotationDegrees(rotX));
+        poseStack.rotate(Axis.YP.rotationDegrees(rotY));
+        poseStack.rotate(Axis.XP.rotationDegrees(rotX));
         poseStack.translate(0, -chainLength, 0);
         PoseStack.Pose posestack$pose = poseStack.last();
         Matrix4f matrix4f = posestack$pose.pose();

@@ -154,10 +154,10 @@ public abstract class LevelRendererMixin {
                         RenderSystem.setShader(GameRenderer::getPositionColorShader);
                         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
                         poseStack.pushPose();
-                        poseStack.mulPose(Axis.XP.rotationDegrees(90.0F));
+                        poseStack.rotate(Axis.XP.rotationDegrees(90.0F));
                         float f3 = Mth.sin(this.level.getSunAngle(partialTick)) < 0.0F ? 180.0F : 0.0F;
-                        poseStack.mulPose(Axis.ZP.rotationDegrees(f3));
-                        poseStack.mulPose(Axis.ZP.rotationDegrees(90.0F));
+                        poseStack.rotate(Axis.ZP.rotationDegrees(f3));
+                        poseStack.rotate(Axis.ZP.rotationDegrees(90.0F));
                         float f4 = afloat[0];
                         float f5 = afloat[1];
                         float f6 = afloat[2];
@@ -191,8 +191,8 @@ public abstract class LevelRendererMixin {
                     float f11 = 1.0F - rainLevel;
                     // AC CODE END
                     RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, f11);
-                    poseStack.mulPose(Axis.YP.rotationDegrees(-90.0F));
-                    poseStack.mulPose(Axis.XP.rotationDegrees(this.level.getTimeOfDay(partialTick) * 360.0F));
+                    poseStack.rotate(Axis.YP.rotationDegrees(-90.0F));
+                    poseStack.rotate(Axis.XP.rotationDegrees(this.level.getTimeOfDay(partialTick) * 360.0F));
                     Matrix4f matrix4f1 = poseStack.last().pose();
                     float f12 = 30.0F;
                     RenderSystem.setShader(GameRenderer::getPositionTexShader);

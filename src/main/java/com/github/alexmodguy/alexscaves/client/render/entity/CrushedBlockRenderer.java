@@ -37,7 +37,7 @@ public class CrushedBlockRenderer extends EntityRenderer<CrushedBlockEntity> {
                 if (blockstate.getRenderShape() == RenderShape.ENTITYBLOCK_ANIMATED && blockstate.hasProperty(HorizontalDirectionalBlock.FACING)) {
                     float f = blockstate.getValue(HorizontalDirectionalBlock.FACING).toYRot();
                     stack.translate(0.5D, 0.5D, 0.5D);
-                    stack.mulPose(Axis.YP.rotationDegrees(-f));
+                    stack.rotate(Axis.YP.rotationDegrees(-f));
                     stack.translate(-0.5D, -0.5D, -0.5D);
                 }
                 Minecraft.getInstance().getBlockRenderer().renderSingleBlock(blockstate, stack, source, i, OverlayTexture.NO_OVERLAY);

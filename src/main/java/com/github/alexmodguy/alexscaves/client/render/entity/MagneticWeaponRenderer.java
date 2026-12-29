@@ -93,10 +93,10 @@ public class MagneticWeaponRenderer extends EntityRenderer<MagneticWeaponEntity>
 
             poseStack.popPose();
         }
-        poseStack.mulPose(Axis.YN.rotationDegrees(Mth.lerp(partialTicks, entity.yRotO, entity.getYRot()) - 180.0F));
-        poseStack.mulPose(Axis.XN.rotationDegrees(Mth.lerp(partialTicks, entity.xRotO, entity.getXRot())));
+        poseStack.rotate(Axis.YN.rotationDegrees(Mth.lerp(partialTicks, entity.yRotO, entity.getYRot()) - 180.0F));
+        poseStack.rotate(Axis.XN.rotationDegrees(Mth.lerp(partialTicks, entity.xRotO, entity.getXRot())));
         poseStack.translate(0, strikeProgress * 0.1F, strikeProgress * 0.2F);
-        poseStack.mulPose(Axis.XN.rotationDegrees(strikeProgress * 90F));
+        poseStack.rotate(Axis.XN.rotationDegrees(strikeProgress * 90F));
         Minecraft.getInstance().getItemRenderer().render(itemStack, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, false, poseStack, source, i, OverlayTexture.NO_OVERLAY, bakedModel);
         poseStack.popPose();
 

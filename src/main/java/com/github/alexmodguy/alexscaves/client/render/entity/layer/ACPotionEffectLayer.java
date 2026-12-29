@@ -16,10 +16,10 @@ import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
@@ -110,7 +110,7 @@ public class ACPotionEffectLayer extends RenderLayer {
                 poseStack.pushPose();
                 float size = (float) Math.ceil(Math.max(living.getBbHeight(), living.getBbWidth()));
                 poseStack.translate(0, 1.4 - size * 0.5F, 0);
-                poseStack.mulPose(Axis.YP.rotationDegrees(180 - bodyYaw));
+                poseStack.rotate(Axis.YP.rotationDegrees(180 - bodyYaw));
                 poseStack.scale(1.1F, 1.1F, 1.1F);
                 float waterAnimOffset = (float) (Math.round(ageInTicks * 0.4)) % 16.0F;
                 renderBubble(living, partialTicks, poseStack,
@@ -124,7 +124,7 @@ public class ACPotionEffectLayer extends RenderLayer {
             if (living.hasEffect(ACEffectRegistry.DARKNESS_INCARNATE)
                     && AlexsCaves.CLIENT_CONFIG.radiationGlowEffect.get() && living.isAlive()) {
                 VertexConsumer ivertexbuilder = bufferIn
-                        .getBuffer(ACRenderTypes.entityTranslucent(getTextureLocation(entity)));
+                        .getBuffer(RenderTypes.entityTranslucent(getTextureLocation(entity)));
                 poseStack.pushPose();
                 float alpha = DarknessIncarnateEffect.getIntensity(living, partialTicks, 25F);
                 this.getParentModel().renderToBuffer(poseStack, ivertexbuilder, 0,
@@ -132,7 +132,7 @@ public class ACPotionEffectLayer extends RenderLayer {
                 poseStack.popPose();
             }
             if (living.hasEffect(ACEffectRegistry.SUGAR_RUSH) && getParentModel() instanceof HumanoidModel<?>) {
-                VertexConsumer ivertexbuilder = bufferIn.getBuffer(RenderType.entityCutoutNoCull(TEXTURE_SUGAR_RUSH));
+                VertexConsumer ivertexbuilder = bufferIn.getBuffer(RenderTypes.entityCutout(TEXTURE_SUGAR_RUSH));
                 this.getParentModel().renderToBuffer(poseStack, ivertexbuilder, packedLightIn,
                         LivingEntityRenderer.getOverlayCoords((LivingEntity) entity, 0), ColorUtil.packColor(1.0F, 1.0F, 1.0F, 1.0F));
             }

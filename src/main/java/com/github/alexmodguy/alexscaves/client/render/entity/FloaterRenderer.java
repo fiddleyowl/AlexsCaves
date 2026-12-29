@@ -28,7 +28,7 @@ public class FloaterRenderer extends EntityRenderer<FloaterEntity> {
 
         poseStack.pushPose();
         poseStack.translate(0.0D, (double) 1.5F, 0.0D);
-        poseStack.mulPose(Axis.XP.rotationDegrees(180));
+        poseStack.rotate(Axis.XP.rotationDegrees(180));
         FLOATER_MODEL.setupAnim(entity, 0.0F, 0.0F, ageInTicks, 0.0F, 0.0F);
         VertexConsumer textureVertexConsumer = bufferIn.getBuffer(ACRenderTypes.getGhostly(TEXTURE));
         FLOATER_MODEL.renderToBuffer(poseStack, textureVertexConsumer, packedLightIn, OverlayTexture.NO_OVERLAY, -1);

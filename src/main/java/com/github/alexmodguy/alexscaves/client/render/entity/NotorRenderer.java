@@ -18,10 +18,10 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.*;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
@@ -76,7 +76,7 @@ public class NotorRenderer extends MobRenderer<NotorEntity, NotorModel> {
                 poseStack.pushPose();
                 poseStack.translate(hologramScanPos.x - renderAt.x, hologramScanPos.y - renderAt.y, hologramScanPos.z - renderAt.z);
                 poseStack.scale(1F, entity.getHologramProgress(partialTicks), 1F);
-                poseStack.mulPose(Axis.YP.rotationDegrees((entity.tickCount + partialTicks) * 3F));
+                poseStack.rotate(Axis.YP.rotationDegrees((entity.tickCount + partialTicks) * 3F));
                 renderEntityInHologram(hologramEntity, 0, 0, 0, 0, partialTicks, poseStack, source, 240);
                 poseStack.popPose();
             }
@@ -90,11 +90,11 @@ public class NotorRenderer extends MobRenderer<NotorEntity, NotorModel> {
                 float width = hologramEntity == null ? 1.3F : hologramEntity.getBbHeight() / 2F;
                 poseStack.pushPose();
                 poseStack.translate(modelOffset.x, modelOffset.y, modelOffset.z);
-                poseStack.mulPose(Axis.YP.rotationDegrees(yRot - 90));
-                poseStack.mulPose(Axis.ZN.rotationDegrees(xRot));
-                poseStack.mulPose(Axis.ZN.rotationDegrees(90));
+                poseStack.rotate(Axis.YP.rotationDegrees(yRot - 90));
+                poseStack.rotate(Axis.ZN.rotationDegrees(xRot));
+                poseStack.rotate(Axis.ZN.rotationDegrees(90));
                 if (scanning) {
-                    poseStack.mulPose(Axis.YN.rotationDegrees(90));
+                    poseStack.rotate(Axis.YN.rotationDegrees(90));
                 }
                 PoseStack.Pose posestack$pose = poseStack.last();
                 Matrix4f matrix4f1 = posestack$pose.pose();
@@ -267,7 +267,7 @@ public class NotorRenderer extends MobRenderer<NotorEntity, NotorModel> {
                 PostEffectRegistry.renderEffectForNextTick(ClientProxy.HOLOGRAM_SHADER);
                 ivertexbuilder2 = bufferIn.getBuffer(ACRenderTypes.getHologram(TEXTURE_EYES));
             } else {
-                ivertexbuilder2 = bufferIn.getBuffer(RenderType.eyes(TEXTURE_EYES));
+                ivertexbuilder2 = bufferIn.getBuffer(RenderTypes.eyes(TEXTURE_EYES));
             }
             this.getParentModel().renderToBuffer(matrixStackIn, ivertexbuilder2, packedLightIn, LivingEntityRenderer.getOverlayCoords(entitylivingbaseIn, 0.0F), ColorUtil.packColor(1.0F, 1.0F, 1.0F, 1.0F));
 

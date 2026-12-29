@@ -15,11 +15,11 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
@@ -85,12 +85,12 @@ public class MagnetronRenderer extends MobRenderer<MagnetronEntity, MagnetronMod
                     }
                     if (blockstate.hasProperty(HorizontalDirectionalBlock.FACING)) {
                         poseStack.translate(0.5D, 0.5D, 0.5D);
-                        poseStack.mulPose(Axis.YP.rotationDegrees(-blockstate.getValue(HorizontalDirectionalBlock.FACING).toYRot()));
+                        poseStack.rotate(Axis.YP.rotationDegrees(-blockstate.getValue(HorizontalDirectionalBlock.FACING).toYRot()));
                         poseStack.translate(-0.5D, -0.5D, -0.5D);
                     }
                     if (blockstate.is(ACTagRegistry.MAGNETRON_WEAPONS) && part.getJoint() == MagnetronJoint.HAND) {
                         poseStack.translate(0.5D, 0.5D, 0.5D);
-                        poseStack.mulPose(Axis.YP.rotationDegrees(-yaw));
+                        poseStack.rotate(Axis.YP.rotationDegrees(-yaw));
                         float poseProgress = entityIn.getAttackPoseProgress(1.0F);
                         float priorPoseProgress = 1F - poseProgress;
                         rotateHandFor(poseStack, part, entityIn.getAttackPose(), poseProgress);
@@ -166,7 +166,7 @@ public class MagnetronRenderer extends MobRenderer<MagnetronEntity, MagnetronMod
 
     private void rotateHandFor(PoseStack poseStack, MagnetronPartEntity part, MagnetronEntity.AttackPose attackPose, float poseProgress) {
         if (attackPose.isRotatedJoint(part.getJoint(), part.left)) {
-            poseStack.mulPose(Axis.XN.rotationDegrees(90 * poseProgress));
+            poseStack.rotate(Axis.XN.rotationDegrees(90 * poseProgress));
         }
     }
 
@@ -224,7 +224,7 @@ public class MagnetronRenderer extends MobRenderer<MagnetronEntity, MagnetronMod
             float alpha2 = (float) (Math.cos(ageInTicks * 0.1F)) * 0.5F + 0.5F;
             VertexConsumer ivertexbuilder2 = bufferIn.getBuffer(ACRenderTypes.getEyesAlphaEnabled(TEXTURE_GLOW_RED));
             this.getParentModel().renderToBuffer(matrixStackIn, ivertexbuilder2, packedLightIn, LivingEntityRenderer.getOverlayCoords(entitylivingbaseIn, 0.0F), ColorUtil.packColor(1.0F, 1.0F, 1.0F, alpha2));
-            VertexConsumer ivertexbuilder3 = bufferIn.getBuffer(RenderType.eyes(TEXTURE_GLOW_EYES));
+            VertexConsumer ivertexbuilder3 = bufferIn.getBuffer(RenderTypes.eyes(TEXTURE_GLOW_EYES));
             this.getParentModel().renderToBuffer(matrixStackIn, ivertexbuilder3, packedLightIn, LivingEntityRenderer.getOverlayCoords(entitylivingbaseIn, 0.0F), -1);
         }
     }

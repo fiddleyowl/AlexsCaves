@@ -83,7 +83,7 @@ public class RainbowParticle extends Particle {
         posestack.pushPose();
         posestack.translate(origin.x - cameraPos.x, origin.y - cameraPos.y, origin.z - cameraPos.z);
         float f = processAngle((float) angle, partialTick, posestack);
-        posestack.mulPose(Axis.YP.rotation(f  - Mth.HALF_PI));
+        posestack.rotate(Axis.YP.rotation(f  - Mth.HALF_PI));
         scaleRainbow(partialTick, posestack);
         int j = getLightColor(partialTick);
         int vertIndex = 0;

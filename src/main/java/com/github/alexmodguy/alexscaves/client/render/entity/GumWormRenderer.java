@@ -37,14 +37,14 @@ public class GumWormRenderer extends MobRenderer<GumWormEntity, GumWormModel> {
             yawIn += (float)(Math.cos((double)entity.tickCount * 3.25D) * Math.PI * (double)0.4F);
         }
 
-        poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - yawIn));
+        poseStack.rotate(Axis.YP.rotationDegrees(180.0F - yawIn));
         poseStack.translate(0F, 1F, 0);
-        poseStack.mulPose(Axis.XP.rotationDegrees(-entity.getViewXRot(partialTicks)));
+        poseStack.rotate(Axis.XP.rotationDegrees(-entity.getViewXRot(partialTicks)));
         poseStack.translate(0F, -1F, 0);
 
         if (isEntityUpsideDown(entity)) {
             poseStack.translate(0.0F, entity.getBbHeight() + 0.1F, 0.0F);
-            poseStack.mulPose(Axis.ZP.rotationDegrees(180.0F));
+            poseStack.rotate(Axis.ZP.rotationDegrees(180.0F));
         }
     }
 

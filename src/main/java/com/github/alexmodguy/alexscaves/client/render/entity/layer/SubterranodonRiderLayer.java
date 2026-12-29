@@ -36,9 +36,9 @@ public class SubterranodonRiderLayer extends RenderLayer<SubterranodonEntity, Su
                 AlexsCaves.PROXY.releaseRenderingEntity(passenger.getUUID());
                 poseStack.pushPose();
                 poseStack.translate(centerLegPos.x, centerLegPos.y + passenger.getBbHeight() - 1.25F * flight, centerLegPos.z + 2 * flight);
-                poseStack.mulPose(Axis.XP.rotationDegrees(70F * flight));
-                poseStack.mulPose(Axis.XN.rotationDegrees(180F));
-                poseStack.mulPose(Axis.YN.rotationDegrees(360 - bodyYaw + flightRoll));
+                poseStack.rotate(Axis.XP.rotationDegrees(70F * flight));
+                poseStack.rotate(Axis.XN.rotationDegrees(180F));
+                poseStack.rotate(Axis.YN.rotationDegrees(360 - bodyYaw + flightRoll));
                 renderPassenger(passenger, 0, 0, 0, 0, partialTicks, poseStack, bufferIn, packedLightIn);
                 poseStack.popPose();
                 AlexsCaves.PROXY.blockRenderingEntity(passenger.getUUID());

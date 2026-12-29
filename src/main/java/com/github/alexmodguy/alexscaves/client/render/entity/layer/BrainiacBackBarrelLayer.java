@@ -25,9 +25,9 @@ public class BrainiacBackBarrelLayer extends RenderLayer<BrainiacEntity, Brainia
             matrixStackIn.translate(-0.5F, -0.7F, 1.01F);
             if (hand) {
                 matrixStackIn.translate(1.25F, 2.1F, -1.5F);
-                matrixStackIn.mulPose(Axis.ZP.rotationDegrees(90));
+                matrixStackIn.rotate(Axis.ZP.rotationDegrees(90));
             } else {
-                matrixStackIn.mulPose(Axis.XP.rotationDegrees(-90));
+                matrixStackIn.rotate(Axis.XP.rotationDegrees(-90));
             }
             Minecraft.getInstance().getBlockRenderer().renderSingleBlock(ACBlockRegistry.WASTE_DRUM.get().defaultBlockState(), matrixStackIn, bufferIn, packedLightIn, OverlayTexture.NO_OVERLAY);
             matrixStackIn.popPose();

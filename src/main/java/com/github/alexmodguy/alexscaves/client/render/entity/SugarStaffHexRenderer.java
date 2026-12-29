@@ -37,7 +37,7 @@ public class SugarStaffHexRenderer extends EntityRenderer<SugarStaffHexEntity> {
         float alpha2 = alpha * alpha;
         float scale = 4.0F * entity.getHexScale();
         poseStack.translate(0, randomYOffset, 0);
-        poseStack.mulPose(Axis.YP.rotationDegrees(randomRotation + 3.0F * tickCount));
+        poseStack.rotate(Axis.YP.rotationDegrees(randomRotation + 3.0F * tickCount));
         poseStack.scale(scale, scale, scale);
         renderHex(poseStack, multiBufferSource, ACRenderTypes.getPurpleWitch(TEXTURE), 1F, 1F, 1F - alpha2, 1F);
         for(int i = 0; i < 5; i++){

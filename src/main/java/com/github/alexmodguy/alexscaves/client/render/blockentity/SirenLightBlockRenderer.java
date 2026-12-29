@@ -11,9 +11,9 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.state.BlockState;
@@ -50,14 +50,14 @@ public class SirenLightBlockRenderer<T extends SirenLightBlockEntity> implements
         } else if (dir == Direction.WEST) {
             poseStack.translate(-0.5F, 0.5F, 0.5F);
         }
-        poseStack.mulPose(dir.getOpposite().getRotation());
+        poseStack.rotate(dir.getOpposite().getRotation());
         int color = light.getColor();
         float r = (float) (color >> 16 & 255) / 255F;
         float g = (float) (color >> 8 & 255) / 255F;
         float b = (float) (color & 255) / 255F;
         float rotation = light.getSirenRotation(partialTicks);
         MODEL.setupAnim(null, rotation, 0, 0, 0, 0);
-        MODEL.renderToBuffer(poseStack, bufferIn.getBuffer(RenderType.entityCutoutNoCull(TEXTURE)), combinedLightIn, combinedOverlayIn, ColorUtil.packColor(1.0F, 1.0F, 1.0F, 1.0F));
+        MODEL.renderToBuffer(poseStack, bufferIn.getBuffer(RenderTypes.entityCutout(TEXTURE)), combinedLightIn, combinedOverlayIn, ColorUtil.packColor(1.0F, 1.0F, 1.0F, 1.0F));
         float f = light.getOnProgress(partialTicks);
         if (f > 0.0F) {
             float length = f * 1.25F;
@@ -65,9 +65,9 @@ public class SirenLightBlockRenderer<T extends SirenLightBlockEntity> implements
             poseStack.pushPose();
             poseStack.translate(0, 1.125F, 0);
 
-            poseStack.mulPose(Axis.YP.rotationDegrees(rotation + 90));
+            poseStack.rotate(Axis.YP.rotationDegrees(rotation + 90));
             poseStack.pushPose();
-            poseStack.mulPose(Axis.ZN.rotationDegrees(90));
+            poseStack.rotate(Axis.ZN.rotationDegrees(90));
             PoseStack.Pose posestack$pose = poseStack.last();
             Matrix4f matrix4f1 = posestack$pose.pose();
             VertexConsumer lightConsumer = bufferIn.getBuffer(ACRenderTypes.getNucleeperLights());
@@ -76,7 +76,7 @@ public class SirenLightBlockRenderer<T extends SirenLightBlockEntity> implements
             shineRightCornerVertex(lightConsumer, matrix4f1, length, width, 0, 0, r, g, b);
             shineLeftCornerVertex(lightConsumer, matrix4f1, length, width, 0, 0, r, g, b);
             Matrix4f matrix4f2 = posestack$pose.pose();
-            poseStack.mulPose(Axis.ZN.rotationDegrees(180));
+            poseStack.rotate(Axis.ZN.rotationDegrees(180));
             shineOriginVertex(lightConsumer, matrix4f2, 0, 0, r, g, b);
             shineLeftCornerVertex(lightConsumer, matrix4f2, length, width, 0, 0, r, g, b);
             shineRightCornerVertex(lightConsumer, matrix4f2, length, width, 0, 0, r, g, b);
@@ -85,7 +85,7 @@ public class SirenLightBlockRenderer<T extends SirenLightBlockEntity> implements
 
             poseStack.popPose();
         }
-        MODEL.renderToBuffer(poseStack, bufferIn.getBuffer(RenderType.entityTranslucent(COLOR_TEXTURE)), state.getValue(SirenLightBlock.POWERED) ? 240 : combinedLightIn, combinedOverlayIn, ColorUtil.packColor(r, g, b, 1.0F));
+        MODEL.renderToBuffer(poseStack, bufferIn.getBuffer(RenderTypes.entityTranslucent(COLOR_TEXTURE)), state.getValue(SirenLightBlock.POWERED) ? 240 : combinedLightIn, combinedOverlayIn, ColorUtil.packColor(r, g, b, 1.0F));
         poseStack.popPose();
     }
 

@@ -19,6 +19,7 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
@@ -94,9 +95,9 @@ public class TremorzillaRenderer extends MobRenderer<TremorzillaEntity, Tremorzi
             float width = beamProgress * 1.5F;
             poseStack.pushPose();
             poseStack.translate(modelOffset.x + shakeByX, modelOffset.y + shakeByY, modelOffset.z + shakeByZ);
-            poseStack.mulPose(Axis.YP.rotationDegrees(((Mth.PI / 2F) - yRot) * Mth.RAD_TO_DEG));
-            poseStack.mulPose(Axis.XP.rotationDegrees((-(Mth.PI / 2F) + xRot) * Mth.RAD_TO_DEG));
-            poseStack.mulPose(Axis.ZP.rotationDegrees(45));
+            poseStack.rotate(Axis.YP.rotationDegrees(((Mth.PI / 2F) - yRot) * Mth.RAD_TO_DEG));
+            poseStack.rotate(Axis.XP.rotationDegrees((-(Mth.PI / 2F) + xRot) * Mth.RAD_TO_DEG));
+            poseStack.rotate(Axis.ZP.rotationDegrees(45));
             renderBeam(entity, poseStack, source, partialTicks, width, length, true, false);
             if(AlexsCaves.CLIENT_CONFIG.radiationGlowEffect.get()){
                 renderBeam(entity, poseStack, source, partialTicks, width, length, true, true);
@@ -115,11 +116,11 @@ public class TremorzillaRenderer extends MobRenderer<TremorzillaEntity, Tremorzi
     protected RenderType getRenderType(TremorzillaEntity mob, boolean normal, boolean translucent, boolean outline) {
         Identifier resourcelocation = this.getTextureLocation(mob);
         if (translucent) {
-            return RenderType.itemEntityTranslucentCull(resourcelocation);
+            return RenderTypes.entityTranslucentCull(resourcelocation);
         } else if (normal) {
-            return sepia ? ACRenderTypes.getBookWidget(resourcelocation, true) : RenderType.entityTranslucent(resourcelocation);
+            return sepia ? ACRenderTypes.getBookWidget(resourcelocation, true) : RenderTypes.entityTranslucent(resourcelocation);
         } else {
-            return outline ? RenderType.outline(resourcelocation) : null;
+            return outline ? RenderTypes.outline(resourcelocation) : null;
         }
     }
 
@@ -185,8 +186,8 @@ public class TremorzillaRenderer extends MobRenderer<TremorzillaEntity, Tremorzi
             }
             poseStack.pushPose();
             poseStack.translate(0, 0, length - 1.5F);
-            poseStack.mulPose(Axis.ZP.rotationDegrees(45));
-            poseStack.mulPose(Axis.XP.rotationDegrees(90));
+            poseStack.rotate(Axis.ZP.rotationDegrees(45));
+            poseStack.rotate(Axis.XP.rotationDegrees(90));
             poseStack.scale(width, width, width);
             BEAM_END_MODEL.resetToDefaultPose();
             BEAM_END_MODEL.renderToBuffer(poseStack, endVertexConsumer, 240, OverlayTexture.NO_OVERLAY, -1);

@@ -11,11 +11,11 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
@@ -69,9 +69,9 @@ public class NucleeperRenderer extends MobRenderer<NucleeperEntity, NucleeperMod
             Vec3 modelOffset = model.getSirenPosition(new Vec3(0, -0.5F, 0));
             poseStack.pushPose();
             poseStack.translate(modelOffset.x, modelOffset.y, modelOffset.z);
-            poseStack.mulPose(Axis.YP.rotationDegrees(entityIn.getSirenAngle(partialTicks)));
+            poseStack.rotate(Axis.YP.rotationDegrees(entityIn.getSirenAngle(partialTicks)));
             poseStack.pushPose();
-            poseStack.mulPose(Axis.ZN.rotationDegrees(90));
+            poseStack.rotate(Axis.ZN.rotationDegrees(90));
             PoseStack.Pose posestack$pose = poseStack.last();
             Matrix4f matrix4f1 = posestack$pose.pose();
             VertexConsumer lightConsumer = bufferIn.getBuffer(ACRenderTypes.getNucleeperLights());
@@ -80,7 +80,7 @@ public class NucleeperRenderer extends MobRenderer<NucleeperEntity, NucleeperMod
             shineRightCornerVertex(lightConsumer, matrix4f1, length, width, 0, 0);
             shineLeftCornerVertex(lightConsumer, matrix4f1, length, width, 0, 0);
             Matrix4f matrix4f2 = posestack$pose.pose();
-            poseStack.mulPose(Axis.ZN.rotationDegrees(180));
+            poseStack.rotate(Axis.ZN.rotationDegrees(180));
             shineOriginVertex(lightConsumer, matrix4f2, 0, 0);
             shineLeftCornerVertex(lightConsumer, matrix4f2, length, width, 0, 0);
             shineRightCornerVertex(lightConsumer, matrix4f2, length, width, 0, 0);
@@ -102,7 +102,7 @@ public class NucleeperRenderer extends MobRenderer<NucleeperEntity, NucleeperMod
             float explodeProgress = entitylivingbaseIn.getExplodeProgress(partialTicks);
             VertexConsumer ivertexbuilder1 = bufferIn.getBuffer(ACRenderTypes.getEyesAlphaEnabled(TEXTURE_GLOW));
             this.getParentModel().renderToBuffer(poseStack, ivertexbuilder1, packedLightIn, LivingEntityRenderer.getOverlayCoords(entitylivingbaseIn, 0.0F), ColorUtil.packColor(1.0F, 1.0F, 1.0F, alpha));
-            VertexConsumer ivertexbuilder2 = bufferIn.getBuffer(RenderType.entityTranslucent(TEXTURE_GLASS));
+            VertexConsumer ivertexbuilder2 = bufferIn.getBuffer(RenderTypes.entityTranslucent(TEXTURE_GLASS));
             this.getParentModel().renderToBuffer(poseStack, ivertexbuilder2, packedLightIn, LivingEntityRenderer.getOverlayCoords(entitylivingbaseIn, 0.0F), -1);
             Identifier buttons;
             int buttonDiv = entitylivingbaseIn.tickCount / 5 % 6;
@@ -116,7 +116,7 @@ public class NucleeperRenderer extends MobRenderer<NucleeperEntity, NucleeperMod
             } else {
                 buttons = TEXTURE_BUTTONS_2;
             }
-            VertexConsumer ivertexbuilder3 = bufferIn.getBuffer(RenderType.eyes(buttons));
+            VertexConsumer ivertexbuilder3 = bufferIn.getBuffer(RenderTypes.eyes(buttons));
             this.getParentModel().renderToBuffer(poseStack, ivertexbuilder3, packedLightIn, LivingEntityRenderer.getOverlayCoords(entitylivingbaseIn, 0.0F), -1);
             VertexConsumer ivertexbuilder4 = bufferIn.getBuffer(ACRenderTypes.getEyesAlphaEnabled(TEXTURE_EXPLODE));
             this.getParentModel().renderToBuffer(poseStack, ivertexbuilder4, packedLightIn, LivingEntityRenderer.getOverlayCoords(entitylivingbaseIn, 0.0F), ColorUtil.packColor(1.0F, 1.0F, 1.0F, explodeProgress));

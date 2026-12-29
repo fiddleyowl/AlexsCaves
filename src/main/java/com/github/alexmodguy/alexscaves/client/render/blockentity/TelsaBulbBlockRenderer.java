@@ -32,7 +32,7 @@ public class TelsaBulbBlockRenderer<T extends TeslaBulbBlockEntity> implements B
             poseStack.translate(0.5F, -0.51F, 0.5F);
         } else {
             poseStack.translate(0.5F, 1.51F, 0.5F);
-            poseStack.mulPose(Axis.ZN.rotationDegrees(180));
+            poseStack.rotate(Axis.ZN.rotationDegrees(180));
         }
         float r = 1F;
         float g = 1F;

@@ -86,7 +86,7 @@ public abstract class GameRendererMixin {
             PoseStack poseStack = new PoseStack();
             // Apply camera rotation (conjugate to get the view matrix rotation)
             Quaternionf cameraRotation = mainCamera.rotation().conjugate(new Quaternionf());
-            poseStack.mulPose(cameraRotation);
+            poseStack.rotate(cameraRotation);
             poseStack.pushPose();
             poseStack.translate(offset.x, offset.y, offset.z);
             SubmarineRenderer.renderSubFirstPerson(submarine, partialTicks, poseStack, renderBuffers.bufferSource());

@@ -36,12 +36,12 @@ public class TremorsaurusHeldMobLayer extends RenderLayer<TremorsaurusEntity, Tr
                 matrixStackIn.translate(0, subterranodon.getFlyProgress(partialTicks) * -0.5F, 0);
             }
             if (holdSideways) {
-                matrixStackIn.mulPose(Axis.ZP.rotationDegrees(90F));
+                matrixStackIn.rotate(Axis.ZP.rotationDegrees(90F));
             }
-            matrixStackIn.mulPose(Axis.ZP.rotationDegrees(180F));
-            matrixStackIn.mulPose(Axis.YP.rotationDegrees(riderRot + 180F));
+            matrixStackIn.rotate(Axis.ZP.rotationDegrees(180F));
+            matrixStackIn.rotate(Axis.YP.rotationDegrees(riderRot + 180F));
             if (!holdSideways) {
-                matrixStackIn.mulPose(Axis.YP.rotationDegrees(90F));
+                matrixStackIn.rotate(Axis.YP.rotationDegrees(90F));
             }
             matrixStackIn.translate(0, -heldMob.getBbHeight() * 0.5F, 0);
             if (!AlexsCaves.PROXY.isFirstPersonPlayer(heldMob)) {

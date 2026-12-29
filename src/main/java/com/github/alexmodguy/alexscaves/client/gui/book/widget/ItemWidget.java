@@ -93,10 +93,10 @@ public class ItemWidget extends BookWidget {
             poseStack.scale(scale, scale, scale);
             CaveBookScreen.fixLighting();
             if (!sepia) {
-                poseStack.mulPose(Axis.YP.rotationDegrees(180F));
-                poseStack.mulPose(Axis.ZP.rotationDegrees(180F));
+                poseStack.rotate(Axis.YP.rotationDegrees(180F));
+                poseStack.rotate(Axis.ZP.rotationDegrees(180F));
             } else {
-                poseStack.mulPose(Axis.ZN.rotationDegrees(180F));
+                poseStack.rotate(Axis.ZN.rotationDegrees(180F));
                 poseStack.scale(-1F, 1F, 1F);
                 ACItemstackRenderer.sepiaFlag = true;
             }

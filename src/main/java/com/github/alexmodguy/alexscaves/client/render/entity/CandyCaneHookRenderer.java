@@ -15,6 +15,7 @@ import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
@@ -60,12 +61,12 @@ public class CandyCaneHookRenderer extends EntityRenderer<CandyCaneHookEntity> {
 
     public void render(CandyCaneHookEntity entity, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource bufferSource, int lighting) {
         poseStack.pushPose();
-        poseStack.mulPose(Axis.YP.rotationDegrees(Mth.lerp(partialTicks, entity.yRotO, entity.getYRot())));
-        poseStack.mulPose(Axis.XN.rotationDegrees(Mth.lerp(partialTicks, entity.xRotO, entity.getXRot())));
+        poseStack.rotate(Axis.YP.rotationDegrees(Mth.lerp(partialTicks, entity.yRotO, entity.getYRot())));
+        poseStack.rotate(Axis.XN.rotationDegrees(Mth.lerp(partialTicks, entity.xRotO, entity.getXRot())));
         poseStack.translate(0.0D, 1.5F, -0.15D);
-        poseStack.mulPose(Axis.XP.rotationDegrees(180));
+        poseStack.rotate(Axis.XP.rotationDegrees(180));
         float ageInTicks = entity.tickCount + partialTicks;
-        RenderType renderType = RenderType.entityCutoutNoCull(this.getTextureLocation(entity));
+        RenderType renderType = RenderTypes.entityCutout(this.getTextureLocation(entity));
         VertexConsumer vertexconsumer = bufferSource.getBuffer(renderType);
         MODEL.setupAnim(entity, 0.0F, 0.0F, ageInTicks, 0.0F, 0.0F);
         MODEL.renderToBuffer(poseStack, vertexconsumer, lighting, OverlayTexture.NO_OVERLAY, -1);
@@ -138,7 +139,7 @@ public class CandyCaneHookRenderer extends EntityRenderer<CandyCaneHookEntity> {
         float f = (float) (to.x - d3);
         float f1 = (float) (to.y - d4);
         float f2 = (float) (to.z - d5);
-        VertexConsumer vertexconsumer = bufferSource.getBuffer(RenderType.leash());
+        VertexConsumer vertexconsumer = bufferSource.getBuffer(RenderTypes.leash());
         Matrix4f matrix4f = poseStack.last().pose();
         BlockPos blockpos = BlockPos.containing(fromVec);
         BlockPos blockpos1 = BlockPos.containing(to);

@@ -49,6 +49,7 @@ import net.minecraft.client.renderer.fog.FogRenderer;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -119,7 +120,7 @@ public class ClientEvents {
     public static PoseStack lastVanillaMapPoseStack;
     public static MultiBufferSource lastVanillaMapRenderBuffer;
     public static int lastVanillaMapRenderPackedLight;
-    private static final RenderType UNDERGROUND_CABIN_MAP_ICONS = RenderType.text(
+    private static final RenderType UNDERGROUND_CABIN_MAP_ICONS = RenderTypes.text(
             Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "textures/misc/underground_cabin_map_icons.png"));
 
     @SubscribeEvent
@@ -131,7 +132,7 @@ public class ClientEvents {
             float prevProg = 1F - progress;
             float bodyRot = 180.0F - event.getBodyYRot();
             if (magnetic.getMagneticAttachmentFace().getAxis() != Direction.Axis.Y) {
-                event.getPoseStack().mulPose(Axis.YN.rotationDegrees(bodyRot));
+                event.getPoseStack().rotate(Axis.YN.rotationDegrees(bodyRot));
             }
             rotateForAngle(event.getEntity(), event.getPoseStack(), magnetic.getPrevMagneticAttachmentFace(), prevProg,
                     width, height);
@@ -180,7 +181,7 @@ public class ClientEvents {
             Vec3 bottomAngleVec = new Vec3(0, -trailHeight, 0);
             Vec3 drawFrom = trailOffset;
             VertexConsumer vertexconsumer = event.getMultiBufferSource()
-                    .getBuffer(RenderType.entityTranslucent(TRAIL_TEXTURE));
+                    .getBuffer(RenderTypes.entityTranslucent(TRAIL_TEXTURE));
             float trailA = DarknessIncarnateEffect.getIntensity(entity, partialTick, 20F);
             int packedLightIn = event.getPackedLight();
             while (samples < sampleSize) {
@@ -975,38 +976,38 @@ public class ClientEvents {
                 break;
             case UP:
                 matrixStackIn.translate(0.0D, height * f, 0.0D);
-                matrixStackIn.mulPose(Axis.XP.rotationDegrees(-180.0F * f));
-                matrixStackIn.mulPose(Axis.YP.rotationDegrees(-180.0F * f));
+                matrixStackIn.rotate(Axis.XP.rotationDegrees(-180.0F * f));
+                matrixStackIn.rotate(Axis.YP.rotationDegrees(-180.0F * f));
                 break;
             case NORTH:
-                matrixStackIn.mulPose(Axis.XP.rotationDegrees(90.0F * f));
+                matrixStackIn.rotate(Axis.XP.rotationDegrees(90.0F * f));
                 matrixStackIn.translate(0.0D, -0.25f * f, 0.0D);
                 if (down) {
-                    matrixStackIn.mulPose(Axis.YP.rotationDegrees(180.0F * f));
+                    matrixStackIn.rotate(Axis.YP.rotationDegrees(180.0F * f));
                 }
                 break;
             case SOUTH:
-                matrixStackIn.mulPose(Axis.YP.rotationDegrees(180 * f));
-                matrixStackIn.mulPose(Axis.XP.rotationDegrees(90.0F * f));
+                matrixStackIn.rotate(Axis.YP.rotationDegrees(180 * f));
+                matrixStackIn.rotate(Axis.XP.rotationDegrees(90.0F * f));
                 matrixStackIn.translate(0.0D, -0.25f * f, 0.0D);
                 if (down) {
-                    matrixStackIn.mulPose(Axis.YP.rotationDegrees(180.0F * f));
+                    matrixStackIn.rotate(Axis.YP.rotationDegrees(180.0F * f));
                 }
                 break;
             case WEST:
-                matrixStackIn.mulPose(Axis.YP.rotationDegrees(90 * f));
-                matrixStackIn.mulPose(Axis.XP.rotationDegrees(90.0F * f));
+                matrixStackIn.rotate(Axis.YP.rotationDegrees(90 * f));
+                matrixStackIn.rotate(Axis.XP.rotationDegrees(90.0F * f));
                 matrixStackIn.translate(0.0D, -0.25f * f, 0.0D);
                 if (down) {
-                    matrixStackIn.mulPose(Axis.YP.rotationDegrees(180.0F * f));
+                    matrixStackIn.rotate(Axis.YP.rotationDegrees(180.0F * f));
                 }
                 break;
             case EAST:
-                matrixStackIn.mulPose(Axis.YP.rotationDegrees(-90 * f));
-                matrixStackIn.mulPose(Axis.XP.rotationDegrees(90.0F * f));
+                matrixStackIn.rotate(Axis.YP.rotationDegrees(-90 * f));
+                matrixStackIn.rotate(Axis.XP.rotationDegrees(90.0F * f));
                 matrixStackIn.translate(0.0D, -0.25f * f, 0.0D);
                 if (down) {
-                    matrixStackIn.mulPose(Axis.YP.rotationDegrees(180.0F * f));
+                    matrixStackIn.rotate(Axis.YP.rotationDegrees(180.0F * f));
                 }
                 break;
         }
@@ -1287,7 +1288,7 @@ public class ClientEvents {
             poseStack.pushPose();
             poseStack.translate(0.0F + (float) mapdecoration.x() / 2.0F + 64.0F,
                     0.0F + (float) mapdecoration.y() / 2.0F + 64.0F, -0.02F);
-            poseStack.mulPose(Axis.ZP.rotationDegrees((float) (mapdecoration.rot() * 360) / 16.0F));
+            poseStack.rotate(Axis.ZP.rotationDegrees((float) (mapdecoration.rot() * 360) / 16.0F));
             poseStack.scale(4.0F, 4.0F, 3.0F);
             poseStack.translate(-0.125F, 0.125F, 0.0F);
             byte b0 = ACVanillaMapUtil.getMapIconRenderOrdinal(mapdecoration.type());

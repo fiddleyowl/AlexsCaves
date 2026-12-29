@@ -37,9 +37,9 @@ public class RaygunRenderHelper {
         vec3 = vec3.normalize();
         float f5 = (float) Math.acos(vec3.y);
         float f6 = (float) Math.atan2(vec3.z, vec3.x);
-        poseStack.mulPose(Axis.YP.rotationDegrees(((Mth.PI / 2F) - f6) * Mth.RAD_TO_DEG));
-        poseStack.mulPose(Axis.XP.rotationDegrees(f5 * Mth.RAD_TO_DEG));
-        poseStack.mulPose(Axis.YP.rotationDegrees(offset * 3.0F));
+        poseStack.rotate(Axis.YP.rotationDegrees(((Mth.PI / 2F) - f6) * Mth.RAD_TO_DEG));
+        poseStack.rotate(Axis.XP.rotationDegrees(f5 * Mth.RAD_TO_DEG));
+        poseStack.rotate(Axis.YP.rotationDegrees(offset * 3.0F));
         float f8 = 1F;
         int j = (int) (f8 * 255.0F);
         int k = (int) (f8 * 255.0F);

@@ -235,9 +235,9 @@ public class CaveBookScreen extends Screen {
         this.hoveringPageRight = mouseLeanX > MOUSE_LEAN_THRESHOLD && canGoRight();
         poseStack.pushPose();
         poseStack.translate(i + invOpenGuiAmount * i * 0.5F, j + 6 + 15 * pageFlipBump, 100.0F);
-        poseStack.mulPose(Axis.XP.rotationDegrees(90F));
-        poseStack.mulPose(Axis.ZN.rotationDegrees(180));
-        poseStack.mulPose(Axis.YN.rotationDegrees(50 * invOpenGuiAmount));
+        poseStack.rotate(Axis.XP.rotationDegrees(90F));
+        poseStack.rotate(Axis.ZN.rotationDegrees(180));
+        poseStack.rotate(Axis.YN.rotationDegrees(50 * invOpenGuiAmount));
         poseStack.scale(bookScale, bookScale, bookScale);
         poseStack.pushPose();
         BOOK_MODEL.setupAnim(null, openBookAmount, pageAngle, pageUp, -20 * (openBookAmount) - 10 * pageFlipBump, 0);
@@ -308,10 +308,10 @@ public class CaveBookScreen extends Screen {
         }
         poseStack.translate(0.75F, 0, 0.4F);
         poseStack.scale(0.005F, 0.005F, 0.005F);
-        poseStack.mulPose(Axis.XP.rotationDegrees(90F));
-        poseStack.mulPose(Axis.ZP.rotationDegrees(180F));
+        poseStack.rotate(Axis.XP.rotationDegrees(90F));
+        poseStack.rotate(Axis.ZP.rotationDegrees(180F));
         if (kind == 3) {
-            poseStack.mulPose(Axis.YP.rotationDegrees(180F));
+            poseStack.rotate(Axis.YP.rotationDegrees(180F));
         }
         poseStack.scale(1F, 1F, 0.01F);
         contents.renderPage(this, poseStack, mouseX, mouseY, partialTick, kind >= 2);
