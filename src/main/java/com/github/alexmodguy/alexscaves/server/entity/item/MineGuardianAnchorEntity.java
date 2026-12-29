@@ -2,6 +2,7 @@ package com.github.alexmodguy.alexscaves.server.entity.item;
 
 import com.github.alexmodguy.alexscaves.server.entity.ACEntityRegistry;
 import com.github.alexmodguy.alexscaves.server.entity.living.MineGuardianEntity;
+import com.github.alexthe666.citadel.server.entity.CitadelEntityData;
 import com.github.alexthe666.citadel.server.entity.EntityFluidHelper;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -24,7 +25,7 @@ import java.util.UUID;
 
 public class MineGuardianAnchorEntity extends Entity {
 
-    private static final EntityDataAccessor<Optional<UUID>> GUARDIAN_UUID = SynchedEntityData.defineId(MineGuardianAnchorEntity.class, EntityDataSerializers.OPTIONAL_UUID);
+    private static final EntityDataAccessor<Optional<UUID>> GUARDIAN_UUID = SynchedEntityData.defineId(MineGuardianAnchorEntity.class, CitadelEntityData.OPTIONAL_UUID);
     private static final EntityDataAccessor<Integer> GUARDIAN_ID = SynchedEntityData.defineId(MineGuardianAnchorEntity.class, EntityDataSerializers.INT);
 
     public MineGuardianAnchorEntity(EntityType<?> entityType, Level level) {

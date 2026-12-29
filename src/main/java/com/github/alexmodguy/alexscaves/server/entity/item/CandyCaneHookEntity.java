@@ -3,6 +3,7 @@ package com.github.alexmodguy.alexscaves.server.entity.item;
 import com.github.alexmodguy.alexscaves.server.enchantment.ACEnchantmentRegistry;
 import com.github.alexmodguy.alexscaves.server.entity.ACEntityDataRegistry;
 import com.github.alexmodguy.alexscaves.server.entity.ACEntityRegistry;
+import com.github.alexthe666.citadel.server.entity.CitadelEntityData;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.registries.Registries;
 import com.github.alexmodguy.alexscaves.server.entity.living.GumWormEntity;
@@ -46,7 +47,7 @@ public class CandyCaneHookEntity extends ThrowableProjectile {
     private static final EntityDataAccessor<Boolean> OFFHAND = SynchedEntityData.defineId(CandyCaneHookEntity.class, EntityDataSerializers.BOOLEAN);
     private static EntityDataAccessor<Optional<Vec3>> HOOKED_POSITION = SynchedEntityData.defineId(CandyCaneHookEntity.class, ACEntityDataRegistry.OPTIONAL_VEC_3.get());
     private static final EntityDataAccessor<Integer> HOOKED_ENTITY_ID = SynchedEntityData.defineId(CandyCaneHookEntity.class, EntityDataSerializers.INT);
-    private static final EntityDataAccessor<Optional<UUID>> HOOKED_ENTITY_UUID = SynchedEntityData.defineId(CandyCaneHookEntity.class, EntityDataSerializers.OPTIONAL_UUID);
+    private static final EntityDataAccessor<Optional<UUID>> HOOKED_ENTITY_UUID = SynchedEntityData.defineId(CandyCaneHookEntity.class, CitadelEntityData.OPTIONAL_UUID);
     private static final EntityDataAccessor<Float> DAMAGE = SynchedEntityData.defineId(CandyCaneHookEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Boolean> RESISTS_GRAVITY = SynchedEntityData.defineId(CandyCaneHookEntity.class, EntityDataSerializers.BOOLEAN);
 

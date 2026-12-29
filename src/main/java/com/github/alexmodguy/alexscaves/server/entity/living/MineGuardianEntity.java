@@ -6,6 +6,7 @@ import com.github.alexmodguy.alexscaves.server.entity.item.MineGuardianAnchorEnt
 import com.github.alexmodguy.alexscaves.server.entity.util.MineExplosion;
 import com.github.alexmodguy.alexscaves.server.level.storage.ACWorldData;
 import com.github.alexmodguy.alexscaves.server.misc.ACSoundRegistry;
+import com.github.alexthe666.citadel.server.entity.CitadelEntityData;
 import com.github.alexthe666.citadel.server.entity.EntityFluidHelper;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
@@ -60,7 +61,7 @@ public class MineGuardianEntity extends Monster {
     private int maxSleepTime = 200 + random.nextInt(100);
     private int lastScanTime = 0;
     private int timeSinceHadTarget = 0;
-    private static final EntityDataAccessor<Optional<UUID>> ANCHOR_UUID = SynchedEntityData.defineId(MineGuardianEntity.class, EntityDataSerializers.OPTIONAL_UUID);
+    private static final EntityDataAccessor<Optional<UUID>> ANCHOR_UUID = SynchedEntityData.defineId(MineGuardianEntity.class, CitadelEntityData.OPTIONAL_UUID);
     private static final EntityDataAccessor<Integer> ANCHOR_ID = SynchedEntityData.defineId(MineGuardianEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> MAX_CHAIN_LENGTH = SynchedEntityData.defineId(MineGuardianEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> EXPLODING = SynchedEntityData.defineId(MineGuardianEntity.class, EntityDataSerializers.BOOLEAN);
