@@ -1,8 +1,10 @@
 package com.github.alexmodguy.alexscaves.server.entity.util;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.Direction;
+import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -15,7 +17,7 @@ public class MagneticEntityData {
     
     public static final MagneticEntityData DEFAULT = new MagneticEntityData(0f, 0f, 0f, Direction.DOWN);
     
-    public static final Codec<MagneticEntityData> CODEC = RecordCodecBuilder.create(instance ->
+    public static final MapCodec<MagneticEntityData> CODEC = RecordCodecBuilder.mapCodec(instance ->
         instance.group(
             Codec.FLOAT.fieldOf("deltaX").forGetter(MagneticEntityData::getDeltaX),
             Codec.FLOAT.fieldOf("deltaY").forGetter(MagneticEntityData::getDeltaY),
@@ -28,7 +30,7 @@ public class MagneticEntityData {
         ByteBufCodecs.FLOAT, MagneticEntityData::getDeltaX,
         ByteBufCodecs.FLOAT, MagneticEntityData::getDeltaY,
         ByteBufCodecs.FLOAT, MagneticEntityData::getDeltaZ,
-        ByteBufCodecs.fromCodec(Direction.CODEC), MagneticEntityData::getAttachmentDirection,
+        ByteBufCodecs.fromCodec(Direction.CODEC, NbtAccounter::defaultQuota), MagneticEntityData::getAttachmentDirection,
         MagneticEntityData::new
     );
     

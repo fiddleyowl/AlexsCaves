@@ -2,6 +2,7 @@ package com.github.alexmodguy.alexscaves.server.entity.util;
 
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import net.minecraft.core.Direction;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
@@ -13,14 +14,18 @@ import java.util.function.Supplier;
  * Attachments are used to store custom data on entities without requiring
  * SynchedEntityData (which causes ID conflicts with vanilla entities in 1.21).
  * 
- * Note: NeoForge 1.21.1 attachments don't have built-in sync - we handle sync
- * manually via UpdateMagneticDataMessage.
+ * Magnetic data is synced manually via UpdateMagneticDataMessage.
  */
 public class ACAttachmentRegistry {
     
     public static final DeferredRegister<AttachmentType<?>> DEF_REG = 
         DeferredRegister.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, AlexsCaves.MODID);
     
+    public static final Supplier<AttachmentType<Integer>> FALL_BLOCK_TIME = DEF_REG.register(
+        "fall_block_time",
+        () -> AttachmentType.builder(() -> 0).sync(ByteBufCodecs.VAR_INT).build()
+    );
+
     /**
      * Attachment for magnetic entity data (delta movement and attachment direction).
      * This replaces the old SynchedEntityData-based approach that caused ID conflicts.
