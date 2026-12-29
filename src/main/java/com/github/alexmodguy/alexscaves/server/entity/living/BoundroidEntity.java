@@ -215,8 +215,8 @@ public class BoundroidEntity extends Monster {
     protected void checkFallDamage(double y, boolean onGroundIn, BlockState state, BlockPos pos) {
     }
 
-    public boolean isInvulnerableTo(DamageSource damageSource) {
-        return super.isInvulnerableTo(damageSource) || damageSource.is(DamageTypes.IN_WALL);
+    public boolean isInvulnerableTo(ServerLevel level, DamageSource damageSource) {
+        return super.isInvulnerableTo(level, damageSource) || damageSource.is(DamageTypes.IN_WALL);
     }
 
     public boolean isScared() {

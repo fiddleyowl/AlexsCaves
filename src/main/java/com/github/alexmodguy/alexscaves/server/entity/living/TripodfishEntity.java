@@ -6,6 +6,7 @@ import com.github.alexmodguy.alexscaves.server.misc.ACSoundRegistry;
 import com.github.alexthe666.citadel.server.entity.EntityFluidHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.nbt.CompoundTag;
@@ -233,8 +234,8 @@ public class TripodfishEntity extends WaterAnimal implements Bucketable {
     }
 
     @Override
-    public boolean hurt(DamageSource damageSource, float damageValue) {
-        boolean sup = super.hurt(damageSource, damageValue);
+    public boolean hurtServer(ServerLevel level, DamageSource damageSource, float damageValue) {
+        boolean sup = super.hurtServer(level, damageSource, damageValue);
         if (sup) {
             fleeFor = 40 + random.nextInt(40);
             hurtPos = this.blockPosition();
@@ -326,8 +327,8 @@ public class TripodfishEntity extends WaterAnimal implements Bucketable {
         return ACSoundRegistry.TRIPODFISH_HURT.get();
     }
 
-    public boolean isInvulnerableTo(DamageSource damageSource) {
-        return damageSource.is(DamageTypes.IN_WALL) || super.isInvulnerableTo(damageSource);
+    public boolean isInvulnerableTo(ServerLevel level, DamageSource damageSource) {
+        return damageSource.is(DamageTypes.IN_WALL) || super.isInvulnerableTo(level, damageSource);
     }
 
     class AvoidHurtGoal extends Goal {

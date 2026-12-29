@@ -86,11 +86,11 @@ public class GrottoceratopsEntity extends DinosaurEntity implements IAnimatedEnt
         this.targetSelector.addGoal(1, (new HurtByTargetGoal(this, GrottoceratopsEntity.class)).setAlertOthers());
     }
 
-    public boolean hurt(DamageSource damageSource, float f) {
+    public boolean hurtServer(ServerLevel level, DamageSource damageSource, float f) {
         if (damageSource.getDirectEntity() instanceof VallumraptorEntity) {
             f *= 0.75F;
         }
-        return super.hurt(damageSource, f);
+        return super.hurtServer(level, damageSource, f);
     }
 
     public void tick() {

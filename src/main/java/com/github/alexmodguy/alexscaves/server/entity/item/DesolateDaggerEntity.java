@@ -8,6 +8,8 @@ import com.github.alexmodguy.alexscaves.server.misc.ACSoundRegistry;
 import net.minecraft.core.Holder;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -87,7 +89,7 @@ public class DesolateDaggerEntity extends Entity {
                     Entity player = getPlayer();
                     Entity damageFrom = player == null ? this : player;
                     float damage = 2 + ACEnchantmentRegistry.getEnchantmentLevel(level(), this.getItemStack(), ACEnchantmentRegistry.IMPENDING_STAB) * 2F;
-                    if (entity.hurt(ACDamageTypes.causeDesolateDaggerDamage(this.level().registryAccess(), damageFrom), damage)) {
+                    if (entity.hurtOrSimulate(ACDamageTypes.causeDesolateDaggerDamage(this.level().registryAccess(), damageFrom), damage)) {
                         this.playSound(ACSoundRegistry.DESOLATE_DAGGER_HIT.get());
                         int healBy = ACEnchantmentRegistry.getEnchantmentLevel(level(), this.getItemStack(), ACEnchantmentRegistry.SATED_BLADE);
                         if(healBy > 0 && damageFrom instanceof Player healPlayer && healPlayer.getFoodData().getSaturationLevel() < 5F){
@@ -150,6 +152,14 @@ public class DesolateDaggerEntity extends Entity {
         this.lyd = lerpY;
         this.lzd = lerpZ;
         this.setDeltaMovement(this.lxd, this.lyd, this.lzd);
+    }
+
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        if (!this.isInvulnerableToBase(source)) {
+            this.markHurt();
+        }
+        return false;
     }
 
     @Override

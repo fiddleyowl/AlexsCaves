@@ -17,6 +17,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -389,8 +390,8 @@ public class UnderzealotEntity extends Monster implements PackAnimal, IAnimatedE
         return !isBuried();
     }
 
-    public boolean isInvulnerableTo(DamageSource damageSource) {
-        return damageSource.is(DamageTypes.IN_WALL) || super.isInvulnerableTo(damageSource);
+    public boolean isInvulnerableTo(ServerLevel level, DamageSource damageSource) {
+        return damageSource.is(DamageTypes.IN_WALL) || super.isInvulnerableTo(level, damageSource);
     }
 
     @Override
@@ -479,8 +480,8 @@ public class UnderzealotEntity extends Monster implements PackAnimal, IAnimatedE
         }
     }
 
-    public boolean hurt(DamageSource damageSource, float f) {
-        boolean prev = super.hurt(damageSource, f);
+    public boolean hurtServer(ServerLevel level, DamageSource damageSource, float f) {
+        boolean prev = super.hurtServer(level, damageSource, f);
         if (prev && this.isVehicle() && this.getRandom().nextFloat() < 0.65F) {
             this.ejectPassengers();
             return true;

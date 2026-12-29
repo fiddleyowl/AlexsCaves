@@ -233,8 +233,8 @@ public class CaniacEntity extends Monster implements IAnimatedEntity, PossessedB
                         return;
                     }
                 }
-                if(living.distanceTo(this) < 3.15F && living.hurt(damageSource, damageAmount)){
-                    living.knockback(knockbackAmount, this.getX() - living.getX(), this.getZ() - living.getZ());
+                if(living.distanceTo(this) < 3.15F && living.hurtOrSimulate(damageSource, damageAmount)){
+                    living.knockback(knockbackAmount, this.getX() - living.getX(), this.getZ() - living.getZ(), damageSource, damageAmount);
                 }
             }
         }

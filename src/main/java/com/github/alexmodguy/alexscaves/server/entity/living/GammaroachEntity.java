@@ -13,6 +13,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -189,8 +190,8 @@ public class GammaroachEntity extends PathfinderMob implements IAnimatedEntity {
         }
     }
 
-    public boolean hurt(DamageSource damageSource, float damageAmount) {
-        boolean prev = super.hurt(damageSource, damageAmount);
+    public boolean hurtServer(ServerLevel level, DamageSource damageSource, float damageAmount) {
+        boolean prev = super.hurtServer(level, damageSource, damageAmount);
         Entity hurter = damageSource.getEntity();
         if (prev && hurter instanceof LivingEntity living && !living.hasEffect(ACEffectRegistry.IRRADIATED)) {
             triggerSpraying();

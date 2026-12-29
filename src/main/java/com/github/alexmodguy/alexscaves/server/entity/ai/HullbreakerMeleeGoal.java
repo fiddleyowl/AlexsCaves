@@ -69,7 +69,7 @@ public class HullbreakerMeleeGoal extends Goal {
         if (hullbreaker.hasLineOfSight(target) && hullbreaker.distanceTo(target) < hullbreaker.getBbWidth() + target.getBbWidth() + 5.0D) {
             float f = (float) hullbreaker.getAttribute(Attributes.ATTACK_DAMAGE).getValue() * multiplier;
             target.hurt(target.damageSources().mobAttack(hullbreaker), f);
-            target.knockback(0.8D + 0.5D * multiplier, hullbreaker.getX() - target.getX(), hullbreaker.getZ() - target.getZ());
+            target.knockback(0.8D + 0.5D * multiplier, hullbreaker.getX() - target.getX(), hullbreaker.getZ() - target.getZ(), target.damageSources().mobAttack(hullbreaker), f);
             Entity entity = target.getVehicle();
             if (entity != null) {
                 entity.setDeltaMovement(target.getDeltaMovement());

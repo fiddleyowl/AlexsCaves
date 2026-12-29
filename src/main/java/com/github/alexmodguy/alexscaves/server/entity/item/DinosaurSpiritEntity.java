@@ -10,6 +10,8 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MoverType;
@@ -49,6 +51,14 @@ public class DinosaurSpiritEntity extends Entity {
 
     public DinosaurSpiritEntity(EntityType entityType, Level level) {
         super(entityType, level);
+    }
+
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        if (!this.isInvulnerableToBase(source)) {
+            this.markHurt();
+        }
+        return false;
     }
 
     @Override
@@ -182,7 +192,7 @@ public class DinosaurSpiritEntity extends Entity {
             }
             this.setUsingAbility(true);
             if (inRange && this.abilityProgress >= 5) {
-                if(!dealtDamage && target.hurt(ACDamageTypes.causeSpiritDinosaurDamage(level().registryAccess(), player), 3 + 2 * getEnchantmentLevel())){
+                if(!dealtDamage && target.hurtOrSimulate(ACDamageTypes.causeSpiritDinosaurDamage(level().registryAccess(), player), 3 + 2 * getEnchantmentLevel())){
                     dealtDamage = true;
                 }
                 this.setFading(true);

@@ -348,7 +348,7 @@ public class CandicornEntity extends TamableAnimal implements KeybindUsingMount,
                 if (!(this.isTame() && isAlliedTo(entity)) && !entity.isPassengerOfSameVehicle(this) && !(entity instanceof CandicornEntity) && entity != this && dist < 7.0F) {
                     float dmgExtra = 7.0F - dist;
                     entity.hurt(this.damageSources().mobAttack(this), 7.0F + dmgExtra);
-                    entity.knockback(2.0F, chargeFocalPoint.x - entity.getX(), chargeFocalPoint.z - entity.getZ());
+                    entity.knockback(2.0F, chargeFocalPoint.x - entity.getX(), chargeFocalPoint.z - entity.getZ(), this.damageSources().mobAttack(this), 7.0F + dmgExtra);
                 }
             }
             if(!this.isVehicle()){

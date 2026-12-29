@@ -238,7 +238,7 @@ public class ForsakenAttackGoal extends Goal {
 
     private boolean checkAndDealDamage(LivingEntity target, double multiplier, float extraRange) {
         if (entity.hasLineOfSight(target) && entity.distanceTo(target) < entity.getBbWidth() + target.getBbWidth() + extraRange) {
-            boolean b = target.hurt(target.damageSources().mobAttack(entity), (float) (multiplier * entity.getAttribute(Attributes.ATTACK_DAMAGE).getValue()));
+            boolean b = target.hurtOrSimulate(target.damageSources().mobAttack(entity), (float) (multiplier * entity.getAttribute(Attributes.ATTACK_DAMAGE).getValue()));
             if (entity.getRandom().nextInt(2) == 0) {
                 startCleanJump();
             }
@@ -252,7 +252,7 @@ public class ForsakenAttackGoal extends Goal {
 
     private void knockBackAngle(LivingEntity target, double strength, float angle) {
         float yRot = this.entity.yBodyRot + angle;
-        target.knockback((double) strength, (double) Mth.sin(yRot * ((float) Math.PI / 180F)), (double) (-Mth.cos(yRot * ((float) Math.PI / 180F))));
+        target.knockback((double) strength, (double) Mth.sin(yRot * ((float) Math.PI / 180F)), (double) (-Mth.cos(yRot * ((float) Math.PI / 180F))), entity.damageSources().mobAttack(entity), (float) entity.getAttributeValue(Attributes.ATTACK_DAMAGE));
 
     }
 

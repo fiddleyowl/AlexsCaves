@@ -20,6 +20,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
@@ -551,12 +552,12 @@ public abstract class SauropodBaseEntity extends DinosaurEntity implements Shake
                 if(living.isDamageSourceBlocked(damageSource) && disablesShields && living instanceof Player player){
                     player.disableShield();
                 }
-                if(living.hurt(damageSource, damageAmount)){
+                if(living.hurtOrSimulate(damageSource, damageAmount)){
                     flag = true;
                     if(setsOnFire){
                         living.igniteForSeconds(10);
                     }
-                    living.knockback(knockbackAmount, center.x - living.getX(), center.z - living.getZ());
+                    living.knockback(knockbackAmount, center.x - living.getX(), center.z - living.getZ(), damageSource, damageAmount);
                 }
             }
         }
@@ -616,15 +617,15 @@ public abstract class SauropodBaseEntity extends DinosaurEntity implements Shake
     }
 
     @Override
-    public boolean hurt(DamageSource source, float amount) {
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
         if (source.is(DamageTypeTags.IS_PROJECTILE)) {
             amount *= getProjectileDamageReduction();
         }
-        return super.hurt(source, amount);
+        return super.hurtServer(level, source, amount);
     }
 
-    public boolean isInvulnerableTo(DamageSource damageSource) {
-        return super.isInvulnerableTo(damageSource) || damageSource.is(DamageTypes.IN_WALL);
+    public boolean isInvulnerableTo(ServerLevel level, DamageSource damageSource) {
+        return super.isInvulnerableTo(level, damageSource) || damageSource.is(DamageTypes.IN_WALL);
     }
 
     public boolean shouldRenderAtSqrDistance(double distance) {

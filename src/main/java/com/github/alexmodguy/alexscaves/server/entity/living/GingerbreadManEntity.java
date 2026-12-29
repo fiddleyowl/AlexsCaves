@@ -18,6 +18,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -514,8 +515,8 @@ public class GingerbreadManEntity extends Monster implements IAnimatedEntity, ID
         return ACSoundRegistry.GINGERBREAD_MAN_DEATH.get();
     }
 
-    public boolean hurt(DamageSource damageSource, float damageAmount) {
-        boolean prev = super.hurt(damageSource, damageAmount);
+    public boolean hurtServer(ServerLevel level, DamageSource damageSource, float damageAmount) {
+        boolean prev = super.hurtServer(level, damageSource, damageAmount);
         if (prev && damageAmount >= 1.0) {
             if((hasBothLegs() || this.getHealth() <= 0.0) && random.nextBoolean()){
                 this.setLostLimb(random.nextBoolean(), false, true);

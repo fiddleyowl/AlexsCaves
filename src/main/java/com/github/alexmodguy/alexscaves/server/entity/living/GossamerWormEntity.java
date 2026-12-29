@@ -4,6 +4,7 @@ import com.github.alexmodguy.alexscaves.server.entity.ai.AnimalRandomlySwimGoal;
 import com.github.alexthe666.citadel.server.entity.EntityFluidHelper;
 import com.github.alexthe666.citadel.server.entity.IMultipartEntity;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.item.component.CustomData;
 import com.github.alexmodguy.alexscaves.server.entity.ai.VerticalSwimmingMoveControl;
@@ -233,8 +234,8 @@ public class GossamerWormEntity extends WaterAnimal implements Bucketable, IMult
     }
 
     @Override
-    public boolean hurt(DamageSource damageSource, float damageValue) {
-        boolean sup = super.hurt(damageSource, damageValue);
+    public boolean hurtServer(ServerLevel level, DamageSource damageSource, float damageValue) {
+        boolean sup = super.hurtServer(level, damageSource, damageValue);
         if (sup) {
             fleeFor = 40 + random.nextInt(40);
             hurtPos = this.blockPosition();

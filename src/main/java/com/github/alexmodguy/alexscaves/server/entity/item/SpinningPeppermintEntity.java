@@ -59,6 +59,14 @@ public class SpinningPeppermintEntity extends Entity {
     }
 
     @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        if (!this.isInvulnerableToBase(source)) {
+            this.markHurt();
+        }
+        return false;
+    }
+
+    @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         builder.define(SPIN_AROUND, Optional.empty());
         builder.define(SPIN_RADIUS, 1.0F);
@@ -277,9 +285,9 @@ public class SpinningPeppermintEntity extends Entity {
         boolean flag = false;
         for (LivingEntity entity : this.level().getEntitiesOfClass(LivingEntity.class, bashBox)) {
             if (!isAlliedTo(entity) && (owner != null && !entity.is(owner) && (!(owner instanceof LicowitchEntity) && !entity.isAlliedTo(owner) || owner instanceof LicowitchEntity licowitch && !licowitch.isFriendlyFire(entity)))) {
-                if (entity.hurt(source, 3.0F)) {
+                if (entity.hurtOrSimulate(source, 3.0F)) {
                     flag = true;
-                    entity.knockback(0.3F, this.getX() - entity.getX(), this.getZ() - entity.getZ());
+                    entity.knockback(0.3F, this.getX() - entity.getX(), this.getZ() - entity.getZ(), source, 3.0F);
                 }
             }
         }

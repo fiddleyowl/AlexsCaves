@@ -16,6 +16,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -87,19 +88,19 @@ public class BoundroidWinchEntity extends Monster {
     }
 
     @Override
-    public boolean hurt(DamageSource source, float damage) {
+    public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
         Entity body = this.getHead();
-        if (isInvulnerableTo(source)) {
+        if (isInvulnerableTo(level, source)) {
             return false;
         }
-        if (body != null && !body.isInvulnerableTo(source)) {
-            boolean flag = body.hurt(source, damage);
+        if (body instanceof LivingEntity living && !living.isInvulnerableTo(level, source)) {
+            boolean flag = body.hurtServer(level, source, damage);
             if (flag) {
                 noLatchCooldown = 60 + random.nextInt(60);
             }
             return flag;
         }
-        return super.hurt(source, damage);
+        return super.hurtServer(level, source, damage);
     }
 
 

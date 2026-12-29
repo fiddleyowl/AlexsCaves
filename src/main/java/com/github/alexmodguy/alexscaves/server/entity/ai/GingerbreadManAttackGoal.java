@@ -5,6 +5,7 @@ import com.github.alexmodguy.alexscaves.server.misc.ACSoundRegistry;
 import com.github.alexthe666.citadel.animation.Animation;
 import com.github.alexthe666.citadel.animation.IAnimatedEntity;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.Goal;
 
@@ -33,7 +34,7 @@ public class GingerbreadManAttackGoal extends Goal {
             gingerbreadMan.lookAt(EntityAnchorArgument.Anchor.EYES, target.getEyePosition());
             if(distance < attackDistance && gingerbreadMan.hasLineOfSight(target)){
                 if(gingerbreadMan.getAnimation() == gingerbreadMan.getAnimationForHand(false) && gingerbreadMan.getAnimationTick() == 8){
-                    if(gingerbreadMan.doHurtTarget(target)){
+                    if(gingerbreadMan.level() instanceof ServerLevel attackLevel && gingerbreadMan.doHurtTarget(attackLevel, target)){
                         gingerbreadMan.playSound(ACSoundRegistry.GINGERBREAD_MAN_ATTACK.get());
                         gingerbreadMan.fleeFromFor(target, gingerbreadMan.isOvenSpawned() ? 0 : 120 + gingerbreadMan.getRandom().nextInt(60));
                     }

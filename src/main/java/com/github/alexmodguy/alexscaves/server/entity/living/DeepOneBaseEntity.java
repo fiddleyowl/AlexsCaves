@@ -531,13 +531,13 @@ public abstract class DeepOneBaseEntity extends PathfinderMob implements IAnimat
     }
 
     @Override
-    public boolean isInvulnerableTo(DamageSource damageSource) {
-        return super.isInvulnerableTo(damageSource) || damageSource.is(DamageTypes.IN_WALL);
+    public boolean isInvulnerableTo(ServerLevel level, DamageSource damageSource) {
+        return super.isInvulnerableTo(level, damageSource) || damageSource.is(DamageTypes.IN_WALL);
     }
 
     @Override
-    public boolean hurt(DamageSource damageSource, float damageValue) {
-        boolean sup = super.hurt(damageSource, damageValue);
+    public boolean hurtServer(ServerLevel level, DamageSource damageSource, float damageValue) {
+        boolean sup = super.hurtServer(level, damageSource, damageValue);
         if (sup && damageSource.getEntity() instanceof Player player && !level().isClientSide() && !damageSource.is(ACTagRegistry.DEEP_ONE_IGNORES)) {
             int decrease = -5;
             if (!this.isAlive()) {
@@ -598,7 +598,7 @@ public abstract class DeepOneBaseEntity extends PathfinderMob implements IAnimat
         if (this.hasLineOfSight(target) && this.distanceTo(target) < this.getBbWidth() + target.getBbWidth() + 5.0D) {
             float f = (float) this.getAttribute(Attributes.ATTACK_DAMAGE).getValue() * multiplier;
             target.hurt(damageSources().mobAttack(this), f);
-            target.knockback(knockback * multiplier, this.getX() - target.getX(), this.getZ() - target.getZ());
+            target.knockback(knockback * multiplier, this.getX() - target.getX(), this.getZ() - target.getZ(), damageSources().mobAttack(this), f);
             Entity entity = target.getVehicle();
             if (entity != null) {
                 entity.setDeltaMovement(target.getDeltaMovement());

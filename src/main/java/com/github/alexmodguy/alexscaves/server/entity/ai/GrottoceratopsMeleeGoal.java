@@ -66,7 +66,7 @@ public class GrottoceratopsMeleeGoal extends Goal {
         if (grottoceratops.hasLineOfSight(target) && grottoceratops.distanceTo(target) < grottoceratops.getBbWidth() + target.getBbWidth() + 1.0D) {
             grottoceratops.playSound(ACSoundRegistry.GROTTOCERATOPS_ATTACK.get());
             target.hurt(target.damageSources().mobAttack(grottoceratops), (float) grottoceratops.getAttribute(Attributes.ATTACK_DAMAGE).getValue() * multiplier);
-            target.knockback(0.8D + 0.5D * multiplier, grottoceratops.getX() - target.getX(), grottoceratops.getZ() - target.getZ());
+            target.knockback(0.8D + 0.5D * multiplier, grottoceratops.getX() - target.getX(), grottoceratops.getZ() - target.getZ(), target.damageSources().mobAttack(grottoceratops), (float) grottoceratops.getAttribute(Attributes.ATTACK_DAMAGE).getValue() * multiplier);
         }
     }
 

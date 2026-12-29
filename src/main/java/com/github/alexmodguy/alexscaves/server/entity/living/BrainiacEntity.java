@@ -163,7 +163,7 @@ public class BrainiacEntity extends Monster implements IAnimatedEntity {
             if (this.shootTongueAmount >= 5F) {
                 postAttackEffect(living);
                 tongueTarget.hurt(damageSources().mobAttack(this), 4);
-                living.knockback(0.3D, living.getX() - this.getX(), tongueTarget.getZ() - this.getZ());
+                living.knockback(0.3D, living.getX() - this.getX(), tongueTarget.getZ() - this.getZ(), damageSources().mobAttack(this), 4);
                 this.setLickTicks(0);
             }
         }
@@ -355,7 +355,7 @@ public class BrainiacEntity extends Monster implements IAnimatedEntity {
             if (BrainiacEntity.this.hasLineOfSight(target) && BrainiacEntity.this.distanceTo(target) < BrainiacEntity.this.getBbWidth() + target.getBbWidth() + 2.0D) {
                 target.hurt(damageSources().mobAttack(BrainiacEntity.this), (float) BrainiacEntity.this.getAttribute(Attributes.ATTACK_DAMAGE).getValue() * damageMultiplier);
                 BrainiacEntity.this.postAttackEffect(target);
-                target.knockback(0.3D, BrainiacEntity.this.getX() - target.getX(), BrainiacEntity.this.getZ() - target.getZ());
+                target.knockback(0.3D, BrainiacEntity.this.getX() - target.getX(), BrainiacEntity.this.getZ() - target.getZ(), damageSources().mobAttack(BrainiacEntity.this), (float) BrainiacEntity.this.getAttribute(Attributes.ATTACK_DAMAGE).getValue() * damageMultiplier);
             }
         }
 

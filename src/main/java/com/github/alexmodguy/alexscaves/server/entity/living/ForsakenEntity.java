@@ -18,6 +18,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -487,7 +488,7 @@ public class ForsakenEntity extends Monster implements IAnimatedEntity, ShakesSc
         return true;
     }
 
-    public boolean hurt(DamageSource damageSource, float f) {
+    public boolean hurtServer(ServerLevel level, DamageSource damageSource, float f) {
         if (damageSource.is(DamageTypes.SONIC_BOOM)) {
             this.setSonicCharge(true);
             return false;
@@ -495,7 +496,7 @@ public class ForsakenEntity extends Monster implements IAnimatedEntity, ShakesSc
             if(damageSource.getEntity() instanceof AbstractGolem) {
                 f *= 0.5F;
             }
-            return super.hurt(damageSource, f);
+            return super.hurtServer(level, damageSource, f);
         }
     }
 

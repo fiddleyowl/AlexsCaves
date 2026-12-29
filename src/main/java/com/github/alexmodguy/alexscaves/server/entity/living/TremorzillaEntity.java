@@ -847,7 +847,7 @@ public class TremorzillaEntity extends DinosaurEntity implements KeybindUsingMou
         DamageSource damageSource = radioactive ? ACDamageTypes.causeTremorzillaBeamDamage(level().registryAccess(), this) : this.damageSources().mobAttack(this);
         for (LivingEntity living : level().getEntitiesOfClass(LivingEntity.class, aabb, EntitySelector.NO_CREATIVE_OR_SPECTATOR)) {
             if (!living.is(this) && !this.isAlliedTo(living) && living.getType() != this.getType() && living.distanceToSqr(center.x, stretchY ? living.getY() : center.y, center.z) <= radius * radius && (!radioactive || canEntityBeHurtByBeam(living, center)) && (hurtsOtherKaiju || !(living instanceof KaijuMob))) {
-                if (living.hurt(damageSource, damageAmount)) {
+                if (living.hurtOrSimulate(damageSource, damageAmount)) {
                     flag = true;
                     knockbackTarget(living, knockbackAmount, this.getX() - living.getX(), this.getZ() - living.getZ(), !(living instanceof KaijuMob));
                     if (radioactive) {
@@ -1358,11 +1358,11 @@ public class TremorzillaEntity extends DinosaurEntity implements KeybindUsingMou
     }
 
     @Override
-    public boolean hurt(DamageSource source, float amount) {
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
         if (source.is(DamageTypeTags.IS_PROJECTILE)) {
             amount *= 0.35F;
         }
-        return super.hurt(source, amount);
+        return super.hurtServer(level, source, amount);
     }
 
     public boolean hasRidingMeter() {

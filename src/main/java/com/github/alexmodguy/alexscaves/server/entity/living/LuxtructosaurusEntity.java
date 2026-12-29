@@ -524,7 +524,7 @@ public class LuxtructosaurusEntity extends SauropodBaseEntity implements Enemy {
     }
 
     @Override
-    public boolean hurt(DamageSource damageSource, float damageAmount) {
+    public boolean hurtServer(ServerLevel level, DamageSource damageSource, float damageAmount) {
         if (reducedDamageTicks > 0) {
             damageAmount *= 0.35F;
         }
@@ -537,15 +537,15 @@ public class LuxtructosaurusEntity extends SauropodBaseEntity implements Enemy {
         if (damageSource.getEntity() instanceof Warden) {
             damageAmount *= 0.25F;
         }
-        boolean prev = super.hurt(damageSource, damageAmount);
+        boolean prev = super.hurtServer(level, damageSource, damageAmount);
         if (prev && reducedDamageTicks == 0) {
             reducedDamageTicks = 10;
         }
         return prev;
     }
 
-    public boolean isInvulnerableTo(DamageSource damageSource) {
-        return damageSource.is(DamageTypes.IN_WALL) | super.isInvulnerableTo(damageSource);
+    public boolean isInvulnerableTo(ServerLevel level, DamageSource damageSource) {
+        return damageSource.is(DamageTypes.IN_WALL) | super.isInvulnerableTo(level, damageSource);
     }
 
     private void scareMobs() {

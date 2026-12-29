@@ -38,6 +38,14 @@ public class SugarStaffHexEntity extends Entity {
     }
 
     @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        if (!this.isInvulnerableToBase(source)) {
+            this.markHurt();
+        }
+        return false;
+    }
+
+    @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         builder.define(LIFESPAN, 100);
         builder.define(HEX_SCALE, 1F);
@@ -131,7 +139,7 @@ public class SugarStaffHexEntity extends Entity {
             if (!isAlliedTo(entity) && entity.distanceTo(this) <= 4.0F && (owner != null && !entity.is(owner) && (!(owner instanceof LicowitchEntity) && !entity.isAlliedTo(owner) || owner instanceof LicowitchEntity licowitch && !licowitch.isFriendlyFire(entity)))) {
                 entity.hurt(this.damageSources().indirectMagic(this, owner), finalExplosion ? 6.0F : 1.0F);
                 if(finalExplosion){
-                    entity.knockback(0.9F, this.getX() - entity.getX(), this.getZ() - entity.getZ());
+                    entity.knockback(0.9F, this.getX() - entity.getX(), this.getZ() - entity.getZ(), this.damageSources().indirectMagic(this, owner), finalExplosion ? 6.0F : 1.0F);
                 }
             }
         }

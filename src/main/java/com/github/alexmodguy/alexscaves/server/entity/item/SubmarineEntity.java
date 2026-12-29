@@ -619,11 +619,11 @@ public class SubmarineEntity extends Entity implements KeybindUsingMount {
     }
 
     public boolean isInvulnerableTo(DamageSource damageSource) {
-        return super.isInvulnerableTo(damageSource) || damageSource.is(DamageTypes.DROWN) || damageSource.is(DamageTypes.DRY_OUT) || damageSource.is(DamageTypes.CACTUS) || damageSource.is(DamageTypes.HOT_FLOOR) || damageSource.is(DamageTypes.IN_FIRE) || damageSource.is(DamageTypes.ON_FIRE) || damageSource.is(DamageTypes.FALL);
+        return this.isInvulnerableToBase(damageSource) || damageSource.is(DamageTypes.DROWN) || damageSource.is(DamageTypes.DRY_OUT) || damageSource.is(DamageTypes.CACTUS) || damageSource.is(DamageTypes.HOT_FLOOR) || damageSource.is(DamageTypes.IN_FIRE) || damageSource.is(DamageTypes.ON_FIRE) || damageSource.is(DamageTypes.FALL);
     }
 
     @Override
-    public boolean hurt(DamageSource damageSource, float damageValue) {
+    public boolean hurtServer(ServerLevel level, DamageSource damageSource, float damageValue) {
         if (this.isInvulnerableTo(damageSource)) {
             return false;
         } else {
@@ -636,7 +636,7 @@ public class SubmarineEntity extends Entity implements KeybindUsingMount {
                 if (this.getDamageLevel() >= 4) {
                     if (!this.isRemoved()) {
                         for (int i = 0; i < 2 + random.nextInt(3); i++) {
-                            this.spawnAtLocation(Items.COPPER_INGOT);
+                            this.spawnAtLocation(level, Items.COPPER_INGOT);
                         }
                     }
                     this.remove(RemovalReason.KILLED);
