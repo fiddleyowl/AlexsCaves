@@ -21,11 +21,14 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.component.UseEffects;
 import net.minecraft.world.level.Level;
 
 public class GalenaGauntletItem extends Item {
     public GalenaGauntletItem() {
-        super(new Item.Properties().stacksTo(1).durability(400).rarity(Rarity.UNCOMMON));
+        // The Galena Gauntlet is a combat item that shouldn't slow the player while being used.
+        super(new Item.Properties().stacksTo(1).durability(400).rarity(Rarity.UNCOMMON)
+                .component(DataComponents.USE_EFFECTS, new UseEffects(false, true, 1.0F)));
     }
 
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand interactionHand) {
