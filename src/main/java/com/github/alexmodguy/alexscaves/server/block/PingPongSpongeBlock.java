@@ -1,6 +1,5 @@
 package com.github.alexmodguy.alexscaves.server.block;
 
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.FluidTags;
@@ -30,18 +29,13 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import javax.annotation.Nullable;
 
 public class PingPongSpongeBlock extends BushBlock implements LiquidBlockContainer {
-    public static final MapCodec<PingPongSpongeBlock> CODEC = simpleCodec((properties) -> new PingPongSpongeBlock());
     public static final BooleanProperty TOP = BooleanProperty.create("top");
     public static final VoxelShape SHAPE = Block.box(6, 0, 6, 10, 16, 10);
 
-    @Override
-    public MapCodec<? extends BushBlock> codec() {
-        return CODEC;
-    }
     public static final VoxelShape SHAPE_TOP = Block.box(3, 0, 3, 13, 16, 13);
 
-    public PingPongSpongeBlock() {
-        super(Properties.of().mapColor(MapColor.DYE_TO_DEFAULT_COLOR.pick(DyeColor.WHITE)).dynamicShape().instabreak().lightLevel(blockstate -> 5).sound(BlockSoundSets.WET_GRASS).offsetType(OffsetType.XZ));
+    public PingPongSpongeBlock(Properties properties) {
+        super(properties.mapColor(MapColor.DYE_TO_DEFAULT_COLOR.pick(DyeColor.WHITE)).dynamicShape().instabreak().lightLevel(blockstate -> 5).sound(BlockSoundSets.WET_GRASS).offsetType(OffsetType.XZ));
         this.registerDefaultState(this.defaultBlockState().setValue(TOP, Boolean.valueOf(true)));
     }
 

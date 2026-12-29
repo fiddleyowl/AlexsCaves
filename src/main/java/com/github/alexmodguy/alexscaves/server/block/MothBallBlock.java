@@ -16,7 +16,6 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SimpleWaterloggedBlock;
 import net.minecraft.world.level.block.SupportType;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -37,8 +36,8 @@ public class MothBallBlock extends Block implements SimpleWaterloggedBlock {
     private static final VoxelShape MULTI_SHAPE = Block.box(1.0D, 0.0D, 1.0D, 15.0D, 4.0D, 15.0D);
     public static final IntegerProperty BALLS = IntegerProperty.create("balls", 1, 5);
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
-    public MothBallBlock() {
-        super(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_GRAY).noCollision().strength(0.5F).sound(ACSoundTypes.MOTH_BALL));
+    public MothBallBlock(Properties properties) {
+        super(properties.mapColor(MapColor.COLOR_LIGHT_GRAY).noCollision().strength(0.5F).sound(ACSoundTypes.MOTH_BALL));
         this.registerDefaultState(this.defaultBlockState().setValue(WATERLOGGED, Boolean.valueOf(false)).setValue(BALLS, 1));
     }
 

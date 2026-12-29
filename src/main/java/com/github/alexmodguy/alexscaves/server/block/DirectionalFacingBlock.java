@@ -1,6 +1,5 @@
 package com.github.alexmodguy.alexscaves.server.block;
 
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.block.Block;
@@ -22,11 +21,6 @@ public class DirectionalFacingBlock extends DirectionalBlock {
         super(properties);
         this.registerDefaultState(this.defaultBlockState().setValue(FACING, Direction.NORTH));
         this.facesPlayer = facesPlayer;
-    }
-
-    @Override
-    protected MapCodec<? extends DirectionalBlock> codec() {
-        return simpleCodec(DirectionalFacingBlock::new);
     }
 
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> stateBuilder) {

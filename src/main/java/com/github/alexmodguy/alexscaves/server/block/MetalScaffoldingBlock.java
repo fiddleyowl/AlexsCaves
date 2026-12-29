@@ -20,7 +20,6 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.*;
-import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -45,8 +44,8 @@ public class MetalScaffoldingBlock extends Block implements BucketPickup, Liquid
     public static final IntegerProperty LIQUID_LOGGED = IntegerProperty.create("liquid_logged", 0, 2);
     public static final BooleanProperty BOTTOM = BlockStateProperties.BOTTOM;
 
-    public MetalScaffoldingBlock() {
-        super(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).requiresCorrectToolForDrops().noOcclusion().strength(5F, 15.0F).sound(ACSoundTypes.METAL_SCAFFOLDING));
+    public MetalScaffoldingBlock(Properties properties) {
+        super(properties.mapColor(MapColor.METAL).requiresCorrectToolForDrops().noOcclusion().strength(5F, 15.0F).sound(ACSoundTypes.METAL_SCAFFOLDING));
         this.registerDefaultState(this.stateDefinition.any().setValue(DISTANCE, Integer.valueOf(STABILITY_MAX_DISTANCE)).setValue(LIQUID_LOGGED, 0).setValue(BOTTOM, Boolean.valueOf(false)));
     }
 

@@ -1,6 +1,5 @@
 package com.github.alexmodguy.alexscaves.server.block;
 
-import com.mojang.serialization.MapCodec;
 import com.github.alexmodguy.alexscaves.server.block.blockentity.ACBlockEntityRegistry;
 import com.github.alexmodguy.alexscaves.server.block.blockentity.TeslaBulbBlockEntity;
 import net.minecraft.core.BlockPos;
@@ -33,19 +32,14 @@ import org.jetbrains.annotations.Nullable;
 
 public class TeslaBulbBlock extends BaseEntityBlock implements SimpleWaterloggedBlock {
 
-    public static final MapCodec<TeslaBulbBlock> CODEC = simpleCodec((properties) -> new TeslaBulbBlock());
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
     public static final BooleanProperty DOWN = BooleanProperty.create("down");
 
-    @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return CODEC;
-    }
     public static final VoxelShape SHAPE_DOWN = Block.box(3, 1, 3, 11, 15, 11);
     public static final VoxelShape SHAPE_UP = Block.box(3, 1, 3, 11, 15, 11);
 
-    public TeslaBulbBlock() {
-        super(Properties.of().mapColor(MapColor.DYE_TO_DEFAULT_COLOR.pick(DyeColor.WHITE)).strength(3.0F, 10.0F).sound(BlockSoundSets.GLASS).lightLevel((i) -> 15).emissiveRendering(state -> true));
+    public TeslaBulbBlock(Properties properties) {
+        super(properties.mapColor(MapColor.DYE_TO_DEFAULT_COLOR.pick(DyeColor.WHITE)).strength(3.0F, 10.0F).sound(BlockSoundSets.GLASS).lightLevel((i) -> 15).emissiveRendering(state -> true));
         this.registerDefaultState(this.defaultBlockState().setValue(WATERLOGGED, Boolean.valueOf(false)).setValue(DOWN, Boolean.valueOf(false)));
     }
 

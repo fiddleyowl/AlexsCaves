@@ -28,7 +28,6 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
@@ -50,8 +49,8 @@ public class FissurePrimalMagmaBlock extends Block {
 
     public static final IntegerProperty REGEN_HEIGHT = IntegerProperty.create("regen_height", 0, 4);
 
-    public FissurePrimalMagmaBlock() {
-        super(BlockBehaviour.Properties.of().mapColor(MapColor.NETHER).instrument(NoteBlockInstrument.BASEDRUM).requiresCorrectToolForDrops().lightLevel((state) -> {
+    public FissurePrimalMagmaBlock(Properties properties) {
+        super(properties.mapColor(MapColor.NETHER).instrument(NoteBlockInstrument.BASEDRUM).requiresCorrectToolForDrops().lightLevel((state) -> {
             return 5;
         }).strength(0.5F).isValidSpawn((state, getter, pos, entityType) -> {
             return entityType.fireImmune();

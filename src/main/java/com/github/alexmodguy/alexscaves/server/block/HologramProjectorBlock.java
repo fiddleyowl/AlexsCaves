@@ -1,6 +1,5 @@
 package com.github.alexmodguy.alexscaves.server.block;
 
-import com.mojang.serialization.MapCodec;
 import com.github.alexmodguy.alexscaves.server.block.blockentity.ACBlockEntityRegistry;
 import com.github.alexmodguy.alexscaves.server.block.blockentity.HologramProjectorBlockEntity;
 import com.github.alexmodguy.alexscaves.server.item.ACItemRegistry;
@@ -42,18 +41,12 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Optional;
 
 public class HologramProjectorBlock extends BaseEntityBlock implements SimpleWaterloggedBlock {
-    public static final MapCodec<HologramProjectorBlock> CODEC = simpleCodec((properties) -> new HologramProjectorBlock());
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
 
     public static final VoxelShape SHAPE = Block.box(0, 0, 0, 16, 4, 16);
 
-    @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return CODEC;
-    }
-
-    public HologramProjectorBlock() {
-        super(Properties.of().mapColor(MapColor.DYE_TO_DEFAULT_COLOR.pick(DyeColor.WHITE)).strength(1.0F, 5.0F).sound(BlockSoundSets.METAL).lightLevel((i) -> 10));
+    public HologramProjectorBlock(Properties properties) {
+        super(properties.mapColor(MapColor.DYE_TO_DEFAULT_COLOR.pick(DyeColor.WHITE)).strength(1.0F, 5.0F).sound(BlockSoundSets.METAL).lightLevel((i) -> 10));
         this.registerDefaultState(this.defaultBlockState().setValue(WATERLOGGED, Boolean.valueOf(false)));
     }
 

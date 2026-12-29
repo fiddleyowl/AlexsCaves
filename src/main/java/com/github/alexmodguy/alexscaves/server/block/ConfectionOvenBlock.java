@@ -1,6 +1,5 @@
 package com.github.alexmodguy.alexscaves.server.block;
 
-import com.mojang.serialization.MapCodec;
 import com.github.alexmodguy.alexscaves.server.block.blockentity.ACBlockEntityRegistry;
 import com.github.alexmodguy.alexscaves.server.block.blockentity.ConfectionOvenBlockEntity;
 import com.github.alexmodguy.alexscaves.server.block.blockentity.SirenLightBlockEntity;
@@ -14,7 +13,6 @@ import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
-import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -30,14 +28,9 @@ public class ConfectionOvenBlock extends BaseEntityBlock {
     public static final EnumProperty<Direction> FACING = DirectionalBlock.FACING;
     public static final IntegerProperty COOKSTATE = IntegerProperty.create("cookstate", 0, 2);
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
-    public ConfectionOvenBlock() {
-        super(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BROWN).strength(1.5F).lightLevel(blockState -> blockState.getValue(COOKSTATE) == 1 ? 10 : 0));
+    public ConfectionOvenBlock(Properties properties) {
+        super(properties.mapColor(MapColor.COLOR_BROWN).strength(1.5F).lightLevel(blockState -> blockState.getValue(COOKSTATE) == 1 ? 10 : 0));
         this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(POWERED, Boolean.valueOf(false)).setValue(COOKSTATE, 0));
-    }
-
-    @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return MapCodec.unit(this);
     }
 
     public static Vec3 getDispensePosition(BlockPos coords, Direction dir) {

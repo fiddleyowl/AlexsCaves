@@ -1,6 +1,5 @@
 package com.github.alexmodguy.alexscaves.server.block;
 
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
@@ -11,7 +10,6 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.*;
-import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
@@ -26,14 +24,9 @@ import net.neoforged.neoforge.common.ItemAbilities;
 
 public class CandyCanePoleBlock extends CrossCollisionBlock {
 
-    public CandyCanePoleBlock() {
-        super(2.0F, 2.0F, 16.0F, 16.0F, 16.0F, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED).noOcclusion().noCollision().pushReaction(PushReaction.POPPED).instabreak().sound(ACSoundTypes.HARD_CANDY).dynamicShape());
+    public CandyCanePoleBlock(Properties properties) {
+        super(2.0F, 2.0F, 16.0F, 16.0F, 16.0F, properties.mapColor(MapColor.COLOR_RED).noOcclusion().noCollision().pushReaction(PushReaction.POPPED).instabreak().sound(ACSoundTypes.HARD_CANDY).dynamicShape());
         this.registerDefaultState(this.defaultBlockState().setValue(WATERLOGGED, false).setValue(NORTH, false).setValue(EAST, false).setValue(SOUTH, false).setValue(WEST, false));
-    }
-
-    @Override
-    protected MapCodec<? extends CrossCollisionBlock> codec() {
-        return MapCodec.unit(this);
     }
 
     @Override

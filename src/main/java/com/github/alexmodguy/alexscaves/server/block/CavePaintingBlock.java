@@ -1,6 +1,5 @@
 package com.github.alexmodguy.alexscaves.server.block;
 
-import com.mojang.serialization.MapCodec;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import net.minecraft.util.Util;
 import net.minecraft.core.Direction;
@@ -8,7 +7,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.sounds.BlockSoundSets;
-import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.material.MapColor;
@@ -17,14 +15,9 @@ public class CavePaintingBlock extends DirectionalBlock {
 
     private static String id = Util.makeDescriptionId("block", Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "cave_painting"));
 
-    public CavePaintingBlock() {
-        super(BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_YELLOW).requiresCorrectToolForDrops().strength(1.2F, 4.5F).sound(BlockSoundSets.DRIPSTONE_BLOCK));
+    public CavePaintingBlock(Properties properties) {
+        super(properties.mapColor(MapColor.TERRACOTTA_YELLOW).requiresCorrectToolForDrops().strength(1.2F, 4.5F).sound(BlockSoundSets.DRIPSTONE_BLOCK));
         this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.SOUTH));
-    }
-
-    @Override
-    protected MapCodec<? extends DirectionalBlock> codec() {
-        return MapCodec.unit(this);
     }
 
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> blockStateBuilder) {

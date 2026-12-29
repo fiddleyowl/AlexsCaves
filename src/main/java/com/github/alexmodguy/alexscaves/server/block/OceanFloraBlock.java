@@ -1,6 +1,5 @@
 package com.github.alexmodguy.alexscaves.server.block;
 
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.FluidTags;
@@ -27,16 +26,10 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import javax.annotation.Nullable;
 
 public class OceanFloraBlock extends BushBlock implements LiquidBlockContainer {
-    public static final MapCodec<OceanFloraBlock> CODEC = simpleCodec((properties) -> new OceanFloraBlock());
     public static final VoxelShape SHAPE = Block.box(1, 0, 1, 15, 12, 15);
 
-    @Override
-    public MapCodec<? extends BushBlock> codec() {
-        return CODEC;
-    }
-
-    public OceanFloraBlock() {
-        super(Properties.of().mapColor(MapColor.DYE_TO_DEFAULT_COLOR.pick(DyeColor.WHITE)).dynamicShape().instabreak().sound(BlockSoundSets.WET_GRASS).offsetType(OffsetType.XZ));
+    public OceanFloraBlock(Properties properties) {
+        super(properties.mapColor(MapColor.DYE_TO_DEFAULT_COLOR.pick(DyeColor.WHITE)).dynamicShape().instabreak().sound(BlockSoundSets.WET_GRASS).offsetType(OffsetType.XZ));
     }
 
     public boolean propagatesSkylightDown(BlockState state, BlockGetter getter, BlockPos blockPos) {

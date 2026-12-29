@@ -8,14 +8,13 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.MapColor;
 
 public class SulfurBlock extends Block {
 
-    public SulfurBlock() {
-        super(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_YELLOW).strength(2F, 4.0F).sound(ACSoundTypes.SULFUR).randomTicks());
+    public SulfurBlock(Properties properties) {
+        super(properties.mapColor(MapColor.COLOR_YELLOW).strength(2F, 4.0F).sound(ACSoundTypes.SULFUR).randomTicks());
     }
 
     public void randomTick(BlockState currentState, ServerLevel level, BlockPos blockPos, RandomSource randomSource) {

@@ -20,7 +20,6 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.sounds.BlockSoundSets;
-import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.level.block.state.properties.SlabType;
@@ -30,8 +29,8 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
 public class FrostmintBlock extends SlabBlock implements Fallable {
-    public FrostmintBlock() {
-        super(BlockBehaviour.Properties.of().mapColor(MapColor.WOOL).strength(1.0F, 1.5F).sound(BlockSoundSets.STONE).instrument(NoteBlockInstrument.BASS));
+    public FrostmintBlock(Properties properties) {
+        super(properties.mapColor(MapColor.WOOL).strength(1.0F, 1.5F).sound(BlockSoundSets.STONE).instrument(NoteBlockInstrument.BASS));
     }
 
     @Override

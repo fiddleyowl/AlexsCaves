@@ -25,8 +25,8 @@ public class DepthGlassBlock extends TransparentBlock {
     public static final BooleanProperty NORTH = BooleanProperty.create("north");
     public static final BooleanProperty SOUTH = BooleanProperty.create("south");
 
-    protected DepthGlassBlock() {
-        super(Properties.of().mapColor(MapColor.METAL).friction(0.97F).strength(0.2F).sound(BlockSoundSets.GLASS).noOcclusion().isRedstoneConductor(DepthGlassBlock::noOption).isSuffocating(DepthGlassBlock::noOption).isViewBlocking((state, level, pos, box) -> false).emissiveRendering(DepthGlassBlock::yes));
+    protected DepthGlassBlock(Properties properties) {
+        super(properties.mapColor(MapColor.METAL).friction(0.97F).strength(0.2F).sound(BlockSoundSets.GLASS).noOcclusion().isRedstoneConductor(DepthGlassBlock::noOption).isSuffocating(DepthGlassBlock::noOption).isViewBlocking((state, level, pos, box) -> false).emissiveRendering(DepthGlassBlock::yes));
         this.registerDefaultState(this.stateDefinition.any().setValue(UP, Boolean.valueOf(false))
                 .setValue(DOWN, Boolean.valueOf(false))
                 .setValue(EAST, Boolean.valueOf(false))

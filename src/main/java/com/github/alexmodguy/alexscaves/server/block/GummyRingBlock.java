@@ -1,6 +1,5 @@
 package com.github.alexmodguy.alexscaves.server.block;
 
-import com.mojang.serialization.MapCodec;
 import com.github.alexmodguy.alexscaves.server.block.fluid.ACFluidRegistry;
 import com.github.alexmodguy.alexscaves.server.item.ACItemRegistry;
 import net.minecraft.core.BlockPos;
@@ -33,14 +32,9 @@ import javax.annotation.Nullable;
 import java.util.Optional;
 
 public class GummyRingBlock extends DirectionalBlock implements BucketPickup, LiquidBlockContainer {
-    public static final MapCodec<GummyRingBlock> CODEC = simpleCodec((properties) -> new GummyRingBlock());
     public static final IntegerProperty LIQUID_LOGGED = IntegerProperty.create("liquid_logged", 0, 2);
     public static final BooleanProperty FLOATING = BooleanProperty.create("floating");
 
-    @Override
-    protected MapCodec<? extends DirectionalBlock> codec() {
-        return CODEC;
-    }
     private static final VoxelShape SHAPE_UP = Shapes.join(
             box(0.0D, 0.0D, 0.0D, 16.0D, 8.0D, 16.0D),
             box(5.0D, 0.0D, 5.0D, 11.0D, 8.0D, 11.0D), BooleanOp.ONLY_FIRST);
@@ -63,8 +57,8 @@ public class GummyRingBlock extends DirectionalBlock implements BucketPickup, Li
             box(8.0D, 0.0D, 0.0D, 16.0D, 16.0D, 16.0D),
             box(8.0D, 5.0D, 5.0D, 16.0D, 11.0D, 11.0D), BooleanOp.ONLY_FIRST);
 
-    public GummyRingBlock() {
-        super(Properties.of().mapColor(MapColor.COLOR_RED).strength(2.0F).sound(ACSoundTypes.SQUISHY_CANDY).noOcclusion());
+    public GummyRingBlock(Properties properties) {
+        super(properties.mapColor(MapColor.COLOR_RED).strength(2.0F).sound(ACSoundTypes.SQUISHY_CANDY).noOcclusion());
         this.registerDefaultState(this.defaultBlockState().setValue(LIQUID_LOGGED, 0).setValue(FLOATING, Boolean.valueOf(false)).setValue(FACING, Direction.UP));
     }
 

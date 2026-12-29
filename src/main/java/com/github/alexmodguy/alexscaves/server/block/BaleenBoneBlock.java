@@ -32,8 +32,8 @@ public class BaleenBoneBlock extends Block implements SimpleWaterloggedBlock {
     private static final VoxelShape SHAPE_X = Block.box(0, 0, 6, 16, 4, 10);
     private static final VoxelShape SHAPE_Z = Block.box(6, 0, 0, 10, 4, 16);
 
-    public BaleenBoneBlock() {
-        super(Properties.of().mapColor(MapColor.SAND).requiresCorrectToolForDrops().strength(2.0F).sound(BlockSoundSets.BONE_BLOCK).noOcclusion());
+    public BaleenBoneBlock(Properties properties) {
+        super(properties.mapColor(MapColor.SAND).requiresCorrectToolForDrops().strength(2.0F).sound(BlockSoundSets.BONE_BLOCK).noOcclusion());
         this.registerDefaultState(this.defaultBlockState().setValue(WATERLOGGED, Boolean.valueOf(false)).setValue(X, false));
     }
 

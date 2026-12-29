@@ -190,7 +190,6 @@ public class AlexsCaves {
             ACSurfaceRules.setup();
             ACPlayerCapes.setup();
             ACEffectRegistry.setup();
-            ACBlockRegistry.setup();
             ACItemRegistry.setup();
             // ACPotPatternRegistry.expandVanillaDefinitions(); // Pot patterns are now data-driven in 1.21
             ACBlockEntityRegistry.expandVanillaDefinitions();

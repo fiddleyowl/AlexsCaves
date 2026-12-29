@@ -1,6 +1,5 @@
 package com.github.alexmodguy.alexscaves.server.block;
 
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -40,14 +39,9 @@ public class CycadBlock extends BushBlock implements BonemealableBlock {
             Block.box(0, 8, 0, 16, 10, 16)
     );
 
-    public CycadBlock() {
-        super(Properties.of().mapColor(MapColor.COLOR_LIGHT_GREEN).dynamicShape().strength(1F, 2.0F).sound(BlockSoundSets.WOOD).offsetType(OffsetType.XZ));
+    public CycadBlock(Properties properties) {
+        super(properties.mapColor(MapColor.COLOR_LIGHT_GREEN).dynamicShape().strength(1F, 2.0F).sound(BlockSoundSets.WOOD).offsetType(OffsetType.XZ));
         this.registerDefaultState(this.defaultBlockState().setValue(TOP, Boolean.valueOf(true)));
-    }
-
-    @Override
-    protected MapCodec<? extends BushBlock> codec() {
-        return MapCodec.unit(this);
     }
 
     public boolean propagatesSkylightDown(BlockState state, BlockGetter getter, BlockPos blockPos) {

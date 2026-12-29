@@ -13,7 +13,6 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SupportType;
-import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.level.material.MapColor;
@@ -37,8 +36,8 @@ public class FrostedChocolateBlock extends Block {
         VORONOI_GENERATOR.setDistanceType(VoronoiGenerator.DistanceType.euclidean);
     }
 
-    public FrostedChocolateBlock() {
-        super(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PINK).strength(1.0F, 2.0F).sound(ACSoundTypes.DENSE_CANDY).instrument(NoteBlockInstrument.BASEDRUM).randomTicks());
+    public FrostedChocolateBlock(Properties properties) {
+        super(properties.mapColor(MapColor.COLOR_PINK).strength(1.0F, 2.0F).sound(ACSoundTypes.DENSE_CANDY).instrument(NoteBlockInstrument.BASEDRUM).randomTicks());
     }
 
     private boolean shouldRemain(LevelReader levelReader, BlockPos blockPos) {

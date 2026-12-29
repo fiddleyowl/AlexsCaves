@@ -9,7 +9,6 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.*;
-import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -35,8 +34,8 @@ public class ThornwoodBranchBlock extends Block implements SimpleWaterloggedBloc
     private static final VoxelShape SHAPE_NORTH = Block.box(7.0D, 1.0D, 0.0D, 9.0D, 15.0D, 16.0D);
     private static final VoxelShape SHAPE_SOUTH = Block.box(7.0D, 1.0D, 0.0D, 9.0D, 15.0D, 16.0D);
 
-    public ThornwoodBranchBlock() {
-        super(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).instabreak().sound(ACSoundTypes.THORNWOOD_BRANCH).noOcclusion().noCollision());
+    public ThornwoodBranchBlock(Properties properties) {
+        super(properties.mapColor(MapColor.COLOR_GRAY).instabreak().sound(ACSoundTypes.THORNWOOD_BRANCH).noOcclusion().noCollision());
         this.registerDefaultState(this.defaultBlockState().setValue(WATERLOGGED, Boolean.valueOf(false)).setValue(FACING, Direction.UP));
     }
 

@@ -50,8 +50,8 @@ public class DinosaurChopBlock extends Block implements SimpleWaterloggedBlock {
     private final int foodAmount;
     private final float saturationAmount;
 
-    public DinosaurChopBlock(int foodAmount, float saturationAmount) {
-        super(Properties.of().mapColor(MapColor.COLOR_RED).strength(1F, 1.0F).sound(BlockSoundSets.CANDLE).noOcclusion().dynamicShape().randomTicks());
+    public DinosaurChopBlock(Properties properties, int foodAmount, float saturationAmount) {
+        super(properties.mapColor(MapColor.COLOR_RED).strength(1F, 1.0F).sound(BlockSoundSets.CANDLE).noOcclusion().dynamicShape().randomTicks());
         this.registerDefaultState(this.defaultBlockState().setValue(FACING, Direction.UP).setValue(BITES, Integer.valueOf(0)).setValue(WATERLOGGED, false));
         this.foodAmount = foodAmount;
         this.saturationAmount = saturationAmount;

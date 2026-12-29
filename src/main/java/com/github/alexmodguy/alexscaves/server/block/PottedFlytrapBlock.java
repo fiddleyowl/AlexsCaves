@@ -8,7 +8,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.FlowerPotBlock;
-import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
@@ -19,8 +18,8 @@ public class PottedFlytrapBlock extends FlowerPotBlock {
 
     public static final BooleanProperty OPEN = BooleanProperty.create("open");
 
-    public PottedFlytrapBlock() {
-        super(() -> (FlowerPotBlock) Blocks.FLOWER_POT, () -> ACBlockRegistry.FLYTRAP.get(), BlockBehaviour.Properties.of().instabreak().noOcclusion().pushReaction(PushReaction.POPPED).randomTicks());
+    public PottedFlytrapBlock(Properties properties) {
+        super(() -> (FlowerPotBlock) Blocks.FLOWER_POT, () -> ACBlockRegistry.FLYTRAP.get(), properties.instabreak().noOcclusion().pushReaction(PushReaction.POPPED).randomTicks());
         this.registerDefaultState(this.defaultBlockState().setValue(OPEN, Boolean.valueOf(true)));
     }
 

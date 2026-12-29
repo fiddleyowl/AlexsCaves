@@ -18,7 +18,6 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
@@ -51,8 +50,8 @@ public class RebarBlock extends Block implements BucketPickup, LiquidBlockContai
     public static final VoxelShape Z_SHAPE = Block.box(7, 7, 0, 9, 9, 16);
     public static final IntegerProperty LIQUID_LOGGED = IntegerProperty.create("liquid_logged", 0, 2);
 
-    public RebarBlock() {
-        super(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2.0F).sound(ACSoundTypes.SCRAP_METAL));
+    public RebarBlock(Properties properties) {
+        super(properties.mapColor(MapColor.METAL).strength(2.0F).sound(ACSoundTypes.SCRAP_METAL));
         this.registerDefaultState(this.stateDefinition.any().setValue(CONNECT_X, false).setValue(CONNECT_Y, true).setValue(CONNECT_Z, false).setValue(LIQUID_LOGGED, 0));
     }
 

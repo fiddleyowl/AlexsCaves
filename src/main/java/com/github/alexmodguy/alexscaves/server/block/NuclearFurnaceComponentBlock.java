@@ -25,7 +25,6 @@ import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
@@ -59,8 +58,8 @@ public class NuclearFurnaceComponentBlock extends Block implements WorldlyContai
             Block.box(7, 0, 0, 16, 16, 16)
     );
 
-    public NuclearFurnaceComponentBlock() {
-        super(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).pushReaction(PushReaction.IMMOVEABLE).strength(5, 1001).sound(ACSoundTypes.NUCLEAR_BOMB).noOcclusion().randomTicks());
+    public NuclearFurnaceComponentBlock(Properties properties) {
+        super(properties.mapColor(MapColor.METAL).pushReaction(PushReaction.IMMOVEABLE).strength(5, 1001).sound(ACSoundTypes.NUCLEAR_BOMB).noOcclusion().randomTicks());
         this.registerDefaultState(this.defaultBlockState().setValue(ACTIVE, Boolean.valueOf(false)));
     }
 

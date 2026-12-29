@@ -1,6 +1,5 @@
 package com.github.alexmodguy.alexscaves.server.block;
 
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.DyeColor;
@@ -18,16 +17,10 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class PewenPinesBlock extends BushBlock {
 
-    public static final MapCodec<PewenPinesBlock> CODEC = simpleCodec((properties) -> new PewenPinesBlock());
     public static final VoxelShape SHAPE = Block.box(2, 0, 2, 14, 13, 14);
 
-    @Override
-    public MapCodec<? extends BushBlock> codec() {
-        return CODEC;
-    }
-
-    public PewenPinesBlock() {
-        super(BlockBehaviour.Properties.of().mapColor(MapColor.DYE_TO_DEFAULT_COLOR.pick(DyeColor.GREEN)).instabreak().sound(BlockSoundSets.ROOTS).randomTicks().offsetType(BlockBehaviour.OffsetType.XZ).noOcclusion().replaceable().noCollision());
+    public PewenPinesBlock(Properties properties) {
+        super(properties.mapColor(MapColor.DYE_TO_DEFAULT_COLOR.pick(DyeColor.GREEN)).instabreak().sound(BlockSoundSets.ROOTS).randomTicks().offsetType(BlockBehaviour.OffsetType.XZ).noOcclusion().replaceable().noCollision());
     }
 
     public boolean canSurvive(BlockState state, LevelReader levelReader, BlockPos pos) {

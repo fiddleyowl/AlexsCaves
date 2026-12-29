@@ -16,7 +16,6 @@ import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.sounds.BlockSoundSets;
-import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.BlockHitResult;
@@ -24,8 +23,8 @@ import net.minecraft.world.phys.BlockHitResult;
 public class SpelunkeryTableBlock extends Block {
     private static final Component CONTAINER_TITLE = Component.translatable("alexscaves.container.spelunkery_table");
 
-    public SpelunkeryTableBlock() {
-        super(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.5F).sound(BlockSoundSets.WOOD));
+    public SpelunkeryTableBlock(Properties properties) {
+        super(properties.mapColor(MapColor.WOOD).strength(2.5F).sound(BlockSoundSets.WOOD));
     }
 
     @Override

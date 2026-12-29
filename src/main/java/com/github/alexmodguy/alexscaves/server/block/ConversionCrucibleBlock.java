@@ -1,6 +1,5 @@
 package com.github.alexmodguy.alexscaves.server.block;
 
-import com.mojang.serialization.MapCodec;
 import com.github.alexmodguy.alexscaves.server.block.blockentity.ACBlockEntityRegistry;
 import com.github.alexmodguy.alexscaves.server.block.blockentity.ConversionCrucibleBlockEntity;
 import com.github.alexmodguy.alexscaves.server.block.blockentity.CopperValveBlockEntity;
@@ -45,13 +44,8 @@ public class ConversionCrucibleBlock extends BaseEntityBlock {
     private static final VoxelShape ABOVE = Block.box(0.0D, 16.0D, 0.0D, 16.0D, 20.0D, 16.0D);
     private static final VoxelShape SUCK = Shapes.or(INSIDE, ABOVE);
 
-    public ConversionCrucibleBlock() {
-        super(Properties.of().mapColor(MapColor.GOLD).requiresCorrectToolForDrops().strength(5F, 12.0F).sound(BlockSoundSets.METAL));
-    }
-
-    @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return MapCodec.unit(this);
+    public ConversionCrucibleBlock(Properties properties) {
+        super(properties.mapColor(MapColor.GOLD).requiresCorrectToolForDrops().strength(5F, 12.0F).sound(BlockSoundSets.METAL));
     }
 
     public VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos pos, CollisionContext context) {

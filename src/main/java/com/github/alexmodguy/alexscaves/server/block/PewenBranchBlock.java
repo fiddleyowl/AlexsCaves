@@ -20,7 +20,6 @@ import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.sounds.BlockSoundSets;
-import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -55,8 +54,8 @@ public class PewenBranchBlock extends Block implements SimpleWaterloggedBlock {
     public static final BooleanProperty PINES = BooleanProperty.create("pines");
     public static final IntegerProperty ROTATION = IntegerProperty.create("rotation", 0, 7);
 
-    public PewenBranchBlock() {
-        super(BlockBehaviour.Properties.of().mapColor(MapColor.DYE_TO_DEFAULT_COLOR.pick(DyeColor.GREEN)).strength(1.0F).sound(ACSoundTypes.PEWEN_BRANCH).randomTicks());
+    public PewenBranchBlock(Properties properties) {
+        super(properties.mapColor(MapColor.DYE_TO_DEFAULT_COLOR.pick(DyeColor.GREEN)).strength(1.0F).sound(ACSoundTypes.PEWEN_BRANCH).randomTicks());
         this.registerDefaultState(this.stateDefinition.any().setValue(WATERLOGGED, Boolean.valueOf(false)).setValue(ROTATION, Integer.valueOf(0)).setValue(PINES, true));
     }
 

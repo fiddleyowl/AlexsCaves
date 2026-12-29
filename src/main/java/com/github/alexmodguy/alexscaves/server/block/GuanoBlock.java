@@ -25,8 +25,8 @@ public class GuanoBlock extends FallingBlockWithColor {
 
     protected static final VoxelShape SHAPE = Block.box(0.0D, 0.0D, 0.0D, 16.0D, 14.0D, 16.0D);
 
-    public GuanoBlock() {
-        super(Properties.of().mapColor(MapColor.DYE_TO_DEFAULT_COLOR.pick(DyeColor.BROWN)).strength(0.3F).sound(BlockSoundSets.FROGSPAWN), 0X402721);
+    public GuanoBlock(Properties properties) {
+        super(properties.mapColor(MapColor.DYE_TO_DEFAULT_COLOR.pick(DyeColor.BROWN)).strength(0.3F).sound(BlockSoundSets.FROGSPAWN), 0X402721);
     }
 
     public void entityInside(BlockState state, Level level, BlockPos blockPos, Entity entity, InsideBlockEffectApplier effectApplier, boolean isPrecise) {

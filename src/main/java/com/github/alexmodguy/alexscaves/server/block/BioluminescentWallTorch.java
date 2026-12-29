@@ -28,8 +28,8 @@ public class BioluminescentWallTorch extends WallTorchBlock implements SimpleWat
 
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
 
-    public BioluminescentWallTorch() {
-        super(ParticleTypes.SMOKE, Properties.of().mapColor(MapColor.SAND).lightLevel(state -> 15).noCollision().sound(BlockSoundSets.WOOD).instabreak().noOcclusion());
+    public BioluminescentWallTorch(Properties properties) {
+        super(ParticleTypes.SMOKE, properties.mapColor(MapColor.SAND).lightLevel(state -> 15).noCollision().sound(BlockSoundSets.WOOD).instabreak().noOcclusion());
         this.registerDefaultState(this.defaultBlockState().setValue(FACING, Direction.NORTH).setValue(WATERLOGGED, false));
     }
 
