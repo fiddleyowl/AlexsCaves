@@ -3,7 +3,6 @@ package com.github.alexmodguy.alexscaves.server.block.fluid;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.client.particle.ACParticleRegistry;
 import com.github.alexmodguy.alexscaves.server.block.ACBlockRegistry;
-import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
@@ -19,13 +18,11 @@ import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 import net.neoforged.neoforge.common.SoundActions;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.FluidType;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.function.Consumer;
 
 public class AcidFluidType extends FluidType {
 
@@ -35,26 +32,6 @@ public class AcidFluidType extends FluidType {
 
     public AcidFluidType(Properties properties) {
         super(properties);
-    }
-
-    @Override
-    public void initializeClient(Consumer<IClientFluidTypeExtensions> consumer) {
-        consumer.accept(new IClientFluidTypeExtensions() {
-            @Override
-            public Identifier getStillTexture() {
-                return FLUID_STILL;
-            }
-
-            @Override
-            public Identifier getFlowingTexture() {
-                return FLUID_FLOWING;
-            }
-
-            @Override
-            public Identifier getRenderOverlayTexture(Minecraft mc) {
-                return OVERLAY;
-            }
-        });
     }
 
     public boolean move(FluidState state, LivingEntity entity, Vec3 movementVector, double gravity) {

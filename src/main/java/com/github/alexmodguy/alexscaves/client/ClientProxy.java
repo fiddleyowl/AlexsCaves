@@ -25,6 +25,8 @@ import com.github.alexmodguy.alexscaves.server.block.ActivatedByAltar;
 import com.github.alexmodguy.alexscaves.server.block.FrostedChocolateBlock;
 import com.github.alexmodguy.alexscaves.server.block.blockentity.*;
 import com.github.alexmodguy.alexscaves.server.block.fluid.ACFluidRegistry;
+import com.github.alexmodguy.alexscaves.server.block.fluid.AcidFluidType;
+import com.github.alexmodguy.alexscaves.server.block.fluid.PurpleSodaFluidType;
 import com.github.alexmodguy.alexscaves.server.entity.ACEntityRegistry;
 import com.github.alexmodguy.alexscaves.server.entity.item.BeholderEyeEntity;
 import com.github.alexmodguy.alexscaves.server.entity.item.QuarrySmasherEntity;
@@ -56,10 +58,11 @@ import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.*;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
+import net.minecraft.client.renderer.block.FluidModel;
 import net.minecraft.client.renderer.item.properties.numeric.RangeSelectItemModelProperty;
-import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.entity.FallingBlockRenderer;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
+import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.client.sounds.SoundEngine;
 import net.minecraft.client.sounds.SoundManager;
@@ -87,6 +90,8 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.*;
+import net.neoforged.neoforge.client.extensions.common.IClientFluidExtensions;
+import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import net.neoforged.neoforge.client.registries.DependentDeferredRegister;
 import net.neoforged.neoforge.client.registries.NeoForgeClientRegistries;
 import net.neoforged.neoforge.common.NeoForge;
@@ -182,6 +187,8 @@ public class ClientProxy extends CommonProxy {
         modEventBus.addListener(this::registerKeybinds);
         modEventBus.addListener(this::registerItemProperties);
         modEventBus.addListener(this::onBlockColors);
+        modEventBus.addListener(this::registerFluidModels);
+        modEventBus.addListener(this::registerClientExtensions);
         modEventBus.addListener(this::onRegisterTooltips);
         modEventBus.addListener(ClientLayerRegistry::addLayers);
         modEventBus.addListener(this::bakeModels);
@@ -322,17 +329,33 @@ public class ClientProxy extends CommonProxy {
     @Override
     public void clientInit(IEventBus modEventBus) {
         NeoForge.EVENT_BUS.register(new ClientEvents());
-        Sheets.addWoodType(ACBlockRegistry.PEWEN_WOOD_TYPE);
-        Sheets.addWoodType(ACBlockRegistry.THORNWOOD_WOOD_TYPE);
         blockedParticleLocations.clear();
         PostEffectRegistry.registerEffect(IRRADIATED_SHADER);
         PostEffectRegistry.registerEffect(HOLOGRAM_SHADER);
         PostEffectRegistry.registerEffect(PURPLE_WITCH_SHADER);
         hasACSplashText = random.nextInt(300) == 0;
-        ItemBlockRenderTypes.setRenderLayer(ACFluidRegistry.ACID_FLUID_SOURCE.get(), RenderType.cutoutMipped());
-        ItemBlockRenderTypes.setRenderLayer(ACFluidRegistry.ACID_FLUID_FLOWING.get(), RenderType.cutoutMipped());
-        ItemBlockRenderTypes.setRenderLayer(ACFluidRegistry.PURPLE_SODA_FLUID_SOURCE.get(), RenderType.translucent());
-        ItemBlockRenderTypes.setRenderLayer(ACFluidRegistry.PURPLE_SODA_FLUID_FLOWING.get(), RenderType.translucent());
+    }
+
+    private void registerFluidModels(RegisterFluidModelsEvent event) {
+        event.register(ACFluidRegistry.ACID_FLUID_SOURCE, new FluidModel.Unbaked(
+                new Material(AcidFluidType.FLUID_STILL), new Material(AcidFluidType.FLUID_FLOWING), null, null));
+        event.register(ACFluidRegistry.PURPLE_SODA_FLUID_SOURCE, new FluidModel.Unbaked(
+                new Material(PurpleSodaFluidType.FLUID_STILL, true), new Material(PurpleSodaFluidType.FLUID_FLOWING, true), null, null));
+    }
+
+    private void registerClientExtensions(RegisterClientExtensionsEvent event) {
+        event.registerFluid(new IClientFluidExtensions() {
+            @Override
+            public Identifier getRenderOverlayTexture(Minecraft mc) {
+                return AcidFluidType.OVERLAY;
+            }
+        }, ACFluidRegistry.ACID_FLUID_SOURCE);
+        event.registerFluid(new IClientFluidExtensions() {
+            @Override
+            public Identifier getRenderOverlayTexture(Minecraft mc) {
+                return PurpleSodaFluidType.OVERLAY;
+            }
+        }, ACFluidRegistry.PURPLE_SODA_FLUID_SOURCE);
     }
 
     public void setupParticles(IEventBus modEventBus) {
