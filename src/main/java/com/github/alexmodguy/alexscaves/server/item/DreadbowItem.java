@@ -14,7 +14,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
@@ -69,7 +69,7 @@ public class DreadbowItem extends ProjectileWeaponItem implements UpdatesStackTa
         projectile.shootFromRotation(shooter, shooter.getXRot(), shooter.getYRot() + angle, 0.0F, velocity, inaccuracy);
     }
 
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand interactionHand) {
+    public InteractionResult use(Level level, Player player, InteractionHand interactionHand) {
         ItemStack itemstack = player.getItemInHand(interactionHand);
         ItemStack ammo = player.getProjectile(itemstack);
         boolean flag = player.isCreative();
@@ -80,9 +80,9 @@ public class DreadbowItem extends ProjectileWeaponItem implements UpdatesStackTa
             tag.putString("LastUsedArrowType", BuiltInRegistries.ENTITY_TYPE.getKey(lastArrowType).toString());
             setCustomData(itemstack, tag);
             player.startUsingItem(interactionHand);
-            return InteractionResultHolder.consume(itemstack);
+            return InteractionResult.CONSUME;
         }else{
-            return InteractionResultHolder.fail(itemstack);
+            return InteractionResult.FAIL;
         }
     }
 

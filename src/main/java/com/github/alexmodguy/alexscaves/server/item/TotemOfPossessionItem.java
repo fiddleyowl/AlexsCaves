@@ -13,12 +13,12 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -68,7 +68,7 @@ public class TotemOfPossessionItem extends Item implements UpdatesStackTags {
         return stack.getCount() == 1;
     }
 
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand interactionHand) {
+    public InteractionResult use(Level level, Player player, InteractionHand interactionHand) {
         ItemStack itemstack = player.getItemInHand(interactionHand);
         if (!level.isClientSide() && level instanceof ServerLevel serverLevel) {
             updateEntityIdFromServer(serverLevel, player, itemstack);
@@ -81,9 +81,9 @@ public class TotemOfPossessionItem extends Item implements UpdatesStackTags {
         if (isBound(itemstack) && controlledEntity != null && (isEntityLookingAt(player, controlledEntity, 5F) || ACEnchantmentHelper.getEnchantmentLevel(level, ACEnchantmentRegistry.SIGHTLESS, itemstack) > 0)) {
             player.playSound(ACSoundRegistry.TOTEM_OF_POSSESSION_USE.get());
             player.startUsingItem(interactionHand);
-            return InteractionResultHolder.consume(itemstack);
+            return InteractionResult.CONSUME;
         } else {
-            return InteractionResultHolder.pass(itemstack);
+            return InteractionResult.PASS;
         }
     }
 

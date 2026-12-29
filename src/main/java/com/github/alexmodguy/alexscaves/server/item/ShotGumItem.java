@@ -6,9 +6,9 @@ import com.github.alexmodguy.alexscaves.server.entity.item.GumballEntity;
 import com.github.alexmodguy.alexscaves.server.misc.ACSoundRegistry;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
@@ -108,13 +108,13 @@ public class ShotGumItem extends Item implements UpdatesStackTags, AlwaysCombina
         return getGumballsLeft(stack) > 0;
     }
 
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand interactionHand) {
+    public InteractionResult use(Level level, Player player, InteractionHand interactionHand) {
         ItemStack itemstack = player.getItemInHand(interactionHand);
         if (hasAmmo(itemstack)) {
             if(getShootTime(itemstack) == 0 && !isShooting(itemstack)){
                 setShooting(itemstack, true);
             }
-            return InteractionResultHolder.pass(itemstack);
+            return InteractionResult.PASS;
         } else {
             ItemStack ammo = findAmmo(player);
             boolean flag = player.isCreative();
@@ -128,7 +128,7 @@ public class ShotGumItem extends Item implements UpdatesStackTags, AlwaysCombina
             } else {
                 player.level().playSound((Player) null, player.getX(), player.getY(), player.getZ(), ACSoundRegistry.SHOTGUM_EMPTY.get(), player.getSoundSource(), 1.0F, 1.0F);
             }
-            return InteractionResultHolder.consume(itemstack);
+            return InteractionResult.CONSUME;
         }
     }
 

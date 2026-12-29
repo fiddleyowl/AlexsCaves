@@ -225,7 +225,7 @@ public class RadgillEntity extends WaterAnimal implements Bucketable {
                     CriteriaTriggers.FILLED_BUCKET.trigger((ServerPlayer) player, itemstack1);
                 }
                 this.discard();
-                return InteractionResult.sidedSuccess(this.level().isClientSide());
+                return InteractionResult.SUCCESS;
             }
         }
         return type;
