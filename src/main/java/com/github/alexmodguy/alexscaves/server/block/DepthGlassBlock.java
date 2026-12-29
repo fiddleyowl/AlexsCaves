@@ -9,7 +9,7 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.TransparentBlock;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
@@ -25,7 +25,7 @@ public class DepthGlassBlock extends TransparentBlock {
     public static final BooleanProperty SOUTH = BooleanProperty.create("south");
 
     protected DepthGlassBlock() {
-        super(Properties.of().mapColor(MapColor.METAL).friction(0.97F).strength(0.2F).sound(SoundType.GLASS).noOcclusion().isRedstoneConductor(DepthGlassBlock::noOption).isSuffocating(DepthGlassBlock::noOption).isViewBlocking(DepthGlassBlock::noOption).emissiveRendering(DepthGlassBlock::yes));
+        super(Properties.of().mapColor(MapColor.METAL).friction(0.97F).strength(0.2F).sound(BlockSoundSets.GLASS).noOcclusion().isRedstoneConductor(DepthGlassBlock::noOption).isSuffocating(DepthGlassBlock::noOption).isViewBlocking(DepthGlassBlock::noOption).emissiveRendering(DepthGlassBlock::yes));
         this.registerDefaultState(this.stateDefinition.any().setValue(UP, Boolean.valueOf(false))
                 .setValue(DOWN, Boolean.valueOf(false))
                 .setValue(EAST, Boolean.valueOf(false))

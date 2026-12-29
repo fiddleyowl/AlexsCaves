@@ -176,8 +176,9 @@ public class BoundroidWinchEntity extends Monster {
         if (isLatched() && verticalCollision && d3 > 0.1F) {
             if (tickCount - lastStepTimestamp > 6) {
                 lastStepTimestamp = tickCount;
-                BlockState state = level().getBlockState(BlockPos.containing(this.getX(), this.getBoundingBox().maxY + 0.5, this.getZ()));
-                this.playSound(state.getSoundType().getStepSound(), 1F, 0.5F);
+                BlockPos pos = BlockPos.containing(this.getX(), this.getBoundingBox().maxY + 0.5, this.getZ());
+                BlockState state = level().getBlockState(pos);
+                state.getSounds(level(), pos, this).stepSound().ifPresent(sound -> this.playSound(sound.value(), 1F, 0.5F));
             }
         }
         if (!level().isClientSide()) {

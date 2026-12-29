@@ -8,6 +8,7 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -35,7 +36,7 @@ public class MagneticLightBlock extends Block implements SimpleWaterloggedBlock 
     private static final VoxelShape SHAPE_SOUTH = Block.box(6.0D, 6.0D, 0.0D, 10.0D, 10.0D, 10.0D);
 
     public MagneticLightBlock() {
-        super(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).requiresCorrectToolForDrops().instabreak().sound(SoundType.METAL).strength(0.5F).lightLevel((state -> 12)).noOcclusion());
+        super(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).requiresCorrectToolForDrops().instabreak().sound(BlockSoundSets.METAL).strength(0.5F).lightLevel((state -> 12)).noOcclusion());
         this.registerDefaultState(this.defaultBlockState().setValue(WATERLOGGED, Boolean.valueOf(false)).setValue(FACING, Direction.UP));
     }
 

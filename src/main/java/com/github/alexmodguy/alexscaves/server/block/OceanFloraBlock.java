@@ -11,6 +11,7 @@ import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
@@ -32,7 +33,7 @@ public class OceanFloraBlock extends BushBlock implements LiquidBlockContainer {
     }
 
     public OceanFloraBlock() {
-        super(Properties.of().mapColor(DyeColor.WHITE).dynamicShape().instabreak().sound(SoundType.WET_GRASS).offsetType(OffsetType.XZ));
+        super(Properties.of().mapColor(DyeColor.WHITE).dynamicShape().instabreak().sound(BlockSoundSets.WET_GRASS).offsetType(OffsetType.XZ));
     }
 
     public boolean propagatesSkylightDown(BlockState state, BlockGetter getter, BlockPos blockPos) {

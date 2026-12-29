@@ -6,6 +6,7 @@ import com.github.alexmodguy.alexscaves.client.model.layered.ACModelLayers;
 import com.github.alexmodguy.alexscaves.client.particle.ACParticleRegistry;
 import com.github.alexmodguy.alexscaves.server.CommonProxy;
 import com.github.alexmodguy.alexscaves.server.block.ACBlockRegistry;
+import com.github.alexmodguy.alexscaves.server.block.ACSoundTypes;
 import com.github.alexmodguy.alexscaves.server.block.blockentity.ACBlockEntityRegistry;
 import com.github.alexmodguy.alexscaves.server.block.fluid.ACFluidRegistry;
 import com.github.alexmodguy.alexscaves.server.block.poi.ACPOIRegistry;
@@ -107,6 +108,7 @@ public class AlexsCaves {
         modEventBus.addListener(this::registerLayerDefinitions);
         modEventBus.addListener(this::registerPayloads);
         modEventBus.addListener(this::registerTicketControllers);
+        modEventBus.addListener(ACSoundTypes::gatherSoundSets);
         NeoForge.EVENT_BUS.register(new CommonEvents());
         NeoForge.EVENT_BUS.addListener(ACEffectRegistry::registerBrewingRecipes);
         ACBlockRegistry.DEF_REG.register(modEventBus);

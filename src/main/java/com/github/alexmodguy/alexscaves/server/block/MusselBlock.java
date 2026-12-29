@@ -14,6 +14,7 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -47,7 +48,7 @@ public class MusselBlock extends Block implements SimpleWaterloggedBlock {
 
 
     public MusselBlock() {
-        super(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLUE).strength(1F, 1.0F).sound(SoundType.BASALT).noOcclusion().noCollision().dynamicShape().randomTicks());
+        super(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLUE).strength(1F, 1.0F).sound(BlockSoundSets.BASALT).noOcclusion().noCollision().dynamicShape().randomTicks());
         this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.UP).setValue(MUSSELS, Integer.valueOf(1)).setValue(WATERLOGGED, Boolean.valueOf(true)));
     }
 

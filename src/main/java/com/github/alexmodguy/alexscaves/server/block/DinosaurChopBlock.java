@@ -17,6 +17,7 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -46,7 +47,7 @@ public class DinosaurChopBlock extends Block implements SimpleWaterloggedBlock {
     private final float saturationAmount;
 
     public DinosaurChopBlock(int foodAmount, float saturationAmount) {
-        super(Properties.of().mapColor(MapColor.COLOR_RED).strength(1F, 1.0F).sound(SoundType.CANDLE).noOcclusion().dynamicShape().randomTicks());
+        super(Properties.of().mapColor(MapColor.COLOR_RED).strength(1F, 1.0F).sound(BlockSoundSets.CANDLE).noOcclusion().dynamicShape().randomTicks());
         this.registerDefaultState(this.defaultBlockState().setValue(FACING, Direction.UP).setValue(BITES, Integer.valueOf(0)).setValue(WATERLOGGED, false));
         this.foodAmount = foodAmount;
         this.saturationAmount = saturationAmount;

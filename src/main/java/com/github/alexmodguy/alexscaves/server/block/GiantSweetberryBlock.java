@@ -15,6 +15,7 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -41,7 +42,7 @@ public class GiantSweetberryBlock extends Block implements SimpleWaterloggedBloc
     public static final IntegerProperty ROTATION = IntegerProperty.create("rotation", 0, 7);
 
     public GiantSweetberryBlock() {
-        super(BlockBehaviour.Properties.of().mapColor(DyeColor.RED).strength(1.0F).sound(SoundType.GRASS).randomTicks());
+        super(BlockBehaviour.Properties.of().mapColor(DyeColor.RED).strength(1.0F).sound(BlockSoundSets.GRASS).randomTicks());
         this.registerDefaultState(this.stateDefinition.any().setValue(WATERLOGGED, Boolean.valueOf(false)).setValue(ROTATION, Integer.valueOf(0)));
     }
 

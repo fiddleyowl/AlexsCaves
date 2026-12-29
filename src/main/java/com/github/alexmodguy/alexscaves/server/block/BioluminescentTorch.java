@@ -10,8 +10,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SimpleWaterloggedBlock;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.TorchBlock;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -27,7 +27,7 @@ public class BioluminescentTorch extends TorchBlock implements SimpleWaterlogged
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
 
     public BioluminescentTorch() {
-        super(ParticleTypes.SMOKE, Properties.of().mapColor(MapColor.SAND).sound(SoundType.WOOD).noCollision().lightLevel(state -> 15).instabreak().noOcclusion());
+        super(ParticleTypes.SMOKE, Properties.of().mapColor(MapColor.SAND).sound(BlockSoundSets.WOOD).noCollision().lightLevel(state -> 15).instabreak().noOcclusion());
         this.registerDefaultState(this.defaultBlockState().setValue(WATERLOGGED, false));
     }
 

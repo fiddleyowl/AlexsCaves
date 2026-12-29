@@ -7,7 +7,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
@@ -21,7 +21,7 @@ public class FiddleheadBlock extends CavePlantBlock {
     protected static final VoxelShape SHAPE = Block.box(6.0D, 0.0D, 6.0D, 10.0D, 8.0D, 10.0D);
 
     public FiddleheadBlock() {
-        super(BlockBehaviour.Properties.of().mapColor(MapColor.GRASS).noCollision().instabreak().randomTicks().sound(SoundType.GRASS).offsetType(BlockBehaviour.OffsetType.XZ), false);
+        super(BlockBehaviour.Properties.of().mapColor(MapColor.GRASS).noCollision().instabreak().randomTicks().sound(BlockSoundSets.GRASS).offsetType(BlockBehaviour.OffsetType.XZ), false);
     }
 
 
