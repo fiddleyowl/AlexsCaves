@@ -12,6 +12,7 @@ import net.minecraft.client.particle.*;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector4f;
 
@@ -19,7 +20,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-public class LuxtructosaurusAshParticle extends TextureSheetParticle {
+public class LuxtructosaurusAshParticle extends SingleQuadParticle {
     private static final float ACCELERATION_SCALE = 0.0025F;
     private static final int INITIAL_LIFETIME = 300;
     private static final int CURVE_ENDPOINT_TIME = 300;
@@ -31,7 +32,7 @@ public class LuxtructosaurusAshParticle extends TextureSheetParticle {
     private final float particleRandom;
 
     protected LuxtructosaurusAshParticle(ClientLevel level, double x, double y, double z, int luxtructosaurusId, SpriteSet sprites) {
-        super(level, x, y, z, 0.0D, 0.0D, 0.0D);
+        super(level, x, y, z, 0.0D, 0.0D, 0.0D, sprites.first());
         this.friction = 0.96F;
         this.speedUpWhenYMotionIsBlocked = true;
         this.sprites = sprites;
@@ -137,8 +138,8 @@ public class LuxtructosaurusAshParticle extends TextureSheetParticle {
     }
 
     @Override
-    public ParticleRenderType getRenderType() {
-        return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
+    public SingleQuadParticle.Layer getLayer() {
+        return SingleQuadParticle.Layer.TRANSLUCENT;
     }
 
 
@@ -149,7 +150,7 @@ public class LuxtructosaurusAshParticle extends TextureSheetParticle {
             this.spriteSet = spriteSet;
         }
 
-        public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
+        public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random) {
             LuxtructosaurusAshParticle particle = new LuxtructosaurusAshParticle(worldIn, x, y, z, (int) xSpeed, spriteSet);
             float hue = worldIn.getRandom().nextFloat() * 0.1F;
             particle.setColor(0.9F + hue, 0.4F + hue, hue);

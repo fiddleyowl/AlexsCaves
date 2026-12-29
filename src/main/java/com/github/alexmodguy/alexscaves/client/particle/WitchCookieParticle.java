@@ -3,17 +3,18 @@ package com.github.alexmodguy.alexscaves.client.particle;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.*;
 import net.minecraft.core.particles.SimpleParticleType;
+import net.minecraft.util.RandomSource;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 
-public class WitchCookieParticle extends TextureSheetParticle {
+public class WitchCookieParticle extends SingleQuadParticle {
 
     private SpriteSet spriteSet;
 
     private final int eatSpeed;
 
     protected WitchCookieParticle(ClientLevel world, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, SpriteSet spriteSet) {
-        super(world, x, y, z, xSpeed, ySpeed, zSpeed);
+        super(world, x, y, z, xSpeed, ySpeed, zSpeed, spriteSet.first());
         this.quadSize = 0.22F + world.getRandom().nextFloat() * 0.05F;
         this.gravity = -0.02F - 0.03F * level.getRandom().nextFloat();
         this.speedUpWhenYMotionIsBlocked = true;
@@ -50,8 +51,8 @@ public class WitchCookieParticle extends TextureSheetParticle {
     }
 
     @Override
-    public ParticleRenderType getRenderType() {
-        return ParticleRenderType.PARTICLE_SHEET_OPAQUE;
+    public SingleQuadParticle.Layer getLayer() {
+        return SingleQuadParticle.Layer.OPAQUE;
     }
 
     @OnlyIn(Dist.CLIENT)
@@ -62,7 +63,7 @@ public class WitchCookieParticle extends TextureSheetParticle {
             this.spriteSet = spriteSet;
         }
 
-        public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
+        public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random) {
             WitchCookieParticle particle = new WitchCookieParticle(worldIn, x, y, z, xSpeed, ySpeed, zSpeed, this.spriteSet);
             particle.setSprite(spriteSet.get(0, 1));
             return particle;

@@ -5,9 +5,10 @@ import com.github.alexmodguy.alexscaves.server.entity.living.TremorzillaEntity;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.*;
 import net.minecraft.core.particles.SimpleParticleType;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
 
-public class TremorzillaLightningParticle extends TextureSheetParticle {
+public class TremorzillaLightningParticle extends SingleQuadParticle {
     private final SpriteSet sprites;
     private final int tremorzillaId;
     private final Vec3 inMouthOffset;
@@ -15,7 +16,7 @@ public class TremorzillaLightningParticle extends TextureSheetParticle {
     private final Vec3 beamPosOffset;
 
     protected TremorzillaLightningParticle(ClientLevel level, double x, double y, double z, int tremorzillaId, SpriteSet sprites) {
-        super(level, x, y, z, 0.0D, 0.0D, 0.0D);
+        super(level, x, y, z, 0.0D, 0.0D, 0.0D, sprites.first());
         this.friction = 0.96F;
         this.gravity = 0;
         this.speedUpWhenYMotionIsBlocked = true;
@@ -72,13 +73,13 @@ public class TremorzillaLightningParticle extends TextureSheetParticle {
         return Vec3.ZERO;
     }
 
-    public int getLightColor(float partialTicks) {
+    public int getLightCoords(float partialTicks) {
         return 240;
     }
 
     @Override
-    public ParticleRenderType getRenderType() {
-        return ParticleRenderType.PARTICLE_SHEET_LIT;
+    public SingleQuadParticle.Layer getLayer() {
+        return SingleQuadParticle.Layer.OPAQUE;
     }
 
 
@@ -89,7 +90,7 @@ public class TremorzillaLightningParticle extends TextureSheetParticle {
             this.spriteSet = spriteSet;
         }
 
-        public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
+        public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random) {
             TremorzillaLightningParticle particle = new TremorzillaLightningParticle(worldIn, x, y, z, (int) xSpeed, spriteSet);
             return particle;
         }

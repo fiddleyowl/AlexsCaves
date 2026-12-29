@@ -22,6 +22,7 @@ import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -102,7 +103,7 @@ public class TubeWormParticle extends Particle {
         MultiBufferSource.BufferSource multibuffersource$buffersource = Minecraft.getInstance().renderBuffers().bufferSource();
         MODEL.animateParticle(age, lerpedTuck, this.animationOffset, this.yRot, partialTick);
         VertexConsumer baseConsumer = multibuffersource$buffersource.getBuffer(RenderTypes.entityCutout(TEXTURE));
-        MODEL.renderToBuffer(posestack, baseConsumer, getLightColor(partialTick), OverlayTexture.NO_OVERLAY, -1);
+        MODEL.renderToBuffer(posestack, baseConsumer, getLightCoords(partialTick), OverlayTexture.NO_OVERLAY, -1);
         multibuffersource$buffersource.endBatch();
         posestack.popPose();
     }
@@ -114,7 +115,7 @@ public class TubeWormParticle extends Particle {
 
     public static class Factory implements ParticleProvider<SimpleParticleType> {
 
-        public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
+        public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random) {
             return new TubeWormParticle(worldIn, x, y, z);
         }
     }

@@ -7,13 +7,15 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.SimpleParticleType;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.phys.Vec3;
 
-public class PurpleSodaBubbleParticle extends TextureSheetParticle {
+public class PurpleSodaBubbleParticle extends SingleQuadParticle {
 
     public PurpleSodaBubbleParticle(ClientLevel world, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, SpriteSet sprites) {
-        super(world, x, y, z);
-        this.pickSprite(sprites);
+        super(world, x, y, z, sprites.first());
+        this.setSprite(sprites.get(this.random));
         this.gravity = -0.15F - random.nextFloat() * 0.02F;
         this.lifetime = 80 + random.nextInt(70);
         this.quadSize = 0.15F + random.nextFloat() * 0.1F;
@@ -23,16 +25,20 @@ public class PurpleSodaBubbleParticle extends TextureSheetParticle {
 
     }
 
+    private static boolean isPurpleSoda(Fluid fluid) {
+        return fluid == ACFluidRegistry.PURPLE_SODA_FLUID_SOURCE.get() || fluid == ACFluidRegistry.PURPLE_SODA_FLUID_FLOWING.get();
+    }
+
     public void tick() {
         super.tick();
         BlockPos slightlyAbove = BlockPos.containing(this.x, this.y + 0.2F, this.z);
         BlockPos slightlyBelow = BlockPos.containing(this.x, this.y, this.z);
         float fluidHeight = 0.0F;
         BlockPos lastSodaBlock = null;
-        if(level.getFluidState(slightlyAbove).getFluidType() == ACFluidRegistry.PURPLE_SODA_FLUID_TYPE.get()){
+        if(isPurpleSoda(level.getFluidState(slightlyAbove).getType())){
             fluidHeight = level.getFluidState(slightlyAbove).getHeight(level, slightlyAbove);
             lastSodaBlock = slightlyAbove;
-        }else if(level.getFluidState(slightlyBelow).getFluidType() == ACFluidRegistry.PURPLE_SODA_FLUID_TYPE.get()){
+        }else if(isPurpleSoda(level.getFluidState(slightlyBelow).getType())){
             fluidHeight = level.getFluidState(slightlyBelow).getHeight(level, slightlyBelow);
             lastSodaBlock = slightlyBelow;
         }
@@ -44,8 +50,8 @@ public class PurpleSodaBubbleParticle extends TextureSheetParticle {
     }
 
     @Override
-    public ParticleRenderType getRenderType() {
-        return ParticleRenderType.PARTICLE_SHEET_OPAQUE;
+    public SingleQuadParticle.Layer getLayer() {
+        return SingleQuadParticle.Layer.OPAQUE;
     }
 
 
@@ -56,7 +62,7 @@ public class PurpleSodaBubbleParticle extends TextureSheetParticle {
             this.spriteSet = spriteSet;
         }
 
-        public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
+        public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random) {
             return new PurpleSodaBubbleParticle(worldIn, x, y, z, xSpeed, ySpeed, zSpeed, spriteSet);
         }
     }

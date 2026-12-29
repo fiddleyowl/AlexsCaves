@@ -3,19 +3,21 @@ package com.github.alexmodguy.alexscaves.client.particle;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.*;
 import net.minecraft.client.renderer.BiomeColors;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.SimpleParticleType;
+import net.minecraft.util.RandomSource;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 
-public class WaterFoamParticle extends TextureSheetParticle {
+public class WaterFoamParticle extends SingleQuadParticle {
 
     private float fadeR;
     private float fadeG;
     private float fadeB;
 
-    protected WaterFoamParticle(ClientLevel world, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
-        super(world, x, y, z, xSpeed, ySpeed, zSpeed);
+    protected WaterFoamParticle(ClientLevel world, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, TextureAtlasSprite sprite) {
+        super(world, x, y, z, xSpeed, ySpeed, zSpeed, sprite);
         this.xd = xSpeed;
         this.yd = ySpeed;
         this.zd = zSpeed;
@@ -57,8 +59,8 @@ public class WaterFoamParticle extends TextureSheetParticle {
     }
 
     @Override
-    public ParticleRenderType getRenderType() {
-        return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
+    public SingleQuadParticle.Layer getLayer() {
+        return SingleQuadParticle.Layer.TRANSLUCENT;
     }
 
     public float getQuadSize(float scaleFactor) {
@@ -73,9 +75,9 @@ public class WaterFoamParticle extends TextureSheetParticle {
             this.spriteSet = spriteSet;
         }
 
-        public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
-            WaterFoamParticle particle = new WaterFoamParticle(worldIn, x, y, z, xSpeed, ySpeed, zSpeed);
-            particle.pickSprite(spriteSet);
+        public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random) {
+            WaterFoamParticle particle = new WaterFoamParticle(worldIn, x, y, z, xSpeed, ySpeed, zSpeed, spriteSet.first());
+            particle.setSprite(spriteSet.get(particle.random));
             return particle;
         }
     }

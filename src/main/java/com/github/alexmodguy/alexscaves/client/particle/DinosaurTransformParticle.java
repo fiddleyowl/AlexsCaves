@@ -7,6 +7,7 @@ import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleProvider;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
@@ -79,7 +80,7 @@ public class DinosaurTransformParticle extends AbstractTrailParticle {
         return 0.5F;
     }
 
-    public int getLightColor(float f) {
+    public int getLightCoords(float f) {
         return 240;
     }
 
@@ -94,7 +95,7 @@ public class DinosaurTransformParticle extends AbstractTrailParticle {
         public AmberFactory() {
         }
 
-        public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
+        public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random) {
             DinosaurTransformParticle particle = new DinosaurTransformParticle(worldIn, x, y, z, (int)xSpeed);
             particle.trailR = 1.0F;
             particle.trailG = 0.69F + worldIn.getRandom().nextFloat() * 0.025F;
@@ -109,7 +110,7 @@ public class DinosaurTransformParticle extends AbstractTrailParticle {
         public TectonicFactory() {
         }
 
-        public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
+        public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random) {
             DinosaurTransformParticle particle = new DinosaurTransformParticle(worldIn, x, y, z, (int)xSpeed);
             particle.trailR = 0.9F + worldIn.getRandom().nextFloat() * 0.05F;
             particle.trailG = 0.1F;

@@ -19,6 +19,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
 
 public class BigSplashParticle extends Particle {
@@ -65,7 +66,7 @@ public class BigSplashParticle extends Particle {
         float f = (float) (Mth.lerp((double) partialTick, this.xo, this.x) - vec3.x());
         float f1 = (float) (Mth.lerp((double) partialTick, this.yo, this.y) - vec3.y());
         float f2 = (float) (Mth.lerp((double) partialTick, this.zo, this.z) - vec3.z());
-        int packedLight = getLightColor(partialTick);
+        int packedLight = getLightCoords(partialTick);
         float colorR = (waterColor >> 16 & 255) / 255F;
         float colorG = (waterColor >> 8 & 255) / 255F;
         float colorB = (waterColor & 255) / 255F;
@@ -90,7 +91,7 @@ public class BigSplashParticle extends Particle {
 
     public static class Factory implements ParticleProvider<SimpleParticleType> {
 
-        public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
+        public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random) {
             if (xSpeed == 0.0) {
                 xSpeed = 1.0F;
             }

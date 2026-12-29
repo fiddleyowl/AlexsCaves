@@ -17,6 +17,7 @@ import net.minecraft.core.particles.ParticleGroup;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
@@ -85,7 +86,7 @@ public class RainbowParticle extends Particle {
         float f = processAngle((float) angle, partialTick, posestack);
         posestack.rotate(Axis.YP.rotation(f  - Mth.HALF_PI));
         scaleRainbow(partialTick, posestack);
-        int j = getLightColor(partialTick);
+        int j = getLightCoords(partialTick);
         int vertIndex = 0;
         float width = getRainbowWidth();
         float alphaLerped = prevAlpha + (alpha - prevAlpha) * partialTick;
@@ -159,7 +160,7 @@ public class RainbowParticle extends Particle {
         public Factory() {
         }
 
-        public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
+        public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random) {
             return new RainbowParticle(worldIn, x, y, z, xSpeed, ySpeed, zSpeed);
         }
     }

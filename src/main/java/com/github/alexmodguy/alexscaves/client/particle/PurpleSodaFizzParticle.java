@@ -4,15 +4,16 @@ import com.github.alexmodguy.alexscaves.AlexsCaves;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.*;
 import net.minecraft.core.particles.SimpleParticleType;
+import net.minecraft.util.RandomSource;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 
-public class PurpleSodaFizzParticle extends TextureSheetParticle {
+public class PurpleSodaFizzParticle extends SingleQuadParticle {
 
     private final SpriteSet sprites;
 
     protected PurpleSodaFizzParticle(ClientLevel world, double x, double y, double z, SpriteSet spriteSet, boolean spinning) {
-        super(world, x, y, z);
+        super(world, x, y, z, spriteSet.first());
         this.sprites = spriteSet;
         this.setSpriteFromAge(this.sprites);
         this.xd = 0.0D;
@@ -30,8 +31,8 @@ public class PurpleSodaFizzParticle extends TextureSheetParticle {
     }
 
     @Override
-    public ParticleRenderType getRenderType() {
-        return ParticleRenderType.PARTICLE_SHEET_OPAQUE;
+    public SingleQuadParticle.Layer getLayer() {
+        return SingleQuadParticle.Layer.OPAQUE;
     }
 
     @OnlyIn(Dist.CLIENT)
@@ -42,7 +43,7 @@ public class PurpleSodaFizzParticle extends TextureSheetParticle {
             this.spriteSet = spriteSet;
         }
 
-        public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
+        public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random) {
             return new PurpleSodaFizzParticle(worldIn, x, y, z, spriteSet, false);
         }
     }

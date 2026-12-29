@@ -82,6 +82,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.saveddata.maps.MapDecoration;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.*;
+import net.neoforged.neoforge.client.registries.DependentDeferredRegister;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModList;
@@ -168,7 +169,7 @@ public class ClientProxy extends CommonProxy {
     @SuppressWarnings("removal")
     @Override
     public void commonInit(IEventBus modEventBus) {
-        modEventBus.addListener(this::setupParticles);
+        setupParticles(modEventBus);
         modEventBus.addListener(this::registerKeybinds);
         modEventBus.addListener(this::onItemColors);
         modEventBus.addListener(this::onBlockColors);
@@ -366,137 +367,139 @@ public class ClientProxy extends CommonProxy {
         ItemBlockRenderTypes.setRenderLayer(ACFluidRegistry.PURPLE_SODA_FLUID_FLOWING.get(), RenderType.translucent());
     }
 
-    public void setupParticles(RegisterParticleProvidersEvent registry) {
+    public void setupParticles(IEventBus modEventBus) {
+        DependentDeferredRegister.ParticleProviders registry = DependentDeferredRegister.createParticleProviders(AlexsCaves.MODID);
         AlexsCaves.LOGGER.debug("Registered particle factories");
-        registry.registerSpecial(ACParticleRegistry.SCARLET_MAGNETIC_ORBIT.get(),
-                new MagneticOrbitParticle.ScarletFactory());
-        registry.registerSpecial(ACParticleRegistry.AZURE_MAGNETIC_ORBIT.get(),
-                new MagneticOrbitParticle.AzureFactory());
-        registry.registerSpecial(ACParticleRegistry.SCARLET_MAGNETIC_FLOW.get(),
-                new MagneticFlowParticle.ScarletFactory());
-        registry.registerSpecial(ACParticleRegistry.AZURE_MAGNETIC_FLOW.get(), new MagneticFlowParticle.AzureFactory());
-        registry.registerSpecial(ACParticleRegistry.TESLA_BULB_LIGHTNING.get(),
-                new TeslaBulbLightningParticle.Factory());
-        registry.registerSpecial(ACParticleRegistry.MAGNET_LIGHTNING.get(), new MagnetLightningParticle.Factory());
-        registry.registerSpriteSet(ACParticleRegistry.GALENA_DEBRIS.get(), GalenaDebrisParticle.Factory::new);
-        registry.registerSpecial(ACParticleRegistry.MAGNETIC_CAVES_AMBIENT.get(),
-                new MagneticCavesAmbientParticle.Factory());
-        registry.registerSpriteSet(ACParticleRegistry.FERROUSLIME.get(), FerrouslimeParticle.Factory::new);
-        registry.registerSpecial(ACParticleRegistry.QUARRY_BORDER_LIGHTING.get(),
-                new QuarryBorderLightningParticle.Factory());
-        registry.registerSpecial(ACParticleRegistry.AZURE_SHIELD_LIGHTNING.get(),
-                new ResistorShieldLightningParticle.AzureFactory());
-        registry.registerSpecial(ACParticleRegistry.SCARLET_SHIELD_LIGHTNING.get(),
-                new ResistorShieldLightningParticle.ScarletFactory());
-        registry.registerSpriteSet(ACParticleRegistry.FLY.get(), FlyParticle.Factory::new);
-        registry.registerSpriteSet(ACParticleRegistry.WATER_TREMOR.get(), WaterTremorParticle.Factory::new);
-        registry.registerSpriteSet(ACParticleRegistry.AMBER_MONOLITH.get(), AmberMonolithParticle.Factory::new);
-        registry.registerSpriteSet(ACParticleRegistry.AMBER_EXPLOSION.get(), SmallExplosionParticle.AmberFactory::new);
-        registry.registerSpecial(ACParticleRegistry.DINOSAUR_TRANSFORMATION_AMBER.get(),
-                new DinosaurTransformParticle.AmberFactory());
-        registry.registerSpecial(ACParticleRegistry.DINOSAUR_TRANSFORMATION_TECTONIC.get(),
-                new DinosaurTransformParticle.TectonicFactory());
-        registry.registerSpecial(ACParticleRegistry.STUN_STAR.get(), new StunStarParticle.Factory());
-        registry.registerSpriteSet(ACParticleRegistry.TEPHRA.get(), TephraParticle.Factory::new);
-        registry.registerSpriteSet(ACParticleRegistry.TEPHRA_SMALL.get(), TephraParticle.SmallFactory::new);
-        registry.registerSpriteSet(ACParticleRegistry.TEPHRA_FLAME.get(), TephraParticle.FlameFactory::new);
-        registry.registerSpriteSet(ACParticleRegistry.LUXTRUCTOSAURUS_SPIT.get(),
+        registry.registerProvider(ACParticleRegistry.SCARLET_MAGNETIC_ORBIT,
+                MagneticOrbitParticle.ScarletFactory::new);
+        registry.registerProvider(ACParticleRegistry.AZURE_MAGNETIC_ORBIT,
+                MagneticOrbitParticle.AzureFactory::new);
+        registry.registerProvider(ACParticleRegistry.SCARLET_MAGNETIC_FLOW,
+                MagneticFlowParticle.ScarletFactory::new);
+        registry.registerProvider(ACParticleRegistry.AZURE_MAGNETIC_FLOW, MagneticFlowParticle.AzureFactory::new);
+        registry.registerProvider(ACParticleRegistry.TESLA_BULB_LIGHTNING,
+                TeslaBulbLightningParticle.Factory::new);
+        registry.registerProvider(ACParticleRegistry.MAGNET_LIGHTNING, MagnetLightningParticle.Factory::new);
+        registry.registerSpriteRegistration(ACParticleRegistry.GALENA_DEBRIS, GalenaDebrisParticle.Factory::new);
+        registry.registerProvider(ACParticleRegistry.MAGNETIC_CAVES_AMBIENT,
+                MagneticCavesAmbientParticle.Factory::new);
+        registry.registerSpriteRegistration(ACParticleRegistry.FERROUSLIME, FerrouslimeParticle.Factory::new);
+        registry.registerProvider(ACParticleRegistry.QUARRY_BORDER_LIGHTING,
+                QuarryBorderLightningParticle.Factory::new);
+        registry.registerProvider(ACParticleRegistry.AZURE_SHIELD_LIGHTNING,
+                ResistorShieldLightningParticle.AzureFactory::new);
+        registry.registerProvider(ACParticleRegistry.SCARLET_SHIELD_LIGHTNING,
+                ResistorShieldLightningParticle.ScarletFactory::new);
+        registry.registerSpriteRegistration(ACParticleRegistry.FLY, FlyParticle.Factory::new);
+        registry.registerSpriteRegistration(ACParticleRegistry.WATER_TREMOR, WaterTremorParticle.Factory::new);
+        registry.registerSpriteRegistration(ACParticleRegistry.AMBER_MONOLITH, AmberMonolithParticle.Factory::new);
+        registry.registerSpriteRegistration(ACParticleRegistry.AMBER_EXPLOSION, SmallExplosionParticle.AmberFactory::new);
+        registry.registerProvider(ACParticleRegistry.DINOSAUR_TRANSFORMATION_AMBER,
+                DinosaurTransformParticle.AmberFactory::new);
+        registry.registerProvider(ACParticleRegistry.DINOSAUR_TRANSFORMATION_TECTONIC,
+                DinosaurTransformParticle.TectonicFactory::new);
+        registry.registerProvider(ACParticleRegistry.STUN_STAR, StunStarParticle.Factory::new);
+        registry.registerSpriteRegistration(ACParticleRegistry.TEPHRA, TephraParticle.Factory::new);
+        registry.registerSpriteRegistration(ACParticleRegistry.TEPHRA_SMALL, TephraParticle.SmallFactory::new);
+        registry.registerSpriteRegistration(ACParticleRegistry.TEPHRA_FLAME, TephraParticle.FlameFactory::new);
+        registry.registerSpriteRegistration(ACParticleRegistry.LUXTRUCTOSAURUS_SPIT,
                 LuxtructosaurusSpitParticle.Factory::new);
-        registry.registerSpriteSet(ACParticleRegistry.LUXTRUCTOSAURUS_ASH.get(),
+        registry.registerSpriteRegistration(ACParticleRegistry.LUXTRUCTOSAURUS_ASH,
                 LuxtructosaurusAshParticle.Factory::new);
-        registry.registerSpriteSet(ACParticleRegistry.HAPPINESS.get(), HappinessParticle.Factory::new);
-        registry.registerSpriteSet(ACParticleRegistry.ACID_BUBBLE.get(), AcidBubbleParticle.Factory::new);
-        registry.registerSpriteSet(ACParticleRegistry.BLACK_VENT_SMOKE.get(), VentSmokeParticle.BlackFactory::new);
-        registry.registerSpriteSet(ACParticleRegistry.WHITE_VENT_SMOKE.get(), VentSmokeParticle.WhiteFactory::new);
-        registry.registerSpriteSet(ACParticleRegistry.GREEN_VENT_SMOKE.get(), VentSmokeParticle.GreenFactory::new);
-        registry.registerSpriteSet(ACParticleRegistry.RED_VENT_SMOKE.get(), VentSmokeParticle.RedFactory::new);
-        registry.registerSpecial(ACParticleRegistry.MUSHROOM_CLOUD.get(), new MushroomCloudParticle.Factory());
-        registry.registerSpriteSet(ACParticleRegistry.MUSHROOM_CLOUD_SMOKE.get(),
+        registry.registerSpriteRegistration(ACParticleRegistry.HAPPINESS, HappinessParticle.Factory::new);
+        registry.registerSpriteRegistration(ACParticleRegistry.ACID_BUBBLE, AcidBubbleParticle.Factory::new);
+        registry.registerSpriteRegistration(ACParticleRegistry.BLACK_VENT_SMOKE, VentSmokeParticle.BlackFactory::new);
+        registry.registerSpriteRegistration(ACParticleRegistry.WHITE_VENT_SMOKE, VentSmokeParticle.WhiteFactory::new);
+        registry.registerSpriteRegistration(ACParticleRegistry.GREEN_VENT_SMOKE, VentSmokeParticle.GreenFactory::new);
+        registry.registerSpriteRegistration(ACParticleRegistry.RED_VENT_SMOKE, VentSmokeParticle.RedFactory::new);
+        registry.registerProvider(ACParticleRegistry.MUSHROOM_CLOUD, MushroomCloudParticle.Factory::new);
+        registry.registerSpriteRegistration(ACParticleRegistry.MUSHROOM_CLOUD_SMOKE,
                 SmallExplosionParticle.NukeFactory::new);
-        registry.registerSpriteSet(ACParticleRegistry.MUSHROOM_CLOUD_EXPLOSION.get(),
+        registry.registerSpriteRegistration(ACParticleRegistry.MUSHROOM_CLOUD_EXPLOSION,
                 SmallExplosionParticle.NukeFactory::new);
-        registry.registerSpecial(ACParticleRegistry.PROTON.get(), new ProtonParticle.Factory());
-        registry.registerSpriteSet(ACParticleRegistry.FALLOUT.get(), FalloutParticle.Factory::new);
-        registry.registerSpriteSet(ACParticleRegistry.GAMMAROACH.get(), GammaroachParticle.Factory::new);
-        registry.registerSpriteSet(ACParticleRegistry.HAZMAT_BREATHE.get(), HazmatBreatheParticle.Factory::new);
-        registry.registerSpriteSet(ACParticleRegistry.BLUE_HAZMAT_BREATHE.get(),
+        registry.registerProvider(ACParticleRegistry.PROTON, ProtonParticle.Factory::new);
+        registry.registerSpriteRegistration(ACParticleRegistry.FALLOUT, FalloutParticle.Factory::new);
+        registry.registerSpriteRegistration(ACParticleRegistry.GAMMAROACH, GammaroachParticle.Factory::new);
+        registry.registerSpriteRegistration(ACParticleRegistry.HAZMAT_BREATHE, HazmatBreatheParticle.Factory::new);
+        registry.registerSpriteRegistration(ACParticleRegistry.BLUE_HAZMAT_BREATHE,
                 HazmatBreatheParticle.BlueFactory::new);
-        registry.registerSpriteSet(ACParticleRegistry.RADGILL_SPLASH.get(), RadgillSplashParticle.Factory::new);
-        registry.registerSpriteSet(ACParticleRegistry.ACID_DROP.get(), AcidDropParticle.Factory::new);
-        registry.registerSpriteSet(ACParticleRegistry.NUCLEAR_SIREN_SONAR.get(),
+        registry.registerSpriteRegistration(ACParticleRegistry.RADGILL_SPLASH, RadgillSplashParticle.Factory::new);
+        registry.registerSpriteRegistration(ACParticleRegistry.ACID_DROP, AcidDropParticle.Factory::new);
+        registry.registerSpriteRegistration(ACParticleRegistry.NUCLEAR_SIREN_SONAR,
                 NuclearSirenSonarParticle.Factory::new);
-        registry.registerSpriteSet(ACParticleRegistry.RAYGUN_EXPLOSION.get(),
+        registry.registerSpriteRegistration(ACParticleRegistry.RAYGUN_EXPLOSION,
                 SmallExplosionParticle.RaygunFactory::new);
-        registry.registerSpriteSet(ACParticleRegistry.BLUE_RAYGUN_EXPLOSION.get(),
+        registry.registerSpriteRegistration(ACParticleRegistry.BLUE_RAYGUN_EXPLOSION,
                 SmallExplosionParticle.BlueRaygunFactory::new);
-        registry.registerSpriteSet(ACParticleRegistry.RAYGUN_BLAST.get(), RaygunBlastParticle.Factory::new);
-        registry.registerSpriteSet(ACParticleRegistry.TREMORZILLA_EXPLOSION.get(),
+        registry.registerSpriteRegistration(ACParticleRegistry.RAYGUN_BLAST, RaygunBlastParticle.Factory::new);
+        registry.registerSpriteRegistration(ACParticleRegistry.TREMORZILLA_EXPLOSION,
                 SmallExplosionParticle.TremorzillaFactory::new);
-        registry.registerSpriteSet(ACParticleRegistry.TREMORZILLA_RETRO_EXPLOSION.get(),
+        registry.registerSpriteRegistration(ACParticleRegistry.TREMORZILLA_RETRO_EXPLOSION,
                 SmallExplosionParticle.TremorzillaRetroFactory::new);
-        registry.registerSpriteSet(ACParticleRegistry.TREMORZILLA_TECTONIC_EXPLOSION.get(),
+        registry.registerSpriteRegistration(ACParticleRegistry.TREMORZILLA_TECTONIC_EXPLOSION,
                 SmallExplosionParticle.TremorzillaTectonicFactory::new);
-        registry.registerSpecial(ACParticleRegistry.TREMORZILLA_PROTON.get(), new TremorzillaProtonParticle.Factory());
-        registry.registerSpecial(ACParticleRegistry.TREMORZILLA_RETRO_PROTON.get(),
-                new TremorzillaProtonParticle.RetroFactory());
-        registry.registerSpecial(ACParticleRegistry.TREMORZILLA_TECTONIC_PROTON.get(),
-                new TremorzillaProtonParticle.TectonicFactory());
-        registry.registerSpriteSet(ACParticleRegistry.TREMORZILLA_LIGHTNING.get(),
+        registry.registerProvider(ACParticleRegistry.TREMORZILLA_PROTON, TremorzillaProtonParticle.Factory::new);
+        registry.registerProvider(ACParticleRegistry.TREMORZILLA_RETRO_PROTON,
+                TremorzillaProtonParticle.RetroFactory::new);
+        registry.registerProvider(ACParticleRegistry.TREMORZILLA_TECTONIC_PROTON,
+                TremorzillaProtonParticle.TectonicFactory::new);
+        registry.registerSpriteRegistration(ACParticleRegistry.TREMORZILLA_LIGHTNING,
                 TremorzillaLightningParticle.Factory::new);
-        registry.registerSpriteSet(ACParticleRegistry.TREMORZILLA_RETRO_LIGHTNING.get(),
+        registry.registerSpriteRegistration(ACParticleRegistry.TREMORZILLA_RETRO_LIGHTNING,
                 TremorzillaLightningParticle.Factory::new);
-        registry.registerSpriteSet(ACParticleRegistry.TREMORZILLA_TECTONIC_LIGHTNING.get(),
+        registry.registerSpriteRegistration(ACParticleRegistry.TREMORZILLA_TECTONIC_LIGHTNING,
                 TremorzillaLightningParticle.Factory::new);
-        registry.registerSpriteSet(ACParticleRegistry.TREMORZILLA_BLAST.get(),
+        registry.registerSpriteRegistration(ACParticleRegistry.TREMORZILLA_BLAST,
                 RaygunBlastParticle.TremorzillaFactory::new);
-        registry.registerSpriteSet(ACParticleRegistry.TREMORZILLA_STEAM.get(), TremorzillaSteamParticle.Factory::new);
-        registry.registerSpecial(ACParticleRegistry.TUBE_WORM.get(), new TubeWormParticle.Factory());
-        registry.registerSpriteSet(ACParticleRegistry.DEEP_ONE_MAGIC.get(), DeepOneMagicParticle.Factory::new);
-        registry.registerSpriteSet(ACParticleRegistry.WATER_FOAM.get(), WaterFoamParticle.Factory::new);
-        registry.registerSpecial(ACParticleRegistry.BIG_SPLASH.get(), new BigSplashParticle.Factory());
-        registry.registerSpriteSet(ACParticleRegistry.BIG_SPLASH_EFFECT.get(), BigSplashEffectParticle.Factory::new);
-        registry.registerSpriteSet(ACParticleRegistry.MINE_EXPLOSION.get(), SmallExplosionParticle.MineFactory::new);
-        registry.registerSpriteSet(ACParticleRegistry.BIO_POP.get(), BioPopParticle.Factory::new);
-        registry.registerSpecial(ACParticleRegistry.WATCHER_APPEARANCE.get(), new WatcherAppearanceParticle.Factory());
-        registry.registerSpecial(ACParticleRegistry.VOID_BEING_CLOUD.get(), new VoidBeingCloudParticle.Factory());
-        registry.registerSpecial(ACParticleRegistry.VOID_BEING_TENDRIL.get(), new VoidBeingTendrilParticle.Factory());
-        registry.registerSpecial(ACParticleRegistry.VOID_BEING_EYE.get(), new VoidBeingEyeParticle.Factory());
-        registry.registerSpriteSet(ACParticleRegistry.UNDERZEALOT_MAGIC.get(), UnderzealotMagicParticle.Factory::new);
-        registry.registerSpriteSet(ACParticleRegistry.UNDERZEALOT_EXPLOSION.get(),
+        registry.registerSpriteRegistration(ACParticleRegistry.TREMORZILLA_STEAM, TremorzillaSteamParticle.Factory::new);
+        registry.registerProvider(ACParticleRegistry.TUBE_WORM, TubeWormParticle.Factory::new);
+        registry.registerSpriteRegistration(ACParticleRegistry.DEEP_ONE_MAGIC, DeepOneMagicParticle.Factory::new);
+        registry.registerSpriteRegistration(ACParticleRegistry.WATER_FOAM, WaterFoamParticle.Factory::new);
+        registry.registerProvider(ACParticleRegistry.BIG_SPLASH, BigSplashParticle.Factory::new);
+        registry.registerSpriteRegistration(ACParticleRegistry.BIG_SPLASH_EFFECT, BigSplashEffectParticle.Factory::new);
+        registry.registerSpriteRegistration(ACParticleRegistry.MINE_EXPLOSION, SmallExplosionParticle.MineFactory::new);
+        registry.registerSpriteRegistration(ACParticleRegistry.BIO_POP, BioPopParticle.Factory::new);
+        registry.registerProvider(ACParticleRegistry.WATCHER_APPEARANCE, WatcherAppearanceParticle.Factory::new);
+        registry.registerProvider(ACParticleRegistry.VOID_BEING_CLOUD, VoidBeingCloudParticle.Factory::new);
+        registry.registerProvider(ACParticleRegistry.VOID_BEING_TENDRIL, VoidBeingTendrilParticle.Factory::new);
+        registry.registerProvider(ACParticleRegistry.VOID_BEING_EYE, VoidBeingEyeParticle.Factory::new);
+        registry.registerSpriteRegistration(ACParticleRegistry.UNDERZEALOT_MAGIC, UnderzealotMagicParticle.Factory::new);
+        registry.registerSpriteRegistration(ACParticleRegistry.UNDERZEALOT_EXPLOSION,
                 SmallExplosionParticle.UnderzealotFactory::new);
-        registry.registerSpriteSet(ACParticleRegistry.FALLING_GUANO.get(), FallingGuanoParticle.Factory::new);
-        registry.registerSpriteSet(ACParticleRegistry.MOTH_DUST.get(), MothDustParticle.Factory::new);
-        registry.registerSpriteSet(ACParticleRegistry.FORSAKEN_SPIT.get(), ForsakenSpitParticle.Factory::new);
-        registry.registerSpriteSet(ACParticleRegistry.FORSAKEN_SONAR.get(), ForsakenSonarParticle.Factory::new);
-        registry.registerSpriteSet(ACParticleRegistry.FORSAKEN_SONAR_LARGE.get(),
+        registry.registerSpriteRegistration(ACParticleRegistry.FALLING_GUANO, FallingGuanoParticle.Factory::new);
+        registry.registerSpriteRegistration(ACParticleRegistry.MOTH_DUST, MothDustParticle.Factory::new);
+        registry.registerSpriteRegistration(ACParticleRegistry.FORSAKEN_SPIT, ForsakenSpitParticle.Factory::new);
+        registry.registerSpriteRegistration(ACParticleRegistry.FORSAKEN_SONAR, ForsakenSonarParticle.Factory::new);
+        registry.registerSpriteRegistration(ACParticleRegistry.FORSAKEN_SONAR_LARGE,
                 ForsakenSonarParticle.LargeFactory::new);
-        registry.registerSpriteSet(ACParticleRegistry.TOTEM_EXPLOSION.get(), SmallExplosionParticle.TotemFactory::new);
-        registry.registerSpriteSet(ACParticleRegistry.ICE_CREAM_DRIP.get(), IceCreamDripParticle.Factory::new);
-        registry.registerSpriteSet(ACParticleRegistry.ICE_CREAM_SPLASH.get(), IceCreamSplashParticle.Factory::new);
-        registry.registerSpriteSet(ACParticleRegistry.PURPLE_SODA_BUBBLE.get(), PurpleSodaBubbleParticle.Factory::new);
-        registry.registerSpriteSet(ACParticleRegistry.PURPLE_SODA_BUBBLE_EMITTER.get(),
+        registry.registerSpriteRegistration(ACParticleRegistry.TOTEM_EXPLOSION, SmallExplosionParticle.TotemFactory::new);
+        registry.registerSpriteRegistration(ACParticleRegistry.ICE_CREAM_DRIP, IceCreamDripParticle.Factory::new);
+        registry.registerSpriteRegistration(ACParticleRegistry.ICE_CREAM_SPLASH, IceCreamSplashParticle.Factory::new);
+        registry.registerSpriteRegistration(ACParticleRegistry.PURPLE_SODA_BUBBLE, PurpleSodaBubbleParticle.Factory::new);
+        registry.registerSpriteRegistration(ACParticleRegistry.PURPLE_SODA_BUBBLE_EMITTER,
                 PurpleSodaBubbleEmitterParticle.Factory::new);
-        registry.registerSpriteSet(ACParticleRegistry.PURPLE_SODA_FIZZ.get(), PurpleSodaFizzParticle.Factory::new);
-        registry.registerSpriteSet(ACParticleRegistry.SUNDROP.get(), SundropParticle.Factory::new);
-        registry.registerSpecial(ACParticleRegistry.RAINBOW.get(), new RainbowParticle.Factory());
-        registry.registerSpecial(ACParticleRegistry.PLAYER_RAINBOW.get(), new PlayerRainbowParticle.Factory());
-        registry.registerSpriteSet(ACParticleRegistry.CANDICORN_CHARGE.get(), CandicornChargeParticle.Factory::new);
-        registry.registerSpriteSet(ACParticleRegistry.BIG_BLOCK_DUST.get(), BigBlockDustParticle.Factory::new);
-        registry.registerSpriteSet(ACParticleRegistry.CARAMEL_DROP.get(), CaramelDropParticle.Factory::new);
-        registry.registerSpecial(ACParticleRegistry.JELLY_BEAN_EAT.get(), new JellyBeanEatParticle.Factory());
-        registry.registerSpriteSet(ACParticleRegistry.SLEEP.get(), SleepParticle.Factory::new);
-        registry.registerSpriteSet(ACParticleRegistry.WITCH_COOKIE.get(), WitchCookieParticle.Factory::new);
-        registry.registerSpecial(ACParticleRegistry.PURPLE_WITCH_MAGIC.get(), new PurpleWitchMagicParticle.Factory());
-        registry.registerSpriteSet(ACParticleRegistry.PURPLE_WITCH_EXPLOSION.get(),
+        registry.registerSpriteRegistration(ACParticleRegistry.PURPLE_SODA_FIZZ, PurpleSodaFizzParticle.Factory::new);
+        registry.registerSpriteRegistration(ACParticleRegistry.SUNDROP, SundropParticle.Factory::new);
+        registry.registerProvider(ACParticleRegistry.RAINBOW, RainbowParticle.Factory::new);
+        registry.registerProvider(ACParticleRegistry.PLAYER_RAINBOW, PlayerRainbowParticle.Factory::new);
+        registry.registerSpriteRegistration(ACParticleRegistry.CANDICORN_CHARGE, CandicornChargeParticle.Factory::new);
+        registry.registerSpriteRegistration(ACParticleRegistry.BIG_BLOCK_DUST, BigBlockDustParticle.Factory::new);
+        registry.registerSpriteRegistration(ACParticleRegistry.CARAMEL_DROP, CaramelDropParticle.Factory::new);
+        registry.registerProvider(ACParticleRegistry.JELLY_BEAN_EAT, JellyBeanEatParticle.Factory::new);
+        registry.registerSpriteRegistration(ACParticleRegistry.SLEEP, SleepParticle.Factory::new);
+        registry.registerSpriteRegistration(ACParticleRegistry.WITCH_COOKIE, WitchCookieParticle.Factory::new);
+        registry.registerProvider(ACParticleRegistry.PURPLE_WITCH_MAGIC, PurpleWitchMagicParticle.Factory::new);
+        registry.registerSpriteRegistration(ACParticleRegistry.PURPLE_WITCH_EXPLOSION,
                 SmallExplosionParticle.PurpleWitchFactory::new);
-        registry.registerSpriteSet(ACParticleRegistry.GOBTHUMPER.get(), GobthumperParticle.Factory::new);
-        registry.registerSpriteSet(ACParticleRegistry.COLORED_DUST.get(), ColoredDustParticle.Factory::new);
-        registry.registerSpriteSet(ACParticleRegistry.SMALL_COLORED_DUST.get(), ColoredDustParticle.SmallFactory::new);
-        registry.registerSpriteSet(ACParticleRegistry.CONVERSION_CRUCIBLE_EXPLOSION.get(),
+        registry.registerSpriteRegistration(ACParticleRegistry.GOBTHUMPER, GobthumperParticle.Factory::new);
+        registry.registerSpriteRegistration(ACParticleRegistry.COLORED_DUST, ColoredDustParticle.Factory::new);
+        registry.registerSpriteRegistration(ACParticleRegistry.SMALL_COLORED_DUST, ColoredDustParticle.SmallFactory::new);
+        registry.registerSpriteRegistration(ACParticleRegistry.CONVERSION_CRUCIBLE_EXPLOSION,
                 SmallExplosionParticle.ConversionCrucibleFactory::new);
-        registry.registerSpriteSet(ACParticleRegistry.FROSTMINT_EXPLOSION.get(),
+        registry.registerSpriteRegistration(ACParticleRegistry.FROSTMINT_EXPLOSION,
                 SmallExplosionParticle.FrostmintFactory::new);
-        registry.registerSpriteSet(ACParticleRegistry.SUGAR_FLAKE.get(), SugarFlakeParticle.Factory::new);
+        registry.registerSpriteRegistration(ACParticleRegistry.SUGAR_FLAKE, SugarFlakeParticle.Factory::new);
+        registry.register(modEventBus);
     }
 
     public void onItemColors(RegisterColorHandlersEvent.Item event) {

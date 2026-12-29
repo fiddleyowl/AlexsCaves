@@ -8,12 +8,12 @@ import net.minecraft.util.RandomSource;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 
-public class DeepOneMagicParticle extends TextureSheetParticle {
+public class DeepOneMagicParticle extends SingleQuadParticle {
     private static final RandomSource RANDOM = RandomSource.create();
     private final SpriteSet sprites;
 
     public DeepOneMagicParticle(ClientLevel level, double x, double y, double z, double xDelta, double yDelta, double zDelta, SpriteSet spriteSet) {
-        super(level, x, y, z, 0.5D - RANDOM.nextDouble(), yDelta, 0.5D - RANDOM.nextDouble());
+        super(level, x, y, z, 0.5D - RANDOM.nextDouble(), yDelta, 0.5D - RANDOM.nextDouble(), spriteSet.first());
         this.friction = 0.96F;
         this.gravity = 0.1F;
         this.speedUpWhenYMotionIsBlocked = true;
@@ -29,11 +29,11 @@ public class DeepOneMagicParticle extends TextureSheetParticle {
         this.setSpriteFromAge(spriteSet);
     }
 
-    public ParticleRenderType getRenderType() {
-        return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
+    public SingleQuadParticle.Layer getLayer() {
+        return SingleQuadParticle.Layer.TRANSLUCENT;
     }
 
-    public int getLightColor(float partialTicks) {
+    public int getLightCoords(float partialTicks) {
         return 240;
     }
 
@@ -52,7 +52,7 @@ public class DeepOneMagicParticle extends TextureSheetParticle {
             this.sprite = p_107868_;
         }
 
-        public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
+        public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random) {
             DeepOneMagicParticle spellparticle = new DeepOneMagicParticle(worldIn, x, y, z, xSpeed, ySpeed, zSpeed, this.sprite);
             float f = worldIn.getRandom().nextFloat() * 0.15F + 0.85F;
             spellparticle.setColor(0.1F * f, 0.9F * f, 1.0F * f);

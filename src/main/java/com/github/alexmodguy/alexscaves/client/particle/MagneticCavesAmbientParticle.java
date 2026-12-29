@@ -1,19 +1,18 @@
 package com.github.alexmodguy.alexscaves.client.particle;
 
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.particle.NoRenderParticle;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleProvider;
-import net.minecraft.client.particle.ParticleRenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.SimpleParticleType;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 
 
-public class MagneticCavesAmbientParticle extends Particle {
+public class MagneticCavesAmbientParticle extends NoRenderParticle {
 
     protected MagneticCavesAmbientParticle(ClientLevel clientLevel, double x, double y, double z) {
         super(clientLevel, x, y, z);
@@ -33,16 +32,6 @@ public class MagneticCavesAmbientParticle extends Particle {
         }
         super.tick();
         this.remove();
-    }
-
-    @Override
-    public void render(VertexConsumer p_107261_, Camera p_107262_, float p_107263_) {
-
-    }
-
-    @Override
-    public ParticleRenderType getRenderType() {
-        return ParticleRenderType.NO_RENDER;
     }
 
     public static Vec3 getStartPosition(ClientLevel level, boolean goUp, double x, double y, double z) {
@@ -65,7 +54,7 @@ public class MagneticCavesAmbientParticle extends Particle {
         public Factory() {
         }
 
-        public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
+        public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random) {
             return new MagneticCavesAmbientParticle(worldIn, x, y, z);
         }
     }

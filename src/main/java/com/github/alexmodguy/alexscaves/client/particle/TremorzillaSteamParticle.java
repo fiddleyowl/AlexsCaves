@@ -5,15 +5,16 @@ import com.github.alexmodguy.alexscaves.server.entity.living.TremorzillaEntity;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.*;
 import net.minecraft.core.particles.SimpleParticleType;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
 
-public class TremorzillaSteamParticle  extends TextureSheetParticle {
+public class TremorzillaSteamParticle  extends SingleQuadParticle {
     private final SpriteSet sprites;
     private final int tremorzillaId;
     private final Vec3 inMouthOffset;
 
     protected TremorzillaSteamParticle(ClientLevel level, double x, double y, double z, int tremorzillaId, SpriteSet sprites) {
-        super(level, x, y, z, 0.0D, 0.0D, 0.0D);
+        super(level, x, y, z, 0.0D, 0.0D, 0.0D, sprites.first());
         this.friction = 0.96F;
         this.speedUpWhenYMotionIsBlocked = true;
         this.sprites = sprites;
@@ -52,8 +53,8 @@ public class TremorzillaSteamParticle  extends TextureSheetParticle {
         return Vec3.ZERO;
     }
     @Override
-    public ParticleRenderType getRenderType() {
-        return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
+    public SingleQuadParticle.Layer getLayer() {
+        return SingleQuadParticle.Layer.TRANSLUCENT;
     }
 
 
@@ -64,7 +65,7 @@ public class TremorzillaSteamParticle  extends TextureSheetParticle {
             this.spriteSet = spriteSet;
         }
 
-        public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
+        public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random) {
             TremorzillaSteamParticle particle = new TremorzillaSteamParticle(worldIn, x, y, z, (int) xSpeed, spriteSet);
             float color = 0.2F * worldIn.getRandom().nextFloat() + 0.6F;
             particle.setColor(color, color, color);

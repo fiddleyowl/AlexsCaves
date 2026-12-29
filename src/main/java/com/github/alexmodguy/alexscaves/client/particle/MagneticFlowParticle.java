@@ -6,6 +6,7 @@ import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleProvider;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
@@ -84,7 +85,7 @@ public class MagneticFlowParticle extends AbstractTrailParticle {
         return 0.3F;
     }
 
-    public int getLightColor(float f) {
+    public int getLightCoords(float f) {
         return 240;
     }
 
@@ -99,7 +100,7 @@ public class MagneticFlowParticle extends AbstractTrailParticle {
         public ScarletFactory() {
         }
 
-        public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
+        public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random) {
             MagneticFlowParticle particle = new MagneticFlowParticle(worldIn, x, y, z, xSpeed, ySpeed, zSpeed);
             particle.trailR = 0.9F + worldIn.getRandom().nextFloat() * 0.1F;
             particle.trailG = 0.2F + worldIn.getRandom().nextFloat() * 0.05F;
@@ -114,7 +115,7 @@ public class MagneticFlowParticle extends AbstractTrailParticle {
         public AzureFactory() {
         }
 
-        public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
+        public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random) {
             MagneticFlowParticle particle = new MagneticFlowParticle(worldIn, x, y, z, xSpeed, ySpeed, zSpeed);
             particle.trailR = 0.2F + worldIn.getRandom().nextFloat() * 0.05F;
             particle.trailG = 0.2F + worldIn.getRandom().nextFloat() * 0.05F;

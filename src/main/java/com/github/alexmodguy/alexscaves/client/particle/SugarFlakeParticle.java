@@ -1,19 +1,18 @@
 package com.github.alexmodguy.alexscaves.client.particle;
 
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.*;
 import net.minecraft.core.particles.SimpleParticleType;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
 
-public class SugarFlakeParticle extends TextureSheetParticle {
+public class SugarFlakeParticle extends SingleQuadParticle {
 
     private final float particleRandom;
     private final float maxLife;
     private final  SpriteSet sprites;
     public SugarFlakeParticle(ClientLevel world, double x, double y, double z, SpriteSet sprites) {
-        super(world, x, y, z);
+        super(world, x, y, z, sprites.first());
         this.sprites = sprites;
         this.maxLife = 50 + random.nextInt(50);
         this.lifetime = (int) maxLife;
@@ -27,8 +26,8 @@ public class SugarFlakeParticle extends TextureSheetParticle {
         this.setSprite(sprites.get(this.lifetime, this.lifetime));
     }
 
-    public ParticleRenderType getRenderType() {
-        return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
+    public SingleQuadParticle.Layer getLayer() {
+        return SingleQuadParticle.Layer.TRANSLUCENT;
     }
 
 
@@ -63,10 +62,6 @@ public class SugarFlakeParticle extends TextureSheetParticle {
         }
     }
 
-    public void render(VertexConsumer consumer, Camera camera, float partialTick) {
-        super.render(consumer, camera, partialTick);
-    }
-
 
     public static class Factory implements ParticleProvider<SimpleParticleType> {
         private final SpriteSet spriteSet;
@@ -75,7 +70,7 @@ public class SugarFlakeParticle extends TextureSheetParticle {
             this.spriteSet = spriteSet;
         }
 
-        public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
+        public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random) {
             Vec3 startPos = MagneticCavesAmbientParticle.getStartPosition(worldIn, false, x, y, z).add(0, 0.15F + 0.5F * worldIn.getRandom().nextFloat(), 0);
             SugarFlakeParticle particle = new SugarFlakeParticle(worldIn, x, startPos.y, z, spriteSet);
             return particle;

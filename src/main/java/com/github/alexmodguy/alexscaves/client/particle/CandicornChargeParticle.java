@@ -4,23 +4,22 @@ import com.github.alexmodguy.alexscaves.client.render.entity.CandicornRenderer;
 import com.github.alexmodguy.alexscaves.client.render.entity.ForsakenRenderer;
 import com.github.alexmodguy.alexscaves.server.entity.living.CandicornEntity;
 import com.github.alexmodguy.alexscaves.server.entity.living.ForsakenEntity;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.*;
+import net.minecraft.client.renderer.state.level.QuadParticleRenderState;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.particles.SimpleParticleType;
-import net.minecraft.util.FastColor;
-import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import org.joml.Quaternionf;
-import org.joml.Vector3f;
 
 import java.util.function.Consumer;
 
-public class CandicornChargeParticle extends TextureSheetParticle {
+public class CandicornChargeParticle extends SingleQuadParticle {
 
     private final int candicornId;
     private float xRot;
@@ -31,8 +30,8 @@ public class CandicornChargeParticle extends TextureSheetParticle {
 
     private boolean passedTarget;
 
-    protected CandicornChargeParticle(ClientLevel world, double x, double y, double z, int entityId, float xRot, float yRot) {
-        super(world, x, y, z, 0.0, 0.0, 0.0);
+    protected CandicornChargeParticle(ClientLevel world, double x, double y, double z, int entityId, float xRot, float yRot, TextureAtlasSprite sprite) {
+        super(world, x, y, z, 0.0, 0.0, 0.0, sprite);
         this.xd = 0.0;
         this.yd = 0.0;
         this.zd = 0.0;
@@ -96,11 +95,11 @@ public class CandicornChargeParticle extends TextureSheetParticle {
     }
 
     @Override
-    public ParticleRenderType getRenderType() {
-        return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
+    public SingleQuadParticle.Layer getLayer() {
+        return SingleQuadParticle.Layer.TRANSLUCENT;
     }
 
-    public int getLightColor(float partialTicks) {
+    public int getLightCoords(float partialTicks) {
         return 240;
     }
 
@@ -109,43 +108,21 @@ public class CandicornChargeParticle extends TextureSheetParticle {
         return this.quadSize * Math.clamp(((float) this.age + scaleFactor) * 2.0F / (float) this.lifetime, 0.0F, 1.0F) * f;
     }
 
-    public void render(VertexConsumer vertexConsumer, Camera camera, float partialTick) {
-        this.renderSignal(vertexConsumer, camera, partialTick, (quaternionf) -> {
+    @Override
+    public void extract(QuadParticleRenderState particles, Camera camera, float partialTick) {
+        this.renderSignal(particles, camera, partialTick, (quaternionf) -> {
             quaternionf.rotateY(-(float) Math.toRadians(yRot)).rotateX(-(float) Math.toRadians(xRot));
         });
-        this.renderSignal(vertexConsumer, camera, partialTick, (quaternionf) -> {
+        this.renderSignal(particles, camera, partialTick, (quaternionf) -> {
             quaternionf.rotateY(-(float) Math.PI - (float) Math.toRadians(yRot)).rotateX((float) Math.toRadians(xRot));
         });
     }
 
-    private void renderSignal(VertexConsumer consumer, Camera camera, float partialTicks, Consumer<Quaternionf> rots) {
-        Vec3 vec3 = camera.getPosition();
-        float f = (float) (Mth.lerp((double) partialTicks, this.xo, this.x) - vec3.x());
-        float f1 = (float) (Mth.lerp((double) partialTicks, this.yo, this.y) - vec3.y());
-        float f2 = (float) (Mth.lerp((double) partialTicks, this.zo, this.z) - vec3.z());
-        Vector3f vector3f = (new Vector3f(0.5F, 0.5F, 0.5F)).normalize();
-        Quaternionf quaternionf = (new Quaternionf()).setAngleAxis(0.0F, vector3f.x(), vector3f.y(), vector3f.z());
+    private void renderSignal(QuadParticleRenderState particles, Camera camera, float partialTicks, Consumer<Quaternionf> rots) {
+        Quaternionf quaternionf = new Quaternionf();
         rots.accept(quaternionf);
-        Vector3f[] avector3f = new Vector3f[]{new Vector3f(-1.0F, -1.0F, 0.0F), new Vector3f(-1.0F, 1.0F, 0.0F), new Vector3f(1.0F, 1.0F, 0.0F), new Vector3f(1.0F, -1.0F, 0.0F)};
-        float f3 = this.getQuadSize(partialTicks);
-
-        for (int i = 0; i < 4; ++i) {
-            Vector3f vector3f1 = avector3f[i];
-            vector3f1.rotate(quaternionf);
-            vector3f1.mul(f3);
-            vector3f1.add(f, f1, f2);
-        }
-
-        float f6 = this.getU0();
-        float f7 = this.getU1();
-        float f4 = this.getV0();
-        float f5 = this.getV1();
-        int j = this.getLightColor(partialTicks);
-        int packedColor = FastColor.ARGB32.color((int)(this.alpha * 255), (int)(this.rCol * 255), (int)(this.gCol * 255), (int)(this.bCol * 255));
-        consumer.addVertex(avector3f[0].x(), avector3f[0].y(), avector3f[0].z()).setUv(f7, f5).setColor(packedColor).setLight(j);
-        consumer.addVertex(avector3f[1].x(), avector3f[1].y(), avector3f[1].z()).setUv(f7, f4).setColor(packedColor).setLight(j);
-        consumer.addVertex(avector3f[2].x(), avector3f[2].y(), avector3f[2].z()).setUv(f6, f4).setColor(packedColor).setLight(j);
-        consumer.addVertex(avector3f[3].x(), avector3f[3].y(), avector3f[3].z()).setUv(f6, f5).setColor(packedColor).setLight(j);
+        // Original quads start at negative X, opposite to the vanilla particle winding.
+        this.extractRotatedQuad(particles, camera, quaternionf.mul(0, 1, 0, 0), partialTicks);
     }
 
 
@@ -157,9 +134,9 @@ public class CandicornChargeParticle extends TextureSheetParticle {
             this.spriteSet = spriteSet;
         }
 
-        public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
-            CandicornChargeParticle particle = new CandicornChargeParticle(worldIn, x, y, z, (int) xSpeed, (float) ySpeed, (float) zSpeed);
-            particle.pickSprite(spriteSet);
+        public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random) {
+            CandicornChargeParticle particle = new CandicornChargeParticle(worldIn, x, y, z, (int) xSpeed, (float) ySpeed, (float) zSpeed, spriteSet.first());
+            particle.setSprite(spriteSet.get(particle.random));
             return particle;
         }
     }

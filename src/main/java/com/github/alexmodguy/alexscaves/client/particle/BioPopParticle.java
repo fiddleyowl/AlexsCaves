@@ -3,15 +3,16 @@ package com.github.alexmodguy.alexscaves.client.particle;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.*;
 import net.minecraft.core.particles.SimpleParticleType;
+import net.minecraft.util.RandomSource;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 
-public class BioPopParticle extends TextureSheetParticle {
+public class BioPopParticle extends SingleQuadParticle {
 
     private SpriteSet spriteSet;
 
     protected BioPopParticle(ClientLevel world, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, SpriteSet spriteSet) {
-        super(world, x, y, z, xSpeed, ySpeed, zSpeed);
+        super(world, x, y, z, xSpeed, ySpeed, zSpeed, spriteSet.first());
         this.quadSize *= 0.75F + world.getRandom().nextFloat() * 1.2F;
         this.gravity = -0.02F - 0.03F * level.getRandom().nextFloat();
         this.speedUpWhenYMotionIsBlocked = true;
@@ -42,8 +43,8 @@ public class BioPopParticle extends TextureSheetParticle {
     }
 
     @Override
-    public ParticleRenderType getRenderType() {
-        return ParticleRenderType.PARTICLE_SHEET_LIT;
+    public SingleQuadParticle.Layer getLayer() {
+        return SingleQuadParticle.Layer.OPAQUE;
     }
 
     @OnlyIn(Dist.CLIENT)
@@ -54,7 +55,7 @@ public class BioPopParticle extends TextureSheetParticle {
             this.spriteSet = spriteSet;
         }
 
-        public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
+        public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random) {
             BioPopParticle particle = new BioPopParticle(worldIn, x, y, z, xSpeed, ySpeed, zSpeed, this.spriteSet);
             particle.setSprite(spriteSet.get(0, 1));
             return particle;

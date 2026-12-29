@@ -100,9 +100,9 @@ public class BiomeTreatItem extends CaveInfoItem {
         vec31 = vec31.yRot(-living.getYRot() * ((float) Math.PI / 180F));
         vec31 = vec31.add(living.getX(), living.getEyeY(), living.getZ());
         if (level instanceof ServerLevel) {
-            ((ServerLevel) level).sendParticles(new ItemParticleOption(ACParticleRegistry.JELLY_BEAN_EAT.get(), stack), vec31.x, vec31.y, vec31.z, 1, vec3.x, vec3.y + 0.05D, vec3.z, 0.0D);
+            ((ServerLevel) level).sendParticles(new ItemParticleOption(ACParticleRegistry.JELLY_BEAN_EAT.get(), ItemStackTemplate.fromStack(stack)), vec31.x, vec31.y, vec31.z, 1, vec3.x, vec3.y + 0.05D, vec3.z, 0.0D);
         } else {
-            level.addParticle(new ItemParticleOption(ACParticleRegistry.JELLY_BEAN_EAT.get(), stack), vec31.x, vec31.y, vec31.z, vec3.x, vec3.y + 0.05D, vec3.z);
+            level.addParticle(new ItemParticleOption(ACParticleRegistry.JELLY_BEAN_EAT.get(), ItemStackTemplate.fromStack(stack)), vec31.x, vec31.y, vec31.z, vec3.x, vec3.y + 0.05D, vec3.z);
         }
 
     }

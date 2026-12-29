@@ -1,13 +1,12 @@
 package com.github.alexmodguy.alexscaves.client.particle;
 
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.*;
 import net.minecraft.core.particles.SimpleParticleType;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
 
-public class GalenaDebrisParticle extends TextureSheetParticle {
+public class GalenaDebrisParticle extends SingleQuadParticle {
 
     private boolean fromRoof;
     private float rotSpeed;
@@ -16,8 +15,8 @@ public class GalenaDebrisParticle extends TextureSheetParticle {
     private int hoverTime = 0;
 
     public GalenaDebrisParticle(ClientLevel world, double x, double y, double z, boolean fromRoof, SpriteSet sprites) {
-        super(world, x, y, z);
-        this.pickSprite(sprites);
+        super(world, x, y, z, sprites.first());
+        this.setSprite(sprites.get(this.random));
         this.fromRoof = fromRoof;
         this.gravity = fromRoof ? 0.001F : -0.001F;
         this.lifetime = 200 + random.nextInt(200);
@@ -52,13 +51,9 @@ public class GalenaDebrisParticle extends TextureSheetParticle {
         }
     }
 
-    public void render(VertexConsumer consumer, Camera camera, float partialTick) {
-        super.render(consumer, camera, partialTick);
-    }
-
     @Override
-    public ParticleRenderType getRenderType() {
-        return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
+    public SingleQuadParticle.Layer getLayer() {
+        return SingleQuadParticle.Layer.TRANSLUCENT;
     }
 
 
@@ -69,7 +64,7 @@ public class GalenaDebrisParticle extends TextureSheetParticle {
             this.spriteSet = spriteSet;
         }
 
-        public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
+        public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random) {
             boolean riseOrFall = worldIn.getRandom().nextBoolean();
             Vec3 startPos = MagneticCavesAmbientParticle.getStartPosition(worldIn, riseOrFall, x, y, z);
             GalenaDebrisParticle particle = new GalenaDebrisParticle(worldIn, x, startPos.y, z, riseOrFall, spriteSet);
