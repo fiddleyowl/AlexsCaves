@@ -15,6 +15,7 @@ import com.github.alexthe666.citadel.server.block.LecternBooks;
 import net.minecraft.core.*;
 import net.minecraft.core.dispenser.BlockSource;
 import net.minecraft.core.dispenser.DefaultDispenseItemBehavior;
+import net.minecraft.core.dispenser.DispenseBehaviorIds;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
@@ -32,7 +33,6 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.Fluids;
-import net.neoforged.neoforge.common.DeferredSpawnEggItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -287,53 +287,54 @@ public class ACItemRegistry {
     public static final DeferredHolder<Item, Item> JELLY_BEAN = DEF_REG.register("jelly_bean", () -> new JellyBeanItem());
 
     static {
-        spawnEgg("teletor", ACEntityRegistry.TELETOR, 0X433B4A, 0X0060EF, ACBiomeRegistry.MAGNETIC_CAVES);
-        spawnEgg("magnetron", ACEntityRegistry.MAGNETRON, 0XFF002A, 0X203070, ACBiomeRegistry.MAGNETIC_CAVES);
-        spawnEgg("boundroid", ACEntityRegistry.BOUNDROID, 0XBB1919, 0XFFFFFF, ACBiomeRegistry.MAGNETIC_CAVES);
-        spawnEgg("ferrouslime", ACEntityRegistry.FERROUSLIME, 0X26272D, 0X53556C, ACBiomeRegistry.MAGNETIC_CAVES);
-        spawnEgg("notor", ACEntityRegistry.NOTOR, 0X5F5369, 0XC6C6C6, ACBiomeRegistry.MAGNETIC_CAVES);
-        spawnEgg("subterranodon", ACEntityRegistry.SUBTERRANODON, 0X00B1B2, 0XFFF11C, ACBiomeRegistry.PRIMORDIAL_CAVES);
-        spawnEgg("vallumraptor", ACEntityRegistry.VALLUMRAPTOR, 0X22389A, 0XEEE5AB, ACBiomeRegistry.PRIMORDIAL_CAVES);
-        spawnEgg("grottoceratops", ACEntityRegistry.GROTTOCERATOPS, 0XAC3B03, 0XD39B4E, ACBiomeRegistry.PRIMORDIAL_CAVES);
-        spawnEgg("trilocaris", ACEntityRegistry.TRILOCARIS, 0X713E0D, 0X8B2010, ACBiomeRegistry.PRIMORDIAL_CAVES);
-        spawnEgg("tremorsaurus", ACEntityRegistry.TREMORSAURUS, 0X53780E, 0XDFA211, ACBiomeRegistry.PRIMORDIAL_CAVES);
-        spawnEgg("relicheirus", ACEntityRegistry.RELICHEIRUS, 0X6AE4F9, 0X5B2152, ACBiomeRegistry.PRIMORDIAL_CAVES);
-        spawnEgg("luxtructosaurus", ACEntityRegistry.LUXTRUCTOSAURUS, 0X1F0E15, 0XB30C03, ACBiomeRegistry.PRIMORDIAL_CAVES);
-        spawnEgg("atlatitan", ACEntityRegistry.ATLATITAN, 0XB67000, 0XBFBAA4, ACBiomeRegistry.PRIMORDIAL_CAVES);
-        spawnEgg("nucleeper", ACEntityRegistry.NUCLEEPER, 0X95A1A5, 0X00FF00, ACBiomeRegistry.TOXIC_CAVES);
-        spawnEgg("radgill", ACEntityRegistry.RADGILL, 0X43302C, 0XE8E400, ACBiomeRegistry.TOXIC_CAVES);
-        spawnEgg("brainiac", ACEntityRegistry.BRAINIAC, 0X3E5136, 0XE87C9E, ACBiomeRegistry.TOXIC_CAVES);
-        spawnEgg("gammaroach", ACEntityRegistry.GAMMAROACH, 0X56682A, 0X2A2B19, ACBiomeRegistry.TOXIC_CAVES);
-        spawnEgg("raycat", ACEntityRegistry.RAYCAT, 0X67FF00, 0X030A00, ACBiomeRegistry.TOXIC_CAVES);
-        spawnEgg("tremorzilla", ACEntityRegistry.TREMORZILLA, 0X574D2F, 0X8CFF08, ACBiomeRegistry.TOXIC_CAVES);
-        spawnEgg("lanternfish", ACEntityRegistry.LANTERNFISH, 0X182538, 0XECA500, ACBiomeRegistry.ABYSSAL_CHASM);
-        spawnEgg("sea_pig", ACEntityRegistry.SEA_PIG, 0XFFA3B9, 0XF88672, ACBiomeRegistry.ABYSSAL_CHASM);
-        spawnEgg("hullbreaker", ACEntityRegistry.HULLBREAKER, 0X182538, 0X76FFFD, ACBiomeRegistry.ABYSSAL_CHASM);
-        spawnEgg("gossamer_worm", ACEntityRegistry.GOSSAMER_WORM, 0XC8F1FF, 0X96DEF6, ACBiomeRegistry.ABYSSAL_CHASM);
-        spawnEgg("tripodfish", ACEntityRegistry.TRIPODFISH, 0X34529D, 0X81A1CF, ACBiomeRegistry.ABYSSAL_CHASM);
-        spawnEgg("deep_one", ACEntityRegistry.DEEP_ONE, 0X0D2547, 0X0A843B, ACBiomeRegistry.ABYSSAL_CHASM);
-        spawnEgg("deep_one_knight", ACEntityRegistry.DEEP_ONE_KNIGHT, 0X472C3B, 0XD4CCC3, ACBiomeRegistry.ABYSSAL_CHASM);
-        spawnEgg("deep_one_mage", ACEntityRegistry.DEEP_ONE_MAGE, 0X96DEF6, 0XD1FF00, ACBiomeRegistry.ABYSSAL_CHASM);
-        spawnEgg("mine_guardian", ACEntityRegistry.MINE_GUARDIAN, 0X404253, 0XE62008, ACBiomeRegistry.ABYSSAL_CHASM);
-        spawnEgg("gloomoth", ACEntityRegistry.GLOOMOTH, 0X5E463D, 0XEBD3BE, ACBiomeRegistry.FORLORN_HOLLOWS);
-        spawnEgg("underzealot", ACEntityRegistry.UNDERZEALOT, 0X291C17, 0XF27C68, ACBiomeRegistry.FORLORN_HOLLOWS);
-        spawnEgg("watcher", ACEntityRegistry.WATCHER, 0X291C17, 0XEC1900, ACBiomeRegistry.FORLORN_HOLLOWS);
-        spawnEgg("corrodent", ACEntityRegistry.CORRODENT, 0X351A14, 0X593B33, ACBiomeRegistry.FORLORN_HOLLOWS);
-        spawnEgg("vesper", ACEntityRegistry.VESPER, 0X884E2A, 0XA54A6B, ACBiomeRegistry.FORLORN_HOLLOWS);
-        spawnEgg("forsaken", ACEntityRegistry.FORSAKEN, 0X000000, 0X110909, ACBiomeRegistry.FORLORN_HOLLOWS);
-        spawnEgg("sweetish_fish", ACEntityRegistry.SWEETISH_FISH, 0XE9132C, 0XFF364D, ACBiomeRegistry.CANDY_CAVITY);
-        spawnEgg("caniac", ACEntityRegistry.CANIAC, 0XF9F0FF, 0XFF3F56, ACBiomeRegistry.CANDY_CAVITY);
-        spawnEgg("gumbeeper", ACEntityRegistry.GUMBEEPER, 0XFF2B44, 0XE7BAFF, ACBiomeRegistry.CANDY_CAVITY);
-        spawnEgg("candicorn", ACEntityRegistry.CANDICORN, 0XE86B00, 0XFFEF57, ACBiomeRegistry.CANDY_CAVITY);
-        spawnEgg("gum_worm", ACEntityRegistry.GUM_WORM, 0X92FFD9, 0XFFA1DC, ACBiomeRegistry.CANDY_CAVITY);
-        spawnEgg("caramel_cube", ACEntityRegistry.CARAMEL_CUBE, 0XCC8015, 0XB86A0D, ACBiomeRegistry.CANDY_CAVITY);
-        spawnEgg("gummy_bear", ACEntityRegistry.GUMMY_BEAR, 0XFF463F, 0XFDA09E, ACBiomeRegistry.CANDY_CAVITY);
-        spawnEgg("licowitch", ACEntityRegistry.LICOWITCH, 0X681182, 0XFF6CD7, ACBiomeRegistry.CANDY_CAVITY);
-        spawnEgg("gingerbread_man", ACEntityRegistry.GINGERBREAD_MAN, 0XBB581D, 0XFFFFFF, ACBiomeRegistry.CANDY_CAVITY);
+        spawnEgg("teletor", ACEntityRegistry.TELETOR, ACBiomeRegistry.MAGNETIC_CAVES);
+        spawnEgg("magnetron", ACEntityRegistry.MAGNETRON, ACBiomeRegistry.MAGNETIC_CAVES);
+        spawnEgg("boundroid", ACEntityRegistry.BOUNDROID, ACBiomeRegistry.MAGNETIC_CAVES);
+        spawnEgg("ferrouslime", ACEntityRegistry.FERROUSLIME, ACBiomeRegistry.MAGNETIC_CAVES);
+        spawnEgg("notor", ACEntityRegistry.NOTOR, ACBiomeRegistry.MAGNETIC_CAVES);
+        spawnEgg("subterranodon", ACEntityRegistry.SUBTERRANODON, ACBiomeRegistry.PRIMORDIAL_CAVES);
+        spawnEgg("vallumraptor", ACEntityRegistry.VALLUMRAPTOR, ACBiomeRegistry.PRIMORDIAL_CAVES);
+        spawnEgg("grottoceratops", ACEntityRegistry.GROTTOCERATOPS, ACBiomeRegistry.PRIMORDIAL_CAVES);
+        spawnEgg("trilocaris", ACEntityRegistry.TRILOCARIS, ACBiomeRegistry.PRIMORDIAL_CAVES);
+        spawnEgg("tremorsaurus", ACEntityRegistry.TREMORSAURUS, ACBiomeRegistry.PRIMORDIAL_CAVES);
+        spawnEgg("relicheirus", ACEntityRegistry.RELICHEIRUS, ACBiomeRegistry.PRIMORDIAL_CAVES);
+        spawnEgg("luxtructosaurus", ACEntityRegistry.LUXTRUCTOSAURUS, ACBiomeRegistry.PRIMORDIAL_CAVES);
+        spawnEgg("atlatitan", ACEntityRegistry.ATLATITAN, ACBiomeRegistry.PRIMORDIAL_CAVES);
+        spawnEgg("nucleeper", ACEntityRegistry.NUCLEEPER, ACBiomeRegistry.TOXIC_CAVES);
+        spawnEgg("radgill", ACEntityRegistry.RADGILL, ACBiomeRegistry.TOXIC_CAVES);
+        spawnEgg("brainiac", ACEntityRegistry.BRAINIAC, ACBiomeRegistry.TOXIC_CAVES);
+        spawnEgg("gammaroach", ACEntityRegistry.GAMMAROACH, ACBiomeRegistry.TOXIC_CAVES);
+        spawnEgg("raycat", ACEntityRegistry.RAYCAT, ACBiomeRegistry.TOXIC_CAVES);
+        spawnEgg("tremorzilla", ACEntityRegistry.TREMORZILLA, ACBiomeRegistry.TOXIC_CAVES);
+        spawnEgg("lanternfish", ACEntityRegistry.LANTERNFISH, ACBiomeRegistry.ABYSSAL_CHASM);
+        spawnEgg("sea_pig", ACEntityRegistry.SEA_PIG, ACBiomeRegistry.ABYSSAL_CHASM);
+        spawnEgg("hullbreaker", ACEntityRegistry.HULLBREAKER, ACBiomeRegistry.ABYSSAL_CHASM);
+        spawnEgg("gossamer_worm", ACEntityRegistry.GOSSAMER_WORM, ACBiomeRegistry.ABYSSAL_CHASM);
+        spawnEgg("tripodfish", ACEntityRegistry.TRIPODFISH, ACBiomeRegistry.ABYSSAL_CHASM);
+        spawnEgg("deep_one", ACEntityRegistry.DEEP_ONE, ACBiomeRegistry.ABYSSAL_CHASM);
+        spawnEgg("deep_one_knight", ACEntityRegistry.DEEP_ONE_KNIGHT, ACBiomeRegistry.ABYSSAL_CHASM);
+        spawnEgg("deep_one_mage", ACEntityRegistry.DEEP_ONE_MAGE, ACBiomeRegistry.ABYSSAL_CHASM);
+        spawnEgg("mine_guardian", ACEntityRegistry.MINE_GUARDIAN, ACBiomeRegistry.ABYSSAL_CHASM);
+        spawnEgg("gloomoth", ACEntityRegistry.GLOOMOTH, ACBiomeRegistry.FORLORN_HOLLOWS);
+        spawnEgg("underzealot", ACEntityRegistry.UNDERZEALOT, ACBiomeRegistry.FORLORN_HOLLOWS);
+        spawnEgg("watcher", ACEntityRegistry.WATCHER, ACBiomeRegistry.FORLORN_HOLLOWS);
+        spawnEgg("corrodent", ACEntityRegistry.CORRODENT, ACBiomeRegistry.FORLORN_HOLLOWS);
+        spawnEgg("vesper", ACEntityRegistry.VESPER, ACBiomeRegistry.FORLORN_HOLLOWS);
+        spawnEgg("forsaken", ACEntityRegistry.FORSAKEN, ACBiomeRegistry.FORLORN_HOLLOWS);
+        spawnEgg("sweetish_fish", ACEntityRegistry.SWEETISH_FISH, ACBiomeRegistry.CANDY_CAVITY);
+        spawnEgg("caniac", ACEntityRegistry.CANIAC, ACBiomeRegistry.CANDY_CAVITY);
+        spawnEgg("gumbeeper", ACEntityRegistry.GUMBEEPER, ACBiomeRegistry.CANDY_CAVITY);
+        spawnEgg("candicorn", ACEntityRegistry.CANDICORN, ACBiomeRegistry.CANDY_CAVITY);
+        spawnEgg("gum_worm", ACEntityRegistry.GUM_WORM, ACBiomeRegistry.CANDY_CAVITY);
+        spawnEgg("caramel_cube", ACEntityRegistry.CARAMEL_CUBE, ACBiomeRegistry.CANDY_CAVITY);
+        spawnEgg("gummy_bear", ACEntityRegistry.GUMMY_BEAR, ACBiomeRegistry.CANDY_CAVITY);
+        spawnEgg("licowitch", ACEntityRegistry.LICOWITCH, ACBiomeRegistry.CANDY_CAVITY);
+        spawnEgg("gingerbread_man", ACEntityRegistry.GINGERBREAD_MAN, ACBiomeRegistry.CANDY_CAVITY);
     }
 
-    private static void spawnEgg(String entityName, Supplier<? extends EntityType<? extends Mob>> type, int color1, int color2, ResourceKey<Biome> biomeTab) {
-        DeferredHolder<Item, Item> item = DEF_REG.register("spawn_egg_" + entityName, () -> new DeferredSpawnEggItem(type, color1, color2, new Item.Properties()));
+    private static void spawnEgg(String entityName, Supplier<? extends EntityType<? extends Mob>> type, ResourceKey<Biome> biomeTab) {
+        DeferredHolder<Item, Item> item = DEF_REG.registerItem("spawn_egg_" + entityName, SpawnEggItem::new,
+                properties -> properties.spawns(type.get()).dispensed(DispenseBehaviorIds.SPAWN_EGG));
         creativeTabSpawnEggMap.put(item, biomeTab);
     }
 
@@ -418,8 +419,8 @@ public class ACItemRegistry {
 
     public static Item getSpawnEggFor(EntityType type) {
         for (Map.Entry<DeferredHolder<Item, ? extends Item>, ResourceKey<Biome>> entry : creativeTabSpawnEggMap.entrySet()) {
-            if (entry.getKey().get() instanceof DeferredSpawnEggItem forgeSpawnEggItem && forgeSpawnEggItem.getType(null) == type) {
-                return forgeSpawnEggItem;
+            if (entry.getKey().get() instanceof SpawnEggItem spawnEggItem && SpawnEggItem.spawnsEntity(spawnEggItem.getDefaultInstance(), type)) {
+                return spawnEggItem;
             }
         }
         return Items.AIR;
