@@ -34,7 +34,7 @@
 		{
 			"from": [6, 2, 6],
 			"to": [10, 14, 10],
-			"shade": false,
+			"shade_direction_override": "up",
 			"faces": {
 				"north": {"uv": [0, 1, 4, 13], "texture": "#0"},
 				"east": {"uv": [0, 1, 4, 13], "texture": "#0"},

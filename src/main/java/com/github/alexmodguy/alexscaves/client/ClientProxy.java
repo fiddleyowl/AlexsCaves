@@ -59,7 +59,6 @@ import net.minecraft.client.renderer.entity.EntityRenderers;
 import net.minecraft.client.renderer.entity.FallingBlockRenderer;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.minecraft.client.renderer.item.ItemProperties;
-import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.client.sounds.SoundEngine;
 import net.minecraft.client.sounds.SoundManager;
@@ -68,6 +67,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.particles.SimpleParticleType;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
@@ -90,6 +90,7 @@ import net.neoforged.fml.ModContainer;
 import javax.annotation.Nullable;
 import java.io.IOException;
 import java.util.*;
+import java.util.stream.Collectors;
 
 public class ClientProxy extends CommonProxy {
 
@@ -535,11 +536,16 @@ public class ClientProxy extends CommonProxy {
     private void bakeModels(final ModelEvent.ModifyBakingResult e) {
         if (AlexsCaves.CLIENT_CONFIG.emissiveBlockModels.get()) {
             long time = System.currentTimeMillis();
-            for (ModelResourceLocation id : e.getModels().keySet()) {
-                if (FULLBRIGHTS.stream().anyMatch(str -> id.toString().startsWith(str))) {
-                    e.getModels().put(id, new BakedModelShadeLayerFullbright(e.getModels().get(id)));
+            e.getBakingResult().blockStateModels().replaceAll((state, model) -> {
+                Identifier block = BuiltInRegistries.BLOCK.getKey(state.getBlock());
+                if (block != null && block.getNamespace().equals(AlexsCaves.MODID)) {
+                    String id = block + "#" + state.getValues().map(Object::toString).collect(Collectors.joining(","));
+                    if (FULLBRIGHTS.stream().anyMatch(id::startsWith)) {
+                        return new BakedModelShadeLayerFullbright(model);
+                    }
                 }
-            }
+                return model;
+            });
             AlexsCaves.LOGGER.info("Loaded emissive block models in {} ms", System.currentTimeMillis() - time);
 
         }

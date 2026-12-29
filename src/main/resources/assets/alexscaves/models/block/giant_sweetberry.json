@@ -23,7 +23,7 @@
 			"from": [8, 6, 4],
 			"to": [8, 16, 16],
 			"rotation": {"angle": 0, "axis": "y", "origin": [8, 7, 9]},
-			"shade": false,
+			"shade_direction_override": "up",
 			"faces": {
 				"north": {"uv": [0, 0, 0, 10], "texture": "#0"},
 				"east": {"uv": [12, 6, 0, 16], "texture": "#0"},

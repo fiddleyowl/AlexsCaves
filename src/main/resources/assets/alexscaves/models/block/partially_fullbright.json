@@ -16,7 +16,7 @@
         },
         {   "from": [ 0, 0, 0 ],
             "to": [ 16, 16, 16 ],
-            "shade": false,
+            "shade_direction_override": "up",
             "faces": {
                 "down":  { "texture": "#fullbright", "cullface": "down" },
                 "up":    { "texture": "#fullbright", "cullface": "up" },
