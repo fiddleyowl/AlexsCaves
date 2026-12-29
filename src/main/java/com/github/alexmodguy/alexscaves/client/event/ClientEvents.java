@@ -9,6 +9,7 @@ import com.github.alexmodguy.alexscaves.client.render.entity.CorrodentRenderer;
 import com.github.alexmodguy.alexscaves.client.render.entity.LicowitchRenderer;
 import com.github.alexmodguy.alexscaves.client.render.entity.SubmarineRenderer;
 import com.github.alexmodguy.alexscaves.client.render.item.RaygunRenderHelper;
+import com.github.alexmodguy.alexscaves.client.render.misc.CaveMapRenderer;
 import com.github.alexmodguy.alexscaves.server.block.ACBlockRegistry;
 import com.github.alexmodguy.alexscaves.server.block.fluid.ACFluidRegistry;
 import com.github.alexmodguy.alexscaves.server.entity.item.BeholderEyeEntity;
@@ -47,11 +48,14 @@ import com.github.alexmodguy.alexscaves.mixin.client.AdvancementTabAccessor;
 import com.github.alexmodguy.alexscaves.mixin.client.AdvancementWidgetAccessor;
 import com.github.alexmodguy.alexscaves.mixin.client.AdvancementsScreenAccessor;
 import net.minecraft.client.renderer.LevelTargetBundle;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.fog.FogRenderer;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.MapRenderState;
+import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -70,7 +74,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.FogType;
-import net.minecraft.world.level.saveddata.maps.MapDecoration;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
@@ -118,9 +121,6 @@ public class ClientEvents {
     private static Vec3 lastSampledFogColor = Vec3.ZERO;
     private static Vec3 lastSampledWaterFogColor = Vec3.ZERO;
 
-    public static PoseStack lastVanillaMapPoseStack;
-    public static MultiBufferSource lastVanillaMapRenderBuffer;
-    public static int lastVanillaMapRenderPackedLight;
     private static final RenderType UNDERGROUND_CABIN_MAP_ICONS = RenderTypes.text(
             Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "textures/misc/underground_cabin_map_icons.png"));
 
@@ -1249,50 +1249,53 @@ public class ClientEvents {
         }
     }
 
-    public static void renderVanillaMapDecoration(MapDecoration mapdecoration, int k) {
-        // In 1.21, mapdecoration.type() returns Holder<MapDecorationType>
-        if (ACVanillaMapUtil.isUndergroundCabinDecoration(mapdecoration.type())) {
-            MultiBufferSource multiBufferSource = lastVanillaMapRenderBuffer == null
-                    ? Minecraft.getInstance().renderBuffers().bufferSource()
-                    : lastVanillaMapRenderBuffer;
-            PoseStack poseStack = lastVanillaMapPoseStack == null ? new PoseStack() : lastVanillaMapPoseStack;
+    @SubscribeEvent
+    public void clearMaps(ClientPlayerNetworkEvent.LoggingOut event) {
+        CaveMapRenderer.clearMaps();
+    }
+
+    public static boolean renderVanillaMapDecoration(MapRenderState.MapDecorationRenderState mapdecoration, PoseStack poseStack,
+            SubmitNodeCollector multiBufferSource, MapRenderState map, TextureAtlas sprites, boolean inFrame, int light, int index) {
+        if (ACVanillaMapUtil.isUndergroundCabinDecoration(mapdecoration.type)) {
+            int k = index + 1;
             poseStack.pushPose();
-            poseStack.translate(0.0F + (float) mapdecoration.x() / 2.0F + 64.0F,
-                    0.0F + (float) mapdecoration.y() / 2.0F + 64.0F, -0.02F);
-            poseStack.rotate(Axis.ZP.rotationDegrees((float) (mapdecoration.rot() * 360) / 16.0F));
+            poseStack.translate(0.0F + (float) mapdecoration.x / 2.0F + 64.0F,
+                    0.0F + (float) mapdecoration.y / 2.0F + 64.0F, -0.02F);
+            poseStack.rotate(Axis.ZP.rotationDegrees((float) (mapdecoration.rot * 360) / 16.0F));
             poseStack.scale(4.0F, 4.0F, 3.0F);
             poseStack.translate(-0.125F, 0.125F, 0.0F);
-            byte b0 = ACVanillaMapUtil.getMapIconRenderOrdinal(mapdecoration.type());
+            byte b0 = ACVanillaMapUtil.getMapIconRenderOrdinal(mapdecoration.type);
             float f1 = (float) (b0 % 16 + 0) / 16.0F;
             float f2 = (float) (b0 / 16 + 0) / 16.0F;
             float f3 = (float) (b0 % 16 + 1) / 16.0F;
             float f4 = (float) (b0 / 16 + 1) / 16.0F;
             Matrix4f matrix4f1 = poseStack.last().pose();
             float f5 = -0.001F;
-            VertexConsumer vertexconsumer1 = multiBufferSource.getBuffer(UNDERGROUND_CABIN_MAP_ICONS);
+            VertexConsumer vertexconsumer1 = GeometryBuffer.submit(multiBufferSource, UNDERGROUND_CABIN_MAP_ICONS);
             vertexconsumer1.addVertex(matrix4f1, -1.0F, 1.0F, (float) k * -0.001F).setColor(255, 255, 255, 255)
-                    .setUv(f1, f2).setLight(lastVanillaMapRenderPackedLight);
+                    .setUv(f1, f2).setLight(light);
             vertexconsumer1.addVertex(matrix4f1, 1.0F, 1.0F, (float) k * -0.001F).setColor(255, 255, 255, 255)
-                    .setUv(f3, f2).setLight(lastVanillaMapRenderPackedLight);
+                    .setUv(f3, f2).setLight(light);
             vertexconsumer1.addVertex(matrix4f1, 1.0F, -1.0F, (float) k * -0.001F).setColor(255, 255, 255, 255)
-                    .setUv(f3, f4).setLight(lastVanillaMapRenderPackedLight);
+                    .setUv(f3, f4).setLight(light);
             vertexconsumer1.addVertex(matrix4f1, -1.0F, -1.0F, (float) k * -0.001F).setColor(255, 255, 255, 255)
-                    .setUv(f1, f4).setLight(lastVanillaMapRenderPackedLight);
+                    .setUv(f1, f4).setLight(light);
             poseStack.popPose();
-            // mapdecoration.name() returns Optional<Component> in 1.21
-            mapdecoration.name().ifPresent(component -> {
+            if (mapdecoration.name != null) {
+                Component component = mapdecoration.name;
                 Font font = Minecraft.getInstance().font;
                 float f6 = (float) font.width(component);
                 float f7 = Math.clamp(25.0F / f6, 0.0F, 6.0F / 9.0F);
                 poseStack.pushPose();
-                poseStack.translate(0.0F + (float) mapdecoration.x() / 2.0F + 64.0F - f6 * f7 / 2.0F,
-                        0.0F + (float) mapdecoration.y() / 2.0F + 64.0F + 4.0F, -0.025F);
+                poseStack.translate(0.0F + (float) mapdecoration.x / 2.0F + 64.0F - f6 * f7 / 2.0F,
+                        0.0F + (float) mapdecoration.y / 2.0F + 64.0F + 4.0F, -0.025F);
                 poseStack.scale(f7, f7, 1.0F);
                 poseStack.translate(0.0F, 0.0F, -0.1F);
-                font.drawInBatch(component, 0.0F, 0.0F, -1, false, poseStack.last().pose(), multiBufferSource,
-                        Font.DisplayMode.NORMAL, Integer.MIN_VALUE, lastVanillaMapRenderPackedLight);
+                multiBufferSource.submitText(poseStack, 0.0F, 0.0F, component.getVisualOrderText(), false, Font.DisplayMode.NORMAL, light, -1, Integer.MIN_VALUE, 0);
                 poseStack.popPose();
-            });
+            }
+            return true;
         }
+        return false;
     }
 }

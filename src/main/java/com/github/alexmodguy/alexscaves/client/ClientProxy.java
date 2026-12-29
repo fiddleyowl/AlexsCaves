@@ -14,6 +14,7 @@ import com.github.alexmodguy.alexscaves.client.render.entity.layer.ClientLayerRe
 import com.github.alexmodguy.alexscaves.client.render.item.ACArmorRenderProperties;
 import com.github.alexmodguy.alexscaves.client.render.item.ACItemRenderProperties;
 import com.github.alexmodguy.alexscaves.client.render.item.tooltip.ClientSackOfSatingTooltip;
+import com.github.alexmodguy.alexscaves.client.render.misc.CaveMapRenderer;
 import com.github.alexmodguy.alexscaves.client.sound.*;
 import com.github.alexmodguy.alexscaves.mixin.client.SoundEngineAccessor;
 import com.github.alexmodguy.alexscaves.mixin.client.SoundManagerAccessor;
@@ -34,6 +35,7 @@ import com.github.alexmodguy.alexscaves.server.item.*;
 import com.github.alexmodguy.alexscaves.server.item.tooltip.SackOfSatingTooltip;
 import com.github.alexmodguy.alexscaves.server.misc.ACKeybindRegistry;
 import com.github.alexmodguy.alexscaves.server.misc.ACSoundRegistry;
+import com.github.alexmodguy.alexscaves.server.misc.ACVanillaMapUtil;
 import com.github.alexthe666.citadel.client.shader.PostEffectRegistry;
 import com.github.alexthe666.citadel.client.tick.ClientTickRateTracker;
 import com.github.alexthe666.citadel.server.tick.ServerTickRateTracker;
@@ -72,6 +74,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
@@ -84,10 +87,10 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.saveddata.maps.MapDecoration;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.*;
 import net.neoforged.neoforge.client.registries.DependentDeferredRegister;
+import net.neoforged.neoforge.client.registries.NeoForgeClientRegistries;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModList;
@@ -174,6 +177,10 @@ public class ClientProxy extends CommonProxy {
     @Override
     public void commonInit(IEventBus modEventBus) {
         setupParticles(modEventBus);
+        modEventBus.addListener(CaveMapRenderer::registerFrameState);
+        modEventBus.addListener((AddClientReloadListenersEvent event) -> event.addListener(
+                Identifier.parse("alexscaves:cave_maps"), (ResourceManagerReloadListener) manager -> CaveMapRenderer.clearMaps()));
+        NeoForge.EVENT_BUS.addListener(CaveMapRenderer::renderInFrame);
         modEventBus.addListener(this::registerKeybinds);
         modEventBus.addListener(this::registerItemProperties);
         modEventBus.addListener(this::onBlockColors);
@@ -466,6 +473,9 @@ public class ClientProxy extends CommonProxy {
     }
 
     private void registerItemProperties(RegisterEvent event) {
+        if (BuiltInRegistries.MAP_DECORATION_TYPE.containsKey(ACVanillaMapUtil.UNDERGROUND_CABIN_MAP_DECORATION_ID)) {
+            event.register(NeoForgeClientRegistries.Keys.MAP_DECORATION_RENDERER, ACVanillaMapUtil.UNDERGROUND_CABIN_MAP_DECORATION_ID, () -> ClientEvents::renderVanillaMapDecoration);
+        }
         for (ModelProperty property : ModelProperty.values()) {
             Identifier id = Identifier.fromNamespaceAndPath(AlexsCaves.MODID, property.name().toLowerCase(Locale.ROOT));
             event.register(ClientRegistries.RANGE_SELECT_ITEM_MODEL_PROPERTY_TYPE, id, property::type);
@@ -1273,7 +1283,4 @@ public class ClientProxy extends CommonProxy {
         return Minecraft.getInstance().gameRenderer.getMainCamera().getPosition().distanceToSqr(x, y, z) >= 256.0D;
     }
 
-    public void renderVanillaMapDecoration(MapDecoration mapDecoration, int index) {
-        ClientEvents.renderVanillaMapDecoration(mapDecoration, index + 1);
-    }
 }

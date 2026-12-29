@@ -2,13 +2,11 @@ package com.github.alexmodguy.alexscaves.client.render.misc;
 
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.mojang.blaze3d.platform.NativeImage;
+import java.io.InputStream;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.SimpleTexture;
 import net.minecraft.resources.Identifier;
-import net.minecraft.server.packs.resources.ResourceManager;
 
 import java.io.IOException;
-import java.util.HashMap;
 import java.util.Locale;
 
 public enum DefaultMapBackgrounds {
@@ -46,47 +44,27 @@ public enum DefaultMapBackgrounds {
 
     private Identifier texture;
 
-    private static final HashMap<Integer, MapBackgroundTexture> TEXTURE_HASH_MAP = new HashMap<>();
-
-    private static MapBackgroundTexture getBackgroundTexture(int id, Identifier resourceLocation) {
-        if (TEXTURE_HASH_MAP.containsKey(id)) {
-            return TEXTURE_HASH_MAP.get(id);
-        } else {
-            MapBackgroundTexture simpleTexture = new MapBackgroundTexture(resourceLocation);
-            Minecraft.getInstance().getTextureManager().register(resourceLocation, simpleTexture);
-            TEXTURE_HASH_MAP.put(id, simpleTexture);
-            return simpleTexture;
-        }
-    }
+    private NativeImage nativeImage;
 
     public int getMapColor(int u, int v) {
-        if(texture == null){
+        if (texture == null) {
             texture = Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "textures/misc/map/" + this.name().toLowerCase(Locale.ROOT) + "_background.png");
+            try (InputStream stream = Minecraft.getInstance().getResourceManager().open(texture)) {
+                nativeImage = NativeImage.read(stream);
+            } catch (IOException e) {
+                AlexsCaves.LOGGER.warn("Could not load cave map background {}", texture, e);
+            }
         }
-        MapBackgroundTexture backgroundTexture = getBackgroundTexture(this.ordinal(), texture);
-        return backgroundTexture.getNativeImage() == null ? 0 : clampNativeImg(backgroundTexture.getNativeImage(), u, v);
+        return nativeImage == null ? 0 : nativeImage.getPixel(u % nativeImage.getWidth(), v % nativeImage.getHeight());
     }
 
-    private static int clampNativeImg(NativeImage nativeImage, int u, int v) {
-        return nativeImage.getPixelRGBA(u % nativeImage.getWidth(), v % nativeImage.getHeight());
-    }
-
-    public static class MapBackgroundTexture extends SimpleTexture {
-
-        private NativeImage nativeImage;
-
-        public MapBackgroundTexture(Identifier resourceLocation) {
-            super(resourceLocation);
-        }
-
-        public NativeImage getNativeImage() {
-            return nativeImage;
-        }
-
-        public void load(ResourceManager resourceManager) throws IOException {
-            super.load(resourceManager);
-            nativeImage = this.getTextureImage(resourceManager).getImage();
+    static void clear() {
+        for (DefaultMapBackgrounds background : values()) {
+            if (background.nativeImage != null) {
+                background.nativeImage.close();
+                background.nativeImage = null;
+            }
+            background.texture = null;
         }
     }
-
 }

@@ -13,7 +13,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.saveddata.maps.MapDecoration;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModList;
@@ -150,8 +149,6 @@ public class CommonProxy {
         return false;
     }
 
-    public void renderVanillaMapDecoration(MapDecoration mapDecoration, int index) {
-    }
 
     // Bubbled effect visual methods - client-only implementation in ClientProxy
     public boolean hasBubbledEffectVisual(int entityId) {
