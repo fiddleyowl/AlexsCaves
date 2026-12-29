@@ -191,12 +191,12 @@ public class CommonEvents {
         if (stack.is(ACItemRegistry.HOLOCODER.get()) && event.getTarget() instanceof LivingEntity && !(event.getTarget() instanceof ArmorStand) && event.getTarget().isAlive()) {
             // In 1.21, use DataComponents API instead of NBT tags
             CompoundTag tag = new CompoundTag();
-            tag.putUUID("BoundEntityUUID", event.getTarget().getUUID());
+            tag.store("BoundEntityUUID", UUIDUtil.CODEC, event.getTarget().getUUID());
             // In 1.21, serializeNBT requires RegistryAccess provider
             CompoundTag entityTag = event.getTarget() instanceof Player ? new CompoundTag() : event.getTarget().serializeNBT(event.getLevel().registryAccess());
             entityTag.putString("id", BuiltInRegistries.ENTITY_TYPE.getKey(event.getTarget().getType()).toString());
             if (event.getTarget() instanceof Player) {
-                entityTag.putUUID("UUID", event.getTarget().getUUID());
+                entityTag.store("UUID", UUIDUtil.CODEC, event.getTarget().getUUID());
             }
             tag.put("BoundEntityTag", entityTag);
             ItemStack stackReplacement = new ItemStack(ACItemRegistry.HOLOCODER.get());
@@ -564,7 +564,7 @@ public class CommonEvents {
 
     private static boolean itemTagContainsAC(CompoundTag tag, String tagID, boolean allowUndergroundCabin) {
         if (tag.contains(tagID)) {
-            String resourceLocation = tag.getString(tagID);
+            String resourceLocation = tag.getStringOr(tagID, "");
             return resourceLocation.contains("alexscaves:") && (!allowUndergroundCabin || !resourceLocation.contains("underground_cabin"));
         }
         return false;

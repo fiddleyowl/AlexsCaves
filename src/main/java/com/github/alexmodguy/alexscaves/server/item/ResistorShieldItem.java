@@ -120,7 +120,7 @@ public class ResistorShieldItem extends ShieldItem {
             boolean scarlet = isScarlet(stack);
             int switchTime = getSwitchTime(stack);
             CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
-            if (tag.getInt("PrevSwitchTime") != tag.getInt("SwitchTime")) {
+            if (tag.getIntOr("PrevSwitchTime", 0) != tag.getIntOr("SwitchTime", 0)) {
                 tag.putInt("PrevSwitchTime", getSwitchTime(stack));
                 stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
             }
@@ -156,31 +156,31 @@ public class ResistorShieldItem extends ShieldItem {
 
     public static int getUseTime(ItemStack stack) {
         CompoundTag compoundtag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
-        return compoundtag.getInt("UseTime");
+        return compoundtag.getIntOr("UseTime", 0);
     }
 
     public static float getLerpedUseTime(ItemStack stack, float f) {
         CompoundTag compoundtag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
-        float prev = (float) compoundtag.getInt("PrevUseTime");
-        float current = (float) compoundtag.getInt("UseTime");
+        float prev = (float) compoundtag.getIntOr("PrevUseTime", 0);
+        float current = (float) compoundtag.getIntOr("UseTime", 0);
         return prev + f * (current - prev);
     }
 
     public static int getSwitchTime(ItemStack stack) {
         CompoundTag compoundtag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
-        return compoundtag.getInt("SwitchTime");
+        return compoundtag.getIntOr("SwitchTime", 0);
     }
 
     public static float getLerpedSwitchTime(ItemStack stack, float f) {
         CompoundTag compoundtag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
-        float prev = (float) compoundtag.getInt("PrevSwitchTime");
-        float current = (float) compoundtag.getInt("SwitchTime");
+        float prev = (float) compoundtag.getIntOr("PrevSwitchTime", 0);
+        float current = (float) compoundtag.getIntOr("SwitchTime", 0);
         return prev + f * (current - prev);
     }
 
     public static boolean isScarlet(ItemStack stack) {
         CompoundTag compoundtag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
-        return compoundtag.getBoolean("Polarity");
+        return compoundtag.getBooleanOr("Polarity", false);
     }
 
     public boolean shouldCauseReequipAnimation(ItemStack oldStack, ItemStack newStack, boolean slotChanged) {

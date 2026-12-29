@@ -140,7 +140,7 @@ public class CaveInfoItem extends Item {
         CustomData customData = stack.get(DataComponents.CUSTOM_DATA);
         if (customData != null) {
             CompoundTag tag = customData.copyTag();
-            String s = tag.getString("CaveBiome");
+            String s = tag.getStringOr("CaveBiome", "");
             return s == null || s.isEmpty() ? null : ResourceKey.create(Registries.BIOME, Identifier.parse(s));
         }
         return null;

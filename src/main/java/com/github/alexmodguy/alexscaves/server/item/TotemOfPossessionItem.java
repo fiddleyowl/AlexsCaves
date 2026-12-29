@@ -8,6 +8,7 @@ import com.github.alexmodguy.alexscaves.server.message.UpdateItemTagMessage;
 import com.github.alexmodguy.alexscaves.server.misc.ACSoundRegistry;
 import com.github.alexmodguy.alexscaves.server.misc.ACTagRegistry;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -183,7 +184,7 @@ public class TotemOfPossessionItem extends Item implements UpdatesStackTags {
                                 if (i % 4 == 0 && target.getHealth() > mob.getHealth() && !target.is(ACTagRegistry.RESISTS_TOTEM_OF_POSSESSION) && ACEnchantmentHelper.getEnchantmentLevel(level, ACEnchantmentRegistry.ASTRAL_TRANSFERRING, stack) > 0) {
                                     setPossessed(target, true);
                                     CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
-                                    tag.putUUID("BoundEntityUUID", target.getUUID());
+                                    tag.store("BoundEntityUUID", UUIDUtil.CODEC, target.getUUID());
                                     CompoundTag entityTag = target.serializeNBT(level.registryAccess());
                                     entityTag.putString("id", BuiltInRegistries.ENTITY_TYPE.getKey(target.getType()).toString());
                                     tag.put("BoundEntityTag", entityTag);
@@ -240,13 +241,13 @@ public class TotemOfPossessionItem extends Item implements UpdatesStackTags {
 
     public static UUID getBoundEntityUUID(ItemStack stack) {
         CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
-        return tag.contains("BoundEntityUUID") ? tag.getUUID("BoundEntityUUID") : null;
+        return tag.contains("BoundEntityUUID") ? tag.read("BoundEntityUUID", UUIDUtil.CODEC).orElse(null) : null;
     }
 
     private static void updateEntityIdFromServer(ServerLevel level, Player player, ItemStack itemStack) {
         UUID uuid = getBoundEntityUUID(itemStack);
         CompoundTag tag = itemStack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
-        int prev = !tag.contains("ControllingEntityID") ? -1 : tag.getInt("ControllingEntityID");
+        int prev = !tag.contains("ControllingEntityID") ? -1 : tag.getIntOr("ControllingEntityID", 0);
         int set = -1;
         if (uuid != null) {
             Entity entity = level.getEntity(uuid);
@@ -262,7 +263,7 @@ public class TotemOfPossessionItem extends Item implements UpdatesStackTags {
     private Entity getControlledEntity(Level level, ItemStack itemStack) {
         if (level.isClientSide()) {
             CompoundTag tag = itemStack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
-            int id = tag.contains("ControllingEntityID") ? tag.getInt("ControllingEntityID") : -1;
+            int id = tag.contains("ControllingEntityID") ? tag.getIntOr("ControllingEntityID", 0) : -1;
             return id == -1 ? null : level.getEntity(id);
         } else if (level instanceof ServerLevel serverLevel) {
             UUID uuid = getBoundEntityUUID(itemStack);
@@ -294,7 +295,7 @@ public class TotemOfPossessionItem extends Item implements UpdatesStackTags {
         } else {
             setPossessed(hurtMob, true);
             CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
-            tag.putUUID("BoundEntityUUID", hurtMob.getUUID());
+            tag.store("BoundEntityUUID", UUIDUtil.CODEC, hurtMob.getUUID());
             CompoundTag entityTag = hurtMob.serializeNBT(hurtMob.level().registryAccess());
             entityTag.putString("id", BuiltInRegistries.ENTITY_TYPE.getKey(hurtMob.getType()).toString());
             tag.put("BoundEntityTag", entityTag);

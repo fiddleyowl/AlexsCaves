@@ -55,11 +55,11 @@ public class DonutArchStructurePiece extends StructurePiece {
 
     public DonutArchStructurePiece(CompoundTag tag) {
         super(ACStructurePieceRegistry.DONUT_ARCH.get(), tag);
-        this.centerPos = new BlockPos(tag.getInt("CX"), tag.getInt("CY"), tag.getInt("CZ"));
-        this.chunkCorner = new BlockPos(tag.getInt("TPX"), tag.getInt("TPY"), tag.getInt("TPZ"));
-        this.direction = Direction.from2DDataValue(tag.getInt("Direction"));
-        this.width = tag.getDouble("Width");
-        this.frostingType = tag.getInt("FrostingType");
+        this.centerPos = new BlockPos(tag.getIntOr("CX", 0), tag.getIntOr("CY", 0), tag.getIntOr("CZ", 0));
+        this.chunkCorner = new BlockPos(tag.getIntOr("TPX", 0), tag.getIntOr("TPY", 0), tag.getIntOr("TPZ", 0));
+        this.direction = Direction.from2DDataValue(tag.getIntOr("Direction", 0));
+        this.width = tag.getDoubleOr("Width", 0.0D);
+        this.frostingType = tag.getIntOr("FrostingType", 0);
     }
 
     public DonutArchStructurePiece(StructurePieceSerializationContext structurePieceSerializationContext, CompoundTag tag) {

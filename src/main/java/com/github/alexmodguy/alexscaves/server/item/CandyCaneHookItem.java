@@ -3,6 +3,7 @@ package com.github.alexmodguy.alexscaves.server.item;
 import com.github.alexmodguy.alexscaves.server.entity.item.CandyCaneHookEntity;
 import com.github.alexmodguy.alexscaves.server.entity.living.GumWormSegmentEntity;
 import com.github.alexmodguy.alexscaves.server.misc.ACSoundRegistry;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.InteractionResult;
@@ -78,7 +79,7 @@ public class CandyCaneHookItem extends Item {
             CustomData customData = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY);
             CompoundTag compoundTag = customData.copyTag();
             if (level instanceof ServerLevel serverLevel && compoundTag.contains("LastLaunchedHookUUID")) {
-                Entity entity = serverLevel.getEntity(compoundTag.getUUID("LastLaunchedHookUUID"));
+                Entity entity = compoundTag.read("LastLaunchedHookUUID", UUIDUtil.CODEC).map(serverLevel::getEntity).orElse(null);
                 if (entity instanceof CandyCaneHookEntity candyCaneHook) {
                     return candyCaneHook.isAlive() && candyCaneHook.tickCount > 0;
                 }
@@ -111,7 +112,7 @@ public class CandyCaneHookItem extends Item {
         CustomData customData = itemStack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY);
         CompoundTag compoundtag = customData.copyTag();
         if (compoundtag.contains("LastLaunchedHookUUID")) {
-            return compoundtag.getUUID("LastLaunchedHookUUID");
+            return compoundtag.read("LastLaunchedHookUUID", UUIDUtil.CODEC).orElse(null);
         } else {
             return null;
         }
@@ -123,7 +124,7 @@ public class CandyCaneHookItem extends Item {
         if(uuid == null){
             compoundtag.remove("LastLaunchedHookUUID");
         }else{
-            compoundtag.putUUID("LastLaunchedHookUUID", uuid);
+            compoundtag.store("LastLaunchedHookUUID", UUIDUtil.CODEC, uuid);
         }
         itemStack.set(DataComponents.CUSTOM_DATA, CustomData.of(compoundtag));
     }
@@ -132,7 +133,7 @@ public class CandyCaneHookItem extends Item {
     public static boolean isReelingIn(ItemStack itemStack) {
         CustomData customData = itemStack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY);
         CompoundTag compoundtag = customData.copyTag();
-        return isActive(itemStack) && compoundtag.getBoolean("Reeling");
+        return isActive(itemStack) && compoundtag.getBooleanOr("Reeling", false);
     }
 
     public static void setReelingIn(ItemStack itemStack, boolean reeling) {
@@ -146,7 +147,7 @@ public class CandyCaneHookItem extends Item {
         CustomData customData = itemStack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY);
         CompoundTag compoundtag = customData.copyTag();
         if (level instanceof ServerLevel serverLevel && compoundtag.contains("LastLaunchedHookUUID")) {
-            Entity entity = serverLevel.getEntity(compoundtag.getUUID("LastLaunchedHookUUID"));
+            Entity entity = compoundtag.read("LastLaunchedHookUUID", UUIDUtil.CODEC).map(serverLevel::getEntity).orElse(null);
             if (entity instanceof CandyCaneHookEntity candyCaneHook) {
                 return !(candyCaneHook.isAlive() && candyCaneHook.getOwner() != null && candyCaneHook.getOwner().is(player) && (!checkHands || hand == candyCaneHook.getHandLaunchedFrom()));
             }

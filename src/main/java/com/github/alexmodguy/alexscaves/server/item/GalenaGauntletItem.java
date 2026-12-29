@@ -121,7 +121,7 @@ public class GalenaGauntletItem extends Item {
         if (level.isClientSide()) {
             int useTime = getUseTime(stack);
             CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
-            if (tag.getInt("PrevUseTime") != tag.getInt("UseTime")) {
+            if (tag.getIntOr("PrevUseTime", 0) != tag.getIntOr("UseTime", 0)) {
                 tag.putInt("PrevUseTime", getUseTime(stack));
                 stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
             }
@@ -143,13 +143,13 @@ public class GalenaGauntletItem extends Item {
 
     public static int getUseTime(ItemStack stack) {
         CustomData customData = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY);
-        return customData.copyTag().getInt("UseTime");
+        return customData.copyTag().getIntOr("UseTime", 0);
     }
 
     public static float getLerpedUseTime(ItemStack stack, float f) {
         CompoundTag compoundtag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
-        float prev = (float) compoundtag.getInt("PrevUseTime");
-        float current = (float) compoundtag.getInt("UseTime");
+        float prev = (float) compoundtag.getIntOr("PrevUseTime", 0);
+        float current = (float) compoundtag.getIntOr("UseTime", 0);
         return prev + f * (current - prev);
     }
 

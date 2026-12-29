@@ -442,9 +442,9 @@ public class MagnetronEntity extends Monster implements IMultipartEntity {
         List<BlockState> list = new ArrayList<>();
         CompoundTag data = this.entityData.get(BLOCKSTATES);
         if (data.contains("BlockData")) {
-            ListTag listTag = data.getList("BlockData", 10);
+            ListTag listTag = data.getListOrEmpty("BlockData");
             for (int i = 0; i < listTag.size(); ++i) {
-                CompoundTag innerTag = listTag.getCompound(i);
+                CompoundTag innerTag = listTag.getCompoundOrEmpty(i);
                 list.add(NbtUtils.readBlockState(this.level().holderLookup(Registries.BLOCK), innerTag));
             }
         }
@@ -465,10 +465,10 @@ public class MagnetronEntity extends Monster implements IMultipartEntity {
         List<BlockPos> list = new ArrayList<>();
         CompoundTag data = this.entityData.get(BLOCK_POSES);
         if (data.contains("BlockPos")) {
-            ListTag listTag = data.getList("BlockPos", 10);
+            ListTag listTag = data.getListOrEmpty("BlockPos");
             for (int i = 0; i < listTag.size(); ++i) {
-                CompoundTag innerTag = listTag.getCompound(i);
-                NbtUtils.readBlockPos(innerTag, "pos").ifPresent(list::add);
+                CompoundTag innerTag = listTag.getCompoundOrEmpty(i);
+                innerTag.read("pos", BlockPos.CODEC).ifPresent(list::add);
             }
         }
         return list;
@@ -479,7 +479,7 @@ public class MagnetronEntity extends Monster implements IMultipartEntity {
         ListTag listTag = new ListTag();
         for (BlockPos pos : list) {
             CompoundTag posTag = new CompoundTag();
-            posTag.put("pos", NbtUtils.writeBlockPos(pos));
+            posTag.store("pos", BlockPos.CODEC, pos);
             listTag.add(posTag);
         }
         tag.put("BlockPos", listTag);

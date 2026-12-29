@@ -6,6 +6,7 @@ import com.github.alexmodguy.alexscaves.server.item.ACItemRegistry;
 import com.github.alexmodguy.alexscaves.server.misc.ACSoundRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.sounds.SoundSource;
@@ -73,7 +74,7 @@ public class HologramProjectorBlock extends BaseEntityBlock implements SimpleWat
             if (customData != null && !customData.isEmpty()) {
                 CompoundTag tag = customData.copyTag();
                 if (tag.contains("BoundEntityTag")) {
-                    CompoundTag entity = tag.getCompound("BoundEntityTag");
+                    CompoundTag entity = tag.getCompoundOrEmpty("BoundEntityTag");
                     Optional<EntityType<?>> optional = EntityType.by(entity);
                     if (optional.isPresent()) {
                         entityType = optional.get();
@@ -85,7 +86,7 @@ public class HologramProjectorBlock extends BaseEntityBlock implements SimpleWat
             if (!flag) {
                 entityType = EntityTypes.PLAYER;
                 CompoundTag playerTag = new CompoundTag();
-                playerTag.putUUID("UUID", player.getUUID());
+                playerTag.store("UUID", UUIDUtil.CODEC, player.getUUID());
                 String s = player.getEncodeId();
                 if (s != null) {
                     playerTag.putString("id", s);

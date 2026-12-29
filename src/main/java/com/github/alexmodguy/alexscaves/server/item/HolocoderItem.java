@@ -1,6 +1,7 @@
 package com.github.alexmodguy.alexscaves.server.item;
 
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
@@ -39,7 +40,7 @@ public class HolocoderItem extends Item {
     public static UUID getBoundEntityUUID(ItemStack stack) {
         CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
         if (!tag.isEmpty() && tag.contains("BoundEntityUUID")) {
-            return tag.getUUID("BoundEntityUUID");
+            return tag.read("BoundEntityUUID", UUIDUtil.CODEC).orElse(null);
         } else {
             return null;
         }

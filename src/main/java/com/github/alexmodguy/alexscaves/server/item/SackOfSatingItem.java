@@ -32,22 +32,22 @@ public class SackOfSatingItem extends Item {
 
     public static int getHunger(ItemStack itemStack) {
         CompoundTag compoundtag = itemStack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
-        return compoundtag.getInt("HungerValue");
+        return compoundtag.getIntOr("HungerValue", 0);
     }
 
     public static boolean isChewing(ItemStack itemStack, long gameTimeIn) {
         CompoundTag compoundtag = itemStack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
-        return compoundtag.contains("ChewTimestamp") && gameTimeIn - compoundtag.getLong("ChewTimestamp") < 30;
+        return compoundtag.contains("ChewTimestamp") && gameTimeIn - compoundtag.getLongOr("ChewTimestamp", 0L) < 30;
     }
 
     public static boolean isExploding(ItemStack itemStack) {
         CompoundTag compoundtag = itemStack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
-        return compoundtag.getBoolean("Exploding");
+        return compoundtag.getBooleanOr("Exploding", false);
     }
 
     public static long getFeedTimestamp(ItemStack itemStack) {
         CompoundTag compoundtag = itemStack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
-        return compoundtag.contains("FeedTimestamp") ? compoundtag.getLong("FeedTimestamp") : -1;
+        return compoundtag.contains("FeedTimestamp") ? compoundtag.getLongOr("FeedTimestamp", 0L) : -1;
     }
 
     public static void setHunger(ItemStack stack, int hunger) {

@@ -49,10 +49,10 @@ public class GingerbreadRoadPiece extends StructurePiece {
     public GingerbreadRoadPiece(StructureTemplateManager manager, CompoundTag tag) {
         super(ACStructurePieceRegistry.GINGERBREAD_ROAD.get(), tag);
         this.structureTemplateManager = manager;
-        this.origin = new BlockPos(tag.getInt("OX"), tag.getInt("OY"), tag.getInt("OZ"));
-        this.length = tag.getInt("Length");
-        this.branchesLeft = tag.getInt("BranchesLeft");
-        this.direction = Direction.from2DDataValue(tag.getInt("Direction"));
+        this.origin = new BlockPos(tag.getIntOr("OX", 0), tag.getIntOr("OY", 0), tag.getIntOr("OZ", 0));
+        this.length = tag.getIntOr("Length", 0);
+        this.branchesLeft = tag.getIntOr("BranchesLeft", 0);
+        this.direction = Direction.from2DDataValue(tag.getIntOr("Direction", 0));
     }
 
     public GingerbreadRoadPiece(StructurePieceSerializationContext context, CompoundTag tag) {

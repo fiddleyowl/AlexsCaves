@@ -5,15 +5,17 @@ import com.github.alexmodguy.alexscaves.server.entity.living.LuxtructosaurusEnti
 import com.github.alexmodguy.alexscaves.server.level.map.CaveBiomeMapWorldWorker;
 import it.unimi.dsi.fastutil.objects.ObjectArraySet;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.SavedData;
-import net.minecraft.world.level.storage.DimensionDataStorage;
+import net.minecraft.world.level.saveddata.SavedDataType;
+import net.minecraft.world.level.storage.SavedDataStorage;
 import net.neoforged.neoforge.common.WorldWorkerManager;
 import net.neoforged.neoforge.common.world.chunk.TicketHelper;
 import net.neoforged.neoforge.common.world.chunk.TicketSet;
@@ -24,7 +26,8 @@ import java.util.*;
 public class ACWorldData extends SavedData {
 
     private static final String IDENTIFIER = "alexscaves_world_data";
-    public static final Factory<ACWorldData> FACTORY = new Factory<>(ACWorldData::new, ACWorldData::load);
+    public static final SavedDataType<ACWorldData> FACTORY = new SavedDataType<>(Identifier.fromNamespaceAndPath(AlexsCaves.MODID, IDENTIFIER),
+            ACWorldData::new, CompoundTag.CODEC.xmap(ACWorldData::load, data -> data.save(new CompoundTag())));
     private Map<UUID, Integer> deepOneReputations = new HashMap<>();
     private boolean primordialBossDefeatedOnce = false;
     private long firstPrimordialBossDefeatTimestamp = -1;
@@ -39,8 +42,8 @@ public class ACWorldData extends SavedData {
     public static ACWorldData get(Level world) {
         if (world instanceof ServerLevel) {
             ServerLevel overworld = world.getServer().getLevel(Level.OVERWORLD);
-            DimensionDataStorage storage = overworld.getDataStorage();
-            ACWorldData data = storage.computeIfAbsent(FACTORY, IDENTIFIER);
+            SavedDataStorage storage = overworld.getDataStorage();
+            ACWorldData data = storage.computeIfAbsent(FACTORY);
             if (data != null) {
                 data.setDirty();
             }
@@ -49,28 +52,27 @@ public class ACWorldData extends SavedData {
         return null;
     }
 
-    public static ACWorldData load(CompoundTag nbt, HolderLookup.Provider provider) {
+    public static ACWorldData load(CompoundTag nbt) {
         ACWorldData data = new ACWorldData();
         if (nbt.contains("DeepOneReputations")) {
-            ListTag listtag = nbt.getList("DeepOneReputations", 10);
+            ListTag listtag = nbt.getListOrEmpty("DeepOneReputations");
             for (int i = 0; i < listtag.size(); ++i) {
-                CompoundTag innerTag = listtag.getCompound(i);
-                data.deepOneReputations.put(innerTag.getUUID("UUID"), innerTag.getInt("Reputation"));
+                CompoundTag innerTag = listtag.getCompoundOrEmpty(i);
+                innerTag.read("UUID", UUIDUtil.CODEC).ifPresent(uuid -> data.deepOneReputations.put(uuid, innerTag.getIntOr("Reputation", 0)));
             }
         }
-        data.primordialBossDefeatedOnce = nbt.getBoolean("PrimordialBossDefeatedOnce");
-        data.firstPrimordialBossDefeatTimestamp = nbt.getLong("FirstPrimordialBossDefeatTimestamp");
+        data.primordialBossDefeatedOnce = nbt.getBooleanOr("PrimordialBossDefeatedOnce", false);
+        data.firstPrimordialBossDefeatTimestamp = nbt.getLongOr("FirstPrimordialBossDefeatTimestamp", 0L);
         // Note: trackedLuxtructosaurusIds is not persisted since entity IDs are runtime values
         return data;
     }
 
-    @Override
-    public CompoundTag save(CompoundTag compound, HolderLookup.Provider provider) {
+    public CompoundTag save(CompoundTag compound) {
         if (!this.deepOneReputations.isEmpty()) {
             ListTag listTag = new ListTag();
             for (Map.Entry<UUID, Integer> reputations : deepOneReputations.entrySet()) {
                 CompoundTag tag = new CompoundTag();
-                tag.putUUID("UUID", reputations.getKey());
+                tag.store("UUID", UUIDUtil.CODEC, reputations.getKey());
                 tag.putInt("Reputation", reputations.getValue());
                 listTag.add(tag);
             }

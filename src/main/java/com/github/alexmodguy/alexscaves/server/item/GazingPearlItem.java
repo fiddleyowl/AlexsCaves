@@ -27,7 +27,7 @@ public class GazingPearlItem extends Item {
 
     public static int getPearlColor(ItemStack stack) {
         CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
-        if(tag.getBoolean("HasReputation")){
+        if(tag.getBooleanOr("HasReputation", false)){
             float shine = (float) (Math.sin(System.currentTimeMillis() / 4000F) + 1F) * 0.5F;
             int reputation = tag.getIntOr("Reputation", 0);
             int color = 100 - reputation;
@@ -44,8 +44,8 @@ public class GazingPearlItem extends Item {
 
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<net.minecraft.network.chat.Component> tooltip, TooltipFlag flagIn) {
         CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
-        if(tag.getBoolean("HasReputation")){
-            int reputation = tag.getInt("Reputation");
+        if(tag.getBooleanOr("HasReputation", false)){
+            int reputation = tag.getIntOr("Reputation", 0);
             DeepOneReaction reaction = DeepOneReaction.fromReputation(reputation);
             String key = "item.alexscaves.gazing_pearl.desc_" + reaction.name().toLowerCase(Locale.ROOT);
             tooltip.add(Component.translatable(key).withStyle(ChatFormatting.GRAY).withStyle(ChatFormatting.ITALIC));
@@ -57,7 +57,7 @@ public class GazingPearlItem extends Item {
         super.inventoryTick(stack, level, entity, i, held);
         if(!level.isClientSide()){
             CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
-            long lastReputationTimestamp = tag.getLong("LastReputationTimestamp");
+            long lastReputationTimestamp = tag.getLongOr("LastReputationTimestamp", 0L);
             if(lastReputationTimestamp <= 0 || level.getGameTime() - lastReputationTimestamp > 100){
                 ACWorldData acWorldData = ACWorldData.get(level);
                 if(acWorldData != null){

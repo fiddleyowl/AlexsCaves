@@ -94,7 +94,7 @@ public abstract class AbstractMovingBlockEntity extends Entity {
                             BlockEntity blockentity = this.level().getBlockEntity(set);
                             if (blockentity != null) {
                                 CompoundTag compoundtag = blockentity.saveWithoutMetadata(level().registryAccess());
-                                for (String s : dataBlock.blockData.getAllKeys()) {
+                                for (String s : dataBlock.blockData.keySet()) {
                                     compoundtag.put(s, dataBlock.blockData.get(s).copy());
                                 }
                                 try {
@@ -191,9 +191,9 @@ public abstract class AbstractMovingBlockEntity extends Entity {
         List<MovingBlockData> list = new ArrayList<>();
         CompoundTag data = getAllBlockData();
         if (data.contains("BlockData")) {
-            ListTag listTag = data.getList("BlockData", 10);
+            ListTag listTag = data.getListOrEmpty("BlockData");
             for (int i = 0; i < listTag.size(); ++i) {
-                CompoundTag innerTag = listTag.getCompound(i);
+                CompoundTag innerTag = listTag.getCompoundOrEmpty(i);
                 list.add(new MovingBlockData(level(), innerTag));
             }
         }
