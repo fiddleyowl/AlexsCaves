@@ -5,13 +5,14 @@ import com.github.alexmodguy.alexscaves.client.model.CandicornModel;
 import com.github.alexmodguy.alexscaves.client.render.entity.layer.CandicornRiderLayer;
 import com.github.alexmodguy.alexscaves.client.render.entity.layer.LicowitchPossessionLayer;
 import com.github.alexmodguy.alexscaves.server.entity.living.CandicornEntity;
+import com.github.alexthe666.citadel.client.render.CitadelMobRenderer;
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.MobRenderer;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.resources.Identifier;
 
-public class CandicornRenderer extends MobRenderer<CandicornEntity, CandicornModel> {
+public class CandicornRenderer extends CitadelMobRenderer<CandicornEntity, CandicornModel> {
     private static final Identifier TEXTURE_0 = Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "textures/entity/candicorn_0.png");
     private static final Identifier TEXTURE_1 = Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "textures/entity/candicorn_1.png");
     private static final Identifier TEXTURE_2 = Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "textures/entity/candicorn_2.png");
@@ -24,8 +25,8 @@ public class CandicornRenderer extends MobRenderer<CandicornEntity, CandicornMod
         this.addLayer(new LicowitchPossessionLayer(this));
     }
 
-    public void render(CandicornEntity entity, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource source, int packedLight) {
-        super.render(entity, entityYaw, partialTicks, poseStack, source, packedLight);
+    public void submit(CitadelMobRenderer.State<CandicornEntity> state, PoseStack poseStack, SubmitNodeCollector source, CameraRenderState cameraState) {
+        super.submit(state, poseStack, source, cameraState);
     }
 
     public Identifier getTextureLocation(CandicornEntity entity) {

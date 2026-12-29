@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.client.model;
 
+import com.github.alexmodguy.alexscaves.client.render.entity.CustomBookEntityRenderer;
 import com.github.alexmodguy.alexscaves.server.entity.living.HullbreakerEntity;
 import com.github.alexmodguy.alexscaves.server.misc.ACMath;
 import com.github.alexthe666.citadel.animation.IAnimatedEntity;
@@ -8,6 +9,7 @@ import com.github.alexthe666.citadel.client.model.AdvancedModelBox;
 import com.github.alexthe666.citadel.client.model.ModelAnimator;
 import com.github.alexthe666.citadel.client.model.basic.BasicModelPart;
 import com.google.common.collect.ImmutableList;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
 
 public class HullbreakerModel extends AdvancedEntityModel<HullbreakerEntity> {
     private final AdvancedModelBox root;
@@ -246,6 +248,16 @@ public class HullbreakerModel extends AdvancedEntityModel<HullbreakerEntity> {
         animator.rotate(body, 0, 0, (float) Math.toRadians(10));
         animator.endKeyframe();
         animator.resetKeyframe(5);
+    }
+
+    @Override
+    public void setupAnim(EntityRenderState state) {
+        this.straighten = Boolean.TRUE.equals(state.getRenderData(CustomBookEntityRenderer.STRAIGHTEN));
+        try {
+            super.setupAnim(state);
+        } finally {
+            this.straighten = false;
+        }
     }
 
     @Override

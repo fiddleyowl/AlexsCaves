@@ -5,16 +5,17 @@ import com.github.alexmodguy.alexscaves.client.model.BoundroidModel;
 import com.github.alexmodguy.alexscaves.client.render.ACRenderTypes;
 import com.github.alexmodguy.alexscaves.client.render.ColorUtil;
 import com.github.alexmodguy.alexscaves.server.entity.living.BoundroidEntity;
+import com.github.alexthe666.citadel.client.render.CitadelMobRenderer;
+import com.github.alexthe666.citadel.client.render.GeometryBuffer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
-import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.resources.Identifier;
 
-public class BoundroidRenderer extends MobRenderer<BoundroidEntity, BoundroidModel> {
+public class BoundroidRenderer extends CitadelMobRenderer<BoundroidEntity, BoundroidModel> {
     private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "textures/entity/boundroid.png");
     private static final Identifier TEXTURE_SCARED = Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "textures/entity/boundroid_scared.png");
 
@@ -30,21 +31,24 @@ public class BoundroidRenderer extends MobRenderer<BoundroidEntity, BoundroidMod
         return entity.isScared() ? TEXTURE_SCARED : TEXTURE;
     }
 
-    protected boolean isShaking(BoundroidEntity entity) {
-        return entity.isScared() || super.isShaking(entity);
+    protected boolean isShaking(CitadelMobRenderer.State<BoundroidEntity> state) {
+        BoundroidEntity entity = state.entity();
+        return entity.isScared() || super.isShaking(state);
     }
 
-    class LayerGlow extends RenderLayer<BoundroidEntity, BoundroidModel> {
+    class LayerGlow extends RenderLayer<CitadelMobRenderer.State<BoundroidEntity>, BoundroidModel> {
 
         public LayerGlow() {
             super(BoundroidRenderer.this);
         }
 
-        public void render(PoseStack matrixStackIn, MultiBufferSource bufferIn, int packedLightIn, BoundroidEntity entitylivingbaseIn, float limbSwing, float limbSwingAmount, float partialTicks, float ageInTicks, float netHeadYaw, float headPitch) {
-            VertexConsumer ivertexbuilder = bufferIn.getBuffer(ACRenderTypes.getEyesAlphaEnabled(BoundroidRenderer.this.getTextureLocation(entitylivingbaseIn)));
+        public void submit(PoseStack matrixStackIn, SubmitNodeCollector bufferIn, int packedLightIn, CitadelMobRenderer.State<BoundroidEntity> state, float netHeadYaw, float headPitch) {
+            BoundroidEntity entitylivingbaseIn = state.entity();
+            float ageInTicks = state.ageInTicks;
+            VertexConsumer ivertexbuilder = GeometryBuffer.submit(bufferIn, ACRenderTypes.getEyesAlphaEnabled(BoundroidRenderer.this.getTextureLocation(entitylivingbaseIn)));
             float alpha = (float) (1F + Math.sin(ageInTicks * 0.1F + 2F)) * 0.1F + 0.5F;
             this.getParentModel().hideChains();
-            this.getParentModel().renderToBuffer(matrixStackIn, ivertexbuilder, packedLightIn, LivingEntityRenderer.getOverlayCoords(entitylivingbaseIn, 0.0F), ColorUtil.packColor(1.0F, 1.0F, 1.0F, alpha));
+            this.getParentModel().renderToBuffer(matrixStackIn, ivertexbuilder, packedLightIn, LivingEntityRenderer.getOverlayCoords(state, 0.0F), ColorUtil.packColor(1.0F, 1.0F, 1.0F, alpha));
             this.getParentModel().showChains();
         }
     }

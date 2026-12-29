@@ -6,15 +6,17 @@ import com.github.alexmodguy.alexscaves.client.render.ACRenderTypes;
 import com.github.alexmodguy.alexscaves.client.render.ColorUtil;
 import com.github.alexmodguy.alexscaves.server.entity.living.MineGuardianEntity;
 import com.github.alexmodguy.alexscaves.server.misc.ACMath;
+import com.github.alexthe666.citadel.client.render.CitadelMobRenderer;
+import com.github.alexthe666.citadel.client.render.GeometryBuffer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
-import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import org.joml.Matrix3f;
@@ -22,7 +24,7 @@ import org.joml.Matrix4f;
 
 import static net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY;
 
-public class MineGuardianRenderer extends MobRenderer<MineGuardianEntity, MineGuardianModel> {
+public class MineGuardianRenderer extends CitadelMobRenderer<MineGuardianEntity, MineGuardianModel> {
     private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "textures/entity/mine_guardian.png");
     private static final Identifier TEXTURE_SLEEPING = Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "textures/entity/mine_guardian_sleeping.png");
     private static final Identifier TEXTURE_EYE = Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "textures/entity/mine_guardian_eye.png");
@@ -55,8 +57,10 @@ public class MineGuardianRenderer extends MobRenderer<MineGuardianEntity, MineGu
     }
 
 
-    public void render(MineGuardianEntity entityIn, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource bufferIn, int packedLightIn) {
-        super.render(entityIn, entityYaw, partialTicks, poseStack, bufferIn, packedLightIn);
+    public void submit(CitadelMobRenderer.State<MineGuardianEntity> state, PoseStack poseStack, SubmitNodeCollector bufferIn, CameraRenderState cameraState) {
+        MineGuardianEntity entityIn = state.entity();
+        float partialTicks = state.partialTick;
+        super.submit(state, poseStack, bufferIn, cameraState);
         float bodyYaw = Mth.rotLerp(partialTicks, entityIn.yBodyRotO, entityIn.yBodyRot);
         float scanProgress = entityIn.getScanProgress(partialTicks);
         if (scanProgress > 0F && entityIn.isAlive() && !entityIn.isExploding()) {
@@ -76,7 +80,7 @@ public class MineGuardianRenderer extends MobRenderer<MineGuardianEntity, MineGu
             poseStack.translate(0F, -0.5F, 0F);
             PoseStack.Pose posestack$pose = poseStack.last();
             Matrix4f matrix4f1 = posestack$pose.pose();
-            VertexConsumer lightConsumer = bufferIn.getBuffer(ACRenderTypes.getSubmarineLights());
+            VertexConsumer lightConsumer = GeometryBuffer.submit(bufferIn, ACRenderTypes.getSubmarineLights());
             shineOriginVertex(lightConsumer, matrix4f1, 0, 0);
             shineLeftCornerVertex(lightConsumer, matrix4f1, length, width, 0, 0);
             shineRightCornerVertex(lightConsumer, matrix4f1, length, width, 0, 0);
@@ -86,20 +90,22 @@ public class MineGuardianRenderer extends MobRenderer<MineGuardianEntity, MineGu
         }
     }
 
-    class LayerGlow extends RenderLayer<MineGuardianEntity, MineGuardianModel> {
+    class LayerGlow extends RenderLayer<CitadelMobRenderer.State<MineGuardianEntity>, MineGuardianModel> {
 
         public LayerGlow() {
             super(MineGuardianRenderer.this);
         }
 
-        public void render(PoseStack poseStack, MultiBufferSource bufferIn, int packedLightIn, MineGuardianEntity entitylivingbaseIn, float limbSwing, float limbSwingAmount, float partialTicks, float ageInTicks, float netHeadYaw, float headPitch) {
+        public void submit(PoseStack poseStack, SubmitNodeCollector bufferIn, int packedLightIn, CitadelMobRenderer.State<MineGuardianEntity> state, float netHeadYaw, float headPitch) {
+            MineGuardianEntity entitylivingbaseIn = state.entity();
+            float partialTicks = state.partialTick;
             float explodeProgress = entitylivingbaseIn.getExplodeProgress(partialTicks);
             if (!entitylivingbaseIn.isEyeClosed()) {
-                VertexConsumer ivertexbuilder1 = bufferIn.getBuffer(RenderTypes.eyes(TEXTURE_EYE));
-                this.getParentModel().renderToBuffer(poseStack, ivertexbuilder1, packedLightIn, LivingEntityRenderer.getOverlayCoords(entitylivingbaseIn, 0.0F), -1);
+                VertexConsumer ivertexbuilder1 = GeometryBuffer.submit(bufferIn, RenderTypes.eyes(TEXTURE_EYE));
+                this.getParentModel().renderToBuffer(poseStack, ivertexbuilder1, packedLightIn, LivingEntityRenderer.getOverlayCoords(state, 0.0F), -1);
             }
-            VertexConsumer ivertexbuilder4 = bufferIn.getBuffer(ACRenderTypes.getEyesAlphaEnabled(TEXTURE_EXPLODE));
-            this.getParentModel().renderToBuffer(poseStack, ivertexbuilder4, packedLightIn, LivingEntityRenderer.getOverlayCoords(entitylivingbaseIn, 0.0F), ColorUtil.packColor(1.0F, 1.0F, 1.0F, explodeProgress));
+            VertexConsumer ivertexbuilder4 = GeometryBuffer.submit(bufferIn, ACRenderTypes.getEyesAlphaEnabled(TEXTURE_EXPLODE));
+            this.getParentModel().renderToBuffer(poseStack, ivertexbuilder4, packedLightIn, LivingEntityRenderer.getOverlayCoords(state, 0.0F), ColorUtil.packColor(1.0F, 1.0F, 1.0F, explodeProgress));
 
         }
     }

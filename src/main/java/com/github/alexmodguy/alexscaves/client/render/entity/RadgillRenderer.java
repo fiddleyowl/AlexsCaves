@@ -3,17 +3,18 @@ package com.github.alexmodguy.alexscaves.client.render.entity;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.client.model.RadgillModel;
 import com.github.alexmodguy.alexscaves.server.entity.living.RadgillEntity;
+import com.github.alexthe666.citadel.client.render.CitadelMobRenderer;
+import com.github.alexthe666.citadel.client.render.GeometryBuffer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
-import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
 
-public class RadgillRenderer extends MobRenderer<RadgillEntity, RadgillModel> {
+public class RadgillRenderer extends CitadelMobRenderer<RadgillEntity, RadgillModel> {
     private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "textures/entity/radgill.png");
     private static final Identifier TEXTURE_EYES = Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "textures/entity/radgill_eyes.png");
 
@@ -30,16 +31,16 @@ public class RadgillRenderer extends MobRenderer<RadgillEntity, RadgillModel> {
         return TEXTURE;
     }
 
-    class LayerGlow extends RenderLayer<RadgillEntity, RadgillModel> {
+    class LayerGlow extends RenderLayer<CitadelMobRenderer.State<RadgillEntity>, RadgillModel> {
 
         public LayerGlow() {
             super(RadgillRenderer.this);
         }
 
-        public void render(PoseStack matrixStackIn, MultiBufferSource bufferIn, int packedLightIn, RadgillEntity entitylivingbaseIn, float limbSwing, float limbSwingAmount, float partialTicks, float ageInTicks, float netHeadYaw, float headPitch) {
-            VertexConsumer ivertexbuilder = bufferIn.getBuffer(RenderTypes.eyes(TEXTURE_EYES));
+        public void submit(PoseStack matrixStackIn, SubmitNodeCollector bufferIn, int packedLightIn, CitadelMobRenderer.State<RadgillEntity> state, float netHeadYaw, float headPitch) {
+            VertexConsumer ivertexbuilder = GeometryBuffer.submit(bufferIn, RenderTypes.eyes(TEXTURE_EYES));
             float alpha = 1.0F;
-            this.getParentModel().renderToBuffer(matrixStackIn, ivertexbuilder, packedLightIn, LivingEntityRenderer.getOverlayCoords(entitylivingbaseIn, 0.0F), -1);
+            this.getParentModel().renderToBuffer(matrixStackIn, ivertexbuilder, packedLightIn, LivingEntityRenderer.getOverlayCoords(state, 0.0F), -1);
         }
     }
 }

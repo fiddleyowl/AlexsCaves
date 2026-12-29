@@ -3,12 +3,12 @@ package com.github.alexmodguy.alexscaves.client.render.entity;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.client.model.TripodfishModel;
 import com.github.alexmodguy.alexscaves.server.entity.living.TripodfishEntity;
+import com.github.alexthe666.citadel.client.render.CitadelMobRenderer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.resources.Identifier;
 
-public class TripodfishRenderer extends MobRenderer<TripodfishEntity, TripodfishModel> {
+public class TripodfishRenderer extends CitadelMobRenderer<TripodfishEntity, TripodfishModel> {
     private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "textures/entity/tripodfish.png");
 
     public TripodfishRenderer(EntityRendererProvider.Context renderManagerIn) {

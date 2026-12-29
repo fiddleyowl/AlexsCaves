@@ -5,21 +5,23 @@ import com.github.alexmodguy.alexscaves.client.model.FerrouslimeModel;
 import com.github.alexmodguy.alexscaves.client.render.ACRenderTypes;
 import com.github.alexmodguy.alexscaves.client.render.ColorUtil;
 import com.github.alexmodguy.alexscaves.server.entity.living.FerrouslimeEntity;
+import com.github.alexthe666.citadel.client.render.CitadelEntityRenderer;
+import com.github.alexthe666.citadel.client.render.GeometryBuffer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.entity.EntityRenderer;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 
-public class FerrouslimeRenderer extends EntityRenderer<FerrouslimeEntity> implements CustomBookEntityRenderer {
+public class FerrouslimeRenderer extends CitadelEntityRenderer<FerrouslimeEntity> implements CustomBookEntityRenderer {
 
     private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "textures/entity/ferrouslime.png");
     private static final Identifier TEXTURE_EYES = Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "textures/entity/ferrouslime_eyes.png");
@@ -32,7 +34,10 @@ public class FerrouslimeRenderer extends EntityRenderer<FerrouslimeEntity> imple
         this.shadowRadius = 0.5F;
     }
 
-    public void render(FerrouslimeEntity entity, float f1, float partialTicks, PoseStack poseStack, MultiBufferSource source, int light) {
+    public void submit(CitadelEntityRenderer.State<FerrouslimeEntity> state, PoseStack poseStack, SubmitNodeCollector source, CameraRenderState cameraState) {
+        FerrouslimeEntity entity = state.entity;
+        float partialTicks = state.partialTick;
+        int light = state.lightCoords;
         float bodyYaw = Mth.rotLerp(partialTicks, entity.yBodyRotO, entity.yBodyRot);
         poseStack.pushPose();
         poseStack.translate(0, 0.2F + entity.getBbHeight() * 0.5F, 0);
@@ -52,27 +57,27 @@ public class FerrouslimeRenderer extends EntityRenderer<FerrouslimeEntity> imple
         float gelSize = entity.getSlimeSize(partialTicks) - 0.2F;
         poseStack.pushPose();
         if(sepia || entity.isFakeEntity()){
-            renderGel(entity, partialTicks, poseStack, source.getBuffer(ACRenderTypes.getBookWidget(TEXTURE_GEL, sepia)), gelSize, light);
+            renderGel(entity, partialTicks, poseStack, GeometryBuffer.submit(source, ACRenderTypes.getBookWidget(TEXTURE_GEL, sepia)), gelSize, light);
         }else{
-            renderGel(entity, partialTicks, poseStack, source.getBuffer(ACRenderTypes.getGel(TEXTURE_GEL)), gelSize, light);
-            renderGelSpikes(entity, partialTicks, poseStack, source.getBuffer(ACRenderTypes.getGelTriangles(TEXTURE_GEL)), gelSize, light);
+            renderGel(entity, partialTicks, poseStack, GeometryBuffer.submit(source, ACRenderTypes.getGel(TEXTURE_GEL)), gelSize, light);
+            renderGelSpikes(entity, partialTicks, poseStack, GeometryBuffer.submit(source, ACRenderTypes.getGelTriangles(TEXTURE_GEL)), gelSize, light);
         }
         poseStack.popPose();
         poseStack.popPose();
-        super.render(entity, f1, partialTicks, poseStack, source, light);
+        super.submit(state, poseStack, source, cameraState);
     }
 
-    private void renderHead(FerrouslimeEntity entity, float partialTicks, PoseStack poseStack, MultiBufferSource source, int packedLight) {
+    private void renderHead(FerrouslimeEntity entity, float partialTicks, PoseStack poseStack, SubmitNodeCollector source, int packedLight) {
         float bodyYaw = Mth.rotLerp(partialTicks, entity.yBodyRotO, entity.yBodyRot);
         float headYaw = Mth.rotLerp(partialTicks, entity.yHeadRotO, entity.yHeadRot) - bodyYaw;
         float headPitch = Mth.rotLerp(partialTicks, entity.xRotO, entity.getXRot());
         poseStack.pushPose();
         poseStack.rotate(Axis.ZP.rotationDegrees(180));
         FERROUSLIME_MODEL.setupAnim(entity, 0, 0, entity.tickCount + partialTicks, headYaw, headPitch);
-        VertexConsumer textureConsumer = source.getBuffer(sepia ? ACRenderTypes.getBookWidget(TEXTURE, true) : RenderTypes.entityCutout(TEXTURE));
-        FERROUSLIME_MODEL.renderToBuffer(poseStack, textureConsumer, packedLight, LivingEntityRenderer.getOverlayCoords(entity, 0.0F), -1);
-        VertexConsumer eyesConsumer = source.getBuffer(sepia ? ACRenderTypes.getBookWidget(TEXTURE_EYES, true) : RenderTypes.eyes(TEXTURE_EYES));
-        FERROUSLIME_MODEL.renderToBuffer(poseStack, eyesConsumer, packedLight, LivingEntityRenderer.getOverlayCoords(entity, 0.0F), -1);
+        VertexConsumer textureConsumer = GeometryBuffer.submit(source, sepia ? ACRenderTypes.getBookWidget(TEXTURE, true) : RenderTypes.entityCutout(TEXTURE));
+        FERROUSLIME_MODEL.renderToBuffer(poseStack, textureConsumer, packedLight, OverlayTexture.pack(0.0F, entity.hurtTime > 0 || entity.deathTime > 0), -1);
+        VertexConsumer eyesConsumer = GeometryBuffer.submit(source, sepia ? ACRenderTypes.getBookWidget(TEXTURE_EYES, true) : RenderTypes.eyes(TEXTURE_EYES));
+        FERROUSLIME_MODEL.renderToBuffer(poseStack, eyesConsumer, packedLight, OverlayTexture.pack(0.0F, entity.hurtTime > 0 || entity.deathTime > 0), -1);
         poseStack.popPose();
     }
 
@@ -94,7 +99,7 @@ public class FerrouslimeRenderer extends EntityRenderer<FerrouslimeEntity> imple
     }
 
     private void spikeCubeFace(FerrouslimeEntity entity, Matrix4f matrix4f, Matrix3f matrix3f, VertexConsumer vertexConsumer, float offset, float length, float width, int packedLightIn) {
-        int overlayCoords = LivingEntityRenderer.getOverlayCoords(entity, 0.0F);
+        int overlayCoords = OverlayTexture.pack(0.0F, entity.hurtTime > 0 || entity.deathTime > 0);
         int hurtColor = entity.hurtTime > 0 || entity.deathTime > 0 ? 10 : 255;
         vertexConsumer.addVertex(matrix4f, 0, 0, offset + length).setColor(255, hurtColor, hurtColor, 255).setUv((float) 0, (float) 0).setOverlay(overlayCoords).setLight(packedLightIn).setNormal(0.0F, -1.0F, 0.0F);
         vertexConsumer.addVertex(matrix4f, 0, width, offset).setColor(255, hurtColor, hurtColor, 255).setUv((float) width, (float) length).setOverlay(overlayCoords).setLight(packedLightIn).setNormal(0.0F, -1.0F, 0.0F);
@@ -118,7 +123,7 @@ public class FerrouslimeRenderer extends EntityRenderer<FerrouslimeEntity> imple
     }
 
     private void renderCubeFace(FerrouslimeEntity entity, Matrix4f matrix4f, Matrix3f matrix3f, VertexConsumer vertexConsumer, int packedLightIn, float f1, float f2, float f3, float f4, float f5, float f6, float f7, float f8, float textureScale) {
-        int overlayCoords = LivingEntityRenderer.getOverlayCoords(entity, 0.0F);
+        int overlayCoords = OverlayTexture.pack(0.0F, entity.hurtTime > 0 || entity.deathTime > 0);
         int hurtColor = entity.hurtTime > 0 || entity.deathTime > 0 ? 10 : 255;
         vertexConsumer.addVertex(matrix4f, f1, f3, f5).setColor(255, hurtColor, hurtColor, 255).setUv((float) 0, (float) textureScale).setOverlay(overlayCoords).setLight(packedLightIn).setNormal(0.0F, -1.0F, 0.0F);
         vertexConsumer.addVertex(matrix4f, f2, f3, f6).setColor(255, hurtColor, hurtColor, 255).setUv((float) textureScale, (float) textureScale).setOverlay(overlayCoords).setLight(packedLightIn).setNormal(0.0F, -1.0F, 0.0F);

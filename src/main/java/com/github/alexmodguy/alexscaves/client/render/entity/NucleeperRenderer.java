@@ -7,15 +7,17 @@ import com.github.alexmodguy.alexscaves.client.render.ColorUtil;
 import com.github.alexmodguy.alexscaves.client.render.entity.layer.NucleeperEnergySwirlLayer;
 import com.github.alexmodguy.alexscaves.server.entity.living.NucleeperEntity;
 import com.github.alexmodguy.alexscaves.server.misc.ACMath;
+import com.github.alexthe666.citadel.client.render.CitadelMobRenderer;
+import com.github.alexthe666.citadel.client.render.GeometryBuffer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
-import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
@@ -24,7 +26,7 @@ import org.joml.Matrix4f;
 
 import static net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY;
 
-public class NucleeperRenderer extends MobRenderer<NucleeperEntity, NucleeperModel> {
+public class NucleeperRenderer extends CitadelMobRenderer<NucleeperEntity, NucleeperModel> {
     private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "textures/entity/nucleeper/nucleeper.png");
     private static final Identifier TEXTURE_GLOW = Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "textures/entity/nucleeper/nucleeper_glow.png");
     private static final Identifier TEXTURE_GLASS = Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "textures/entity/nucleeper/nucleeper_glass.png");
@@ -60,7 +62,9 @@ public class NucleeperRenderer extends MobRenderer<NucleeperEntity, NucleeperMod
     }
 
 
-    public void render(NucleeperEntity entityIn, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource bufferIn, int packedLightIn) {
+    public void submit(CitadelMobRenderer.State<NucleeperEntity> state, PoseStack poseStack, SubmitNodeCollector bufferIn, CameraRenderState cameraState) {
+        NucleeperEntity entityIn = state.entity();
+        float partialTicks = state.partialTick;
         float closeProgress = entityIn.getCloseProgress(partialTicks);
         if (closeProgress > 0F && entityIn.isAlive() && !entityIn.isExploding()) {
             float sq = Mth.sqrt(closeProgress);
@@ -74,7 +78,7 @@ public class NucleeperRenderer extends MobRenderer<NucleeperEntity, NucleeperMod
             poseStack.rotate(Axis.ZN.rotationDegrees(90));
             PoseStack.Pose posestack$pose = poseStack.last();
             Matrix4f matrix4f1 = posestack$pose.pose();
-            VertexConsumer lightConsumer = bufferIn.getBuffer(ACRenderTypes.getNucleeperLights());
+            VertexConsumer lightConsumer = GeometryBuffer.submit(bufferIn, ACRenderTypes.getNucleeperLights());
             shineOriginVertex(lightConsumer, matrix4f1, 0, 0);
             shineLeftCornerVertex(lightConsumer, matrix4f1, length, width, 0, 0);
             shineRightCornerVertex(lightConsumer, matrix4f1, length, width, 0, 0);
@@ -88,22 +92,25 @@ public class NucleeperRenderer extends MobRenderer<NucleeperEntity, NucleeperMod
             poseStack.popPose();
             poseStack.popPose();
         }
-        super.render(entityIn, entityYaw, partialTicks, poseStack, bufferIn, packedLightIn);
+        super.submit(state, poseStack, bufferIn, cameraState);
     }
 
-    class LayerGlow extends RenderLayer<NucleeperEntity, NucleeperModel> {
+    class LayerGlow extends RenderLayer<CitadelMobRenderer.State<NucleeperEntity>, NucleeperModel> {
 
         public LayerGlow() {
             super(NucleeperRenderer.this);
         }
 
-        public void render(PoseStack poseStack, MultiBufferSource bufferIn, int packedLightIn, NucleeperEntity entitylivingbaseIn, float limbSwing, float limbSwingAmount, float partialTicks, float ageInTicks, float netHeadYaw, float headPitch) {
+        public void submit(PoseStack poseStack, SubmitNodeCollector bufferIn, int packedLightIn, CitadelMobRenderer.State<NucleeperEntity> state, float netHeadYaw, float headPitch) {
+            NucleeperEntity entitylivingbaseIn = state.entity();
+            float partialTicks = state.partialTick;
+            float ageInTicks = state.ageInTicks;
             float alpha = (float) (1F + Math.sin(ageInTicks * 0.3F)) * 0.25F + 0.5F;
             float explodeProgress = entitylivingbaseIn.getExplodeProgress(partialTicks);
-            VertexConsumer ivertexbuilder1 = bufferIn.getBuffer(ACRenderTypes.getEyesAlphaEnabled(TEXTURE_GLOW));
-            this.getParentModel().renderToBuffer(poseStack, ivertexbuilder1, packedLightIn, LivingEntityRenderer.getOverlayCoords(entitylivingbaseIn, 0.0F), ColorUtil.packColor(1.0F, 1.0F, 1.0F, alpha));
-            VertexConsumer ivertexbuilder2 = bufferIn.getBuffer(RenderTypes.entityTranslucent(TEXTURE_GLASS));
-            this.getParentModel().renderToBuffer(poseStack, ivertexbuilder2, packedLightIn, LivingEntityRenderer.getOverlayCoords(entitylivingbaseIn, 0.0F), -1);
+            VertexConsumer ivertexbuilder1 = GeometryBuffer.submit(bufferIn, ACRenderTypes.getEyesAlphaEnabled(TEXTURE_GLOW));
+            this.getParentModel().renderToBuffer(poseStack, ivertexbuilder1, packedLightIn, LivingEntityRenderer.getOverlayCoords(state, 0.0F), ColorUtil.packColor(1.0F, 1.0F, 1.0F, alpha));
+            VertexConsumer ivertexbuilder2 = GeometryBuffer.submit(bufferIn, RenderTypes.entityTranslucent(TEXTURE_GLASS));
+            this.getParentModel().renderToBuffer(poseStack, ivertexbuilder2, packedLightIn, LivingEntityRenderer.getOverlayCoords(state, 0.0F), -1);
             Identifier buttons;
             int buttonDiv = entitylivingbaseIn.tickCount / 5 % 6;
             if(entitylivingbaseIn.isCharged()){
@@ -116,10 +123,10 @@ public class NucleeperRenderer extends MobRenderer<NucleeperEntity, NucleeperMod
             } else {
                 buttons = TEXTURE_BUTTONS_2;
             }
-            VertexConsumer ivertexbuilder3 = bufferIn.getBuffer(RenderTypes.eyes(buttons));
-            this.getParentModel().renderToBuffer(poseStack, ivertexbuilder3, packedLightIn, LivingEntityRenderer.getOverlayCoords(entitylivingbaseIn, 0.0F), -1);
-            VertexConsumer ivertexbuilder4 = bufferIn.getBuffer(ACRenderTypes.getEyesAlphaEnabled(TEXTURE_EXPLODE));
-            this.getParentModel().renderToBuffer(poseStack, ivertexbuilder4, packedLightIn, LivingEntityRenderer.getOverlayCoords(entitylivingbaseIn, 0.0F), ColorUtil.packColor(1.0F, 1.0F, 1.0F, explodeProgress));
+            VertexConsumer ivertexbuilder3 = GeometryBuffer.submit(bufferIn, RenderTypes.eyes(buttons));
+            this.getParentModel().renderToBuffer(poseStack, ivertexbuilder3, packedLightIn, LivingEntityRenderer.getOverlayCoords(state, 0.0F), -1);
+            VertexConsumer ivertexbuilder4 = GeometryBuffer.submit(bufferIn, ACRenderTypes.getEyesAlphaEnabled(TEXTURE_EXPLODE));
+            this.getParentModel().renderToBuffer(poseStack, ivertexbuilder4, packedLightIn, LivingEntityRenderer.getOverlayCoords(state, 0.0F), ColorUtil.packColor(1.0F, 1.0F, 1.0F, explodeProgress));
 
         }
     }

@@ -5,6 +5,8 @@ import com.github.alexmodguy.alexscaves.client.model.SubmarineModel;
 import com.github.alexmodguy.alexscaves.client.render.ACRenderTypes;
 import com.github.alexmodguy.alexscaves.client.render.ColorUtil;
 import com.github.alexmodguy.alexscaves.server.entity.item.SubmarineEntity;
+import com.github.alexthe666.citadel.client.render.CitadelEntityRenderer;
+import com.github.alexthe666.citadel.client.render.GeometryBuffer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -12,14 +14,15 @@ import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.LevelRenderer;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
@@ -28,7 +31,7 @@ import org.joml.Matrix4f;
 
 import static net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY;
 
-public class SubmarineRenderer extends EntityRenderer<SubmarineEntity> {
+public class SubmarineRenderer extends CitadelEntityRenderer<SubmarineEntity> {
 
     private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "textures/entity/submarine/submarine.png");
     private static final Identifier TEXTURE_EXPOSED = Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "textures/entity/submarine/submarine_exposed.png");
@@ -49,10 +52,13 @@ public class SubmarineRenderer extends EntityRenderer<SubmarineEntity> {
         this.shadowRadius = 1.0F;
     }
 
-    public void render(SubmarineEntity entity, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource source, int lightIn) {
+    public void submit(CitadelEntityRenderer.State<SubmarineEntity> state, PoseStack poseStack, SubmitNodeCollector source, CameraRenderState cameraState) {
+        SubmarineEntity entity = state.entity;
+        float partialTicks = state.partialTick;
+        int lightIn = state.lightCoords;
         if (!isFirstPersonFloodlightsMode(entity)) {
             renderSubmarine(entity, partialTicks, poseStack, source, lightIn, true);
-            super.render(entity, entityYaw, partialTicks, poseStack, source, lightIn);
+            super.submit(state, poseStack, source, cameraState);
         }
     }
 
@@ -61,11 +67,11 @@ public class SubmarineRenderer extends EntityRenderer<SubmarineEntity> {
         return player.isPassengerOfSameVehicle(entity) && Minecraft.getInstance().options.getCameraType().isFirstPerson() && entity.areLightsOn();
     }
 
-    public static void renderSubFirstPerson(SubmarineEntity entity, float partialTicks, PoseStack poseStack, MultiBufferSource source) {
-        renderSubmarine(entity, partialTicks, poseStack, source, LevelRenderer.getLightColor(entity.level(), entity.blockPosition()), false);
+    public static void renderSubFirstPerson(SubmarineEntity entity, float partialTicks, PoseStack poseStack, SubmitNodeCollector source) {
+        renderSubmarine(entity, partialTicks, poseStack, source, LightCoordsUtil.getLightCoords(entity.level(), entity.blockPosition()), false);
     }
 
-    public static void renderSubmarine(SubmarineEntity entity, float partialTicks, PoseStack poseStack, MultiBufferSource source, int lightIn, boolean maskWater) {
+    public static void renderSubmarine(SubmarineEntity entity, float partialTicks, PoseStack poseStack, SubmitNodeCollector source, int lightIn, boolean maskWater) {
         Player player = Minecraft.getInstance().player;
         float ageInTicks = entity.tickCount + partialTicks;
         float submarineYaw = entity.getViewYRot(partialTicks);
@@ -95,20 +101,20 @@ public class SubmarineRenderer extends EntityRenderer<SubmarineEntity> {
             poseStack.popPose();
             AlexsCaves.PROXY.blockRenderingEntity(passenger.getUUID());
         }
-        VertexConsumer textureBuffer = source.getBuffer(RenderTypes.entityCutout(getSubmarineBaseTexture(entity)));
+        VertexConsumer textureBuffer = GeometryBuffer.submit(source, RenderTypes.entityCutout(getSubmarineBaseTexture(entity)));
         MODEL.renderToBuffer(poseStack, textureBuffer, lightIn, OverlayTexture.NO_OVERLAY, -1);
-        VertexConsumer damageBuffer = source.getBuffer(RenderTypes.entityTranslucent(getSubmarineDamageTexture(entity)));
+        VertexConsumer damageBuffer = GeometryBuffer.submit(source, RenderTypes.entityTranslucent(getSubmarineDamageTexture(entity)));
         MODEL.renderToBuffer(poseStack, damageBuffer, lightIn, OverlayTexture.NO_OVERLAY, -1);
         if (entity.getDamageLevel() <= 3) {
-            VertexConsumer buttonsBuffer = source.getBuffer(ACRenderTypes.getEyesAlphaEnabled(TEXTURE_BUTTONS));
+            VertexConsumer buttonsBuffer = GeometryBuffer.submit(source, ACRenderTypes.getEyesAlphaEnabled(TEXTURE_BUTTONS));
             MODEL.renderToBuffer(poseStack, buttonsBuffer, lightIn, OverlayTexture.NO_OVERLAY, ColorUtil.packColor(1.0F, 1.0F, 1.0F, entity.getSonarFlashAmount(partialTicks)));
             if (entity.areLightsOn() && entity.isVehicle()) {
-                VertexConsumer glowBuffer = source.getBuffer(RenderTypes.eyes(TEXTURE_GLOW));
+                VertexConsumer glowBuffer = GeometryBuffer.submit(source, RenderTypes.eyes(TEXTURE_GLOW));
                 MODEL.renderToBuffer(poseStack, glowBuffer, lightIn, OverlayTexture.NO_OVERLAY, -1);
             }
         }
         if (maskWater) {
-            VertexConsumer waterMask = source.getBuffer(ACRenderTypes.getSubmarineMask());
+            VertexConsumer waterMask = GeometryBuffer.submit(source, ACRenderTypes.getSubmarineMask());
             MODEL.setupWaterMask(entity, partialTicks);
             MODEL.getWaterMask().render(poseStack, waterMask, lightIn, OverlayTexture.NO_OVERLAY, -1);
         }
@@ -132,7 +138,7 @@ public class SubmarineRenderer extends EntityRenderer<SubmarineEntity> {
             poseStack.translate(0, -1, 0F);
             PoseStack.Pose posestack$pose = poseStack.last();
             Matrix4f matrix4f1 = posestack$pose.pose();
-            VertexConsumer lightConsumer = source.getBuffer(ACRenderTypes.getSubmarineLights());
+            VertexConsumer lightConsumer = GeometryBuffer.submit(source, ACRenderTypes.getSubmarineLights());
             shineOriginVertex(lightConsumer, matrix4f1, 0, 0);
             shineLeftCornerVertex(lightConsumer, matrix4f1, length, width, 0, 0);
             shineRightCornerVertex(lightConsumer, matrix4f1, length, width, 0, 0);
@@ -160,15 +166,15 @@ public class SubmarineRenderer extends EntityRenderer<SubmarineEntity> {
         return TEXTURE_NEW;
     }
 
-    public static <E extends Entity> void renderPassenger(E entityIn, double x, double y, double z, float yaw, float partialTicks, PoseStack matrixStack, MultiBufferSource bufferIn, int packedLight) {
-        EntityRenderer<? super E> render = null;
+    public static <E extends Entity> void renderPassenger(E entityIn, double x, double y, double z, float yaw, float partialTicks, PoseStack matrixStack, SubmitNodeCollector bufferIn, int packedLight) {
+        EntityRenderer<? super E, ?> render = null;
         EntityRenderDispatcher manager = Minecraft.getInstance().getEntityRenderDispatcher();
         try {
             render = manager.getRenderer(entityIn);
 
             if (render != null) {
                 try {
-                    render.render(entityIn, yaw, partialTicks, matrixStack, bufferIn, packedLight);
+                    CitadelEntityRenderer.submitPassenger(render, entityIn, yaw, partialTicks, matrixStack, bufferIn, packedLight);
                 } catch (Throwable throwable1) {
                     throw new ReportedException(CrashReport.forThrowable(throwable1, "Rendering entity in world"));
                 }

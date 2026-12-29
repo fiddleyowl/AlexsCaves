@@ -5,22 +5,25 @@ import com.github.alexmodguy.alexscaves.client.model.HullbreakerModel;
 import com.github.alexmodguy.alexscaves.client.render.ACRenderTypes;
 import com.github.alexmodguy.alexscaves.client.render.ColorUtil;
 import com.github.alexmodguy.alexscaves.server.entity.living.HullbreakerEntity;
+import com.github.alexmodguy.alexscaves.server.entity.living.HullbreakerPartEntity;
+import com.github.alexthe666.citadel.client.render.CitadelMobRenderer;
+import com.github.alexthe666.citadel.client.render.GeometryBuffer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
-import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.entity.PartEntity;
 
 import javax.annotation.Nullable;
 
-public class HullbreakerRenderer extends MobRenderer<HullbreakerEntity, HullbreakerModel> implements CustomBookEntityRenderer {
+public class HullbreakerRenderer extends CitadelMobRenderer<HullbreakerEntity, HullbreakerModel> implements CustomBookEntityRenderer {
     private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "textures/entity/hullbreaker.png");
     private static final Identifier TEXTURE_GLOW = Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "textures/entity/hullbreaker_glow.png");
     private boolean sepia;
@@ -30,13 +33,14 @@ public class HullbreakerRenderer extends MobRenderer<HullbreakerEntity, Hullbrea
         this.addLayer(new LayerGlow());
     }
 
-    public void render(HullbreakerEntity entity, float f1, float partialTicks, PoseStack poseStack, MultiBufferSource source, int light) {
-        this.model.straighten = sepia;
-        super.render(entity, f1, partialTicks, poseStack, source, light);
+    public void submit(CitadelMobRenderer.State<HullbreakerEntity> state, PoseStack poseStack, SubmitNodeCollector source, CameraRenderState cameraState) {
+        state.setRenderData(STRAIGHTEN, sepia);
+        super.submit(state, poseStack, source, cameraState);
     }
 
         @Nullable
-    protected RenderType getRenderType(HullbreakerEntity mob, boolean normal, boolean translucent, boolean outline) {
+    protected RenderType getRenderType(CitadelMobRenderer.State<HullbreakerEntity> state, boolean normal, boolean translucent, boolean outline) {
+        HullbreakerEntity mob = state.entity();
         Identifier resourcelocation = this.getTextureLocation(mob);
         if (translucent) {
             return RenderTypes.entityTranslucentCull(resourcelocation);
@@ -54,12 +58,12 @@ public class HullbreakerRenderer extends MobRenderer<HullbreakerEntity, Hullbrea
         return TEXTURE;
     }
 
-    public boolean shouldRender(HullbreakerEntity entity, Frustum camera, double x, double y, double z) {
-        if (super.shouldRender(entity, camera, x, y, z)) {
+    public boolean shouldRender(HullbreakerEntity entity, Frustum camera, double x, double y, double z, float partialTicks) {
+        if (super.shouldRender(entity, camera, x, y, z, partialTicks)) {
             return true;
         } else {
             for (PartEntity part : entity.getParts()) {
-                if (camera.isVisible(part.getBoundingBoxForCulling())) {
+                if (camera.isVisible(part instanceof HullbreakerPartEntity segment ? segment.getBoundingBoxForCulling() : part.getBoundingBox())) {
                     return true;
                 }
             }
@@ -67,7 +71,7 @@ public class HullbreakerRenderer extends MobRenderer<HullbreakerEntity, Hullbrea
         }
     }
 
-    protected float getFlipDegrees(HullbreakerEntity hullbreakerEntity) {
+    protected float getFlipDegrees() {
         return 0.0F;
     }
 
@@ -76,16 +80,18 @@ public class HullbreakerRenderer extends MobRenderer<HullbreakerEntity, Hullbrea
         this.sepia = sepiaFlag;
     }
 
-    class LayerGlow extends RenderLayer<HullbreakerEntity, HullbreakerModel> {
+    class LayerGlow extends RenderLayer<CitadelMobRenderer.State<HullbreakerEntity>, HullbreakerModel> {
 
         public LayerGlow() {
             super(HullbreakerRenderer.this);
         }
 
-        public void render(PoseStack matrixStackIn, MultiBufferSource bufferIn, int packedLightIn, HullbreakerEntity entitylivingbaseIn, float limbSwing, float limbSwingAmount, float partialTicks, float ageInTicks, float netHeadYaw, float headPitch) {
-            VertexConsumer ivertexbuilder = bufferIn.getBuffer(ACRenderTypes.getEyesAlphaEnabled(TEXTURE_GLOW));
+        public void submit(PoseStack matrixStackIn, SubmitNodeCollector bufferIn, int packedLightIn, CitadelMobRenderer.State<HullbreakerEntity> state, float netHeadYaw, float headPitch) {
+            HullbreakerEntity entitylivingbaseIn = state.entity();
+            float partialTicks = state.partialTick;
+            VertexConsumer ivertexbuilder = GeometryBuffer.submit(bufferIn, ACRenderTypes.getEyesAlphaEnabled(TEXTURE_GLOW));
             float alpha = (float) ((Math.sin(entitylivingbaseIn.getPulseAmount(partialTicks)) + 1.0F) * 0.5F);
-            this.getParentModel().renderToBuffer(matrixStackIn, ivertexbuilder, packedLightIn, LivingEntityRenderer.getOverlayCoords(entitylivingbaseIn, 0.0F), ColorUtil.packColor(1.0F, 1.0F, 1.0F, alpha));
+            this.getParentModel().renderToBuffer(matrixStackIn, ivertexbuilder, packedLightIn, LivingEntityRenderer.getOverlayCoords(state, 0.0F), ColorUtil.packColor(1.0F, 1.0F, 1.0F, alpha));
         }
     }
 }

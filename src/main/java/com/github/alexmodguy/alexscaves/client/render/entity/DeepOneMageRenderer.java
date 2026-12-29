@@ -5,22 +5,23 @@ import com.github.alexmodguy.alexscaves.client.render.ColorUtil;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.client.model.DeepOneMageModel;
 import com.github.alexmodguy.alexscaves.client.render.ACRenderTypes;
+import com.github.alexmodguy.alexscaves.client.render.entity.layer.ACItemInHandLayer;
 import com.github.alexmodguy.alexscaves.server.entity.living.DeepOneMageEntity;
+import com.github.alexthe666.citadel.client.render.CitadelMobRenderer;
+import com.github.alexthe666.citadel.client.render.GeometryBuffer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
-import net.minecraft.client.renderer.entity.MobRenderer;
-import net.minecraft.client.renderer.entity.layers.ItemInHandLayer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
 
 import javax.annotation.Nullable;
 
-public class DeepOneMageRenderer extends MobRenderer<DeepOneMageEntity, DeepOneMageModel> implements CustomBookEntityRenderer{
+public class DeepOneMageRenderer extends CitadelMobRenderer<DeepOneMageEntity, DeepOneMageModel> implements CustomBookEntityRenderer{
     public static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "textures/entity/deep_one/deep_one_mage.png");
     private static final Identifier TEXTURE_GLOW = Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "textures/entity/deep_one/deep_one_mage_glow.png");
 
@@ -28,7 +29,7 @@ public class DeepOneMageRenderer extends MobRenderer<DeepOneMageEntity, DeepOneM
     public DeepOneMageRenderer(EntityRendererProvider.Context renderManagerIn) {
         super(renderManagerIn, new DeepOneMageModel(), 0.45F);
         this.addLayer(new LayerGlow());
-        this.addLayer(new ItemInHandLayer<>(this, renderManagerIn.getItemInHandRenderer()));
+        this.addLayer(new ACItemInHandLayer<>(this));
     }
 
     @Override
@@ -43,7 +44,8 @@ public class DeepOneMageRenderer extends MobRenderer<DeepOneMageEntity, DeepOneM
     }
 
     @Nullable
-    protected RenderType getRenderType(DeepOneMageEntity deepOneMageEntity, boolean normal, boolean translucent, boolean outline) {
+    protected RenderType getRenderType(CitadelMobRenderer.State<DeepOneMageEntity> state, boolean normal, boolean translucent, boolean outline) {
+        DeepOneMageEntity deepOneMageEntity = state.entity();
         Identifier resourcelocation = this.getTextureLocation(deepOneMageEntity);
         if (translucent) {
             return RenderTypes.entityTranslucentCull(resourcelocation);
@@ -59,17 +61,18 @@ public class DeepOneMageRenderer extends MobRenderer<DeepOneMageEntity, DeepOneM
         this.sepia = sepiaFlag;
     }
 
-    class LayerGlow extends RenderLayer<DeepOneMageEntity, DeepOneMageModel> {
+    class LayerGlow extends RenderLayer<CitadelMobRenderer.State<DeepOneMageEntity>, DeepOneMageModel> {
 
         public LayerGlow() {
             super(DeepOneMageRenderer.this);
         }
 
-        public void render(PoseStack matrixStackIn, MultiBufferSource bufferIn, int packedLightIn, DeepOneMageEntity entitylivingbaseIn, float limbSwing, float limbSwingAmount, float partialTicks, float ageInTicks, float netHeadYaw, float headPitch) {
+        public void submit(PoseStack matrixStackIn, SubmitNodeCollector bufferIn, int packedLightIn, CitadelMobRenderer.State<DeepOneMageEntity> state, float netHeadYaw, float headPitch) {
+            DeepOneMageEntity entitylivingbaseIn = state.entity();
             if (!entitylivingbaseIn.isInvisible()) {
-                VertexConsumer ivertexbuilder = bufferIn.getBuffer(DeepOneMageRenderer.this.sepia ? ACRenderTypes.getBookWidget(TEXTURE, true) : ACRenderTypes.getGhostly(TEXTURE));
+                VertexConsumer ivertexbuilder = GeometryBuffer.submit(bufferIn, DeepOneMageRenderer.this.sepia ? ACRenderTypes.getBookWidget(TEXTURE, true) : ACRenderTypes.getGhostly(TEXTURE));
                 float alpha = 1.0F;
-                this.getParentModel().renderToBuffer(matrixStackIn, ivertexbuilder, packedLightIn, LivingEntityRenderer.getOverlayCoords(entitylivingbaseIn, 0.0F), ColorUtil.packColor(1.0F, 1.0F, 1.0F, alpha));
+                this.getParentModel().renderToBuffer(matrixStackIn, ivertexbuilder, packedLightIn, LivingEntityRenderer.getOverlayCoords(state, 0.0F), ColorUtil.packColor(1.0F, 1.0F, 1.0F, alpha));
             }
         }
     }

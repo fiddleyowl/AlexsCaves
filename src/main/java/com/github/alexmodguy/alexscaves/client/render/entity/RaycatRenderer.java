@@ -5,17 +5,19 @@ import com.github.alexmodguy.alexscaves.client.ClientProxy;
 import com.github.alexmodguy.alexscaves.client.model.RaycatModel;
 import com.github.alexmodguy.alexscaves.client.render.ACRenderTypes;
 import com.github.alexmodguy.alexscaves.server.entity.living.RaycatEntity;
+import com.github.alexthe666.citadel.client.render.CitadelMobRenderer;
+import com.github.alexthe666.citadel.client.render.GeometryBuffer;
 import com.github.alexthe666.citadel.client.shader.PostEffectRegistry;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
-import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -27,7 +29,7 @@ import javax.annotation.Nullable;
 
 import static net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY;
 
-public class RaycatRenderer extends MobRenderer<RaycatEntity, RaycatModel> implements CustomBookEntityRenderer {
+public class RaycatRenderer extends CitadelMobRenderer<RaycatEntity, RaycatModel> implements CustomBookEntityRenderer {
     private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "textures/entity/raycat.png");
     private static final Identifier TEXTURE_BODY = Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "textures/entity/raycat_body.png");
     private static final Identifier TEXTURE_EYES = Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "textures/entity/raycat_eyes.png");
@@ -41,7 +43,8 @@ public class RaycatRenderer extends MobRenderer<RaycatEntity, RaycatModel> imple
     }
 
     @Nullable
-    protected RenderType getRenderType(RaycatEntity raycatEntity, boolean normal, boolean translucent, boolean outline) {
+    protected RenderType getRenderType(CitadelMobRenderer.State<RaycatEntity> state, boolean normal, boolean translucent, boolean outline) {
+        RaycatEntity raycatEntity = state.entity();
         Identifier resourcelocation = this.getTextureLocation(raycatEntity);
         if (translucent) {
             return RenderTypes.entityTranslucentCull(resourcelocation);
@@ -64,7 +67,9 @@ public class RaycatRenderer extends MobRenderer<RaycatEntity, RaycatModel> imple
         p_114224_.addVertex(p_114225_, HALF_SQRT_3 * p_114227_, p_114226_, 0).setColor(0, 255, 0, 0);
     }
 
-    public void render(RaycatEntity entityIn, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource bufferIn, int packedLightIn) {
+    public void submit(CitadelMobRenderer.State<RaycatEntity> state, PoseStack poseStack, SubmitNodeCollector bufferIn, CameraRenderState cameraState) {
+        RaycatEntity entityIn = state.entity();
+        float partialTicks = state.partialTick;
         if(!sepia && AlexsCaves.CLIENT_CONFIG.radiationGlowEffect.get()){
             PostEffectRegistry.renderEffectForNextTick(ClientProxy.IRRADIATED_SHADER);
         }
@@ -86,7 +91,7 @@ public class RaycatRenderer extends MobRenderer<RaycatEntity, RaycatModel> imple
             poseStack.rotate(Axis.ZN.rotationDegrees(90));
             PoseStack.Pose posestack$pose = poseStack.last();
             Matrix4f matrix4f1 = posestack$pose.pose();
-            VertexConsumer lightConsumer = bufferIn.getBuffer(ACRenderTypes.getNucleeperLights());
+            VertexConsumer lightConsumer = GeometryBuffer.submit(bufferIn, ACRenderTypes.getNucleeperLights());
             shineOriginVertex(lightConsumer, matrix4f1, 0, 0);
             shineLeftCornerVertex(lightConsumer, matrix4f1, length, width, 0, 0);
             shineRightCornerVertex(lightConsumer, matrix4f1, length, width, 0, 0);
@@ -94,7 +99,7 @@ public class RaycatRenderer extends MobRenderer<RaycatEntity, RaycatModel> imple
             poseStack.popPose();
             poseStack.popPose();
         }
-        super.render(entityIn, entityYaw, partialTicks, poseStack, bufferIn, packedLightIn);
+        super.submit(state, poseStack, bufferIn, cameraState);
     }
 
     public Identifier getTextureLocation(RaycatEntity entity) {
@@ -106,17 +111,17 @@ public class RaycatRenderer extends MobRenderer<RaycatEntity, RaycatModel> imple
         this.sepia = sepiaFlag;
     }
 
-    class LayerGlow extends RenderLayer<RaycatEntity, RaycatModel> {
+    class LayerGlow extends RenderLayer<CitadelMobRenderer.State<RaycatEntity>, RaycatModel> {
 
         public LayerGlow() {
             super(RaycatRenderer.this);
         }
 
-        public void render(PoseStack matrixStackIn, MultiBufferSource bufferIn, int packedLightIn, RaycatEntity entitylivingbaseIn, float limbSwing, float limbSwingAmount, float partialTicks, float ageInTicks, float netHeadYaw, float headPitch) {
-            VertexConsumer ivertexbuilder1 = bufferIn.getBuffer(RaycatRenderer.this.sepia ? ACRenderTypes.getBookWidget(TEXTURE, true) : RenderTypes.entityCutout(TEXTURE));
-            this.getParentModel().renderToBuffer(matrixStackIn, ivertexbuilder1, packedLightIn, LivingEntityRenderer.getOverlayCoords(entitylivingbaseIn, 0.0F), -1);
-            VertexConsumer ivertexbuilder2 = bufferIn.getBuffer(RaycatRenderer.this.sepia ? ACRenderTypes.getBookWidget(TEXTURE_EYES, true) : ACRenderTypes.getEyesAlphaEnabled(TEXTURE_EYES));
-            this.getParentModel().renderToBuffer(matrixStackIn, ivertexbuilder2, packedLightIn, LivingEntityRenderer.getOverlayCoords(entitylivingbaseIn, 0.0F), -1);
+        public void submit(PoseStack matrixStackIn, SubmitNodeCollector bufferIn, int packedLightIn, CitadelMobRenderer.State<RaycatEntity> state, float netHeadYaw, float headPitch) {
+            VertexConsumer ivertexbuilder1 = GeometryBuffer.submit(bufferIn, RaycatRenderer.this.sepia ? ACRenderTypes.getBookWidget(TEXTURE, true) : RenderTypes.entityCutout(TEXTURE));
+            this.getParentModel().renderToBuffer(matrixStackIn, ivertexbuilder1, packedLightIn, LivingEntityRenderer.getOverlayCoords(state, 0.0F), -1);
+            VertexConsumer ivertexbuilder2 = GeometryBuffer.submit(bufferIn, RaycatRenderer.this.sepia ? ACRenderTypes.getBookWidget(TEXTURE_EYES, true) : ACRenderTypes.getEyesAlphaEnabled(TEXTURE_EYES));
+            this.getParentModel().renderToBuffer(matrixStackIn, ivertexbuilder2, packedLightIn, LivingEntityRenderer.getOverlayCoords(state, 0.0F), -1);
         }
     }
 }

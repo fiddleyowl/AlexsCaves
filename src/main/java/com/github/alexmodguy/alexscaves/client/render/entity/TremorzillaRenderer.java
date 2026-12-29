@@ -8,18 +8,21 @@ import com.github.alexmodguy.alexscaves.client.render.ACRenderTypes;
 import com.github.alexmodguy.alexscaves.client.render.ColorUtil;
 import com.github.alexmodguy.alexscaves.client.render.entity.layer.TremorzillaRiderLayer;
 import com.github.alexmodguy.alexscaves.server.entity.living.TremorzillaEntity;
+import com.github.alexmodguy.alexscaves.server.entity.living.TremorzillaPartEntity;
+import com.github.alexthe666.citadel.client.render.CitadelMobRenderer;
+import com.github.alexthe666.citadel.client.render.GeometryBuffer;
 import com.github.alexthe666.citadel.client.shader.PostEffectRegistry;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
-import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
@@ -32,7 +35,7 @@ import org.joml.Matrix4f;
 import javax.annotation.Nullable;
 import java.util.HashMap;
 
-public class TremorzillaRenderer extends MobRenderer<TremorzillaEntity, TremorzillaModel> implements CustomBookEntityRenderer {
+public class TremorzillaRenderer extends CitadelMobRenderer<TremorzillaEntity, TremorzillaModel> implements CustomBookEntityRenderer {
     private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "textures/entity/tremorzilla/tremorzilla.png");
     private static final Identifier TEXTURE_RETRO = Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "textures/entity/tremorzilla/tremorzilla_retro.png");
     private static final Identifier TEXTURE_TECTONIC = Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "textures/entity/tremorzilla/tremorzilla_tectonic.png");
@@ -74,10 +77,12 @@ public class TremorzillaRenderer extends MobRenderer<TremorzillaEntity, Tremorzi
         return entity.getAltSkin() == 2 ? TEXTURE_TECTONIC : entity.getAltSkin() == 1 ? TEXTURE_RETRO : TEXTURE;
     }
 
-    public void render(TremorzillaEntity entity, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource source, int packedLight) {
-        this.model.straighten = sepia;
+    public void submit(CitadelMobRenderer.State<TremorzillaEntity> state, PoseStack poseStack, SubmitNodeCollector source, CameraRenderState cameraState) {
+        TremorzillaEntity entity = state.entity();
+        float partialTicks = state.partialTick;
+        state.setRenderData(STRAIGHTEN, sepia);
         this.shadowRadius = 4.0F * (float)entity.getScale();
-        super.render(entity, entityYaw, partialTicks, poseStack, source, packedLight);
+        super.submit(state, poseStack, source, cameraState);
         float bodyYaw = Mth.rotLerp(partialTicks, entity.yBodyRotO, entity.yBodyRot);
         float beamProgress = entity.getBeamProgress(partialTicks);
         Vec3 beamEndVec = entity.getClientBeamEndPosition(partialTicks);
@@ -113,7 +118,8 @@ public class TremorzillaRenderer extends MobRenderer<TremorzillaEntity, Tremorzi
     }
 
     @Nullable
-    protected RenderType getRenderType(TremorzillaEntity mob, boolean normal, boolean translucent, boolean outline) {
+    protected RenderType getRenderType(CitadelMobRenderer.State<TremorzillaEntity> state, boolean normal, boolean translucent, boolean outline) {
+        TremorzillaEntity mob = state.entity();
         Identifier resourcelocation = this.getTextureLocation(mob);
         if (translucent) {
             return RenderTypes.entityTranslucentCull(resourcelocation);
@@ -124,7 +130,7 @@ public class TremorzillaRenderer extends MobRenderer<TremorzillaEntity, Tremorzi
         }
     }
 
-    private void renderBeam(TremorzillaEntity entity, PoseStack poseStack, MultiBufferSource source, float partialTicks, float width, float length, boolean inner, boolean glowSecondPass) {
+    private void renderBeam(TremorzillaEntity entity, PoseStack poseStack, SubmitNodeCollector source, float partialTicks, float width, float length, boolean inner, boolean glowSecondPass) {
         poseStack.pushPose();
         int vertices;
         VertexConsumer vertexconsumer;
@@ -136,10 +142,10 @@ public class TremorzillaRenderer extends MobRenderer<TremorzillaEntity, Tremorzi
             Identifier resourceLocation = entity.getAltSkin() == 2 ? TEXTURE_TECTONIC_BEAM_INNER : entity.getAltSkin() == 1 ? TEXTURE_RETRO_BEAM_INNER : TEXTURE_BEAM_INNER;
             if (AlexsCaves.CLIENT_CONFIG.radiationGlowEffect.get() && glowSecondPass) {
                 PostEffectRegistry.renderEffectForNextTick(ClientProxy.IRRADIATED_SHADER);
-                vertexconsumer = source.getBuffer(ACRenderTypes.getTremorzillaBeam(resourceLocation, true));
+                vertexconsumer = GeometryBuffer.submit(source, ACRenderTypes.getTremorzillaBeam(resourceLocation, true));
                 endAlpha = 0.5F;
             } else {
-                vertexconsumer = source.getBuffer(ACRenderTypes.getTremorzillaBeam(resourceLocation, false));
+                vertexconsumer = GeometryBuffer.submit(source, ACRenderTypes.getTremorzillaBeam(resourceLocation, false));
             }
             speed = 0.5F;
         } else {
@@ -147,9 +153,9 @@ public class TremorzillaRenderer extends MobRenderer<TremorzillaEntity, Tremorzi
             Identifier resourceLocation = entity.getAltSkin() == 2 ? TEXTURE_TECTONIC_BEAM_OUTER : entity.getAltSkin() == 1 ? TEXTURE_RETRO_BEAM_OUTER : TEXTURE_BEAM_OUTER;
             if (AlexsCaves.CLIENT_CONFIG.radiationGlowEffect.get()) {
                 PostEffectRegistry.renderEffectForNextTick(ClientProxy.IRRADIATED_SHADER);
-                vertexconsumer = source.getBuffer(ACRenderTypes.getTremorzillaBeam(resourceLocation, true));
+                vertexconsumer = GeometryBuffer.submit(source, ACRenderTypes.getTremorzillaBeam(resourceLocation, true));
             } else {
-                vertexconsumer = source.getBuffer(ACRenderTypes.getTremorzillaBeam(resourceLocation, false));
+                vertexconsumer = GeometryBuffer.submit(source, ACRenderTypes.getTremorzillaBeam(resourceLocation, false));
             }
             width += 0.25F;
             speed = 1F;
@@ -180,9 +186,9 @@ public class TremorzillaRenderer extends MobRenderer<TremorzillaEntity, Tremorzi
             VertexConsumer endVertexConsumer;
             if (AlexsCaves.CLIENT_CONFIG.radiationGlowEffect.get() && glowSecondPass) {
                 PostEffectRegistry.renderEffectForNextTick(ClientProxy.IRRADIATED_SHADER);
-                endVertexConsumer = source.getBuffer(ACRenderTypes.getTremorzillaBeam(getEndBeamTexture(entity), true));
+                endVertexConsumer = GeometryBuffer.submit(source, ACRenderTypes.getTremorzillaBeam(getEndBeamTexture(entity), true));
             } else {
-                endVertexConsumer = source.getBuffer(ACRenderTypes.getTremorzillaBeam(getEndBeamTexture(entity), false));
+                endVertexConsumer = GeometryBuffer.submit(source, ACRenderTypes.getTremorzillaBeam(getEndBeamTexture(entity), false));
             }
             poseStack.pushPose();
             poseStack.translate(0, 0, length - 1.5F);
@@ -209,12 +215,12 @@ public class TremorzillaRenderer extends MobRenderer<TremorzillaEntity, Tremorzi
         return entity.getAltSkin() == 2 ? TEXTURE_TECTONIC_BEAM_END_0 : entity.getAltSkin() == 1 ? TEXTURE_RETRO_BEAM_END_0 : TEXTURE_BEAM_END_0;
     }
 
-    public boolean shouldRender(TremorzillaEntity entity, Frustum camera, double x, double y, double z) {
-        if (super.shouldRender(entity, camera, x, y, z)) {
+    public boolean shouldRender(TremorzillaEntity entity, Frustum camera, double x, double y, double z, float partialTicks) {
+        if (super.shouldRender(entity, camera, x, y, z, partialTicks)) {
             return true;
         } else {
             for (PartEntity part : entity.getParts()) {
-                if (camera.isVisible(part.getBoundingBoxForCulling())) {
+                if (camera.isVisible(part instanceof TremorzillaPartEntity segment ? segment.getBoundingBoxForCulling() : part.getBoundingBox())) {
                     return true;
                 }
             }
@@ -234,27 +240,30 @@ public class TremorzillaRenderer extends MobRenderer<TremorzillaEntity, Tremorzi
         this.sepia = sepiaFlag;
     }
 
-    class LayerGlow extends RenderLayer<TremorzillaEntity, TremorzillaModel> {
+    class LayerGlow extends RenderLayer<CitadelMobRenderer.State<TremorzillaEntity>, TremorzillaModel> {
 
         public LayerGlow() {
             super(TremorzillaRenderer.this);
         }
 
-        public void render(PoseStack matrixStackIn, MultiBufferSource bufferIn, int packedLightIn, TremorzillaEntity tremorzilla, float limbSwing, float limbSwingAmount, float partialTicks, float ageInTicks, float netHeadYaw, float headPitch) {
+        public void submit(PoseStack matrixStackIn, SubmitNodeCollector bufferIn, int packedLightIn, CitadelMobRenderer.State<TremorzillaEntity> state, float netHeadYaw, float headPitch) {
+            TremorzillaEntity tremorzilla = state.entity();
+            float partialTicks = state.partialTick;
+            float ageInTicks = state.ageInTicks;
             float normalAlpha = ((float) (Math.sin(ageInTicks * 0.2F)) * 0.15F + 0.5F);
             float spikeDownAmount = tremorzilla.getClientSpikeDownAmount(partialTicks);
-            VertexConsumer normalGlowConsumer = bufferIn.getBuffer(ACRenderTypes.getEyesAlphaEnabled(tremorzilla.isPowered() ? tremorzilla.getAltSkin() == 2 ? TEXTURE_TECTONIC_GLOW_POWERED : tremorzilla.getAltSkin() == 1 ? TEXTURE_RETRO_GLOW_POWERED : TEXTURE_GLOW_POWERED : tremorzilla.getAltSkin() == 2 ? TEXTURE_TECTONIC_GLOW : tremorzilla.getAltSkin() == 1 ? TEXTURE_RETRO_GLOW : TEXTURE_GLOW));
-            this.getParentModel().renderToBuffer(matrixStackIn, normalGlowConsumer, packedLightIn, LivingEntityRenderer.getOverlayCoords(tremorzilla, 0.0F), ColorUtil.packColor(1.0F, 1.0F, 1.0F, normalAlpha));
+            VertexConsumer normalGlowConsumer = GeometryBuffer.submit(bufferIn, ACRenderTypes.getEyesAlphaEnabled(tremorzilla.isPowered() ? tremorzilla.getAltSkin() == 2 ? TEXTURE_TECTONIC_GLOW_POWERED : tremorzilla.getAltSkin() == 1 ? TEXTURE_RETRO_GLOW_POWERED : TEXTURE_GLOW_POWERED : tremorzilla.getAltSkin() == 2 ? TEXTURE_TECTONIC_GLOW : tremorzilla.getAltSkin() == 1 ? TEXTURE_RETRO_GLOW : TEXTURE_GLOW));
+            this.getParentModel().renderToBuffer(matrixStackIn, normalGlowConsumer, packedLightIn, LivingEntityRenderer.getOverlayCoords(state, 0.0F), ColorUtil.packColor(1.0F, 1.0F, 1.0F, normalAlpha));
             if (spikeDownAmount > 0) {
                 VertexConsumer spikeGlowConsumer;
                 if (AlexsCaves.CLIENT_CONFIG.radiationGlowEffect.get()) {
                     PostEffectRegistry.renderEffectForNextTick(ClientProxy.IRRADIATED_SHADER);
-                    spikeGlowConsumer = bufferIn.getBuffer(ACRenderTypes.getTremorzillaBeam(tremorzilla.getAltSkin() == 2 ? TEXTURE_TECTONIC_GLOW_POWERED : tremorzilla.getAltSkin() == 1 ? TEXTURE_RETRO_GLOW_POWERED : TEXTURE_GLOW_POWERED, true));
+                    spikeGlowConsumer = GeometryBuffer.submit(bufferIn, ACRenderTypes.getTremorzillaBeam(tremorzilla.getAltSkin() == 2 ? TEXTURE_TECTONIC_GLOW_POWERED : tremorzilla.getAltSkin() == 1 ? TEXTURE_RETRO_GLOW_POWERED : TEXTURE_GLOW_POWERED, true));
                 } else {
                     spikeGlowConsumer = normalGlowConsumer;
                 }
                 this.getParentModel().showSpikesBasedOnProgress(spikeDownAmount, 0.0F);
-                this.getParentModel().renderToBuffer(matrixStackIn, spikeGlowConsumer, packedLightIn, LivingEntityRenderer.getOverlayCoords(tremorzilla, 0.0F), -1);
+                this.getParentModel().renderToBuffer(matrixStackIn, spikeGlowConsumer, packedLightIn, LivingEntityRenderer.getOverlayCoords(state, 0.0F), -1);
                 this.getParentModel().showAllSpikes();
             }
         }

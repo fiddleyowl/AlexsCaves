@@ -6,17 +6,20 @@ import com.github.alexmodguy.alexscaves.client.model.QuarrySmasherModel;
 import com.github.alexmodguy.alexscaves.client.render.ACRenderTypes;
 import com.github.alexmodguy.alexscaves.client.render.ColorUtil;
 import com.github.alexmodguy.alexscaves.server.entity.item.QuarrySmasherEntity;
+import com.github.alexmodguy.alexscaves.server.entity.item.QuarrySmasherHeadEntity;
+import com.github.alexthe666.citadel.client.render.CitadelEntityRenderer;
+import com.github.alexthe666.citadel.client.render.GeometryBuffer;
 import com.github.alexthe666.citadel.client.render.LightningBoltData;
 import com.github.alexthe666.citadel.client.render.LightningRender;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.culling.Frustum;
-import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.Vec3;
@@ -27,7 +30,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
-public class QuarrySmasherRenderer extends EntityRenderer<QuarrySmasherEntity> {
+public class QuarrySmasherRenderer extends CitadelEntityRenderer<QuarrySmasherEntity> {
 
     private static final QuarrySmasherModel QUARRY_SMASHER_MODEL = new QuarrySmasherModel();
     private static final BoundroidModel BOUNDROID_MODEL = new BoundroidModel();
@@ -43,12 +46,12 @@ public class QuarrySmasherRenderer extends EntityRenderer<QuarrySmasherEntity> {
         super(renderManagerIn);
     }
 
-    public boolean shouldRender(QuarrySmasherEntity entity, Frustum camera, double x, double y, double z) {
-        if (super.shouldRender(entity, camera, x, y, z)) {
+    public boolean shouldRender(QuarrySmasherEntity entity, Frustum camera, double x, double y, double z, float partialTicks) {
+        if (super.shouldRender(entity, camera, x, y, z, partialTicks)) {
             return true;
         } else {
             for (PartEntity part : entity.getParts()) {
-                if (camera.isVisible(part.getBoundingBoxForCulling())) {
+                if (camera.isVisible(part instanceof QuarrySmasherHeadEntity segment ? segment.getBoundingBoxForCulling() : part.getBoundingBox())) {
                     return true;
                 }
             }
@@ -56,7 +59,10 @@ public class QuarrySmasherRenderer extends EntityRenderer<QuarrySmasherEntity> {
         }
     }
 
-    public void render(QuarrySmasherEntity entity, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource bufferIn, int packedLightIn) {
+    public void submit(CitadelEntityRenderer.State<QuarrySmasherEntity> state, PoseStack poseStack, SubmitNodeCollector bufferIn, CameraRenderState cameraState) {
+        QuarrySmasherEntity entity = state.entity;
+        float partialTicks = state.partialTick;
+        int packedLightIn = state.lightCoords;
         float ageInTicks = entity.tickCount + partialTicks;
         float inactive = entity.getInactiveProgress(partialTicks);
         float headStill = entity.getHeadGroundProgress(partialTicks);
@@ -65,9 +71,9 @@ public class QuarrySmasherRenderer extends EntityRenderer<QuarrySmasherEntity> {
         poseStack.translate(0.0D, (double) 1.5F, 0.0D);
         poseStack.rotate(Axis.XP.rotationDegrees(180));
         QUARRY_SMASHER_MODEL.setupAnim(entity, 0.0F, 0.0F, ageInTicks, 0.0F, 0.0F);
-        VertexConsumer textureVertexConsumer = bufferIn.getBuffer(RenderTypes.entityCutout(TEXTURE));
+        VertexConsumer textureVertexConsumer = GeometryBuffer.submit(bufferIn, RenderTypes.entityCutout(TEXTURE));
         QUARRY_SMASHER_MODEL.renderToBuffer(poseStack, textureVertexConsumer, packedLightIn, OverlayTexture.NO_OVERLAY, -1);
-        VertexConsumer activeVertexConsumer = bufferIn.getBuffer(ACRenderTypes.getEyesAlphaEnabled(TEXTURE_GLOW));
+        VertexConsumer activeVertexConsumer = GeometryBuffer.submit(bufferIn, ACRenderTypes.getEyesAlphaEnabled(TEXTURE_GLOW));
         QUARRY_SMASHER_MODEL.renderToBuffer(poseStack, activeVertexConsumer, 240, OverlayTexture.NO_OVERLAY, ColorUtil.packColor(1.0F, 1.0F, 1.0F, 1F - inactive));
         poseStack.popPose();
 
@@ -123,13 +129,13 @@ public class QuarrySmasherRenderer extends EntityRenderer<QuarrySmasherEntity> {
             poseStack.translate(0.0D, (double) 1.5F, 0.0D);
             poseStack.rotate(Axis.XP.rotationDegrees(180));
             BOUNDROID_MODEL.animateForQuarry(ageInTicks, Math.max(headStill, inactive));
-            VertexConsumer boundroidVertexConsumer = bufferIn.getBuffer(RenderTypes.entityCutout(TEXTURE_BOUNDROID));
+            VertexConsumer boundroidVertexConsumer = GeometryBuffer.submit(bufferIn, RenderTypes.entityCutout(TEXTURE_BOUNDROID));
             BOUNDROID_MODEL.renderToBuffer(poseStack, boundroidVertexConsumer, packedLightIn, OverlayTexture.NO_OVERLAY, -1);
             poseStack.popPose();
 
             Vec3 chainOffset = new Vec3(0, -0.75F, 0);
             Vec3 chainTo = entity.getPosition(partialTicks).add(chainOffset).subtract(entity.headPart.getPosition(partialTicks).add(0, -0.25F, 0));
-            VertexConsumer chainBuffer = bufferIn.getBuffer(RenderTypes.entityCutout(TEXTURE_CHAIN));
+            VertexConsumer chainBuffer = GeometryBuffer.submit(bufferIn, RenderTypes.entityCutout(TEXTURE_CHAIN));
             poseStack.pushPose();
             poseStack.translate(boundroidTop.x - chainOffset.x, boundroidTop.y - chainOffset.y, boundroidTop.z - chainOffset.z);
             BoundroidWinchRenderer.renderChain(chainTo, poseStack, chainBuffer, packedLightIn, OverlayTexture.NO_OVERLAY);
@@ -141,7 +147,7 @@ public class QuarrySmasherRenderer extends EntityRenderer<QuarrySmasherEntity> {
             lightningRenderMap.remove(entity.getUUID());
         }
 
-        super.render(entity, entityYaw, partialTicks, poseStack, bufferIn, packedLightIn);
+        super.submit(state, poseStack, bufferIn, cameraState);
     }
 
 

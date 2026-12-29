@@ -1,37 +1,45 @@
 package com.github.alexmodguy.alexscaves.client.render.entity;
 
 import com.github.alexmodguy.alexscaves.server.entity.item.DesolateDaggerEntity;
+import com.github.alexthe666.citadel.client.render.CitadelEntityRenderer;
+import com.github.alexthe666.citadel.client.render.GeometryBuffer;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.QuadInstance;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.Sheets;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.SubmitNodeStorage;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
-import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
-import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.core.Direction;
+import net.minecraft.client.resources.model.geometry.ItemQuads;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
-import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.model.data.ModelData;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 
 import javax.annotation.Nullable;
 import java.util.List;
 
-public class DesolateDaggerRenderer extends EntityRenderer<DesolateDaggerEntity> {
+public class DesolateDaggerRenderer extends CitadelEntityRenderer<DesolateDaggerEntity> {
 
     public DesolateDaggerRenderer(EntityRendererProvider.Context context) {
         super(context);
         this.shadowRadius = 0.0F;
     }
 
-    public void render(DesolateDaggerEntity entity, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource source, int lightIn) {
-        super.render(entity, entityYaw, partialTicks, poseStack, source, lightIn);
+    public void submit(CitadelEntityRenderer.State<DesolateDaggerEntity> state, PoseStack poseStack, SubmitNodeCollector source, CameraRenderState cameraState) {
+        DesolateDaggerEntity entity = state.entity;
+        float partialTicks = state.partialTick;
+        super.submit(state, poseStack, source, cameraState);
         float ageInTicks = partialTicks + entity.tickCount;
         double stab = Math.max(entity.getStab(partialTicks), Math.sin(ageInTicks * 0.1F) * 0.2F);
         poseStack.pushPose();
@@ -39,7 +47,6 @@ public class DesolateDaggerRenderer extends EntityRenderer<DesolateDaggerEntity>
         poseStack.rotate(Axis.YN.rotationDegrees(Mth.lerp(partialTicks, entity.yRotO, entity.getYRot()) + 90.0F));
         poseStack.rotate(Axis.ZN.rotationDegrees((float) (Mth.lerp(partialTicks, entity.xRotO, entity.getXRot()) + 5F * Math.sin(ageInTicks * 0.2F))));
         poseStack.rotate(Axis.ZN.rotationDegrees(45));
-        poseStack.translate(-0.5D, -0.5D, -0.5D);
         float f = 1.0F;
         float f1 = 0;
         float f2 = 0;
@@ -47,37 +54,34 @@ public class DesolateDaggerRenderer extends EntityRenderer<DesolateDaggerEntity>
         float alpha = (float) Math.min(0.6F + stab, Math.min(1F, startAlpha));
         int redOverlay = OverlayTexture.pack(OverlayTexture.u(0), OverlayTexture.v(true));
         poseStack.translate(stab, stab + Math.cos(ageInTicks * 0.1F) * 0.2F, 0);
-        BakedModel bakedmodel = Minecraft.getInstance().getItemRenderer().getModel(entity.daggerRenderStack, entity.level(), null, 0);
-        for (net.minecraft.client.renderer.rendertype.RenderType rt : bakedmodel.getRenderTypes(entity.daggerRenderStack, false)) {
-            renderModel(poseStack.last(), source.getBuffer(Sheets.translucentItemSheet()), alpha, null, bakedmodel, f, f1, f2, 240, redOverlay, ModelData.EMPTY, rt);
-        }
+        renderModel(poseStack, source, entity.daggerRenderStack, entity.level(), alpha, f, f1, f2, 240, redOverlay, null);
         poseStack.popPose();
     }
 
-    public static void renderModel(PoseStack.Pose p_111068_, VertexConsumer p_111069_, float alpha, @Nullable BlockState p_111070_, BakedModel p_111071_, float p_111072_, float p_111073_, float p_111074_, int p_111075_, int p_111076_, ModelData modelData, net.minecraft.client.renderer.rendertype.RenderType renderType) {
-        RandomSource randomsource = RandomSource.create();
-        long i = 42L;
-
-        for (Direction direction : Direction.values()) {
-            randomsource.setSeed(42L);
-            renderQuadList(p_111068_, p_111069_, p_111072_, p_111073_, p_111074_, alpha, p_111071_.getQuads(p_111070_, direction, randomsource, modelData, renderType), p_111075_, p_111076_);
-        }
-
-        randomsource.setSeed(42L);
-        renderQuadList(p_111068_, p_111069_, p_111072_, p_111073_, p_111074_, alpha, p_111071_.getQuads(p_111070_, (Direction) null, randomsource, modelData, renderType), p_111075_, p_111076_);
+    static void renderModel(PoseStack poseStack, SubmitNodeCollector source, ItemStack stack, Level level, float alpha, float red, float green, float blue, int light, int overlay, @Nullable RenderType glow) {
+        ItemStackRenderState item = new ItemStackRenderState();
+        Minecraft.getInstance().getItemModelResolver().updateForTopItem(item, stack, ItemDisplayContext.NONE, level, null, 0);
+        int color = ARGB.colorFromFloat(alpha, Math.clamp(red, 0.0F, 1.0F), Math.clamp(green, 0.0F, 1.0F), Math.clamp(blue, 0.0F, 1.0F));
+        // Item transforms already apply the half-block origin offset.
+        item.submit(poseStack, new SubmitNodeStorage() {
+            @Override
+            public void submitItem(PoseStack pose, ItemDisplayContext context, int lightCoords, int overlayCoords, int outline, int[] tints, ItemQuads quads, ItemStackRenderState.FoilType foil) {
+                renderQuadList(pose.last(), GeometryBuffer.submit(source, Sheets.translucentItemSheet()), color, quads.all(), lightCoords, overlayCoords);
+                if (glow != null) {
+                    renderQuadList(pose.last(), GeometryBuffer.submit(source, glow), -1, quads.all(), lightCoords, overlayCoords);
+                }
+            }
+        }, light, overlay, 0);
     }
 
-    private static void renderQuadList(PoseStack.Pose p_111059_, VertexConsumer p_111060_, float p_111061_, float p_111062_, float p_111063_, float alpha, List<BakedQuad> p_111064_, int p_111065_, int p_111066_) {
-        for (BakedQuad bakedquad : p_111064_) {
-            float f;
-            float f1;
-            float f2;
-            f = Math.clamp(p_111061_, 0.0F, 1.0F);
-            f1 = Math.clamp(p_111062_, 0.0F, 1.0F);
-            f2 = Math.clamp(p_111063_, 0.0F, 1.0F);
-            p_111060_.putBulkData(p_111059_, bakedquad, new float[]{1.0F, 1.0F, 1.0F, 1.0F}, f, f1, f2, alpha, new int[]{p_111065_, p_111065_, p_111065_, p_111065_}, p_111066_, false);
+    private static void renderQuadList(PoseStack.Pose pose, VertexConsumer buffer, int color, List<BakedQuad> quads, int light, int overlay) {
+        QuadInstance instance = new QuadInstance();
+        instance.setColor(color);
+        instance.setLightCoords(light);
+        instance.setOverlayCoords(overlay);
+        for (BakedQuad quad : quads) {
+            buffer.putBakedQuad(pose, quad, instance);
         }
-
     }
 
     public Identifier getTextureLocation(DesolateDaggerEntity entity) {

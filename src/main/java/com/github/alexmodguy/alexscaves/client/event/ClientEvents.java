@@ -237,6 +237,13 @@ public class ClientEvents {
     }
 
     @SubscribeEvent
+    public void submitEntityEffects(SubmitCustomGeometryEvent event) {
+        CorrodentRenderer.renderEntireBatch(event.getPoseStack(), event.getSubmitNodeCollector(), event.getLevelRenderState().cameraRenderState);
+        LicowitchRenderer.renderEntireBatch(event.getPoseStack(), event.getSubmitNodeCollector(), event.getLevelRenderState().cameraRenderState,
+                event.getLevelRenderState().worldPartialTicks);
+    }
+
+    @SubscribeEvent
     public void postRenderStage(RenderLevelStageEvent event) {
         Entity player = Minecraft.getInstance().getCameraEntity();
         boolean firstPerson = Minecraft.getInstance().options.getCameraType().isFirstPerson();
@@ -289,12 +296,6 @@ public class ClientEvents {
                         1);
             }
             RenderSystem.runAsFancy(() -> HologramProjectorBlockRenderer.renderEntireBatch(event.getLevelRenderer(),
-                    event.getPoseStack(), event.getRenderTick(), event.getCamera(),
-                    event.getPartialTick().getGameTimeDeltaPartialTick(false)));
-            RenderSystem.runAsFancy(() -> CorrodentRenderer.renderEntireBatch(event.getLevelRenderer(),
-                    event.getPoseStack(), event.getRenderTick(), event.getCamera(),
-                    event.getPartialTick().getGameTimeDeltaPartialTick(false)));
-            RenderSystem.runAsFancy(() -> LicowitchRenderer.renderEntireBatch(event.getLevelRenderer(),
                     event.getPoseStack(), event.getRenderTick(), event.getCamera(),
                     event.getPartialTick().getGameTimeDeltaPartialTick(false)));
         }

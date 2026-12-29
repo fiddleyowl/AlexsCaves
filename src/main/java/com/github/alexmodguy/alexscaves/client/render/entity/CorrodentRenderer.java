@@ -4,28 +4,35 @@ import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.client.model.CorrodentModel;
 import com.github.alexmodguy.alexscaves.client.render.ColorUtil;
 import com.github.alexmodguy.alexscaves.server.entity.living.CorrodentEntity;
+import com.github.alexthe666.citadel.client.render.CitadelMobRenderer;
+import com.github.alexthe666.citadel.client.render.GeometryBuffer;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.SheetedDecalTextureGenerator;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.Camera;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.LevelRenderer;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
-import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.client.resources.model.ModelBakery;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.block.RenderShape;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.HashMap;
 import java.util.Map;
 
-public class CorrodentRenderer extends MobRenderer<CorrodentEntity, CorrodentModel> {
+public class CorrodentRenderer extends CitadelMobRenderer<CorrodentEntity, CorrodentModel> {
     private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "textures/entity/corrodent.png");
     private static final Identifier TEXTURE_EYES = Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "textures/entity/corrodent_eyes.png");
     private static final Map<BlockPos, Integer> allDugBlocksOnScreen = new HashMap<>();
@@ -39,8 +46,10 @@ public class CorrodentRenderer extends MobRenderer<CorrodentEntity, CorrodentMod
         return TEXTURE;
     }
 
-    public void render(CorrodentEntity entityIn, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource bufferIn, int packedLightIn) {
-        super.render(entityIn, entityYaw, partialTicks, poseStack, bufferIn, packedLightIn);
+    public void submit(CitadelMobRenderer.State<CorrodentEntity> state, PoseStack poseStack, SubmitNodeCollector bufferIn, CameraRenderState cameraState) {
+        CorrodentEntity entityIn = state.entity();
+        float partialTicks = state.partialTick;
+        super.submit(state, poseStack, bufferIn, cameraState);
         double x = Mth.lerp(partialTicks, entityIn.xOld, entityIn.getX());
         double y = Mth.lerp(partialTicks, entityIn.yOld, entityIn.getY());
         double z = Mth.lerp(partialTicks, entityIn.zOld, entityIn.getZ());
@@ -56,42 +65,45 @@ public class CorrodentRenderer extends MobRenderer<CorrodentEntity, CorrodentMod
         }
     }
 
-    public static void renderEntireBatch(LevelRenderer levelRenderer, PoseStack poseStack, int renderTick, Camera camera, float partialTick) {
+    public static void renderEntireBatch(PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
         if (!allDugBlocksOnScreen.isEmpty()) {
             poseStack.pushPose();
-            Vec3 cameraPos = camera.getPosition();
+            Vec3 cameraPos = camera.pos;
             poseStack.translate(-cameraPos.x, -cameraPos.y, -cameraPos.z);
-            MultiBufferSource.BufferSource multibuffersource$buffersource = Minecraft.getInstance().renderBuffers().crumblingBufferSource();
+            ClientLevel level = Minecraft.getInstance().level;
             for (Map.Entry<BlockPos, Integer> posAndInt : allDugBlocksOnScreen.entrySet()) {
                 int progress = posAndInt.getValue() - 1;
                 if (progress >= 0 && progress < 10) {
                     poseStack.pushPose();
                     BlockPos pos = posAndInt.getKey();
                     poseStack.translate((double) pos.getX(), (double) pos.getY(), (double) pos.getZ());
-                    PoseStack.Pose posestack$pose1 = poseStack.last();
-                    VertexConsumer vertexconsumer1 = new SheetedDecalTextureGenerator(multibuffersource$buffersource.getBuffer(ModelBakery.DESTROY_TYPES.get(progress)), posestack$pose1, 1.0F);
-                    net.neoforged.neoforge.model.data.ModelData modelData = Minecraft.getInstance().level.getModelData(pos);
-                    Minecraft.getInstance().getBlockRenderer().renderBreakingTexture(Minecraft.getInstance().level.getBlockState(pos), pos, Minecraft.getInstance().level, poseStack, vertexconsumer1, modelData);
+                    BlockState block = level.getBlockState(pos);
+                    if (block.getRenderShape() == RenderShape.MODEL) {
+                        poseStack.translate(block.getOffset(pos));
+                        BlockStateModel model = Minecraft.getInstance().getModelManager().getBlockStateModelSet().get(block);
+                        List<BlockStateModelPart> parts = new ArrayList<>();
+                        model.collectParts(level, pos, block, RandomSource.create(block.getSeed(pos)), parts);
+                        collector.submitBreakingBlockModel(poseStack, parts, progress, model.hasMaterialFlag(level, pos, block, BakedQuad.FLAG_TRANSLUCENT));
+                    }
                     poseStack.popPose();
                 }
             }
-            multibuffersource$buffersource.endBatch();
             poseStack.popPose();
         }
         allDugBlocksOnScreen.clear();
 
     }
 
-    class LayerGlow extends RenderLayer<CorrodentEntity, CorrodentModel> {
+    class LayerGlow extends RenderLayer<CitadelMobRenderer.State<CorrodentEntity>, CorrodentModel> {
 
         public LayerGlow() {
             super(CorrodentRenderer.this);
         }
 
-        public void render(PoseStack matrixStackIn, MultiBufferSource bufferIn, int packedLightIn, CorrodentEntity entitylivingbaseIn, float limbSwing, float limbSwingAmount, float partialTicks, float ageInTicks, float netHeadYaw, float headPitch) {
-            VertexConsumer ivertexbuilder = bufferIn.getBuffer(RenderTypes.eyes(TEXTURE_EYES));
+        public void submit(PoseStack matrixStackIn, SubmitNodeCollector bufferIn, int packedLightIn, CitadelMobRenderer.State<CorrodentEntity> state, float netHeadYaw, float headPitch) {
+            VertexConsumer ivertexbuilder = GeometryBuffer.submit(bufferIn, RenderTypes.eyes(TEXTURE_EYES));
             float alpha = 1.0F;
-            this.getParentModel().renderToBuffer(matrixStackIn, ivertexbuilder, packedLightIn, LivingEntityRenderer.getOverlayCoords(entitylivingbaseIn, 0.0F), ColorUtil.packColor(1.0F, 1.0F, 1.0F, alpha));
+            this.getParentModel().renderToBuffer(matrixStackIn, ivertexbuilder, packedLightIn, LivingEntityRenderer.getOverlayCoords(state, 0.0F), ColorUtil.packColor(1.0F, 1.0F, 1.0F, alpha));
         }
     }
 }

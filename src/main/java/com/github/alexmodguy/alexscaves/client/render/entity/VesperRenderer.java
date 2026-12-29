@@ -3,11 +3,11 @@ package com.github.alexmodguy.alexscaves.client.render.entity;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.client.model.VesperModel;
 import com.github.alexmodguy.alexscaves.server.entity.living.VesperEntity;
+import com.github.alexthe666.citadel.client.render.CitadelMobRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.resources.Identifier;
 
-public class VesperRenderer extends MobRenderer<VesperEntity, VesperModel> {
+public class VesperRenderer extends CitadelMobRenderer<VesperEntity, VesperModel> {
     private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "textures/entity/vesper.png");
 
     public VesperRenderer(EntityRendererProvider.Context renderManagerIn) {

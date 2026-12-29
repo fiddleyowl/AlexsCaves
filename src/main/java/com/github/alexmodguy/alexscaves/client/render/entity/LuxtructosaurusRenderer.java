@@ -5,16 +5,19 @@ import com.github.alexmodguy.alexscaves.client.model.LuxtructosaurusModel;
 import com.github.alexmodguy.alexscaves.client.render.ACRenderTypes;
 import com.github.alexmodguy.alexscaves.client.render.ColorUtil;
 import com.github.alexmodguy.alexscaves.server.entity.living.LuxtructosaurusEntity;
+import com.github.alexmodguy.alexscaves.server.entity.living.SauropodPartEntity;
+import com.github.alexthe666.citadel.client.render.CitadelMobRenderer;
+import com.github.alexthe666.citadel.client.render.GeometryBuffer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
-import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.entity.PartEntity;
@@ -22,7 +25,7 @@ import net.neoforged.neoforge.entity.PartEntity;
 import javax.annotation.Nullable;
 import java.util.HashMap;
 
-public class LuxtructosaurusRenderer extends MobRenderer<LuxtructosaurusEntity, LuxtructosaurusModel> implements CustomBookEntityRenderer {
+public class LuxtructosaurusRenderer extends CitadelMobRenderer<LuxtructosaurusEntity, LuxtructosaurusModel> implements CustomBookEntityRenderer {
     private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "textures/entity/luxtructosaurus.png");
     private static final Identifier TEXTURE_ENRAGED = Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "textures/entity/luxtructosaurus_enraged.png");
     private static final Identifier TEXTURE_ENRAGED_GLOW = Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "textures/entity/luxtructosaurus_enraged_glow.png");
@@ -45,7 +48,8 @@ public class LuxtructosaurusRenderer extends MobRenderer<LuxtructosaurusEntity, 
     }
 
     @Nullable
-    protected RenderType getRenderType(LuxtructosaurusEntity mob, boolean normal, boolean translucent, boolean outline) {
+    protected RenderType getRenderType(CitadelMobRenderer.State<LuxtructosaurusEntity> state, boolean normal, boolean translucent, boolean outline) {
+        LuxtructosaurusEntity mob = state.entity();
         Identifier resourcelocation = this.getTextureLocation(mob);
         if (translucent) {
             return RenderTypes.entityTranslucentCull(resourcelocation);
@@ -56,14 +60,10 @@ public class LuxtructosaurusRenderer extends MobRenderer<LuxtructosaurusEntity, 
         }
     }
 
-    public void render(LuxtructosaurusEntity entity, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource source, int packedLight) {
-        if(sepia){
-            this.model.straighten = true;
-        }
-        super.render(entity, entityYaw, partialTicks, poseStack, source, packedLight);
-        if(sepia){
-            this.model.straighten = false;
-        }
+    public void submit(CitadelMobRenderer.State<LuxtructosaurusEntity> state, PoseStack poseStack, SubmitNodeCollector source, CameraRenderState cameraState) {
+        LuxtructosaurusEntity entity = state.entity();
+        state.setRenderData(STRAIGHTEN, sepia);
+        super.submit(state, poseStack, source, cameraState);
         mouthParticlePositions.put(entity.getId(), this.model.getMouthPosition(Vec3.ZERO));
     }
 
@@ -71,12 +71,12 @@ public class LuxtructosaurusRenderer extends MobRenderer<LuxtructosaurusEntity, 
         return mouthParticlePositions.get(entityId);
     }
 
-    public boolean shouldRender(LuxtructosaurusEntity entity, Frustum camera, double x, double y, double z) {
-        if (super.shouldRender(entity, camera, x, y, z)) {
+    public boolean shouldRender(LuxtructosaurusEntity entity, Frustum camera, double x, double y, double z, float partialTicks) {
+        if (super.shouldRender(entity, camera, x, y, z, partialTicks)) {
             return true;
         } else {
             for (PartEntity part : entity.getParts()) {
-                if (camera.isVisible(part.getBoundingBoxForCulling())) {
+                if (camera.isVisible(part instanceof SauropodPartEntity segment ? segment.getBoundingBoxForCulling() : part.getBoundingBox())) {
                     return true;
                 }
             }
@@ -89,20 +89,23 @@ public class LuxtructosaurusRenderer extends MobRenderer<LuxtructosaurusEntity, 
         this.sepia = sepiaFlag;
     }
 
-    protected float getFlipDegrees(LuxtructosaurusEntity luxtructosaurus) {
+    protected float getFlipDegrees() {
         return 0.0F;
     }
 
-    class LayerGlow extends RenderLayer<LuxtructosaurusEntity, LuxtructosaurusModel> {
+    class LayerGlow extends RenderLayer<CitadelMobRenderer.State<LuxtructosaurusEntity>, LuxtructosaurusModel> {
 
         public LayerGlow() {
             super(LuxtructosaurusRenderer.this);
         }
 
-        public void render(PoseStack matrixStackIn, MultiBufferSource bufferIn, int packedLightIn, LuxtructosaurusEntity entitylivingbaseIn, float limbSwing, float limbSwingAmount, float partialTicks, float ageInTicks, float netHeadYaw, float headPitch) {
+        public void submit(PoseStack matrixStackIn, SubmitNodeCollector bufferIn, int packedLightIn, CitadelMobRenderer.State<LuxtructosaurusEntity> state, float netHeadYaw, float headPitch) {
+            LuxtructosaurusEntity entitylivingbaseIn = state.entity();
+            float partialTicks = state.partialTick;
+            float ageInTicks = state.ageInTicks;
             float enragedAlpha = ((float) (Math.sin(ageInTicks * 0.2F)) * 0.15F + 0.85F) * entitylivingbaseIn.getEnragedProgress(partialTicks);
-            VertexConsumer ivertexbuilder1 = bufferIn.getBuffer(ACRenderTypes.getEyesAlphaEnabled(TEXTURE_ENRAGED_GLOW));
-            this.getParentModel().renderToBuffer(matrixStackIn, ivertexbuilder1, packedLightIn, LivingEntityRenderer.getOverlayCoords(entitylivingbaseIn, 0.0F), ColorUtil.packColor(1.0F, 1.0F, 1.0F, enragedAlpha));
+            VertexConsumer ivertexbuilder1 = GeometryBuffer.submit(bufferIn, ACRenderTypes.getEyesAlphaEnabled(TEXTURE_ENRAGED_GLOW));
+            this.getParentModel().renderToBuffer(matrixStackIn, ivertexbuilder1, packedLightIn, LivingEntityRenderer.getOverlayCoords(state, 0.0F), ColorUtil.packColor(1.0F, 1.0F, 1.0F, enragedAlpha));
         }
     }
 }

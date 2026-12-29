@@ -2,12 +2,17 @@ package com.github.alexmodguy.alexscaves.client.render.entity;
 
 import com.github.alexmodguy.alexscaves.server.entity.item.FallingTreeBlockEntity;
 import com.github.alexmodguy.alexscaves.server.entity.util.MovingBlockData;
+import com.github.alexthe666.citadel.client.render.CitadelEntityRenderer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.entity.EntityRenderer;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.block.BlockModelRenderState;
+import net.minecraft.client.renderer.block.model.BlockDisplayContext;
+import net.minecraft.client.renderer.block.model.BlockModel;
+import net.minecraft.client.renderer.block.model.SpecialBlockModelWrapper;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.core.Direction;
@@ -16,37 +21,43 @@ import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
 
-public class FallingTreeBlockRenderer extends EntityRenderer<FallingTreeBlockEntity> {
+public class FallingTreeBlockRenderer extends CitadelEntityRenderer<FallingTreeBlockEntity> {
 
     public FallingTreeBlockRenderer(EntityRendererProvider.Context context) {
         super(context);
         this.shadowRadius = 0.5F;
     }
 
-    public void render(FallingTreeBlockEntity entity, float f1, float f2, PoseStack stack, MultiBufferSource source, int i) {
+    public void submit(CitadelEntityRenderer.State<FallingTreeBlockEntity> state, PoseStack stack, SubmitNodeCollector source, CameraRenderState cameraState) {
+        FallingTreeBlockEntity entity = state.entity;
+        float f2 = state.partialTick;
+        int i = state.lightCoords;
         stack.pushPose();
         float fallProgress = entity.getFallProgress(f2);
         rotateBasedOnDirection(stack, entity.getFallDirection(), fallProgress * fallProgress * 90F);
         stack.pushPose();
         for (MovingBlockData data : entity.getData()) {
             BlockState blockstate = data.getState();
-            if (blockstate.getRenderShape() != net.minecraft.world.level.block.RenderShape.INVISIBLE) {
+            BlockModel model = Minecraft.getInstance().getModelManager().getBlockModelSet().get(blockstate);
+            if (blockstate.getRenderShape() != RenderShape.INVISIBLE || model instanceof SpecialBlockModelWrapper<?>) {
                 stack.pushPose();
                 stack.translate(-0.5D, -0.5D, -0.5D);
                 stack.translate(data.getOffset().getX(), data.getOffset().getY(), data.getOffset().getZ());
-                if (blockstate.getRenderShape() == RenderShape.ENTITYBLOCK_ANIMATED && blockstate.hasProperty(HorizontalDirectionalBlock.FACING)) {
+                if (model instanceof SpecialBlockModelWrapper<?> && blockstate.hasProperty(HorizontalDirectionalBlock.FACING)) {
                     float f = blockstate.getValue(HorizontalDirectionalBlock.FACING).toYRot();
                     stack.translate(0.5D, 0.5D, 0.5D);
                     stack.rotate(Axis.YP.rotationDegrees(-f));
                     stack.translate(-0.5D, -0.5D, -0.5D);
                 }
-                Minecraft.getInstance().getBlockRenderer().renderSingleBlock(blockstate, stack, source, i, OverlayTexture.NO_OVERLAY);
+                BlockModelRenderState blockModel = new BlockModelRenderState();
+                model.update(blockModel, blockstate, BlockDisplayContext.create(), 42L);
+                blockModel.submitMultiLayer(stack, source, i, OverlayTexture.NO_OVERLAY, state.outlineColor);
                 stack.popPose();
             }
         }
         stack.popPose();
         stack.popPose();
-        super.render(entity, f1, f2, stack, source, i);
+        super.submit(state, stack, source, cameraState);
     }
 
     private void rotateBasedOnDirection(PoseStack poseStack, Direction fallDirection, float f) {

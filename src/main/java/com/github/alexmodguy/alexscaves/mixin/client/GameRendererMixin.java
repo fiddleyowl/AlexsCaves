@@ -12,8 +12,8 @@ import net.minecraft.client.Camera;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GameRenderer;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderBuffers;
+import net.minecraft.client.renderer.SubmitNodeStorage;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
@@ -94,23 +94,17 @@ public abstract class GameRendererMixin {
         }
     }
 
-    @Inject(
-            method = {"Lnet/minecraft/client/renderer/GameRenderer;renderLevel(Lnet/minecraft/client/DeltaTracker;)V"},
-            remap = true,
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lnet/minecraft/client/renderer/GameRenderer;renderItemInHand(Lnet/minecraft/client/Camera;FLorg/joml/Matrix4f;)V",
-                    shift = At.Shift.AFTER
-            )
-    )
-    public void ac_renderLevelAfterHand(DeltaTracker deltaTracker, CallbackInfo ci) {
+    @Shadow @Final
+    private SubmitNodeStorage handAndScreenSubmitNodeStorage;
+
+    @Inject(method = "render3dHud", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/client/renderer/ScreenEffectRenderer;submit(FLnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/level/PlayerRenderState;Lnet/minecraft/client/renderer/state/level/CameraRenderState;Z)V"))
+    public void ac_renderLevelAfterHand(CallbackInfo ci) {
         if (Minecraft.getInstance().getCameraEntity() instanceof LivingEntity living && living.hasEffect(ACEffectRegistry.BUBBLED) && Minecraft.getInstance().options.getCameraType().isFirstPerson()) {
-            MultiBufferSource.BufferSource multibuffersource$buffersource = Minecraft.getInstance().renderBuffers().bufferSource();
             // For first-person screen overlay effects, we don't apply camera rotation
             // The effect should stay fixed on screen regardless of where the player looks
             PoseStack poseStack = new PoseStack();
-            ACPotionEffectLayer.renderBubbledFirstPerson(poseStack);
-            multibuffersource$buffersource.endBatch();
+            ACPotionEffectLayer.renderBubbledFirstPerson(poseStack, handAndScreenSubmitNodeStorage);
         }
     }
 }

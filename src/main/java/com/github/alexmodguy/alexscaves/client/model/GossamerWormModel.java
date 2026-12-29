@@ -1,10 +1,12 @@
 package com.github.alexmodguy.alexscaves.client.model;
 
+import com.github.alexmodguy.alexscaves.client.render.entity.CustomBookEntityRenderer;
 import com.github.alexmodguy.alexscaves.server.entity.living.GossamerWormEntity;
 import com.github.alexthe666.citadel.client.model.AdvancedEntityModel;
 import com.github.alexthe666.citadel.client.model.AdvancedModelBox;
 import com.github.alexthe666.citadel.client.model.basic.BasicModelPart;
 import com.google.common.collect.ImmutableList;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.util.Mth;
 
 public class GossamerWormModel extends AdvancedEntityModel<GossamerWormEntity> {
@@ -264,6 +266,16 @@ public class GossamerWormModel extends AdvancedEntityModel<GossamerWormEntity> {
     @Override
     public Iterable<BasicModelPart> parts() {
         return ImmutableList.of(head);
+    }
+
+    @Override
+    public void setupAnim(EntityRenderState state) {
+        this.straighten = Boolean.TRUE.equals(state.getRenderData(CustomBookEntityRenderer.STRAIGHTEN));
+        try {
+            super.setupAnim(state);
+        } finally {
+            this.straighten = false;
+        }
     }
 
     @Override

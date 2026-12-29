@@ -3,14 +3,12 @@ package com.github.alexmodguy.alexscaves.client.render.entity;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.client.model.VallumraptorModel;
 import com.github.alexmodguy.alexscaves.server.entity.living.VallumraptorEntity;
+import com.github.alexthe666.citadel.client.render.CitadelMobRenderer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.ItemInHandRenderer;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
@@ -19,7 +17,7 @@ import net.minecraft.world.item.ItemStack;
 
 import javax.annotation.Nullable;
 
-public class VallumraptorRenderer extends MobRenderer<VallumraptorEntity, VallumraptorModel> {
+public class VallumraptorRenderer extends CitadelMobRenderer<VallumraptorEntity, VallumraptorModel> {
     private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "textures/entity/vallumraptor.png");
     private static final Identifier TEXTURE_ELDER = Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "textures/entity/vallumraptor_elder.png");
     private static final Identifier TEXTURE_ALAN = Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "textures/entity/vallumraptor_alan.png");
@@ -58,22 +56,24 @@ public class VallumraptorRenderer extends MobRenderer<VallumraptorEntity, Vallum
 
 
     @Nullable
-    protected RenderType getRenderType(VallumraptorEntity entity, boolean defColor, boolean invis, boolean v) {
+    protected RenderType getRenderType(CitadelMobRenderer.State<VallumraptorEntity> state, boolean defColor, boolean invis, boolean v) {
+        VallumraptorEntity entity = state.entity();
         if (entity.getHideProgress(1.0F) > 0.0F) {
             Identifier resourcelocation = this.getTextureLocation(entity);
             return RenderTypes.entityTranslucent(resourcelocation);
         } else {
-            return super.getRenderType(entity, defColor, invis, v);
+            return super.getRenderType(state, defColor, invis, v);
         }
     }
 
-    class ItemLayer extends RenderLayer<VallumraptorEntity, VallumraptorModel> {
+    class ItemLayer extends RenderLayer<CitadelMobRenderer.State<VallumraptorEntity>, VallumraptorModel> {
 
         public ItemLayer() {
             super(VallumraptorRenderer.this);
         }
 
-        public void render(PoseStack matrixStackIn, MultiBufferSource bufferIn, int packedLightIn, VallumraptorEntity entitylivingbaseIn, float limbSwing, float limbSwingAmount, float partialTicks, float ageInTicks, float netHeadYaw, float headPitch) {
+        public void submit(PoseStack matrixStackIn, SubmitNodeCollector bufferIn, int packedLightIn, CitadelMobRenderer.State<VallumraptorEntity> state, float netHeadYaw, float headPitch) {
+            VallumraptorEntity entitylivingbaseIn = state.entity();
             ItemStack itemstack = entitylivingbaseIn.getMainHandItem();
             if (!itemstack.isEmpty()) {
                 boolean left = entitylivingbaseIn.isLeftHanded();
@@ -90,8 +90,7 @@ public class VallumraptorRenderer extends MobRenderer<VallumraptorEntity, Vallum
                 matrixStackIn.translate(left ? -0.2F : 0.2F, 0.2F, -0.3F);
                 matrixStackIn.rotate(Axis.XP.rotationDegrees(180));
                 matrixStackIn.rotate(Axis.ZP.rotationDegrees(-10));
-                ItemInHandRenderer renderer = Minecraft.getInstance().getEntityRenderDispatcher().getItemInHandRenderer();
-                renderer.renderItem(entitylivingbaseIn, itemstack, ItemDisplayContext.GROUND, false, matrixStackIn, bufferIn, packedLightIn);
+                CitadelMobRenderer.submitItem(entitylivingbaseIn, itemstack, ItemDisplayContext.GROUND, matrixStackIn, bufferIn, packedLightIn);
                 matrixStackIn.popPose();
                 matrixStackIn.popPose();
             }

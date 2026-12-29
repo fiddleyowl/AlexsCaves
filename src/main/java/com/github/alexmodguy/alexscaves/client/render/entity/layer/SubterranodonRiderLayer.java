@@ -4,25 +4,30 @@ import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.client.model.SubterranodonModel;
 import com.github.alexmodguy.alexscaves.client.render.entity.SubterranodonRenderer;
 import com.github.alexmodguy.alexscaves.server.entity.living.SubterranodonEntity;
+import com.github.alexthe666.citadel.client.render.CitadelEntityRenderer;
+import com.github.alexthe666.citadel.client.render.CitadelMobRenderer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 
-public class SubterranodonRiderLayer extends RenderLayer<SubterranodonEntity, SubterranodonModel> {
+public class SubterranodonRiderLayer extends RenderLayer<CitadelMobRenderer.State<SubterranodonEntity>, SubterranodonModel> {
 
     public SubterranodonRiderLayer(SubterranodonRenderer render) {
         super(render);
     }
 
-    public void render(PoseStack poseStack, MultiBufferSource bufferIn, int packedLightIn, SubterranodonEntity entity, float limbSwing, float limbSwingAmount, float partialTicks, float ageInTicks, float netHeadYaw, float headPitch) {
+    public void submit(PoseStack poseStack, SubmitNodeCollector bufferIn, int packedLightIn, CitadelMobRenderer.State<SubterranodonEntity> state, float netHeadYaw, float headPitch) {
+        SubterranodonEntity entity = state.entity();
+        float partialTicks = state.partialTick;
         float bodyYaw = entity.yBodyRotO + (entity.yBodyRot - entity.yBodyRotO) * partialTicks;
         if (entity.isVehicle()) {
             float flight = entity.getFlyProgress(partialTicks) - entity.getHoverProgress(partialTicks);
@@ -47,10 +52,15 @@ public class SubterranodonRiderLayer extends RenderLayer<SubterranodonEntity, Su
         }
     }
 
-    public static <E extends Entity> void renderPassenger(E entityIn, double x, double y, double z, float yaw, float partialTicks, PoseStack matrixStack, MultiBufferSource bufferIn, int packedLight) {
+    public static <E extends Entity> void renderPassenger(E entityIn, double x, double y, double z, float yaw, float partialTicks, PoseStack matrixStack, SubmitNodeCollector bufferIn, int packedLight) {
         EntityRenderDispatcher manager = Minecraft.getInstance().getEntityRenderDispatcher();
         try {
-            manager.render(entityIn, x, y, z, yaw, partialTicks, matrixStack, bufferIn, packedLight);
+            EntityRenderState passenger = manager.extractEntity(entityIn, partialTicks);
+            passenger.lightCoords = packedLight;
+            if (passenger instanceof CitadelEntityRenderer.State<?> state) {
+                state.yaw = yaw;
+            }
+            manager.submit(passenger, Minecraft.getInstance().gameRenderer.gameRenderState().levelRenderState.cameraRenderState, x, y, z, matrixStack, bufferIn);
         } catch (Throwable throwable3) {
             CrashReport crashreport = CrashReport.forThrowable(throwable3, "Rendering entity in world");
             CrashReportCategory crashreportcategory = crashreport.addCategory("Entity being rendered");

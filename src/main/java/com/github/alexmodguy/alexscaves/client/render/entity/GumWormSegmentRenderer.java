@@ -4,14 +4,16 @@ import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.client.model.GumWormSegmentModel;
 import com.github.alexmodguy.alexscaves.server.entity.living.GumWormEntity;
 import com.github.alexmodguy.alexscaves.server.entity.living.GumWormSegmentEntity;
+import com.github.alexthe666.citadel.client.render.CitadelEntityRenderer;
+import com.github.alexthe666.citadel.client.render.GeometryBuffer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.culling.Frustum;
-import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
@@ -20,7 +22,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 
-public class GumWormSegmentRenderer extends EntityRenderer<GumWormSegmentEntity> {
+public class GumWormSegmentRenderer extends CitadelEntityRenderer<GumWormSegmentEntity> {
 
     private static final Identifier TEXTURE_0 = Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "textures/entity/gum_worm_segment_0.png");
     private static final Identifier TEXTURE_1 = Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "textures/entity/gum_worm_segment_1.png");
@@ -32,8 +34,8 @@ public class GumWormSegmentRenderer extends EntityRenderer<GumWormSegmentEntity>
         super(renderManagerIn);
     }
 
-    public boolean shouldRender(GumWormSegmentEntity entity, Frustum camera, double x, double y, double z) {
-        if (super.shouldRender(entity, camera, x, y, z)) {
+    public boolean shouldRender(GumWormSegmentEntity entity, Frustum camera, double x, double y, double z, float partialTicks) {
+        if (super.shouldRender(entity, camera, x, y, z, partialTicks)) {
             return true;
         } else {
             Entity nextWorm = entity.getFrontEntity();
@@ -46,7 +48,10 @@ public class GumWormSegmentRenderer extends EntityRenderer<GumWormSegmentEntity>
         }
     }
 
-    public void render(GumWormSegmentEntity entity, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource bufferIn, int packedLightIn) {
+    public void submit(CitadelEntityRenderer.State<GumWormSegmentEntity> state, PoseStack poseStack, SubmitNodeCollector bufferIn, CameraRenderState cameraState) {
+        GumWormSegmentEntity entity = state.entity;
+        float partialTicks = state.partialTick;
+        int packedLightIn = state.lightCoords;
         Entity frontAttachedEntity = entity.getFrontEntity();
         Entity backAttachedEntity = entity.getBackEntity();
         float yRotLerp = Mth.lerp(partialTicks, entity.yRotO, entity.getYRot());
@@ -58,9 +63,9 @@ public class GumWormSegmentRenderer extends EntityRenderer<GumWormSegmentEntity>
         poseStack.translate(0.0D, (double) -0.5F, 0.0D);
         MODEL.setGumVisible(frontAttachedEntity != null, backAttachedEntity != null);
         MODEL.setupAnim(entity, 0.0F, 0.0F, entity.tickCount + partialTicks, 0.0F, 0.0F);
-        VertexConsumer ivertexbuilder = bufferIn.getBuffer(RenderTypes.entityCutout(getTextureLocation(entity)));
+        VertexConsumer ivertexbuilder = GeometryBuffer.submit(bufferIn, RenderTypes.entityCutout(getTextureLocation(entity)));
         MODEL.renderToBuffer(poseStack, ivertexbuilder, packedLightIn, getOverlayCoords(entity, 0.0F), -1);
-        super.render(entity, entityYaw, partialTicks, poseStack, bufferIn, packedLightIn);
+        super.submit(state, poseStack, bufferIn, cameraState);
         poseStack.popPose();
         if(frontAttachedEntity != null){
             Vec3 centeredHeight = new Vec3(0, entity.getBbHeight() * 0.5F, 0);
@@ -76,7 +81,7 @@ public class GumWormSegmentRenderer extends EntityRenderer<GumWormSegmentEntity>
                 zBack = -1.7F;
             }
             Vec3 to = attachment.add(new Vec3(0F, yUp, zBack).xRot(-(float) Math.toRadians(theirXRotLerp)).yRot(-(float) Math.toRadians(theirYRotLerp))).subtract(entity.getPosition(partialTicks));
-            VertexConsumer gumConsumer = bufferIn.getBuffer(RenderTypes.entityCutout(TEXTURE_CONNECTOR));
+            VertexConsumer gumConsumer = GeometryBuffer.submit(bufferIn, RenderTypes.entityCutout(TEXTURE_CONNECTOR));
             poseStack.pushPose();
             poseStack.translate(from.x, from.y, from.z);
             renderGum(to.subtract(from), poseStack, gumConsumer, packedLightIn, getOverlayCoords(entity, 0.0F));

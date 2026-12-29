@@ -4,16 +4,18 @@ import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.client.model.WatcherModel;
 import com.github.alexmodguy.alexscaves.client.render.ACRenderTypes;
 import com.github.alexmodguy.alexscaves.server.entity.living.WatcherEntity;
+import com.github.alexthe666.citadel.client.render.CitadelMobRenderer;
+import com.github.alexthe666.citadel.client.render.GeometryBuffer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
-import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
@@ -24,7 +26,7 @@ import javax.annotation.Nullable;
 import net.neoforged.neoforge.common.NeoForge;
 import com.github.alexmodguy.alexscaves.client.render.ColorUtil;
 
-public class WatcherRenderer extends MobRenderer<WatcherEntity, WatcherModel> {
+public class WatcherRenderer extends CitadelMobRenderer<WatcherEntity, WatcherModel> {
     private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "textures/entity/watcher.png");
     private static final Identifier TEXTURE_MOTH = Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "textures/entity/watcher_moth.png");
     private static final Identifier TEXTURE_EYESPOTS = Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "textures/entity/watcher_eyespots.png");
@@ -37,11 +39,14 @@ public class WatcherRenderer extends MobRenderer<WatcherEntity, WatcherModel> {
     protected void scale(WatcherEntity mob, PoseStack matrixStackIn, float partialTicks) {
     }
 
-    public void render(WatcherEntity entity, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource bufferSource, int light) {
-        if (net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.client.event.RenderLivingEvent.Pre<WatcherEntity, WatcherModel>(entity, this, partialTicks, poseStack, bufferSource, light)).isCanceled())
+    public void submit(CitadelMobRenderer.State<WatcherEntity> state, PoseStack poseStack, SubmitNodeCollector bufferSource, CameraRenderState cameraState) {
+        WatcherEntity entity = state.entity();
+        float partialTicks = state.partialTick;
+        int light = state.lightCoords;
+        if (net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.client.event.RenderLivingEvent.Pre<>(state, this, partialTicks, poseStack, bufferSource)).isCanceled())
             return;
         poseStack.pushPose();
-        this.model.attackTime = this.getAttackAnim(entity, partialTicks);
+        this.model.attackTime = entity.getSwingAnimation(partialTicks);
 
         boolean shouldSit = entity.isPassenger() && (entity.getVehicle() != null && entity.getVehicle().shouldRiderSit());
         this.model.riding = shouldSit;
@@ -84,8 +89,8 @@ public class WatcherRenderer extends MobRenderer<WatcherEntity, WatcherModel> {
             }
         }
 
-        float f7 = this.getBob(entity, partialTicks);
-        this.setupRotations(entity, poseStack, f7, f, partialTicks, 1.0F);
+        float f7 = state.ageInTicks;
+        this.setupRotations(state, poseStack, f, 1.0F);
         poseStack.scale(-1.0F, -1.0F, 1.0F);
         this.scale(entity, poseStack, partialTicks);
         poseStack.translate(0.0F, -1.501F, 0.0F);
@@ -106,29 +111,25 @@ public class WatcherRenderer extends MobRenderer<WatcherEntity, WatcherModel> {
         this.model.prepareMobModel(entity, f5, f8, partialTicks);
         this.model.setupAnim(entity, f5, f8, f7, f2, f6);
         Minecraft minecraft = Minecraft.getInstance();
-        boolean flag = this.isBodyVisible(entity);
+        boolean flag = this.isBodyVisible(state);
         boolean flag1 = !flag && !entity.isInvisibleTo(minecraft.player);
         boolean flag2 = minecraft.shouldEntityAppearGlowing(entity);
-        RenderType rendertype = this.getRenderType(entity, flag, flag1, flag2);
+        RenderType rendertype = this.getRenderType(state, flag, flag1, flag2);
         if (rendertype != null) {
-            VertexConsumer vertexconsumer = bufferSource.getBuffer(rendertype);
-            int i = getOverlayCoords(entity, this.getWhiteOverlayProgress(entity, partialTicks));
+            VertexConsumer vertexconsumer = GeometryBuffer.submit(bufferSource, rendertype);
+            int i = getOverlayCoords(state, this.getWhiteOverlayProgress(state));
             float transparency = getWatcherTransparency(entity, partialTicks);
             this.model.renderToBuffer(poseStack, vertexconsumer, light, i, ColorUtil.packColor(1.0F, 1.0F, 1.0F, flag1 ? 0.15F * transparency : transparency));
         }
 
         if (!entity.isSpectator()) {
-            for (RenderLayer<WatcherEntity, WatcherModel> renderlayer : this.layers) {
-                renderlayer.render(poseStack, bufferSource, light, entity, f5, f8, partialTicks, f7, f2, f6);
+            for (RenderLayer<CitadelMobRenderer.State<WatcherEntity>, WatcherModel> renderlayer : this.layers) {
+                renderlayer.submit(poseStack, bufferSource, light, state, f2, f6);
             }
         }
-        var renderNameTagEvent = new net.neoforged.neoforge.client.event.RenderNameTagEvent(entity, entity.getDisplayName(), this, poseStack, bufferSource, light, partialTicks);
-        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(renderNameTagEvent);
-        if (renderNameTagEvent.canRender().isTrue() || (renderNameTagEvent.canRender().isDefault() && this.shouldShowName(entity))) {
-            this.renderNameTag(entity, renderNameTagEvent.getContent(), poseStack, bufferSource, light, partialTicks);
-        }
+        this.submitNameDisplay(state, poseStack, bufferSource, cameraState);
         poseStack.popPose();
-        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.client.event.RenderLivingEvent.Post<WatcherEntity, WatcherModel>(entity, this, partialTicks, poseStack, bufferSource, light));
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.client.event.RenderLivingEvent.Post<>(state, this, partialTicks, poseStack, bufferSource));
     }
 
     private float getWatcherTransparency(WatcherEntity entity, float partialTicks) {
@@ -136,7 +137,8 @@ public class WatcherRenderer extends MobRenderer<WatcherEntity, WatcherModel> {
     }
 
     @Nullable
-    protected RenderType getRenderType(WatcherEntity entity, boolean visible, boolean invisible, boolean glowing) {
+    protected RenderType getRenderType(CitadelMobRenderer.State<WatcherEntity> state, boolean visible, boolean invisible, boolean glowing) {
+        WatcherEntity entity = state.entity();
         Identifier resourcelocation = this.getTextureLocation(entity);
         return RenderTypes.entityTranslucent(resourcelocation);
     }
@@ -145,17 +147,17 @@ public class WatcherRenderer extends MobRenderer<WatcherEntity, WatcherModel> {
         return TEXTURE;
     }
 
-    class LayerGlow extends RenderLayer<WatcherEntity, WatcherModel> {
+    class LayerGlow extends RenderLayer<CitadelMobRenderer.State<WatcherEntity>, WatcherModel> {
 
         public LayerGlow() {
             super(WatcherRenderer.this);
         }
 
-        public void render(PoseStack poseStack, MultiBufferSource bufferIn, int packedLightIn, WatcherEntity entitylivingbaseIn, float limbSwing, float limbSwingAmount, float partialTicks, float ageInTicks, float netHeadYaw, float headPitch) {
-            VertexConsumer ivertexbuilder1 = bufferIn.getBuffer(RenderTypes.entityCutout(TEXTURE_MOTH));
-            this.getParentModel().renderToBuffer(poseStack, ivertexbuilder1, packedLightIn, LivingEntityRenderer.getOverlayCoords(entitylivingbaseIn, 0.0F), -1);
-            VertexConsumer ivertexbuilder2 = bufferIn.getBuffer(ACRenderTypes.getEyesAlphaEnabled(TEXTURE_EYESPOTS));
-            this.getParentModel().renderToBuffer(poseStack, ivertexbuilder2, packedLightIn, LivingEntityRenderer.getOverlayCoords(entitylivingbaseIn, 0.0F), ColorUtil.packColor(1.0F, 1.0F, 1.0F, 0.66F));
+        public void submit(PoseStack poseStack, SubmitNodeCollector bufferIn, int packedLightIn, CitadelMobRenderer.State<WatcherEntity> state, float netHeadYaw, float headPitch) {
+            VertexConsumer ivertexbuilder1 = GeometryBuffer.submit(bufferIn, RenderTypes.entityCutout(TEXTURE_MOTH));
+            this.getParentModel().renderToBuffer(poseStack, ivertexbuilder1, packedLightIn, LivingEntityRenderer.getOverlayCoords(state, 0.0F), -1);
+            VertexConsumer ivertexbuilder2 = GeometryBuffer.submit(bufferIn, ACRenderTypes.getEyesAlphaEnabled(TEXTURE_EYESPOTS));
+            this.getParentModel().renderToBuffer(poseStack, ivertexbuilder2, packedLightIn, LivingEntityRenderer.getOverlayCoords(state, 0.0F), ColorUtil.packColor(1.0F, 1.0F, 1.0F, 0.66F));
         }
     }
 }

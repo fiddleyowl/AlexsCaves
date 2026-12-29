@@ -5,12 +5,14 @@ import com.github.alexmodguy.alexscaves.client.model.WaterBoltModel;
 import com.github.alexmodguy.alexscaves.client.render.ACRenderTypes;
 import com.github.alexmodguy.alexscaves.client.render.ColorUtil;
 import com.github.alexmodguy.alexscaves.server.entity.item.WaterBoltEntity;
+import com.github.alexthe666.citadel.client.render.CitadelEntityRenderer;
+import com.github.alexthe666.citadel.client.render.GeometryBuffer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.entity.EntityRenderer;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
@@ -20,7 +22,7 @@ import org.joml.Matrix4f;
 
 import static net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY;
 
-public class WaterBoltRenderer extends EntityRenderer<WaterBoltEntity> {
+public class WaterBoltRenderer extends CitadelEntityRenderer<WaterBoltEntity> {
 
     private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "textures/entity/deep_one/water_bolt.png");
     private static final Identifier OVERLAY_TEXTURE = Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "textures/entity/deep_one/water_bolt_overlay.png");
@@ -31,7 +33,10 @@ public class WaterBoltRenderer extends EntityRenderer<WaterBoltEntity> {
         super(renderManagerIn);
     }
 
-    public void render(WaterBoltEntity entityIn, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource bufferIn, int packedLightIn) {
+    public void submit(CitadelEntityRenderer.State<WaterBoltEntity> state, PoseStack poseStack, SubmitNodeCollector bufferIn, CameraRenderState cameraState) {
+        WaterBoltEntity entityIn = state.entity;
+        float partialTicks = state.partialTick;
+        int packedLightIn = state.lightCoords;
         int waterColorAt = entityIn.level().getBiome(entityIn.blockPosition()).value().getWaterColor();
         float colorR = (waterColorAt >> 16 & 255) / 255F;
         float colorG = (waterColorAt >> 8 & 255) / 255F;
@@ -42,9 +47,9 @@ public class WaterBoltRenderer extends EntityRenderer<WaterBoltEntity> {
         poseStack.rotate(Axis.YP.rotationDegrees(Mth.lerp(partialTicks, entityIn.yRotO, entityIn.getYRot()) - 180.0F));
         poseStack.rotate(Axis.XP.rotationDegrees(Mth.lerp(partialTicks, entityIn.xRotO, entityIn.getXRot())));
         MODEL.setupAnim(entityIn, 0.0F, 0.0F, entityIn.tickCount + partialTicks, 0.0F, 0.0F);
-        VertexConsumer ivertexbuilder = bufferIn.getBuffer(ACRenderTypes.getBubbledNoCull(TEXTURE));
+        VertexConsumer ivertexbuilder = GeometryBuffer.submit(bufferIn, ACRenderTypes.getBubbledNoCull(TEXTURE));
         MODEL.renderToBuffer(poseStack, ivertexbuilder, packedLightIn, OverlayTexture.NO_OVERLAY, ColorUtil.packColor(colorR, colorG, colorB, 1.0F));
-        VertexConsumer ivertexbuilder2 = bufferIn.getBuffer(ACRenderTypes.getBubbledNoCull(OVERLAY_TEXTURE));
+        VertexConsumer ivertexbuilder2 = GeometryBuffer.submit(bufferIn, ACRenderTypes.getBubbledNoCull(OVERLAY_TEXTURE));
         MODEL.renderToBuffer(poseStack, ivertexbuilder2, packedLightIn, OverlayTexture.NO_OVERLAY, -1);
         poseStack.popPose();
         if (entityIn.hasTrail()) {
@@ -56,10 +61,10 @@ public class WaterBoltRenderer extends EntityRenderer<WaterBoltEntity> {
             renderTrail(entityIn, partialTicks, poseStack, bufferIn, colorR, colorG, colorB, 0.6F, packedLightIn);
             poseStack.popPose();
         }
-        super.render(entityIn, entityYaw, partialTicks, poseStack, bufferIn, packedLightIn);
+        super.submit(state, poseStack, bufferIn, cameraState);
     }
 
-    private void renderTrail(WaterBoltEntity entityIn, float partialTicks, PoseStack poseStack, MultiBufferSource bufferIn, float trailR, float trailG, float trailB, float trailA, int packedLightIn) {
+    private void renderTrail(WaterBoltEntity entityIn, float partialTicks, PoseStack poseStack, SubmitNodeCollector bufferIn, float trailR, float trailG, float trailB, float trailA, int packedLightIn) {
         int samples = 0;
         int sampleSize = 10;
         float trailHeight = 0.5F;
@@ -67,7 +72,7 @@ public class WaterBoltRenderer extends EntityRenderer<WaterBoltEntity> {
         Vec3 topAngleVec = new Vec3(0, trailHeight, 0).zRot(trailZRot);
         Vec3 bottomAngleVec = new Vec3(0, -trailHeight, 0).zRot(trailZRot);
         Vec3 drawFrom = entityIn.getTrailPosition(0, partialTicks);
-        VertexConsumer vertexconsumer = bufferIn.getBuffer(ACRenderTypes.getBubbledNoCull(TRAIL_TEXTURE));
+        VertexConsumer vertexconsumer = GeometryBuffer.submit(bufferIn, ACRenderTypes.getBubbledNoCull(TRAIL_TEXTURE));
         while (samples < sampleSize) {
             Vec3 sample = entityIn.getTrailPosition(samples + 2, partialTicks);
             float u1 = samples / (float) sampleSize;

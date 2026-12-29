@@ -6,32 +6,33 @@ import com.github.alexmodguy.alexscaves.client.model.GingerbreadManModel;
 import com.github.alexmodguy.alexscaves.client.model.GumbeeperModel;
 import com.github.alexmodguy.alexscaves.client.model.LicowitchModel;
 import com.github.alexmodguy.alexscaves.client.render.ColorUtil;
+import com.github.alexmodguy.alexscaves.client.render.entity.layer.ACItemInHandLayer;
 import com.github.alexmodguy.alexscaves.client.render.entity.layer.LicowitchPossessionLayer;
 import com.github.alexmodguy.alexscaves.server.entity.living.*;
 import com.github.alexmodguy.alexscaves.server.item.ACItemRegistry;
 import com.github.alexmodguy.alexscaves.server.misc.ACMath;
+import com.github.alexthe666.citadel.client.render.CitadelMobRenderer;
+import com.github.alexthe666.citadel.client.render.GeometryBuffer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.ItemInHandRenderer;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
-import net.minecraft.client.renderer.entity.MobRenderer;
-import net.minecraft.client.renderer.entity.layers.ItemInHandLayer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Pose;
-import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 
-public class GingerbreadManRenderer extends MobRenderer<GingerbreadManEntity, GingerbreadManModel> {
+public class GingerbreadManRenderer extends CitadelMobRenderer<GingerbreadManEntity, GingerbreadManModel> {
     private static final Identifier[] TEXTURES_FOR_VARIANT = new Identifier[GingerbreadManEntity.MAX_VARIANTS + 1];
     private static final Identifier TEXTURE_ALEX = Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "textures/entity/gingerbread_man/gingerbread_man_alex.png");
     private static final Identifier TEXTURE_CARRO = Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "textures/entity/gingerbread_man/gingerbread_man_carro.png");
@@ -52,7 +53,7 @@ public class GingerbreadManRenderer extends MobRenderer<GingerbreadManEntity, Gi
 
     public GingerbreadManRenderer(EntityRendererProvider.Context renderManagerIn) {
         super(renderManagerIn, new GingerbreadManModel(), 0.25F);
-        this.addLayer(new ItemLayer(renderManagerIn.getItemInHandRenderer()));
+        this.addLayer(new ItemLayer());
         this.addLayer(new TeamOverlayLayer());
         this.addLayer(new LicowitchPossessionLayer<>(this));
     }
@@ -83,7 +84,7 @@ public class GingerbreadManRenderer extends MobRenderer<GingerbreadManEntity, Gi
 
 
     protected void setupRotations(GingerbreadManEntity entity, PoseStack poseStack, float bob, float yawIn, float partialTicks) {
-        if (this.isShaking(entity)) {
+        if (entity.isFullyFrozen()) {
             yawIn += (float) (Math.cos((double) entity.tickCount * 3.25D) * Math.PI * (double) 0.4F);
         }
         if (!entity.hasPose(Pose.SLEEPING)) {
@@ -95,7 +96,7 @@ public class GingerbreadManRenderer extends MobRenderer<GingerbreadManEntity, Gi
             if (f > 1.0F) {
                 f = 1.0F;
             }
-            poseStack.rotate(Axis.XP.rotationDegrees(f * this.getFlipDegrees(entity)));
+            poseStack.rotate(Axis.XP.rotationDegrees(f * this.getFlipDegrees()));
         } else if (entity.isAutoSpinAttack()) {
             poseStack.rotate(Axis.XP.rotationDegrees(-90.0F - entity.getXRot()));
             poseStack.rotate(Axis.YP.rotationDegrees(((float) entity.tickCount + partialTicks) * -75.0F));
@@ -103,7 +104,7 @@ public class GingerbreadManRenderer extends MobRenderer<GingerbreadManEntity, Gi
             Direction direction = entity.getBedOrientation();
             float f1 = direction != null ? sleepDirectionToRotation(direction) : yawIn;
             poseStack.rotate(Axis.YP.rotationDegrees(f1));
-            poseStack.rotate(Axis.ZP.rotationDegrees(this.getFlipDegrees(entity)));
+            poseStack.rotate(Axis.ZP.rotationDegrees(this.getFlipDegrees()));
             poseStack.rotate(Axis.YP.rotationDegrees(270.0F));
         } else if (isEntityUpsideDown(entity)) {
             poseStack.translate(0.0F, entity.getBbHeight() + 0.1F, 0.0F);
@@ -126,49 +127,48 @@ public class GingerbreadManRenderer extends MobRenderer<GingerbreadManEntity, Gi
         }
     }
 
-    class TeamOverlayLayer extends RenderLayer<GingerbreadManEntity, GingerbreadManModel> {
+    class TeamOverlayLayer extends RenderLayer<CitadelMobRenderer.State<GingerbreadManEntity>, GingerbreadManModel> {
 
         public TeamOverlayLayer() {
             super(GingerbreadManRenderer.this);
         }
 
-        public void render(PoseStack poseStack, MultiBufferSource bufferIn, int packedLightIn, GingerbreadManEntity entitylivingbaseIn, float limbSwing, float limbSwingAmount, float partialTicks, float ageInTicks, float netHeadYaw, float headPitch) {
+        public void submit(PoseStack poseStack, SubmitNodeCollector bufferIn, int packedLightIn, CitadelMobRenderer.State<GingerbreadManEntity> state, float netHeadYaw, float headPitch) {
+            GingerbreadManEntity entitylivingbaseIn = state.entity();
             if(entitylivingbaseIn.isOvenSpawned()){
-                VertexConsumer ivertexbuilder2 = bufferIn.getBuffer(RenderTypes.entityCutout(TEXTURE_TEAM_OVERLAY));
+                VertexConsumer ivertexbuilder2 = GeometryBuffer.submit(bufferIn, RenderTypes.entityCutout(TEXTURE_TEAM_OVERLAY));
                 int color = entitylivingbaseIn.getGingerbreadTeamColor();
                 float r = (float) ((color & 16711680) >> 16) / 255.0F;
                 float g = (float) ((color & '\uff00') >> 8) / 255.0F;
                 float b = (float) ((color & 255) >> 0) / 255.0F;
-                this.getParentModel().renderToBuffer(poseStack, ivertexbuilder2, packedLightIn, LivingEntityRenderer.getOverlayCoords(entitylivingbaseIn, 0.0F), ColorUtil.packColor(r, g, b, 1.0F));
+                this.getParentModel().renderToBuffer(poseStack, ivertexbuilder2, packedLightIn, LivingEntityRenderer.getOverlayCoords(state, 0.0F), ColorUtil.packColor(r, g, b, 1.0F));
             }
 
         }
     }
 
-    private class ItemLayer extends ItemInHandLayer<GingerbreadManEntity, GingerbreadManModel> {
+    private class ItemLayer extends ACItemInHandLayer<GingerbreadManEntity, GingerbreadManModel> {
 
-        private final ItemInHandRenderer witchItemInHandRenderer;
-
-        private ItemLayer(ItemInHandRenderer itemInHandRenderer) {
-            super(GingerbreadManRenderer.this, itemInHandRenderer);
-            this.witchItemInHandRenderer = itemInHandRenderer;
+        private ItemLayer() {
+            super(GingerbreadManRenderer.this);
         }
 
         @Override
-        protected void renderArmWithItem(LivingEntity livingEntity, ItemStack itemStack, ItemDisplayContext displayContext, HumanoidArm humanoidArm, PoseStack poseStack, MultiBufferSource multiBufferSource, int packedLight) {
+        protected void submitArmWithItem(CitadelMobRenderer.State<GingerbreadManEntity> state, ItemStackRenderState item, ItemStack itemStack, HumanoidArm humanoidArm, PoseStack poseStack, SubmitNodeCollector multiBufferSource, int packedLight) {
+            LivingEntity livingEntity = state.entity();
             if (!itemStack.isEmpty() && livingEntity instanceof GingerbreadManEntity gingerbreadMan) {
                 float partialTicks = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
                 float carryItemProgress = gingerbreadMan.getCarryItemProgress(partialTicks);
                 boolean flag = humanoidArm == HumanoidArm.LEFT;
                 poseStack.pushPose();
-                this.getParentModel().translateToHand(humanoidArm, poseStack);
+                this.getParentModel().translateToHand(state, humanoidArm, poseStack);
                 poseStack.translate(0.2F * (flag ? 1F : -1F), -0.05F + 0.1F * carryItemProgress, -0.15F);
                 poseStack.rotate(Axis.XP.rotationDegrees(-160.0F));
                 poseStack.rotate(Axis.XP.rotationDegrees(20.0F * carryItemProgress * (flag ? 1F : -1F)));
                 poseStack.rotate(Axis.YP.rotationDegrees(180.0F));
                 poseStack.rotate(Axis.YP.rotationDegrees(carryItemProgress * 90F));
                 poseStack.translate(0, 0, -0.1F * carryItemProgress);
-                this.witchItemInHandRenderer.renderItem(livingEntity, itemStack, displayContext, flag, poseStack, multiBufferSource, packedLight);
+                item.submit(poseStack, multiBufferSource, packedLight, OverlayTexture.NO_OVERLAY, state.outlineColor);
                 poseStack.popPose();
             }
         }

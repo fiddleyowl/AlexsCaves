@@ -4,15 +4,15 @@ import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.client.model.SeaPigModel;
 import com.github.alexmodguy.alexscaves.client.render.ACRenderTypes;
 import com.github.alexmodguy.alexscaves.server.entity.living.SeaPigEntity;
+import com.github.alexthe666.citadel.client.render.CitadelMobRenderer;
+import com.github.alexthe666.citadel.client.render.GeometryBuffer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
-import net.minecraft.client.renderer.ItemInHandRenderer;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
-import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
@@ -22,7 +22,7 @@ import net.minecraft.world.item.ItemStack;
 
 import javax.annotation.Nullable;
 
-public class SeaPigRenderer extends MobRenderer<SeaPigEntity, SeaPigModel> implements CustomBookEntityRenderer {
+public class SeaPigRenderer extends CitadelMobRenderer<SeaPigEntity, SeaPigModel> implements CustomBookEntityRenderer {
 
     private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "textures/entity/sea_pig.png");
     private static final Identifier TEXTURE_INNARDS = Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "textures/entity/sea_pig_innards.png");
@@ -30,7 +30,7 @@ public class SeaPigRenderer extends MobRenderer<SeaPigEntity, SeaPigModel> imple
 
     public SeaPigRenderer(EntityRendererProvider.Context renderManagerIn) {
         super(renderManagerIn, new SeaPigModel(), 0.4F);
-        this.addLayer(new LayerOutside(renderManagerIn.getItemInHandRenderer()));
+        this.addLayer(new LayerOutside());
     }
 
     @Override
@@ -39,8 +39,8 @@ public class SeaPigRenderer extends MobRenderer<SeaPigEntity, SeaPigModel> imple
     }
 
     @Nullable
-    protected RenderType getRenderType(SeaPigEntity seaPig, boolean normal, boolean translucent, boolean outline) {
-       return sepia ? ACRenderTypes.getBookWidget(TEXTURE_INNARDS, true) : super.getRenderType(seaPig, normal, translucent, outline);
+    protected RenderType getRenderType(CitadelMobRenderer.State<SeaPigEntity> state, boolean normal, boolean translucent, boolean outline) {
+       return sepia ? ACRenderTypes.getBookWidget(TEXTURE_INNARDS, true) : super.getRenderType(state, normal, translucent, outline);
     }
 
     @Override
@@ -48,16 +48,16 @@ public class SeaPigRenderer extends MobRenderer<SeaPigEntity, SeaPigModel> imple
         this.sepia = sepiaFlag;
     }
 
-    class LayerOutside extends RenderLayer<SeaPigEntity, SeaPigModel> {
+    class LayerOutside extends RenderLayer<CitadelMobRenderer.State<SeaPigEntity>, SeaPigModel> {
 
-        private ItemInHandRenderer itemInHandRenderer;
 
-        public LayerOutside(ItemInHandRenderer itemInHandRenderer) {
+        public LayerOutside() {
             super(SeaPigRenderer.this);
-            this.itemInHandRenderer = itemInHandRenderer;
         }
 
-        public void render(PoseStack matrixStackIn, MultiBufferSource bufferIn, int packedLightIn, SeaPigEntity entitylivingbaseIn, float limbSwing, float limbSwingAmount, float partialTicks, float ageInTicks, float netHeadYaw, float headPitch) {
+        public void submit(PoseStack matrixStackIn, SubmitNodeCollector bufferIn, int packedLightIn, CitadelMobRenderer.State<SeaPigEntity> state, float netHeadYaw, float headPitch) {
+            SeaPigEntity entitylivingbaseIn = state.entity();
+            float partialTicks = state.partialTick;
             if (entitylivingbaseIn.isDigesting()) {
                 ItemStack itemStack = entitylivingbaseIn.getItemInHand(InteractionHand.MAIN_HAND);
                 float progress = entitylivingbaseIn.getDigestProgress(partialTicks);
@@ -68,12 +68,12 @@ public class SeaPigRenderer extends MobRenderer<SeaPigEntity, SeaPigModel> imple
                 matrixStackIn.scale(invProgress, invProgress, invProgress);
                 matrixStackIn.rotate(Axis.XN.rotationDegrees(200F));
                 matrixStackIn.rotate(Axis.ZN.rotationDegrees((float) (Math.sin(progress * 15) * 4F)));
-                this.itemInHandRenderer.renderItem(entitylivingbaseIn, itemStack, ItemDisplayContext.GROUND, false, matrixStackIn, bufferIn, packedLightIn);
+                CitadelMobRenderer.submitItem(entitylivingbaseIn, itemStack, ItemDisplayContext.GROUND, matrixStackIn, bufferIn, packedLightIn);
                 matrixStackIn.popPose();
 
             }
-            VertexConsumer ivertexbuilder1 = bufferIn.getBuffer(SeaPigRenderer.this.sepia ? ACRenderTypes.getBookWidget(TEXTURE, true) : RenderTypes.entityTranslucent(TEXTURE));
-            this.getParentModel().renderToBuffer(matrixStackIn, ivertexbuilder1, packedLightIn, LivingEntityRenderer.getOverlayCoords(entitylivingbaseIn, 0.0F), -1);
+            VertexConsumer ivertexbuilder1 = GeometryBuffer.submit(bufferIn, SeaPigRenderer.this.sepia ? ACRenderTypes.getBookWidget(TEXTURE, true) : RenderTypes.entityTranslucent(TEXTURE));
+            this.getParentModel().renderToBuffer(matrixStackIn, ivertexbuilder1, packedLightIn, LivingEntityRenderer.getOverlayCoords(state, 0.0F), -1);
         }
     }
 

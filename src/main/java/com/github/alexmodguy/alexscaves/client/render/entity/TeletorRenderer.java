@@ -5,17 +5,19 @@ import com.github.alexmodguy.alexscaves.client.model.TeletorModel;
 import com.github.alexmodguy.alexscaves.client.render.ACRenderTypes;
 import com.github.alexmodguy.alexscaves.client.render.ColorUtil;
 import com.github.alexmodguy.alexscaves.server.entity.living.TeletorEntity;
+import com.github.alexthe666.citadel.client.render.CitadelMobRenderer;
+import com.github.alexthe666.citadel.client.render.GeometryBuffer;
 import com.github.alexthe666.citadel.client.render.LightningBoltData;
 import com.github.alexthe666.citadel.client.render.LightningRender;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
-import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -31,7 +33,7 @@ import java.util.UUID;
 
 import static net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY;
 
-public class TeletorRenderer extends MobRenderer<TeletorEntity, TeletorModel> {
+public class TeletorRenderer extends CitadelMobRenderer<TeletorEntity, TeletorModel> {
     private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "textures/entity/teletor.png");
     private static final Identifier TEXTURE_GLOW = Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "textures/entity/teletor_glow.png");
     private static final Identifier TRAIL_TEXTURE = Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "textures/particle/teletor_trail.png");
@@ -48,8 +50,8 @@ public class TeletorRenderer extends MobRenderer<TeletorEntity, TeletorModel> {
     }
 
 
-    public boolean shouldRender(TeletorEntity entity, Frustum camera, double x, double y, double z) {
-        if (super.shouldRender(entity, camera, x, y, z)) {
+    public boolean shouldRender(TeletorEntity entity, Frustum camera, double x, double y, double z, float partialTicks) {
+        if (super.shouldRender(entity, camera, x, y, z, partialTicks)) {
             return true;
         } else {
             Entity weapon = entity.getWeapon();
@@ -69,8 +71,10 @@ public class TeletorRenderer extends MobRenderer<TeletorEntity, TeletorModel> {
     }
 
 
-    public void render(TeletorEntity entityIn, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource bufferIn, int packedLightIn) {
-        super.render(entityIn, entityYaw, partialTicks, poseStack, bufferIn, packedLightIn);
+    public void submit(CitadelMobRenderer.State<TeletorEntity> state, PoseStack poseStack, SubmitNodeCollector bufferIn, CameraRenderState cameraState) {
+        TeletorEntity entityIn = state.entity();
+        float partialTicks = state.partialTick;
+        super.submit(state, poseStack, bufferIn, cameraState);
         double x = Mth.lerp(partialTicks, entityIn.xOld, entityIn.getX());
         double y = Mth.lerp(partialTicks, entityIn.yOld, entityIn.getY());
         double z = Mth.lerp(partialTicks, entityIn.zOld, entityIn.getZ());
@@ -78,7 +82,7 @@ public class TeletorRenderer extends MobRenderer<TeletorEntity, TeletorModel> {
         if (entityIn.hasTrail()) {
             poseStack.pushPose();
             poseStack.translate(-x, -y, -z);
-            setupRotations(entityIn, poseStack, 0F, 180F, partialTicks, 1.0F);
+            setupRotations(state, poseStack, 180F, 1.0F);
             Vec3 headModelPos = getModel().translateToHead(new Vec3(0, -0.4F, 0), yaw).scale(-1);
             poseStack.translate(headModelPos.x, headModelPos.y, headModelPos.z);
             renderTrail(entityIn, 0, partialTicks, poseStack, bufferIn, 0.2F, 0.2F, 0.8F, 0.8F, 240);
@@ -89,7 +93,7 @@ public class TeletorRenderer extends MobRenderer<TeletorEntity, TeletorModel> {
         if (weapon != null && entityIn.isAlive() && weapon.isAlive()) {
             poseStack.pushPose();
             poseStack.translate(-x, -y, -z);
-            setupRotations(entityIn, poseStack, 0F, 180F, partialTicks, 1.0F);
+            setupRotations(state, poseStack, 180F, 1.0F);
             Vec3 headModelPos = getModel().translateToHead(new Vec3(0, -0.4F, 0), yaw).scale(-1);
             Vec3 fromVec1 = entityIn.getHelmetPosition(0).add(headModelPos);
             Vec3 fromVec2 = entityIn.getHelmetPosition(1).add(headModelPos);
@@ -130,7 +134,7 @@ public class TeletorRenderer extends MobRenderer<TeletorEntity, TeletorModel> {
         return lightningRenderMap.get(uuid);
     }
 
-    private void renderTrail(TeletorEntity entityIn, int side, float partialTicks, PoseStack poseStack, MultiBufferSource bufferIn, float trailR, float trailG, float trailB, float trailA, int packedLightIn) {
+    private void renderTrail(TeletorEntity entityIn, int side, float partialTicks, PoseStack poseStack, SubmitNodeCollector bufferIn, float trailR, float trailG, float trailB, float trailA, int packedLightIn) {
         int samples = 0;
         int sampleSize = 10;
         float trailHeight = 0.2F;
@@ -138,7 +142,7 @@ public class TeletorRenderer extends MobRenderer<TeletorEntity, TeletorModel> {
         Vec3 topAngleVec = new Vec3(0, trailHeight, 0).zRot(trailZRot);
         Vec3 bottomAngleVec = new Vec3(0, -trailHeight, 0).zRot(trailZRot);
         Vec3 drawFrom = entityIn.getTrailPosition(0, side, partialTicks);
-        VertexConsumer vertexconsumer = bufferIn.getBuffer(RenderTypes.entityTranslucent(TRAIL_TEXTURE));
+        VertexConsumer vertexconsumer = GeometryBuffer.submit(bufferIn, RenderTypes.entityTranslucent(TRAIL_TEXTURE));
         while (samples < sampleSize) {
             Vec3 sample = entityIn.getTrailPosition(samples + 2, side, partialTicks);
             float u1 = samples / (float) sampleSize;
@@ -159,16 +163,17 @@ public class TeletorRenderer extends MobRenderer<TeletorEntity, TeletorModel> {
         }
     }
 
-    class LayerGlow extends RenderLayer<TeletorEntity, TeletorModel> {
+    class LayerGlow extends RenderLayer<CitadelMobRenderer.State<TeletorEntity>, TeletorModel> {
 
         public LayerGlow() {
             super(TeletorRenderer.this);
         }
 
-        public void render(PoseStack matrixStackIn, MultiBufferSource bufferIn, int packedLightIn, TeletorEntity entitylivingbaseIn, float limbSwing, float limbSwingAmount, float partialTicks, float ageInTicks, float netHeadYaw, float headPitch) {
-            VertexConsumer ivertexbuilder = bufferIn.getBuffer(ACRenderTypes.getEyesAlphaEnabled(TEXTURE_GLOW));
+        public void submit(PoseStack matrixStackIn, SubmitNodeCollector bufferIn, int packedLightIn, CitadelMobRenderer.State<TeletorEntity> state, float netHeadYaw, float headPitch) {
+            float ageInTicks = state.ageInTicks;
+            VertexConsumer ivertexbuilder = GeometryBuffer.submit(bufferIn, ACRenderTypes.getEyesAlphaEnabled(TEXTURE_GLOW));
             float alpha = (float) (1F + Math.sin(ageInTicks * 0.3F)) * 0.1F + 0.8F;
-            this.getParentModel().renderToBuffer(matrixStackIn, ivertexbuilder, packedLightIn, LivingEntityRenderer.getOverlayCoords(entitylivingbaseIn, 0.0F), ColorUtil.packColor(1.0F, 1.0F, 1.0F, alpha));
+            this.getParentModel().renderToBuffer(matrixStackIn, ivertexbuilder, packedLightIn, LivingEntityRenderer.getOverlayCoords(state, 0.0F), ColorUtil.packColor(1.0F, 1.0F, 1.0F, alpha));
 
         }
     }

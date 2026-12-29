@@ -2,19 +2,19 @@ package com.github.alexmodguy.alexscaves.client.render.entity;
 
 import com.github.alexmodguy.alexscaves.server.entity.item.MagneticWeaponEntity;
 import com.github.alexmodguy.alexscaves.server.item.ACItemRegistry;
+import com.github.alexthe666.citadel.client.render.CitadelEntityRenderer;
 import com.github.alexthe666.citadel.client.render.LightningBoltData;
 import com.github.alexthe666.citadel.client.render.LightningRender;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.culling.Frustum;
-import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.ItemRenderer;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
-import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -29,7 +29,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
-public class MagneticWeaponRenderer extends EntityRenderer<MagneticWeaponEntity> {
+public class MagneticWeaponRenderer extends CitadelEntityRenderer<MagneticWeaponEntity> {
 
     private Map<UUID, LightningRender> lightningRenderMap = new HashMap<>();
 
@@ -38,10 +38,13 @@ public class MagneticWeaponRenderer extends EntityRenderer<MagneticWeaponEntity>
         this.shadowRadius = 0.5F;
     }
 
-    public void render(MagneticWeaponEntity entity, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource source, int i) {
+    public void submit(CitadelEntityRenderer.State<MagneticWeaponEntity> state, PoseStack poseStack, SubmitNodeCollector source, CameraRenderState cameraState) {
+        MagneticWeaponEntity entity = state.entity;
+        float partialTicks = state.partialTick;
+        int i = state.lightCoords;
         ItemStack itemStack = entity.getItemStack();
-        ItemRenderer renderer = Minecraft.getInstance().getItemRenderer();
-        BakedModel bakedModel = renderer.getModel(itemStack, entity.level(), null, 0);
+        ItemStackRenderState item = new ItemStackRenderState();
+        Minecraft.getInstance().getItemModelResolver().updateForTopItem(item, itemStack, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, entity.level(), null, 0);
         float ageInTicks = entity.tickCount + partialTicks;
         float strikeProgress = entity.getStrikeProgress(partialTicks);
         poseStack.pushPose();
@@ -59,9 +62,9 @@ public class MagneticWeaponRenderer extends EntityRenderer<MagneticWeaponEntity>
                     leftAmount = -leftAmount;
                 }
                 double d7 = 1000.0D / (double) this.entityRenderDispatcher.options.fov().get().intValue();
-                float f = player.getAttackAnim(partialTicks);
+                float f = player.getSwingAnimation(partialTicks);
                 float f1 = Mth.sin(Mth.sqrt(f) * (float) Math.PI);
-                Vec3 vec3 = this.entityRenderDispatcher.camera.getNearPlane().getPointOnPlane((float) leftAmount * 0.525F, -0.7F);
+                Vec3 vec3 = this.entityRenderDispatcher.camera.getNearPlane(Minecraft.getInstance().options.fov().get()).getPointOnPlane((float) leftAmount * 0.525F, -0.7F);
                 vec3 = vec3.scale(d7);
                 vec3 = vec3.yRot(f1 * 0.5F);
                 vec3 = vec3.xRot(-f1 * 0.7F);
@@ -97,10 +100,10 @@ public class MagneticWeaponRenderer extends EntityRenderer<MagneticWeaponEntity>
         poseStack.rotate(Axis.XN.rotationDegrees(Mth.lerp(partialTicks, entity.xRotO, entity.getXRot())));
         poseStack.translate(0, strikeProgress * 0.1F, strikeProgress * 0.2F);
         poseStack.rotate(Axis.XN.rotationDegrees(strikeProgress * 90F));
-        Minecraft.getInstance().getItemRenderer().render(itemStack, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, false, poseStack, source, i, OverlayTexture.NO_OVERLAY, bakedModel);
+        item.submit(poseStack, source, i, OverlayTexture.NO_OVERLAY, state.outlineColor);
         poseStack.popPose();
 
-        super.render(entity, entityYaw, partialTicks, poseStack, source, i);
+        super.submit(state, poseStack, source, cameraState);
         if (entity.isRemoved() && lightningRenderMap.containsKey(entity.getUUID())) {
             lightningRenderMap.remove(entity.getUUID());
         }
@@ -113,8 +116,8 @@ public class MagneticWeaponRenderer extends EntityRenderer<MagneticWeaponEntity>
         return lightningRenderMap.get(uuid);
     }
 
-    public boolean shouldRender(MagneticWeaponEntity entity, Frustum camera, double x, double y, double z) {
-        if (super.shouldRender(entity, camera, x, y, z)) {
+    public boolean shouldRender(MagneticWeaponEntity entity, Frustum camera, double x, double y, double z, float partialTicks) {
+        if (super.shouldRender(entity, camera, x, y, z, partialTicks)) {
             return true;
         } else {
             Entity controller = entity.getController();

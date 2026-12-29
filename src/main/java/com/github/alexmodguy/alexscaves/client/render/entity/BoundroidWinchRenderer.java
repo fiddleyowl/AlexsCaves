@@ -5,16 +5,18 @@ import com.github.alexmodguy.alexscaves.client.model.BoundroidWinchModel;
 import com.github.alexmodguy.alexscaves.client.render.ACRenderTypes;
 import com.github.alexmodguy.alexscaves.client.render.ColorUtil;
 import com.github.alexmodguy.alexscaves.server.entity.living.BoundroidWinchEntity;
+import com.github.alexthe666.citadel.client.render.CitadelMobRenderer;
+import com.github.alexthe666.citadel.client.render.GeometryBuffer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
-import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -23,7 +25,7 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 
-public class BoundroidWinchRenderer extends MobRenderer<BoundroidWinchEntity, BoundroidWinchModel> {
+public class BoundroidWinchRenderer extends CitadelMobRenderer<BoundroidWinchEntity, BoundroidWinchModel> {
     private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "textures/entity/boundroid_winch.png");
     private static final Identifier TEXTURE_GLOW = Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "textures/entity/boundroid_winch_glow.png");
     private static final Identifier TEXTURE_CHAIN = Identifier.parse("minecraft:textures/block/chain.png");
@@ -38,8 +40,8 @@ public class BoundroidWinchRenderer extends MobRenderer<BoundroidWinchEntity, Bo
 
     }
 
-    public boolean shouldRender(BoundroidWinchEntity entity, Frustum camera, double x, double y, double z) {
-        if (super.shouldRender(entity, camera, x, y, z)) {
+    public boolean shouldRender(BoundroidWinchEntity entity, Frustum camera, double x, double y, double z, float partialTicks) {
+        if (super.shouldRender(entity, camera, x, y, z, partialTicks)) {
             return true;
         } else {
             Entity weapon = entity.getHead();
@@ -59,15 +61,18 @@ public class BoundroidWinchRenderer extends MobRenderer<BoundroidWinchEntity, Bo
         }
     }
 
-    public void render(BoundroidWinchEntity entity, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource source, int packedLight) {
-        super.render(entity, entityYaw, partialTicks, poseStack, source, packedLight);
+    public void submit(CitadelMobRenderer.State<BoundroidWinchEntity> state, PoseStack poseStack, SubmitNodeCollector source, CameraRenderState cameraState) {
+        BoundroidWinchEntity entity = state.entity();
+        float partialTicks = state.partialTick;
+        int packedLight = state.lightCoords;
+        super.submit(state, poseStack, source, cameraState);
         Vec3 translateFrom = entity.getPosition(partialTicks);
         Vec3 modelOffset = model.getChainPosition(new Vec3(0, 0.1F, 0));
         Vec3 chainTo = entity.getChainTo(partialTicks).subtract(translateFrom);
         Vec3 chainFrom = entity.getChainFrom(partialTicks).add(modelOffset).subtract(translateFrom).subtract(chainTo);
 
-        VertexConsumer chainBuffer = source.getBuffer(RenderTypes.entityCutout(TEXTURE_CHAIN));
-        int overlayHurtEffect = getOverlayCoords(entity, this.getWhiteOverlayProgress(entity, partialTicks));
+        VertexConsumer chainBuffer = GeometryBuffer.submit(source, RenderTypes.entityCutout(TEXTURE_CHAIN));
+        int overlayHurtEffect = getOverlayCoords(state, this.getWhiteOverlayProgress(state));
         poseStack.pushPose();
         poseStack.translate(chainTo.x, chainTo.y, chainTo.z);
         renderChain(chainFrom, poseStack, chainBuffer, packedLight, overlayHurtEffect);
@@ -112,16 +117,17 @@ public class BoundroidWinchRenderer extends MobRenderer<BoundroidWinchEntity, Bo
         poseStack.popPose();
     }
 
-    class LayerGlow extends RenderLayer<BoundroidWinchEntity, BoundroidWinchModel> {
+    class LayerGlow extends RenderLayer<CitadelMobRenderer.State<BoundroidWinchEntity>, BoundroidWinchModel> {
 
         public LayerGlow() {
             super(BoundroidWinchRenderer.this);
         }
 
-        public void render(PoseStack matrixStackIn, MultiBufferSource bufferIn, int packedLightIn, BoundroidWinchEntity entitylivingbaseIn, float limbSwing, float limbSwingAmount, float partialTicks, float ageInTicks, float netHeadYaw, float headPitch) {
-            VertexConsumer ivertexbuilder = bufferIn.getBuffer(ACRenderTypes.getEyesAlphaEnabled(TEXTURE_GLOW));
+        public void submit(PoseStack matrixStackIn, SubmitNodeCollector bufferIn, int packedLightIn, CitadelMobRenderer.State<BoundroidWinchEntity> state, float netHeadYaw, float headPitch) {
+            float ageInTicks = state.ageInTicks;
+            VertexConsumer ivertexbuilder = GeometryBuffer.submit(bufferIn, ACRenderTypes.getEyesAlphaEnabled(TEXTURE_GLOW));
             float alpha = (float) (1F + Math.sin(ageInTicks * 0.1F + 2F)) * 0.1F + 0.5F;
-            this.getParentModel().renderToBuffer(matrixStackIn, ivertexbuilder, packedLightIn, LivingEntityRenderer.getOverlayCoords(entitylivingbaseIn, 0.0F), ColorUtil.packColor(1.0F, 1.0F, 1.0F, alpha));
+            this.getParentModel().renderToBuffer(matrixStackIn, ivertexbuilder, packedLightIn, LivingEntityRenderer.getOverlayCoords(state, 0.0F), ColorUtil.packColor(1.0F, 1.0F, 1.0F, alpha));
         }
     }
 }

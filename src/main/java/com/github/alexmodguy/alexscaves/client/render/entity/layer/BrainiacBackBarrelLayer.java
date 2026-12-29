@@ -4,20 +4,24 @@ import com.github.alexmodguy.alexscaves.client.model.BrainiacModel;
 import com.github.alexmodguy.alexscaves.client.render.entity.BrainiacRenderer;
 import com.github.alexmodguy.alexscaves.server.block.ACBlockRegistry;
 import com.github.alexmodguy.alexscaves.server.entity.living.BrainiacEntity;
+import com.github.alexthe666.citadel.client.render.CitadelMobRenderer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.block.BlockModelRenderState;
+import net.minecraft.client.renderer.block.model.BlockDisplayContext;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 
-public class BrainiacBackBarrelLayer extends RenderLayer<BrainiacEntity, BrainiacModel> {
+public class BrainiacBackBarrelLayer extends RenderLayer<CitadelMobRenderer.State<BrainiacEntity>, BrainiacModel> {
 
     public BrainiacBackBarrelLayer(BrainiacRenderer render) {
         super(render);
     }
 
-    public void render(PoseStack matrixStackIn, MultiBufferSource bufferIn, int packedLightIn, BrainiacEntity brainiac, float limbSwing, float limbSwingAmount, float partialTicks, float ageInTicks, float netHeadYaw, float headPitch) {
+    public void submit(PoseStack matrixStackIn, SubmitNodeCollector bufferIn, int packedLightIn, CitadelMobRenderer.State<BrainiacEntity> state, float netHeadYaw, float headPitch) {
+        BrainiacEntity brainiac = state.entity();
         if (brainiac.hasBarrel()) {
             boolean hand = (brainiac.getAnimation() == BrainiacEntity.ANIMATION_THROW_BARREL || brainiac.getAnimation() == BrainiacEntity.ANIMATION_DRINK_BARREL) && brainiac.getAnimationTick() > 10;
             matrixStackIn.pushPose();
@@ -29,7 +33,9 @@ public class BrainiacBackBarrelLayer extends RenderLayer<BrainiacEntity, Brainia
             } else {
                 matrixStackIn.rotate(Axis.XP.rotationDegrees(-90));
             }
-            Minecraft.getInstance().getBlockRenderer().renderSingleBlock(ACBlockRegistry.WASTE_DRUM.get().defaultBlockState(), matrixStackIn, bufferIn, packedLightIn, OverlayTexture.NO_OVERLAY);
+            BlockModelRenderState blockModel = new BlockModelRenderState();
+            Minecraft.getInstance().getModelManager().getBlockModelSet().get(ACBlockRegistry.WASTE_DRUM.get().defaultBlockState()).update(blockModel, ACBlockRegistry.WASTE_DRUM.get().defaultBlockState(), BlockDisplayContext.create(), 42L);
+            blockModel.submitMultiLayer(matrixStackIn, bufferIn, packedLightIn, OverlayTexture.NO_OVERLAY, state.outlineColor);
             matrixStackIn.popPose();
         }
     }

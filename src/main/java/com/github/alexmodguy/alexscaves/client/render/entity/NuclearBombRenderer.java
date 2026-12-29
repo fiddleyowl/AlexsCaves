@@ -2,35 +2,45 @@ package com.github.alexmodguy.alexscaves.client.render.entity;
 
 import com.github.alexmodguy.alexscaves.server.block.ACBlockRegistry;
 import com.github.alexmodguy.alexscaves.server.entity.item.NuclearBombEntity;
+import com.github.alexthe666.citadel.client.render.CitadelEntityRenderer;
+import com.github.alexthe666.citadel.client.render.GeometryBuffer;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.QuadInstance;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
-import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
-import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.model.data.ModelData;
 
-import javax.annotation.Nullable;
 import java.util.List;
 
-public class NuclearBombRenderer extends EntityRenderer<NuclearBombEntity> {
+public class NuclearBombRenderer extends CitadelEntityRenderer<NuclearBombEntity> {
 
     public NuclearBombRenderer(EntityRendererProvider.Context context) {
         super(context);
         this.shadowRadius = 0.0F;
     }
 
-    public void render(NuclearBombEntity entity, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource source, int lightIn) {
-        super.render(entity, entityYaw, partialTicks, poseStack, source, lightIn);
+    public void submit(CitadelEntityRenderer.State<NuclearBombEntity> renderState, PoseStack poseStack, SubmitNodeCollector source, CameraRenderState cameraState) {
+        NuclearBombEntity entity = renderState.entity;
+        float partialTicks = renderState.partialTick;
+        super.submit(renderState, poseStack, source, cameraState);
         float progress = (entity.getTime() + partialTicks) / NuclearBombEntity.MAX_TIME;
         float expandScale = 1F + (float) Math.sin(progress * progress * Math.PI) * 0.5F;
         poseStack.pushPose();
@@ -40,41 +50,35 @@ public class NuclearBombRenderer extends EntityRenderer<NuclearBombEntity> {
         poseStack.scale(expandScale, expandScale - progress * 0.3F, expandScale);
         poseStack.translate(-0.5D, 0.0D, -0.5D);
         BlockState state = ACBlockRegistry.NUCLEAR_BOMB.get().defaultBlockState();
-        BakedModel bakedmodel = Minecraft.getInstance().getBlockRenderer().getBlockModel(state);
         float f = 1.0F - progress * 0.5F;
         float f1 = 1.0F + progress;
         float f2 = 1.0F - progress;
-        for (net.minecraft.client.renderer.rendertype.RenderType rt : bakedmodel.getRenderTypes(state, RandomSource.create(42), ModelData.EMPTY)) {
-            renderModel(poseStack.last(), source.getBuffer(net.neoforged.neoforge.client.RenderTypeHelper.getEntityRenderType(rt, false)), state, bakedmodel, f, f1, f2, 240, OverlayTexture.NO_OVERLAY, ModelData.EMPTY, rt);
-        }
+        renderModel(poseStack, source, state, f, f1, f2, 240);
         poseStack.popPose();
         poseStack.popPose();
     }
 
-    public static void renderModel(PoseStack.Pose p_111068_, VertexConsumer p_111069_, @Nullable BlockState p_111070_, BakedModel p_111071_, float p_111072_, float p_111073_, float p_111074_, int p_111075_, int p_111076_, net.neoforged.neoforge.model.data.ModelData modelData, net.minecraft.client.renderer.rendertype.RenderType renderType) {
-        RandomSource randomsource = RandomSource.create();
-        long i = 42L;
-
-        for (Direction direction : Direction.values()) {
-            randomsource.setSeed(42L);
-            renderQuadList(p_111068_, p_111069_, p_111072_, p_111073_, p_111074_, p_111071_.getQuads(p_111070_, direction, randomsource, modelData, renderType), p_111075_, p_111076_);
+    public static void renderModel(PoseStack poseStack, SubmitNodeCollector source, BlockState state, float red, float green, float blue, int light) {
+        BlockStateModel model = Minecraft.getInstance().getModelManager().getBlockStateModelSet().get(state);
+        List<BlockStateModelPart> parts = new ArrayList<>();
+        model.collectParts(BlockAndTintGetter.EMPTY, BlockPos.ZERO, state, RandomSource.create(42L), parts);
+        QuadInstance instance = new QuadInstance();
+        instance.setColor(ARGB.colorFromFloat(1.0F, Math.clamp(red, 0.0F, 1.0F), Math.clamp(green, 0.0F, 1.0F), Math.clamp(blue, 0.0F, 1.0F)));
+        instance.setLightCoords(light);
+        Map<RenderType, VertexConsumer> buffers = new HashMap<>();
+        for (BlockStateModelPart part : parts) {
+            for (Direction direction : Direction.values()) {
+                renderQuadList(poseStack.last(), source, buffers, instance, part.getQuads(direction));
+            }
+            renderQuadList(poseStack.last(), source, buffers, instance, part.getQuads(null));
         }
-
-        randomsource.setSeed(42L);
-        renderQuadList(p_111068_, p_111069_, p_111072_, p_111073_, p_111074_, p_111071_.getQuads(p_111070_, (Direction) null, randomsource, modelData, renderType), p_111075_, p_111076_);
     }
 
-    private static void renderQuadList(PoseStack.Pose p_111059_, VertexConsumer p_111060_, float p_111061_, float p_111062_, float p_111063_, List<BakedQuad> p_111064_, int p_111065_, int p_111066_) {
-        for (BakedQuad bakedquad : p_111064_) {
-            float f;
-            float f1;
-            float f2;
-            f = Math.clamp(p_111061_, 0.0F, 1.0F);
-            f1 = Math.clamp(p_111062_, 0.0F, 1.0F);
-            f2 = Math.clamp(p_111063_, 0.0F, 1.0F);
-            p_111060_.putBulkData(p_111059_, bakedquad, f, f1, f2, 1.0F, p_111065_, p_111066_);
+    private static void renderQuadList(PoseStack.Pose pose, SubmitNodeCollector source, Map<RenderType, VertexConsumer> buffers, QuadInstance instance, List<BakedQuad> quads) {
+        for (BakedQuad quad : quads) {
+            VertexConsumer buffer = buffers.computeIfAbsent(quad.materialInfo().itemRenderType(), type -> GeometryBuffer.submit(source, type));
+            buffer.putBakedQuad(pose, quad, instance);
         }
-
     }
 
     public Identifier getTextureLocation(NuclearBombEntity entity) {

@@ -5,19 +5,21 @@ import com.github.alexmodguy.alexscaves.client.model.AtlatitanModel;
 import com.github.alexmodguy.alexscaves.client.render.ACRenderTypes;
 import com.github.alexmodguy.alexscaves.client.render.entity.layer.AtlatitanRiderLayer;
 import com.github.alexmodguy.alexscaves.server.entity.living.AtlatitanEntity;
+import com.github.alexmodguy.alexscaves.server.entity.living.SauropodPartEntity;
+import com.github.alexthe666.citadel.client.render.CitadelMobRenderer;
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.entity.PartEntity;
 
 import javax.annotation.Nullable;
 
-public class AtlatitanRenderer extends MobRenderer<AtlatitanEntity, AtlatitanModel> implements CustomBookEntityRenderer {
+public class AtlatitanRenderer extends CitadelMobRenderer<AtlatitanEntity, AtlatitanModel> implements CustomBookEntityRenderer {
     private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "textures/entity/atlatitan.png");
     private static final Identifier TEXTURE_RETRO = Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "textures/entity/atlatitan_retro.png");
     private static final Identifier TEXTURE_TECTONIC = Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "textures/entity/atlatitan_tectonic.png");
@@ -34,7 +36,8 @@ public class AtlatitanRenderer extends MobRenderer<AtlatitanEntity, AtlatitanMod
 
 
     @Nullable
-    protected RenderType getRenderType(AtlatitanEntity mob, boolean normal, boolean translucent, boolean outline) {
+    protected RenderType getRenderType(CitadelMobRenderer.State<AtlatitanEntity> state, boolean normal, boolean translucent, boolean outline) {
+        AtlatitanEntity mob = state.entity();
         Identifier resourcelocation = this.getTextureLocation(mob);
         if (translucent) {
             return RenderTypes.entityTranslucentCull(resourcelocation);
@@ -49,14 +52,9 @@ public class AtlatitanRenderer extends MobRenderer<AtlatitanEntity, AtlatitanMod
         return entity.getAltSkin() == 2 ? TEXTURE_TECTONIC : entity.getAltSkin() == 1 ? TEXTURE_RETRO : TEXTURE;
     }
 
-    public void render(AtlatitanEntity entity, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource source, int packedLight) {
-        if(sepia){
-            this.model.straighten = true;
-        }
-        super.render(entity, entityYaw, partialTicks, poseStack, source, packedLight);
-        if(sepia){
-            this.model.straighten = false;
-        }
+    public void submit(CitadelMobRenderer.State<AtlatitanEntity> state, PoseStack poseStack, SubmitNodeCollector source, CameraRenderState cameraState) {
+        state.setRenderData(STRAIGHTEN, sepia);
+        super.submit(state, poseStack, source, cameraState);
     }
 
     @Override
@@ -64,12 +62,12 @@ public class AtlatitanRenderer extends MobRenderer<AtlatitanEntity, AtlatitanMod
         this.sepia = sepiaFlag;
     }
 
-    public boolean shouldRender(AtlatitanEntity entity, Frustum camera, double x, double y, double z) {
-        if (super.shouldRender(entity, camera, x, y, z)) {
+    public boolean shouldRender(AtlatitanEntity entity, Frustum camera, double x, double y, double z, float partialTicks) {
+        if (super.shouldRender(entity, camera, x, y, z, partialTicks)) {
             return true;
         } else {
             for (PartEntity part : entity.getParts()) {
-                if (camera.isVisible(part.getBoundingBoxForCulling())) {
+                if (camera.isVisible(part instanceof SauropodPartEntity segment ? segment.getBoundingBoxForCulling() : part.getBoundingBox())) {
                     return true;
                 }
             }

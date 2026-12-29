@@ -5,21 +5,22 @@ import com.github.alexmodguy.alexscaves.client.render.ColorUtil;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.client.model.DeepOneModel;
 import com.github.alexmodguy.alexscaves.client.render.ACRenderTypes;
+import com.github.alexmodguy.alexscaves.client.render.entity.layer.ACItemInHandLayer;
 import com.github.alexmodguy.alexscaves.server.entity.living.DeepOneEntity;
+import com.github.alexthe666.citadel.client.render.CitadelMobRenderer;
+import com.github.alexthe666.citadel.client.render.GeometryBuffer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
-import net.minecraft.client.renderer.entity.MobRenderer;
-import net.minecraft.client.renderer.entity.layers.ItemInHandLayer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.resources.Identifier;
 
 import javax.annotation.Nullable;
 
-public class DeepOneRenderer extends MobRenderer<DeepOneEntity, DeepOneModel> implements CustomBookEntityRenderer{
+public class DeepOneRenderer extends CitadelMobRenderer<DeepOneEntity, DeepOneModel> implements CustomBookEntityRenderer{
     private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "textures/entity/deep_one/deep_one.png");
     private static final Identifier TEXTURE_GLOW = Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "textures/entity/deep_one/deep_one_glow.png");
 
@@ -27,7 +28,7 @@ public class DeepOneRenderer extends MobRenderer<DeepOneEntity, DeepOneModel> im
     public DeepOneRenderer(EntityRendererProvider.Context renderManagerIn) {
         super(renderManagerIn, new DeepOneModel(), 0.45F);
         this.addLayer(new LayerGlow());
-        this.addLayer(new ItemInHandLayer<>(this, renderManagerIn.getItemInHandRenderer()));
+        this.addLayer(new ACItemInHandLayer<>(this));
     }
 
     @Override
@@ -38,8 +39,8 @@ public class DeepOneRenderer extends MobRenderer<DeepOneEntity, DeepOneModel> im
     }
 
     @Nullable
-    protected RenderType getRenderType(DeepOneEntity entity, boolean normal, boolean translucent, boolean outline) {
-        return sepia ? ACRenderTypes.getBookWidget(TEXTURE, true) : super.getRenderType(entity, normal, translucent, outline);
+    protected RenderType getRenderType(CitadelMobRenderer.State<DeepOneEntity> state, boolean normal, boolean translucent, boolean outline) {
+        return sepia ? ACRenderTypes.getBookWidget(TEXTURE, true) : super.getRenderType(state, normal, translucent, outline);
     }
 
     @Override
@@ -51,17 +52,18 @@ public class DeepOneRenderer extends MobRenderer<DeepOneEntity, DeepOneModel> im
         return TEXTURE;
     }
 
-    class LayerGlow extends RenderLayer<DeepOneEntity, DeepOneModel> {
+    class LayerGlow extends RenderLayer<CitadelMobRenderer.State<DeepOneEntity>, DeepOneModel> {
 
         public LayerGlow() {
             super(DeepOneRenderer.this);
         }
 
-        public void render(PoseStack matrixStackIn, MultiBufferSource bufferIn, int packedLightIn, DeepOneEntity entitylivingbaseIn, float limbSwing, float limbSwingAmount, float partialTicks, float ageInTicks, float netHeadYaw, float headPitch) {
+        public void submit(PoseStack matrixStackIn, SubmitNodeCollector bufferIn, int packedLightIn, CitadelMobRenderer.State<DeepOneEntity> state, float netHeadYaw, float headPitch) {
+            DeepOneEntity entitylivingbaseIn = state.entity();
             if (!entitylivingbaseIn.isInvisible()) {
-                VertexConsumer ivertexbuilder = bufferIn.getBuffer(sepia ? ACRenderTypes.getBookWidget(TEXTURE_GLOW, true) : ACRenderTypes.getGhostly(TEXTURE_GLOW));
+                VertexConsumer ivertexbuilder = GeometryBuffer.submit(bufferIn, sepia ? ACRenderTypes.getBookWidget(TEXTURE_GLOW, true) : ACRenderTypes.getGhostly(TEXTURE_GLOW));
                 float alpha = 1.0F;
-                this.getParentModel().renderToBuffer(matrixStackIn, ivertexbuilder, 240, LivingEntityRenderer.getOverlayCoords(entitylivingbaseIn, 0.0F), ColorUtil.packColor(1.0F, 1.0F, 1.0F, alpha));
+                this.getParentModel().renderToBuffer(matrixStackIn, ivertexbuilder, 240, LivingEntityRenderer.getOverlayCoords(state, 0.0F), ColorUtil.packColor(1.0F, 1.0F, 1.0F, alpha));
             }
         }
     }

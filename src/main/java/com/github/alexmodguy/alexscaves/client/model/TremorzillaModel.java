@@ -2,6 +2,7 @@ package com.github.alexmodguy.alexscaves.client.model;
 
 import com.github.alexmodguy.alexscaves.client.model.misc.HideableModelBoxWithChildren;
 import com.github.alexmodguy.alexscaves.client.render.ColorUtil;
+import com.github.alexmodguy.alexscaves.client.render.entity.CustomBookEntityRenderer;
 import com.github.alexmodguy.alexscaves.server.entity.living.TremorzillaEntity;
 import com.github.alexmodguy.alexscaves.server.entity.util.TremorzillaLegSolver;
 import com.github.alexmodguy.alexscaves.server.misc.ACMath;
@@ -14,6 +15,7 @@ import com.github.alexthe666.citadel.client.model.basic.BasicModelPart;
 import com.google.common.collect.ImmutableList;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector4f;
@@ -493,6 +495,16 @@ public class TremorzillaModel extends AdvancedEntityModel<TremorzillaEntity> {
         animator.endKeyframe();
         animator.resetKeyframe(5);
 
+    }
+
+    @Override
+    public void setupAnim(EntityRenderState state) {
+        this.straighten = Boolean.TRUE.equals(state.getRenderData(CustomBookEntityRenderer.STRAIGHTEN));
+        try {
+            super.setupAnim(state);
+        } finally {
+            this.straighten = false;
+        }
     }
 
     @Override

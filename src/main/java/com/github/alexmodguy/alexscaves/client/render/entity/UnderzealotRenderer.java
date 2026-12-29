@@ -4,16 +4,17 @@ import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.client.model.UnderzealotModel;
 import com.github.alexmodguy.alexscaves.client.render.ACRenderTypes;
 import com.github.alexmodguy.alexscaves.server.entity.living.UnderzealotEntity;
+import com.github.alexthe666.citadel.client.render.CitadelMobRenderer;
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.MobRenderer;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.resources.Identifier;
 
 import javax.annotation.Nullable;
 
-public class UnderzealotRenderer extends MobRenderer<UnderzealotEntity, UnderzealotModel> implements CustomBookEntityRenderer {
+public class UnderzealotRenderer extends CitadelMobRenderer<UnderzealotEntity, UnderzealotModel> implements CustomBookEntityRenderer {
     private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "textures/entity/underzealot.png");
 
     private boolean sepia = false;
@@ -22,17 +23,19 @@ public class UnderzealotRenderer extends MobRenderer<UnderzealotEntity, Underzea
     }
 
 
-    public void render(UnderzealotEntity entity, float f1, float partialTicks, PoseStack poseStack, MultiBufferSource source, int light) {
+    public void submit(CitadelMobRenderer.State<UnderzealotEntity> state, PoseStack poseStack, SubmitNodeCollector source, CameraRenderState cameraState) {
+        UnderzealotEntity entity = state.entity();
+        float partialTicks = state.partialTick;
         this.model.noBurrowing = sepia;
         if(entity.getBuriedProgress(partialTicks) == 1.0F && !sepia){
             return;
         }
-        super.render(entity, f1, partialTicks, poseStack, source, light);
+        super.submit(state, poseStack, source, cameraState);
     }
 
     @Nullable
-    protected RenderType getRenderType(UnderzealotEntity underzealot, boolean normal, boolean translucent, boolean outline) {
-        return sepia ? ACRenderTypes.getBookWidget(TEXTURE, true) : super.getRenderType(underzealot, normal, translucent, outline);
+    protected RenderType getRenderType(CitadelMobRenderer.State<UnderzealotEntity> state, boolean normal, boolean translucent, boolean outline) {
+        return sepia ? ACRenderTypes.getBookWidget(TEXTURE, true) : super.getRenderType(state, normal, translucent, outline);
     }
 
     @Override
