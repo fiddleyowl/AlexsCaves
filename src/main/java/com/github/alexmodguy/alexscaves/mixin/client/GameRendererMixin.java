@@ -9,10 +9,8 @@ import com.github.alexmodguy.alexscaves.server.entity.item.SubmarineEntity;
 import com.github.alexmodguy.alexscaves.server.potion.ACEffectRegistry;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Camera;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GameRenderer;
-import net.minecraft.client.renderer.RenderBuffers;
 import net.minecraft.client.renderer.SubmitNodeStorage;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -29,11 +27,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class GameRendererMixin {
 
     @Shadow
-    private float darkenWorldAmount;
-
-    @Shadow
-    @Final
-    private RenderBuffers renderBuffers;
+    private float bossOverlayWorldDarkening;
 
     @Shadow
     @Final
@@ -45,41 +39,16 @@ public abstract class GameRendererMixin {
             at = @At(value = "TAIL")
     )
     public void ac_tick(CallbackInfo ci) {
-        if (((ClientProxy) AlexsCaves.PROXY).renderNukeSkyDarkFor > 0 && darkenWorldAmount < 1.0F) {
-            darkenWorldAmount = Math.min(darkenWorldAmount + 0.3F, 1.0F);
+        if (((ClientProxy) AlexsCaves.PROXY).renderNukeSkyDarkFor > 0 && bossOverlayWorldDarkening < 1.0F) {
+            bossOverlayWorldDarkening = Math.min(bossOverlayWorldDarkening + 0.3F, 1.0F);
         }
     }
 
-    // In 1.21, render method signature changed: render(FJZ)V -> render(DeltaTracker, Z)V
-    @Inject(
-            method = {"Lnet/minecraft/client/renderer/GameRenderer;render(Lnet/minecraft/client/DeltaTracker;Z)V"},
-            remap = true,
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lcom/mojang/blaze3d/platform/Lighting;setupFor3DItems()V",
-                    shift = At.Shift.AFTER
-            )
-    )
-    public void ac_render(DeltaTracker deltaTracker, boolean renderLevel, CallbackInfo ci) {
-        float partialTick = deltaTracker.getGameTimeDeltaPartialTick(true);
-        ((ClientProxy) AlexsCaves.PROXY).preScreenRender(partialTick);
-    }
-
-
-    // In 1.21, renderLevel signature changed: renderLevel(FJPoseStack)V -> renderLevel(DeltaTracker)V
-    // Also renderItemInHand changed: renderItemInHand(PoseStack, Camera, F)V -> renderItemInHand(Camera, F, Matrix4f)V
-    @Inject(
-            method = {"Lnet/minecraft/client/renderer/GameRenderer;renderLevel(Lnet/minecraft/client/DeltaTracker;)V"},
-            remap = true,
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lnet/minecraft/client/renderer/GameRenderer;renderItemInHand(Lnet/minecraft/client/Camera;FLorg/joml/Matrix4f;)V",
-                    shift = At.Shift.BEFORE
-            )
-    )
-    public void ac_renderLevel(DeltaTracker deltaTracker, CallbackInfo ci) {
-        float partialTicks = deltaTracker.getGameTimeDeltaPartialTick(true);
-        Entity player = Minecraft.getInstance().cameraEntity;
+    @Inject(method = "render3dHud", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/client/renderer/GameRenderer;renderItemInHand(Lnet/minecraft/client/renderer/state/level/CameraRenderState;Lnet/minecraft/client/renderer/state/level/PlayerRenderState;Lcom/mojang/renderpearl/api/textures/GpuTextureView;)V"))
+    public void ac_renderLevel(CallbackInfo ci) {
+        float partialTicks = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true);
+        Entity player = Minecraft.getInstance().getCameraEntity();
         if (player != null && player.isPassenger() && player.getVehicle() instanceof SubmarineEntity submarine && SubmarineRenderer.isFirstPersonFloodlightsMode(submarine)) {
             Vec3 offset = submarine.getPosition(partialTicks).subtract(player.getEyePosition(partialTicks));
             // In 1.21, we need to create our own PoseStack with camera rotation applied
@@ -89,7 +58,7 @@ public abstract class GameRendererMixin {
             poseStack.rotate(cameraRotation);
             poseStack.pushPose();
             poseStack.translate(offset.x, offset.y, offset.z);
-            SubmarineRenderer.renderSubFirstPerson(submarine, partialTicks, poseStack, renderBuffers.bufferSource());
+            SubmarineRenderer.renderSubFirstPerson(submarine, partialTicks, poseStack, handAndScreenSubmitNodeStorage);
             poseStack.popPose();
         }
     }

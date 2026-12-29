@@ -40,12 +40,6 @@ import com.github.alexthe666.citadel.client.shader.PostEffectRegistry;
 import com.github.alexthe666.citadel.client.tick.ClientTickRateTracker;
 import com.github.alexthe666.citadel.server.tick.ServerTickRateTracker;
 import com.google.common.collect.ImmutableList;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.BufferUploader;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.Tesselator;
-import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.serialization.MapCodec;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
@@ -54,6 +48,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.color.block.BlockTintSource;
 import net.minecraft.client.color.item.ItemTintSource;
 import net.minecraft.client.core.registries.ClientRegistries;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
@@ -76,8 +72,10 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.ItemOwner;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -679,7 +677,7 @@ public class ClientProxy extends CommonProxy {
             Minecraft.getInstance().options.setCameraType(CameraType.FIRST_PERSON);
         }
         if (lastCameraEntity != Minecraft.getInstance().getCameraEntity()) {
-            Minecraft.getInstance().levelRenderer.allChanged();
+            Minecraft.getInstance().levelExtractor.allChanged();
             lastCameraEntity = Minecraft.getInstance().getCameraEntity();
         }
     }
@@ -691,7 +689,7 @@ public class ClientProxy extends CommonProxy {
             Minecraft.getInstance().options.setCameraType(lastPOV);
         }
         if (lastCameraEntity != Minecraft.getInstance().getCameraEntity()) {
-            Minecraft.getInstance().levelRenderer.allChanged();
+            Minecraft.getInstance().levelExtractor.allChanged();
             lastCameraEntity = Minecraft.getInstance().getCameraEntity();
         }
     }
@@ -718,7 +716,7 @@ public class ClientProxy extends CommonProxy {
             // If entity doesn't exist on client and we have spawn data, create it
             // This is necessary when viewing a Beholder from far away (unloaded chunks)
             if (watcher == null && active && usingPlayerUUID != null) {
-                BeholderEyeEntity beholderEye = ACEntityRegistry.BEHOLDER_EYE.get().create(clientLevel);
+                BeholderEyeEntity beholderEye = ACEntityRegistry.BEHOLDER_EYE.get().create(clientLevel, EntitySpawnReason.LOAD);
                 if (beholderEye != null) {
                     beholderEye.setId(beholderId);
                     beholderEye.setPos(x, y, z);
@@ -1180,61 +1178,31 @@ public class ClientProxy extends CommonProxy {
         return Minecraft.getInstance().player == null ? 0 : Minecraft.getInstance().player.tickCount;
     }
 
-    public void preScreenRender(float partialTick) {
+    public void preScreenRender(GuiGraphicsExtractor graphics, float partialTick) {
         float screenEffectIntensity = Minecraft.getInstance().options.screenEffectScale().get().floatValue();
         float watcherPossessionStrength = getPossessionStrengthAmount(partialTick);
         float nukeFlashAmount = getNukeFlashAmount(partialTick);
         if (nukeFlashAmount > 0 && (AlexsCaves.CLIENT_CONFIG.nuclearBombFlash.get())) {
             int screenWidth = Minecraft.getInstance().getWindow().getGuiScaledWidth();
             int screenHeight = Minecraft.getInstance().getWindow().getGuiScaledHeight();
-            RenderSystem.disableDepthTest();
-            RenderSystem.depthMask(false);
-            RenderSystem.enableBlend();
-            RenderSystem.defaultBlendFunc();
-            RenderSystem.setShader(GameRenderer::getPositionTexShader);
-            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, nukeFlashAmount * screenEffectIntensity);
-            RenderSystem.setShaderTexture(0, ClientProxy.BOMB_FLASH);
-            Tesselator tesselator = Tesselator.getInstance();
-            BufferBuilder bufferbuilder = tesselator.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
-            bufferbuilder.addVertex(0.0F, (float) screenHeight, -90.0F).setUv(0.0F, 1.0F);
-            bufferbuilder.addVertex((float) screenWidth, (float) screenHeight, -90.0F).setUv(1.0F, 1.0F);
-            bufferbuilder.addVertex((float) screenWidth, 0.0F, -90.0F).setUv(1.0F, 0.0F);
-            bufferbuilder.addVertex(0.0F, 0.0F, -90.0F).setUv(0.0F, 0.0F);
-            BufferUploader.drawWithShader(bufferbuilder.buildOrThrow());
-            RenderSystem.depthMask(true);
-            RenderSystem.enableDepthTest();
-            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+            graphics.blit(GuiPipeline.TEXTURED, ClientProxy.BOMB_FLASH, 0, 0, 0, 0, screenWidth, screenHeight,
+                    screenWidth, screenHeight, ARGB.white(nukeFlashAmount * screenEffectIntensity));
         }
         if (watcherPossessionStrength > 0) {
             int screenWidth = Minecraft.getInstance().getWindow().getGuiScaledWidth();
             int screenHeight = Minecraft.getInstance().getWindow().getGuiScaledHeight();
-            RenderSystem.disableDepthTest();
-            RenderSystem.depthMask(false);
-            RenderSystem.enableBlend();
-            RenderSystem.defaultBlendFunc();
-            RenderSystem.setShader(GameRenderer::getPositionTexShader);
-            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, watcherPossessionStrength * screenEffectIntensity);
-            RenderSystem.setShaderTexture(0, ClientProxy.WATCHER_EFFECT);
-            Tesselator tesselator2 = Tesselator.getInstance();
-            BufferBuilder bufferbuilder2 = tesselator2.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
-            bufferbuilder2.addVertex(0.0F, (float) screenHeight, -90.0F).setUv(0.0F, 1.0F);
-            bufferbuilder2.addVertex((float) screenWidth, (float) screenHeight, -90.0F).setUv(1.0F, 1.0F);
-            bufferbuilder2.addVertex((float) screenWidth, 0.0F, -90.0F).setUv(1.0F, 0.0F);
-            bufferbuilder2.addVertex(0.0F, 0.0F, -90.0F).setUv(0.0F, 0.0F);
-            BufferUploader.drawWithShader(bufferbuilder2.buildOrThrow());
-            RenderSystem.depthMask(true);
-            RenderSystem.enableDepthTest();
-            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+            graphics.blit(GuiPipeline.TEXTURED, ClientProxy.WATCHER_EFFECT, 0, 0, 0, 0, screenWidth, screenHeight,
+                    screenWidth, screenHeight, ARGB.white(watcherPossessionStrength * screenEffectIntensity));
         }
     }
 
     public boolean isFirstPersonPlayer(Entity entity) {
-        return entity.equals(Minecraft.getInstance().cameraEntity)
+        return entity.equals(Minecraft.getInstance().getCameraEntity())
                 && Minecraft.getInstance().options.getCameraType().isFirstPerson();
     }
 
     public void openBookGUI(ItemStack itemStackIn) {
-        Minecraft.getInstance().setScreen(new CaveBookScreen());
+        Minecraft.getInstance().gui.setScreen(new CaveBookScreen());
     }
 
     @Override
@@ -1280,7 +1248,7 @@ public class ClientProxy extends CommonProxy {
 
     @Override
     public boolean isFarFromCamera(double x, double y, double z) {
-        return Minecraft.getInstance().gameRenderer.getMainCamera().getPosition().distanceToSqr(x, y, z) >= 256.0D;
+        return Minecraft.getInstance().gameRenderer.mainCamera().position().distanceToSqr(x, y, z) >= 256.0D;
     }
 
 }

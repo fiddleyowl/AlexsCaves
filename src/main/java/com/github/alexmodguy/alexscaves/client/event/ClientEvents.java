@@ -39,6 +39,7 @@ import com.mojang.math.Axis;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.screens.advancements.AdvancementTab;
 import net.minecraft.client.gui.screens.advancements.AdvancementWidget;
 import net.minecraft.client.gui.screens.advancements.AdvancementsScreen;
@@ -50,8 +51,6 @@ import com.github.alexmodguy.alexscaves.mixin.client.AdvancementsScreenAccessor;
 import net.minecraft.client.renderer.LevelTargetBundle;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.fog.FogRenderer;
-import net.minecraft.client.renderer.GameRenderer;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.MapRenderState;
@@ -79,8 +78,8 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.client.event.*;
-import net.minecraft.client.gui.Gui;
-import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+import net.minecraft.client.gui.Hud;
+import net.neoforged.neoforge.client.gui.VanillaHudLayers;
 import net.neoforged.neoforge.common.NeoForge;
 // NeoForge 1.21 tick events are now in net.neoforged.neoforge.event.tick.*
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
@@ -358,16 +357,24 @@ public class ClientEvents {
     }
 
     @SubscribeEvent
-    public void onPreRenderGuiOverlay(RenderGuiLayerEvent.Pre event) {
+    public void onPreRenderHud(RenderHudEvent.Pre event) {
+        float partialTick = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true);
+        ((ClientProxy) AlexsCaves.PROXY).preScreenRender(event.getGuiGraphics(), partialTick);
+    }
+
+    @SubscribeEvent
+    public void onPreRenderGuiOverlay(RenderHudLayerEvent.Pre event) {
         Entity player = Minecraft.getInstance().getCameraEntity();
-        if (player instanceof PossessesCamera && (event.getName().equals(VanillaGuiLayers.CROSSHAIR)
-                || event.getName().equals(VanillaGuiLayers.EXPERIENCE_BAR)
-                || event.getName().equals(VanillaGuiLayers.JUMP_METER)
-                || event.getName().equals(VanillaGuiLayers.SELECTED_ITEM_NAME))) {
+        boolean contextualBar = event.getName().equals(VanillaHudLayers.CONTEXTUAL_INFO_BAR_BACKGROUND)
+                || event.getName().equals(VanillaHudLayers.CONTEXTUAL_INFO_BAR);
+        if (player instanceof PossessesCamera && (event.getName().equals(VanillaHudLayers.CROSSHAIR)
+                || contextualBar || event.getName().equals(VanillaHudLayers.EXPERIENCE_LEVEL)
+                || event.getName().equals(VanillaHudLayers.SELECTED_ITEM_NAME))) {
             event.setCanceled(true);
         }
         if (player != null && player.getVehicle() instanceof RidingMeterMount dinosaur && dinosaur.hasRidingMeter()
-                && event.getName().equals(VanillaGuiLayers.EXPERIENCE_BAR)) {
+                && (event.getName().equals(VanillaHudLayers.EXPERIENCE_LEVEL)
+                || contextualBar && Minecraft.getInstance().player.jumpableVehicle() == null)) {
             event.setCanceled(true);
         }
     }
@@ -475,7 +482,7 @@ public class ClientEvents {
             float useProgress = Math.min(10F, leftHandResistorShieldUseProgress) / 10F;
             float useProgressTurn = Math.min(useProgress * 4F, 1F);
             float useProgressUp = (float) Math.sin(useProgress * Math.PI);
-            float armTilt = event.getModel().crouching ? 120F : 80F;
+            float armTilt = player.isCrouching() ? 120F : 80F;
             event.getModel().leftArm.xRot = -(float) Math.toRadians(armTilt)
                     - (float) Math.toRadians(80F) * useProgressUp;
             event.getModel().leftArm.yRot = (float) Math.toRadians(20F) * useProgressTurn;
@@ -485,7 +492,7 @@ public class ClientEvents {
             float useProgress = Math.min(10F, rightHandResistorShieldUseProgress) / 10F;
             float useProgressTurn = Math.min(useProgress * 4F, 1F);
             float useProgressUp = (float) Math.sin(useProgress * Math.PI);
-            float armTilt = event.getModel().crouching ? 120F : 80F;
+            float armTilt = player.isCrouching() ? 120F : 80F;
             event.getModel().rightArm.xRot = -(float) Math.toRadians(armTilt)
                     - (float) Math.toRadians(80F) * useProgressUp;
             event.getModel().rightArm.yRot = -(float) Math.toRadians(20F) * useProgressTurn;
@@ -636,14 +643,14 @@ public class ClientEvents {
     }
 
     @SubscribeEvent
-    public void onPostRenderGuiOverlay(RenderGuiLayerEvent.Post event) {
+    public void onPostRenderGuiOverlay(RenderHudLayerEvent.Post event) {
         Player player = AlexsCaves.PROXY.getClientSidePlayer();
         int hudY = 0;
-        if (event.getName().equals(VanillaGuiLayers.HOTBAR) && player.getVehicle() instanceof RidingMeterMount mount
+        if (event.getName().equals(VanillaHudLayers.HOTBAR) && player.getVehicle() instanceof RidingMeterMount mount
                 && mount.hasRidingMeter()) {
             int screenWidth = Minecraft.getInstance().getWindow().getGuiScaledWidth();
             int screenHeight = Minecraft.getInstance().getWindow().getGuiScaledHeight();
-            Gui gui = Minecraft.getInstance().gui;
+            Hud gui = Minecraft.getInstance().gui.hud;
             int forgeGuiY = Math.max(gui.leftHeight, gui.rightHeight);
             if (player.getArmorValue() > 0 && mount instanceof SubterranodonEntity) {
                 forgeGuiY += 25;
@@ -686,18 +693,16 @@ public class ClientEvents {
             } else {
                 hudY = 40;
             }
-            event.getGuiGraphics().pose().pushPose();
-            event.getGuiGraphics().blit(DINOSAUR_HUD_OVERLAYS, j, k, 50, uOffset, vOffset + dinoHeight, 43, dinoHeight,
+            event.getGuiGraphics().blit(GuiPipeline.TEXTURED, DINOSAUR_HUD_OVERLAYS, j, k, uOffset, vOffset + dinoHeight, 43, dinoHeight,
                     128, 512);
-            event.getGuiGraphics().blit(DINOSAUR_HUD_OVERLAYS, j, k, 50, uOffset, vOffset, 43,
+            event.getGuiGraphics().blit(GuiPipeline.TEXTURED, DINOSAUR_HUD_OVERLAYS, j, k, uOffset, vOffset, 43,
                     (int) Math.floor(dinoHeight * invProgress), 128, 512);
-            event.getGuiGraphics().pose().popPose();
         }
-        if (event.getName().equals(VanillaGuiLayers.HOTBAR) && DarknessArmorItem.hasMeter(player)) {
+        if (event.getName().equals(VanillaHudLayers.HOTBAR) && DarknessArmorItem.hasMeter(player)) {
             ItemStack stack = player.getItemBySlot(EquipmentSlot.CHEST);
             int screenWidth = Minecraft.getInstance().getWindow().getGuiScaledWidth();
             int screenHeight = Minecraft.getInstance().getWindow().getGuiScaledHeight();
-            int forgeGuiY = Math.max(Minecraft.getInstance().gui.leftHeight, Minecraft.getInstance().gui.rightHeight);
+            int forgeGuiY = Math.max(Minecraft.getInstance().gui.hud.leftHeight, Minecraft.getInstance().gui.hud.rightHeight);
             if (forgeGuiY < 53) {
                 forgeGuiY = 53;
             }
@@ -706,20 +711,18 @@ public class ClientEvents {
             float f = DarknessArmorItem.getMeterProgress(stack);
             float invProgress = 1 - f;
             int uvOffset = DarknessArmorItem.canChargeUp(stack) && f >= 1.0F ? 0 : 18;
-            event.getGuiGraphics().pose().pushPose();
-            event.getGuiGraphics().blit(ARMOR_HUD_OVERLAYS, j, k, 50, uvOffset, 19, 18, 19, 128, 128);
-            event.getGuiGraphics().blit(ARMOR_HUD_OVERLAYS, j, k, 50, 0, 0, 18, (int) Math.floor(19 * invProgress), 128,
+            event.getGuiGraphics().blit(GuiPipeline.TEXTURED, ARMOR_HUD_OVERLAYS, j, k, uvOffset, 19, 18, 19, 128, 128);
+            event.getGuiGraphics().blit(GuiPipeline.TEXTURED, ARMOR_HUD_OVERLAYS, j, k, 0, 0, 18, (int) Math.floor(19 * invProgress), 128,
                     128);
-            event.getGuiGraphics().pose().popPose();
         }
-        if (event.getName().equals(VanillaGuiLayers.PLAYER_HEALTH) && Minecraft.getInstance().gameMode.canHurtPlayer()
+        if (event.getName().equals(VanillaHudLayers.PLAYER_HEALTH) && Minecraft.getInstance().gameMode.canHurtPlayer()
                 && Minecraft.getInstance().getCameraEntity() instanceof Player
                 && player.hasEffect(ACEffectRegistry.IRRADIATED)) {
             int leftHeight = 39;
             int width = Minecraft.getInstance().getWindow().getGuiScaledWidth();
             int height = Minecraft.getInstance().getWindow().getGuiScaledHeight();
             int health = Mth.ceil(player.getHealth());
-            int forgeGuiTick = Minecraft.getInstance().gui.getGuiTicks();
+            int forgeGuiTick = Minecraft.getInstance().gui.hud.getGuiTicks();
             AttributeInstance attrMaxHealth = player.getAttribute(Attributes.MAX_HEALTH);
             float healthMax = (float) attrMaxHealth.getValue();
             float absorb = Mth.ceil(player.getAbsorptionAmount());
@@ -737,10 +740,6 @@ public class ClientEvents {
             final int heartV = player.level().getLevelData().isHardcore() ? 9 : 0;
             int heartU = 0;
             float absorbRemaining = absorb;
-            event.getGuiGraphics().pose().pushPose();
-            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-            RenderSystem.setShader(GameRenderer::getPositionTexShader);
-            RenderSystem.setShaderTexture(0, POTION_EFFECT_HUD_OVERLAYS);
             for (int i = Mth.ceil((healthMax + absorb) / 2.0F) - 1; i >= 0; --i) {
                 int row = Mth.ceil((float) (i + 1) / 10.0F) - 1;
                 int x = left + i % 10 * 8;
@@ -751,31 +750,30 @@ public class ClientEvents {
                 if (i == regen) {
                     y -= 2;
                 }
-                event.getGuiGraphics().blit(POTION_EFFECT_HUD_OVERLAYS, x, y, 50, heartU, heartV + 18, 9, 9, 32, 32);
+                event.getGuiGraphics().blit(GuiPipeline.TEXTURED, POTION_EFFECT_HUD_OVERLAYS, x, y, heartU, heartV + 18, 9, 9, 32, 32);
                 if (absorbRemaining > 0.0F) {
                     if (absorbRemaining == absorb && absorb % 2.0F == 1.0F) {
-                        event.getGuiGraphics().blit(POTION_EFFECT_HUD_OVERLAYS, x, y, 50, heartU + 9, heartV, 9, 9, 32,
+                        event.getGuiGraphics().blit(GuiPipeline.TEXTURED, POTION_EFFECT_HUD_OVERLAYS, x, y, heartU + 9, heartV, 9, 9, 32,
                                 32);
                         absorbRemaining -= 1.0F;
                     } else {
-                        event.getGuiGraphics().blit(POTION_EFFECT_HUD_OVERLAYS, x, y, 50, heartU, heartV, 9, 9, 32, 32);
+                        event.getGuiGraphics().blit(GuiPipeline.TEXTURED, POTION_EFFECT_HUD_OVERLAYS, x, y, heartU, heartV, 9, 9, 32, 32);
                         absorbRemaining -= 2.0F;
                     }
                 } else {
                     if (i * 2 + 1 < health) {
-                        event.getGuiGraphics().blit(POTION_EFFECT_HUD_OVERLAYS, x, y, 50, heartU, heartV, 9, 9, 32, 32);
+                        event.getGuiGraphics().blit(GuiPipeline.TEXTURED, POTION_EFFECT_HUD_OVERLAYS, x, y, heartU, heartV, 9, 9, 32, 32);
                     } else if (i * 2 + 1 == health) {
-                        event.getGuiGraphics().blit(POTION_EFFECT_HUD_OVERLAYS, x, y, 50, heartU + 9, heartV, 9, 9, 32,
+                        event.getGuiGraphics().blit(GuiPipeline.TEXTURED, POTION_EFFECT_HUD_OVERLAYS, x, y, heartU + 9, heartV, 9, 9, 32,
                                 32);
                     }
                 }
             }
-            event.getGuiGraphics().pose().popPose();
         }
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
-    public void renderBossOverlay(CustomizeGuiOverlayEvent.BossEventProgress event) {
+    public void renderBossOverlay(CustomizeHudOverlayEvent.BossEventProgress event) {
         if (ClientProxy.bossBarRenderTypes.containsKey(event.getBossEvent().getId())) {
             int renderTypeFor = ClientProxy.bossBarRenderTypes.get(event.getBossEvent().getId());
             int i = event.getGuiGraphics().guiWidth();
@@ -783,19 +781,22 @@ public class ClientEvents {
             Component component = event.getBossEvent().getName();
             if (renderTypeFor == 0) {
                 event.setCanceled(true);
-                event.getGuiGraphics().blit(BOSS_BAR_HUD_OVERLAYS, event.getX(), event.getY(), 0, 0, 182, 15);
+                event.getGuiGraphics().blit(GuiPipeline.TEXTURED, BOSS_BAR_HUD_OVERLAYS, event.getX(), event.getY(), 0, 0, 182, 15, 256, 256);
                 int progressScaled = (int) (event.getBossEvent().getProgress() * 183.0F);
-                event.getGuiGraphics().blit(BOSS_BAR_HUD_OVERLAYS, event.getX(), event.getY(), 0, 15, progressScaled,
-                        15);
+                event.getGuiGraphics().blit(GuiPipeline.TEXTURED, BOSS_BAR_HUD_OVERLAYS, event.getX(), event.getY(), 0, 15, progressScaled,
+                        15, 256, 256);
                 int l = Minecraft.getInstance().font.width(component);
                 int i1 = i / 2 - l / 2;
                 int j1 = j - 9;
-                PoseStack poseStack = event.getGuiGraphics().pose();
-                poseStack.pushPose();
-                poseStack.translate(i1, j1, 0);
-                Minecraft.getInstance().font.drawInBatch8xOutline(component.getVisualOrderText(), 0.0F, 0.0F, 0XFF5100,
-                        0X361515, poseStack.last().pose(), event.getGuiGraphics().bufferSource(), 240);
-                poseStack.popPose();
+                Font font = Minecraft.getInstance().font;
+                for (int dx = -1; dx <= 1; dx++) {
+                    for (int dy = -1; dy <= 1; dy++) {
+                        if (dx != 0 || dy != 0) {
+                            event.getGuiGraphics().text(font, component, i1 + dx, j1 + dy, 0XFF361515, false);
+                        }
+                    }
+                }
+                event.getGuiGraphics().text(font, component, i1, j1, 0XFFFF5100, false);
                 event.setIncrement(event.getIncrement() + 7);
             }
         }
@@ -853,7 +854,7 @@ public class ClientEvents {
             event.setNearPlaneDistance(0.0F);
             return;
         }
-        if (event.getCamera().getFluidInCamera() == FogType.WATER
+        if (event.getCamera().getFogType() == FogType.WATER
                 && AlexsCaves.CLIENT_CONFIG.biomeWaterFogOverrides.get()) {
             float farness = lastSampledWaterFogFarness;
             if (Minecraft.getInstance().player.hasEffect(ACEffectRegistry.DEEPSIGHT)) {
@@ -899,7 +900,7 @@ public class ClientEvents {
             event.setRed(0.6F);
             event.setGreen(0.1F);
             event.setBlue(0.85F);
-        } else if (event.getCamera().getFluidInCamera() == FogType.NONE
+        } else if (event.getCamera().getFogType() == FogType.NONE
                 && AlexsCaves.CLIENT_CONFIG.biomeSkyFogOverrides.get()) {
             float override = ClientProxy.acSkyOverrideAmount;
             float setR = event.getRed();
@@ -926,7 +927,7 @@ public class ClientEvents {
                 event.setGreen(setG);
                 event.setBlue(setB);
             }
-        } else if (event.getCamera().getFluidInCamera() == FogType.WATER
+        } else if (event.getCamera().getFogType() == FogType.WATER
                 && AlexsCaves.CLIENT_CONFIG.biomeWaterFogOverrides.get()) {
             int i = Minecraft.getInstance().options.biomeBlendRadius().get();
             float override = ClientProxy.acSkyOverrideAmount;
@@ -1059,7 +1060,7 @@ public class ClientEvents {
 
     @SubscribeEvent
     public void onClientTick(ClientTickEvent.Post event) {
-        Entity cameraEntity = Minecraft.getInstance().cameraEntity;
+        Entity cameraEntity = Minecraft.getInstance().getCameraEntity();
         float partialTicks = AlexsCaves.PROXY.getPartialTicks();
         // Tick down bubbled effect visual timers
         ClientProxy.tickBubbledEffects();
@@ -1072,7 +1073,7 @@ public class ClientEvents {
             ClientProxy.acSkyOverrideAmount = ACBiomeRegistry.calculateBiomeSkyOverride(cameraEntity);
             if (ClientProxy.acSkyOverrideAmount > 0) {
                 ClientProxy.acSkyOverrideColor = BiomeSampler.sampleBiomesVec3(Minecraft.getInstance().level,
-                        Minecraft.getInstance().cameraEntity.position(),
+                        Minecraft.getInstance().getCameraEntity().position(),
                         biomeHolder -> Vec3.fromRGB24(biomeHolder.value().getSkyColor()));
             }
             ClientProxy.lastBiomeLightColorPrev = ClientProxy.lastBiomeLightColor;
@@ -1143,7 +1144,7 @@ public class ClientEvents {
         } else if (ClientProxy.possessionStrengthAmount > 0F) {
             ClientProxy.possessionStrengthAmount = Math.max(ClientProxy.possessionStrengthAmount - 0.05F, 0F);
         }
-        if (Minecraft.getInstance().screen instanceof AdvancementsScreen advancementsScreen) {
+        if (Minecraft.getInstance().gui.screen() instanceof AdvancementsScreen advancementsScreen) {
             AdvancementTab selectedTab = ((AdvancementsScreenAccessor) advancementsScreen).getSelectedTab();
             if (selectedTab != null) {
                 AdvancementWidget rootWidget = ((AdvancementTabAccessor) selectedTab).getRootWidget();
@@ -1178,21 +1179,21 @@ public class ClientEvents {
     }
 
     @SubscribeEvent
-    public void onRenderBlockScreenEffect(RenderBlockScreenEffectEvent event) {
+    public void onRenderBlockScreenEffect(ExtractBlockScreenEffectEvent event) {
         Player player = event.getPlayer();
         if (player.isPassenger() && player.getVehicle() instanceof SubmarineEntity
-                && event.getOverlayType() == RenderBlockScreenEffectEvent.OverlayType.WATER) {
+                && event.getOverlayType() == ExtractBlockScreenEffectEvent.OverlayType.WATER) {
             event.setCanceled(true);
         }
     }
 
     @SubscribeEvent
     public void onComputeFOV(ViewportEvent.ComputeFov event) {
-        if (event.getCamera().getEntity() instanceof PossessesCamera) {
+        if (event.getCamera().entity() instanceof PossessesCamera) {
             event.setFOV(90);
         }
         Player player = Minecraft.getInstance().player;
-        FogType fogtype = event.getCamera().getFluidInCamera();
+        FogType fogtype = event.getCamera().getFogType();
         if (player != null && player.isPassenger() && player.getVehicle() instanceof SubmarineEntity
                 && fogtype == FogType.WATER) {
             float f = (float) Mth.lerp(Minecraft.getInstance().options.fovEffectScale().get(), 1.0D, 0.85714287F);
