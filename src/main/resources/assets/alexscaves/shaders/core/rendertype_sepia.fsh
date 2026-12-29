@@ -1,24 +1,23 @@
-#version 150
+#version 330
+#extension GL_ARB_separate_shader_objects : require
 
-#moj_import <fog.glsl>
+#include <minecraft:dynamictransforms.glsl>
+#include <minecraft:fog.glsl>
 
 uniform sampler2D Sampler0;
 
-uniform vec4 ColorModulator;
-uniform float FogStart;
-uniform float FogEnd;
+layout(location = 5) in float sphericalVertexDistance;
+layout(location = 6) in float cylindricalVertexDistance;
+layout(location = 1) in vec2 texCoord0;
 
-in float vertexDistance;
-in vec2 texCoord0;
-
-out vec4 fragColor;
+layout(location = 0) out vec4 fragColor;
 
 void main() {
     vec4 color = texture(Sampler0, texCoord0) * ColorModulator;
     if (color.a < 0.1) {
         discard;
     }
-    float fade = linear_fog_fade(vertexDistance, FogStart, FogEnd);
+    float fade = 1.0 - total_fog_value(sphericalVertexDistance, cylindricalVertexDistance, FogEnvironmentalStart, FogEnvironmentalEnd, FogRenderDistanceStart, FogRenderDistanceEnd);
 
     float rr = .3;
     float rg = .7;

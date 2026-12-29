@@ -1,91 +1,40 @@
 package com.github.alexmodguy.alexscaves.client.render;
 
-import net.minecraft.client.renderer.ShaderInstance;
-
-import javax.annotation.Nullable;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
+import net.minecraft.client.renderer.BindGroupLayouts;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
+import net.minecraft.resources.Identifier;
 
 public class ACInternalShaders {
 
-    private static ShaderInstance renderTypeFerrouslimeGelShader;
-    private static ShaderInstance renderTypeHologramShader;
-    private static ShaderInstance renderTypeIrradiatedShader;
-    private static ShaderInstance renderTypeBlueIrradiatedShader;
-    private static ShaderInstance renderTypeBubbledShader;
-    private static ShaderInstance renderTypeSepiaShader;
-    private static ShaderInstance renderTypeSepiaOutlineShader;
-    private static ShaderInstance renderTypeRedGhostShader;
-    private static ShaderInstance renderTypePurpleWitchShader;
-
-    @Nullable
-    public static ShaderInstance getRenderTypeFerrouslimeGelShader() {
-        return renderTypeFerrouslimeGelShader;
+    static RenderPipeline.Builder entity(String shader) {
+        return core(shader).withVertexBinding(0, DefaultVertexFormat.ENTITY)
+                .withBindGroupLayout(BindGroupLayouts.SAMPLER0);
     }
 
-    public static void setRenderTypeFerrouslimeGelShader(ShaderInstance instance) {
-        renderTypeFerrouslimeGelShader = instance;
+    static RenderPipeline.Builder shadedEntity(String shader) {
+        return entity(shader).withBindGroupLayout(BindGroupLayouts.FOG)
+                .withBindGroupLayout(BindGroupLayouts.SAMPLER1)
+                .withBindGroupLayout(BindGroupLayouts.SAMPLER2);
     }
 
-    public static void setRenderTypeHologramShader(ShaderInstance instance) {
-        renderTypeHologramShader = instance;
+    static RenderPipeline.Builder animatedEntity(String shader) {
+        return shadedEntity(shader).withBindGroupLayout(BindGroupLayouts.LIGHTING);
     }
 
-    @Nullable
-    public static ShaderInstance getRenderTypeHologramShader() {
-        return renderTypeHologramShader;
+    static RenderPipeline.Builder hologram() {
+        return core("hologram").withVertexBinding(0, DefaultVertexFormat.POSITION_COLOR);
     }
 
-    @Nullable
-    public static ShaderInstance getRenderTypeIrradiatedShader() {
-        return renderTypeIrradiatedShader;
+    private static RenderPipeline.Builder core(String shader) {
+        Identifier location = Identifier.fromNamespaceAndPath("alexscaves", "core/rendertype_" + shader);
+        return RenderPipeline.builder(RenderPipelines.GLOBALS_SNIPPET)
+                .withVertexShader(location)
+                .withFragmentShader(location)
+                .withBindGroupLayout(BindGroupLayouts.PROJECTION)
+                .withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
+                .withPrimitiveTopology(PrimitiveTopology.QUADS);
     }
-
-    public static void setRenderTypeIrradiatedShader(ShaderInstance instance) {
-        renderTypeIrradiatedShader = instance;
-    }
-
-    @Nullable
-    public static ShaderInstance getRenderTypeBlueIrradiatedShader() {
-        return renderTypeBlueIrradiatedShader;
-    }
-
-    public static void setRenderTypeBlueIrradiatedShader(ShaderInstance instance) {
-        renderTypeBlueIrradiatedShader = instance;
-    }
-
-    @Nullable
-    public static ShaderInstance getRenderTypeBubbledShader() {
-        return renderTypeBubbledShader;
-    }
-
-    public static void setRenderTypeBubbledShader(ShaderInstance instance) {
-        renderTypeBubbledShader = instance;
-    }
-
-    @Nullable
-    public static ShaderInstance getRenderTypeSepiaShader() {
-        return renderTypeSepiaShader;
-    }
-
-    public static void setRenderTypeSepiaShader(ShaderInstance instance) {
-        renderTypeSepiaShader = instance;
-    }
-
-    @Nullable
-    public static ShaderInstance getRenderTypeRedGhostShader() {
-        return renderTypeRedGhostShader;
-    }
-
-    public static void setRenderTypeRedGhostShader(ShaderInstance instance) {
-        renderTypeRedGhostShader = instance;
-    }
-
-    @Nullable
-    public static ShaderInstance getRenderTypePurpleWitchShader() {
-        return renderTypePurpleWitchShader;
-    }
-
-    public static void setRenderTypePurpleWitchShader(ShaderInstance instance) {
-        renderTypePurpleWitchShader = instance;
-    }
-
 }
