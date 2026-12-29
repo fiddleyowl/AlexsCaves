@@ -2,11 +2,10 @@ package com.github.alexmodguy.alexscaves.server.block.blockentity;
 
 import com.github.alexmodguy.alexscaves.server.misc.ACSoundRegistry;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.Vec3i;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Container;
@@ -22,6 +21,8 @@ import net.minecraft.world.level.block.BarrelBlock;
 import net.minecraft.world.level.block.entity.ContainerOpenersCounter;
 import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
 public class GingerbarrelBlockEntity extends RandomizableContainerBlockEntity {
     private NonNullList<ItemStack> items = NonNullList.withSize(9, ItemStack.EMPTY);
@@ -54,25 +55,23 @@ public class GingerbarrelBlockEntity extends RandomizableContainerBlockEntity {
         super(ACBlockEntityRegistry.GINGERBARREL.get(), p_155052_, p_155053_);
     }
 
-    protected void saveAdditional(CompoundTag p_187459_, HolderLookup.Provider registries) {
-        super.saveAdditional(p_187459_, registries);
+    protected void saveAdditional(ValueOutput p_187459_) {
+        super.saveAdditional(p_187459_);
         if (this.customName != null) {
-            p_187459_.putString("CustomName", Component.Serializer.toJson(this.customName, registries));
+            p_187459_.store("CustomName", ComponentSerialization.CODEC, this.customName);
         }
         if (!this.trySaveLootTable(p_187459_)) {
-            ContainerHelper.saveAllItems(p_187459_, this.items, registries);
+            ContainerHelper.saveAllItems(p_187459_, this.items);
         }
 
     }
 
-    protected void loadAdditional(CompoundTag p_155055_, HolderLookup.Provider registries) {
-        super.loadAdditional(p_155055_, registries);
-        if (p_155055_.contains("CustomName", 8)) {
-            this.customName = Component.Serializer.fromJson(p_155055_.getString("CustomName"), registries);
-        }
+    protected void loadAdditional(ValueInput p_155055_) {
+        super.loadAdditional(p_155055_);
+        this.customName = p_155055_.read("CustomName", ComponentSerialization.CODEC).orElse(null);
         this.items = NonNullList.withSize(this.getContainerSize(), ItemStack.EMPTY);
         if (!this.tryLoadLootTable(p_155055_)) {
-            ContainerHelper.loadAllItems(p_155055_, this.items, registries);
+            ContainerHelper.loadAllItems(p_155055_, this.items);
         }
 
     }

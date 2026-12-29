@@ -14,7 +14,6 @@ import com.github.alexthe666.citadel.server.generation.SurfaceRulesManager;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Util;
 import net.minecraft.core.*;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -45,6 +44,8 @@ import net.minecraft.world.level.levelgen.material.MaterialRuleContext;
 import net.minecraft.world.level.levelgen.material.rule.MaterialRule;
 import net.minecraft.world.level.levelgen.material.rule.RuleEvaluator;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 
 import javax.annotation.Nullable;
@@ -421,32 +422,32 @@ public class ConversionCrucibleBlockEntity extends BlockEntity {
     }
 
     @Override
-    public void loadAdditional(CompoundTag compound, HolderLookup.Provider registries) {
-        super.loadAdditional(compound, registries);
-        if (compound.contains("WantStack")) {
-            this.wantStack = ItemStack.parseOptional(registries, compound.getCompound("WantStack"));
+    public void loadAdditional(ValueInput compound) {
+        super.loadAdditional(compound);
+        if (compound.child("WantStack").isPresent()) {
+            this.wantStack = compound.read("WantStack", ItemStack.CODEC).orElse(ItemStack.EMPTY);
         }
-        if (compound.contains("DisplayStack")) {
-            this.displayStack = ItemStack.parseOptional(registries, compound.getCompound("DisplayStack"));
+        if (compound.child("DisplayStack").isPresent()) {
+            this.displayStack = compound.read("DisplayStack", ItemStack.CODEC).orElse(ItemStack.EMPTY);
         }
-        if (compound.contains("ConvertingToBiome")) {
-            convertingToBiome = ResourceKey.create(Registries.BIOME, Identifier.parse(compound.getString("ConvertingToBiome")));
+        if (compound.getString("ConvertingToBiome").isPresent()) {
+            convertingToBiome = ResourceKey.create(Registries.BIOME, Identifier.parse(compound.getStringOr("ConvertingToBiome", "")));
         }
-        filledLevel = compound.getInt("FilledLevel");
-        biomeColor = compound.getInt("BiomeColor");
-        splashTimer = compound.getInt("SplashTimer");
-        conversionTime = compound.getInt("ConversionTime");
-        witchModeDuration = compound.getInt("WitchModeDuration");
+        filledLevel = compound.getIntOr("FilledLevel", 0);
+        biomeColor = compound.getIntOr("BiomeColor", 0);
+        splashTimer = compound.getIntOr("SplashTimer", 0);
+        conversionTime = compound.getIntOr("ConversionTime", 0);
+        witchModeDuration = compound.getIntOr("WitchModeDuration", 0);
     }
 
     @Override
-    public void saveAdditional(CompoundTag compound, HolderLookup.Provider registries) {
-        super.saveAdditional(compound, registries);
+    public void saveAdditional(ValueOutput compound) {
+        super.saveAdditional(compound);
         if (this.wantStack != null && !this.wantStack.isEmpty()) {
-            compound.put("WantStack", this.wantStack.saveOptional(registries));
+            compound.store("WantStack", ItemStack.CODEC, this.wantStack);
         }
         if (this.displayStack != null && !this.displayStack.isEmpty()) {
-            compound.put("DisplayStack", this.displayStack.saveOptional(registries));
+            compound.store("DisplayStack", ItemStack.CODEC, this.displayStack);
         }
         if (convertingToBiome != null) {
             compound.putString("ConvertingToBiome", convertingToBiome.identifier().toString());
@@ -459,7 +460,7 @@ public class ConversionCrucibleBlockEntity extends BlockEntity {
 
     }
 
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+    public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
         return this.saveWithoutMetadata(registries);
     }
 
@@ -474,10 +475,10 @@ public class ConversionCrucibleBlockEntity extends BlockEntity {
     }
 
     @Override
-    public void handleUpdateTag(CompoundTag tag, HolderLookup.Provider registries) {
+    public void handleUpdateTag(ValueInput tag) {
         displayStack = ItemStack.EMPTY;
         wantStack = ItemStack.EMPTY;
-        loadAdditional(tag, registries);
+        loadAdditional(tag);
     }
 
     public void markUpdated() {

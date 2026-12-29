@@ -3,18 +3,23 @@ package com.github.alexmodguy.alexscaves.server.block.blockentity;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.server.misc.ACSoundRegistry;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.BaseSpawner;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
@@ -23,7 +28,6 @@ import net.minecraft.core.registries.Registries;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 import java.util.UUID;
-import java.util.function.Function;
 
 public class HologramProjectorBlockEntity extends BlockEntity {
 
@@ -65,7 +69,7 @@ public class HologramProjectorBlockEntity extends BlockEntity {
             }
         }
         if (entity.isPlayerRender() && entity.lastPlayerUUID == null) {
-            entity.lastPlayerUUID = entity.entityTag.getUUID("UUID");
+            entity.lastPlayerUUID = entity.entityTag.read("UUID", UUIDUtil.CODEC).orElse(null);
             entity.markUpdated();
         }
         if (entity.isPlayerRender()) {
@@ -85,32 +89,30 @@ public class HologramProjectorBlockEntity extends BlockEntity {
         }
     }
 
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
-        if (tag.contains("EntityType")) {
-            String str = tag.getString("EntityType");
-            this.entityType = BuiltInRegistries.ENTITY_TYPE.get(Identifier.parse(str));
+    protected void loadAdditional(ValueInput tag) {
+        super.loadAdditional(tag);
+        if (tag.getString("EntityType").isPresent()) {
+            String str = tag.getStringOr("EntityType", "");
+            this.entityType = BuiltInRegistries.ENTITY_TYPE.getOptional(Identifier.parse(str)).orElse(null);
         }
-        if (tag.contains("EntityTag")) {
-            this.entityTag = tag.getCompound("EntityTag");
+        if (tag.child("EntityTag").isPresent()) {
+            this.entityTag = tag.read("EntityTag", CompoundTag.CODEC).orElseGet(CompoundTag::new);
         }
-        this.rotation = tag.getFloat("Rotation");
-        if (tag.contains("LastPlayerUUID")) {
-            this.lastPlayerUUID = tag.getUUID("LastPlayerUUID");
-        }
+        this.rotation = tag.getFloatOr("Rotation", 0.0F);
+        this.lastPlayerUUID = tag.read("LastPlayerUUID", UUIDUtil.CODEC).orElse(null);
     }
 
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
+    protected void saveAdditional(ValueOutput tag) {
+        super.saveAdditional(tag);
         if (this.entityType != null) {
             tag.putString("EntityType", BuiltInRegistries.ENTITY_TYPE.getKey(this.entityType).toString());
         }
         if (this.entityTag != null) {
-            tag.put("EntityTag", this.entityTag);
+            tag.store("EntityTag", CompoundTag.CODEC, this.entityTag);
         }
         tag.putFloat("Rotation", this.rotation);
         if (lastPlayerUUID != null) {
-            tag.putUUID("LastPlayerUUID", lastPlayerUUID);
+            tag.store("LastPlayerUUID", UUIDUtil.CODEC, lastPlayerUUID);
         }
     }
 
@@ -127,19 +129,17 @@ public class HologramProjectorBlockEntity extends BlockEntity {
     }
 
     @Override
-    public void handleUpdateTag(CompoundTag tag, HolderLookup.Provider registries) {
-        if (tag.contains("EntityType")) {
-            String str = tag.getString("EntityType");
-            this.entityType = BuiltInRegistries.ENTITY_TYPE.get(Identifier.parse(str));
+    public void handleUpdateTag(ValueInput tag) {
+        if (tag.getString("EntityType").isPresent()) {
+            String str = tag.getStringOr("EntityType", "");
+            this.entityType = BuiltInRegistries.ENTITY_TYPE.getOptional(Identifier.parse(str)).orElse(null);
         }
-        this.entityTag = tag.getCompound("EntityTag");
-        this.rotation = tag.getFloat("Rotation");
-        if (tag.contains("LastPlayerUUID")) {
-            this.lastPlayerUUID = tag.getUUID("LastPlayerUUID");
-        }
+        this.entityTag = tag.read("EntityTag", CompoundTag.CODEC).orElseGet(CompoundTag::new);
+        this.rotation = tag.getFloatOr("Rotation", 0.0F);
+        this.lastPlayerUUID = tag.read("LastPlayerUUID", UUIDUtil.CODEC).orElse(null);
     }
 
-    public CompoundTag getUpdateTag() {
+    public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
         CompoundTag compoundtag = new CompoundTag();
         if (this.entityType != null) {
             compoundtag.putString("EntityType", BuiltInRegistries.ENTITY_TYPE.getKey(this.entityType).toString());
@@ -149,7 +149,7 @@ public class HologramProjectorBlockEntity extends BlockEntity {
         }
         compoundtag.putFloat("Rotation", this.rotation);
         if (lastPlayerUUID != null) {
-            compoundtag.putUUID("LastPlayerUUID", lastPlayerUUID);
+            compoundtag.store("LastPlayerUUID", UUIDUtil.CODEC, lastPlayerUUID);
         }
         return compoundtag;
     }
@@ -175,7 +175,7 @@ public class HologramProjectorBlockEntity extends BlockEntity {
             return null;
         }
         if (displayEntity == null && entityType != null) {
-            displayEntity = EntityType.loadEntityRecursive(entityTag, level, Function.identity());
+            displayEntity = EntityType.loadEntityRecursive(entityType, entityTag, level, EntitySpawnReason.LOAD, BaseSpawner.SET_DISPLAY_ENTITY_ID);
         }
         if (displayEntity == null && prevDisplayEntity != null) {
             return prevDisplayEntity;

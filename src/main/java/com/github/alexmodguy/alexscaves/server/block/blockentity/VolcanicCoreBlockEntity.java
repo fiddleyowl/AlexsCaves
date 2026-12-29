@@ -10,8 +10,6 @@ import com.github.alexmodguy.alexscaves.server.item.ACItemRegistry;
 import com.github.alexmodguy.alexscaves.server.misc.ACAdvancementTriggerRegistry;
 import com.github.alexmodguy.alexscaves.server.misc.ACTagRegistry;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntitySelector;
@@ -21,6 +19,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -73,15 +73,15 @@ public class VolcanicCoreBlockEntity extends BlockEntity {
     }
 
     @Override
-    public void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
-        this.tephraSpawnCooldown = tag.getInt("TephraSpawnCooldown");
-        this.bossSpawnCooldown = tag.getInt("BossSpawnCooldown");
+    public void loadAdditional(ValueInput tag) {
+        super.loadAdditional(tag);
+        this.tephraSpawnCooldown = tag.getIntOr("TephraSpawnCooldown", 0);
+        this.bossSpawnCooldown = tag.getIntOr("BossSpawnCooldown", 0);
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
+    protected void saveAdditional(ValueOutput tag) {
+        super.saveAdditional(tag);
         tag.putInt("TephraSpawnCooldown", this.tephraSpawnCooldown);
         tag.putInt("BossSpawnCooldown", this.bossSpawnCooldown);
     }

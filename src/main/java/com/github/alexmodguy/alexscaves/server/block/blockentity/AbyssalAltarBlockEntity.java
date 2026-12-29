@@ -6,8 +6,9 @@ import com.github.alexmodguy.alexscaves.server.entity.living.DeepOneBaseEntity;
 import com.github.alexmodguy.alexscaves.server.message.WorldEventMessage;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.NonNullList;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.Connection;
 import net.minecraft.network.chat.Component;
@@ -25,6 +26,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BaseContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
@@ -226,31 +229,29 @@ public class AbyssalAltarBlockEntity extends BaseContainerBlockEntity implements
     }
 
     @Override
-    protected void loadAdditional(CompoundTag compound, HolderLookup.Provider registries) {
-        super.loadAdditional(compound, registries);
+    protected void loadAdditional(ValueInput compound) {
+        super.loadAdditional(compound);
         this.stacks = NonNullList.withSize(this.getContainerSize(), ItemStack.EMPTY);
-        ContainerHelper.loadAllItems(compound, this.stacks, registries);
-        if (compound.contains("PopStack")) {
-            this.popStack = ItemStack.parseOptional(registries, compound.getCompound("PopStack"));
+        ContainerHelper.loadAllItems(compound, this.stacks);
+        if (compound.child("PopStack").isPresent()) {
+            this.popStack = compound.read("PopStack", ItemStack.CODEC).orElse(ItemStack.EMPTY);
         }
-        if (compound.hasUUID("PlayerUUID")) {
-            placingPlayer = compound.getUUID("PlayerUUID");
-        }
-        slideProgress = compound.getFloat("SlideAmount");
-        prevSlideProgress = compound.getFloat("PrevSlideAmount");
+        placingPlayer = compound.read("PlayerUUID", UUIDUtil.CODEC).orElse(null);
+        slideProgress = compound.getFloatOr("SlideAmount", 0.0F);
+        prevSlideProgress = compound.getFloatOr("PrevSlideAmount", 0.0F);
 
-        itemAngle = compound.getFloat("Angle");
+        itemAngle = compound.getFloatOr("Angle", 0.0F);
     }
 
     @Override
-    protected void saveAdditional(CompoundTag compound, HolderLookup.Provider registries) {
-        super.saveAdditional(compound, registries);
-        ContainerHelper.saveAllItems(compound, this.stacks, registries);
+    protected void saveAdditional(ValueOutput compound) {
+        super.saveAdditional(compound);
+        ContainerHelper.saveAllItems(compound, this.stacks);
         if (this.popStack != null && !this.popStack.isEmpty()) {
-            compound.put("PopStack", this.popStack.saveOptional(registries));
+            compound.store("PopStack", ItemStack.CODEC, this.popStack);
         }
         if (this.placingPlayer != null) {
-            compound.putUUID("PlayerUUID", this.placingPlayer);
+            compound.store("PlayerUUID", UUIDUtil.CODEC, this.placingPlayer);
         }
         compound.putFloat("Angle", itemAngle);
         compound.putFloat("SlideAmount", slideProgress);
@@ -311,16 +312,14 @@ public class AbyssalAltarBlockEntity extends BaseContainerBlockEntity implements
     }
 
     @Override
-    public void onDataPacket(Connection net, ClientboundBlockEntityDataPacket packet, HolderLookup.Provider registries) {
-        if (packet != null && packet.getTag() != null) {
-            this.stacks = NonNullList.withSize(this.getContainerSize(), ItemStack.EMPTY);
-            ContainerHelper.loadAllItems(packet.getTag(), this.stacks, registries);
-            this.itemAngle = packet.getTag().getFloat("Angle");
-        }
+    public void onDataPacket(Connection net, ValueInput tag) {
+        this.stacks = NonNullList.withSize(this.getContainerSize(), ItemStack.EMPTY);
+        ContainerHelper.loadAllItems(tag, this.stacks);
+        this.itemAngle = tag.getFloatOr("Angle", 0.0F);
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+    public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
         return this.saveWithoutMetadata(registries);
     }
 

@@ -5,7 +5,7 @@ import com.github.alexmodguy.alexscaves.server.entity.item.BeholderEyeEntity;
 import com.github.alexmodguy.alexscaves.server.misc.ACAdvancementTriggerRegistry;
 import com.github.alexmodguy.alexscaves.server.misc.ACSoundRegistry;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
@@ -17,6 +17,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 
 public class BeholderBlockEntity extends BlockEntity  {
@@ -91,14 +93,14 @@ public class BeholderBlockEntity extends BlockEntity  {
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
-        this.currentlyUsingEntityId = tag.getInt("UsingEntityID");
+    protected void loadAdditional(ValueInput tag) {
+        super.loadAdditional(tag);
+        this.currentlyUsingEntityId = tag.getIntOr("UsingEntityID", 0);
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
+    protected void saveAdditional(ValueOutput tag) {
+        super.saveAdditional(tag);
         tag.putInt("UsingEntityID", this.currentlyUsingEntityId);
     }
 
@@ -108,13 +110,13 @@ public class BeholderBlockEntity extends BlockEntity  {
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+    public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
         return this.saveWithoutMetadata(registries);
     }
 
     @Override
-    public void handleUpdateTag(CompoundTag tag, HolderLookup.Provider registries) {
-        this.currentlyUsingEntityId = tag.getInt("UsingEntityID");
+    public void handleUpdateTag(ValueInput tag) {
+        this.currentlyUsingEntityId = tag.getIntOr("UsingEntityID", 0);
     }
 
     public boolean isFirstPersonView(Entity cameraEntity) {

@@ -7,7 +7,7 @@ import com.github.alexmodguy.alexscaves.server.level.storage.ACWorldData;
 import com.github.alexmodguy.alexscaves.server.misc.ACSoundRegistry;
 import com.github.alexmodguy.alexscaves.server.misc.ACTagRegistry;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
@@ -26,6 +26,8 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.MobSpawnSettings;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -254,33 +256,31 @@ public class AmberMonolithBlockEntity extends BlockEntity {
     }
 
     @Override
-    public void onDataPacket(Connection net, ClientboundBlockEntityDataPacket packet, HolderLookup.Provider registries) {
-        if (packet != null && packet.getTag() != null) {
-            if (packet.getTag().contains("EntityType")) {
-                String str = packet.getTag().getString("EntityType");
-                this.spawnType = BuiltInRegistries.ENTITY_TYPE.get(Identifier.parse(str));
-            }
-            this.spawnCount = packet.getTag().getInt("SpawnCount");
-            this.spawnsMobIn = packet.getTag().getInt("SpawnMobsIn");
-            this.hasDonePostBossSpawn = packet.getTag().getBoolean("PostBossSpawn");
+    public void onDataPacket(Connection net, ValueInput tag) {
+        if (tag.getString("EntityType").isPresent()) {
+            String str = tag.getStringOr("EntityType", "");
+            this.spawnType = BuiltInRegistries.ENTITY_TYPE.getOptional(Identifier.parse(str)).orElse(null);
         }
+        this.spawnCount = tag.getIntOr("SpawnCount", 0);
+        this.spawnsMobIn = tag.getIntOr("SpawnMobsIn", 0);
+        this.hasDonePostBossSpawn = tag.getBooleanOr("PostBossSpawn", false);
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
-        if (tag.contains("EntityType")) {
-            String str = tag.getString("EntityType");
-            this.spawnType = BuiltInRegistries.ENTITY_TYPE.get(Identifier.parse(str));
+    protected void loadAdditional(ValueInput tag) {
+        super.loadAdditional(tag);
+        if (tag.getString("EntityType").isPresent()) {
+            String str = tag.getStringOr("EntityType", "");
+            this.spawnType = BuiltInRegistries.ENTITY_TYPE.getOptional(Identifier.parse(str)).orElse(null);
         }
-        this.spawnCount = tag.getInt("SpawnCount");
-        this.spawnsMobIn = tag.getInt("SpawnMobsIn");
-        this.hasDonePostBossSpawn = tag.getBoolean("PostBossSpawn");
+        this.spawnCount = tag.getIntOr("SpawnCount", 0);
+        this.spawnsMobIn = tag.getIntOr("SpawnMobsIn", 0);
+        this.hasDonePostBossSpawn = tag.getBooleanOr("PostBossSpawn", false);
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
+    protected void saveAdditional(ValueOutput tag) {
+        super.saveAdditional(tag);
         if (this.spawnType != null) {
             tag.putString("EntityType", BuiltInRegistries.ENTITY_TYPE.getKey(this.spawnType).toString());
         }
@@ -290,7 +290,7 @@ public class AmberMonolithBlockEntity extends BlockEntity {
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+    public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
         return this.saveWithoutMetadata(registries);
     }
 

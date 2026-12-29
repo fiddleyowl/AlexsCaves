@@ -12,10 +12,8 @@ import com.github.alexmodguy.alexscaves.server.misc.ACMath;
 import com.github.alexmodguy.alexscaves.server.misc.ACTagRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
@@ -26,6 +24,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 
 import javax.annotation.Nullable;
@@ -215,16 +215,16 @@ public class ConfectionOvenBlockEntity extends BlockEntity {
     }
 
     @Override
-    public void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
-        this.cooldown = tag.getInt("Cooldown");
-        this.gingerbreadTeamColor = tag.getInt("TeamColor");
-        this.gingerbreadSpawns = tag.getInt("GingerbreadSpawns");
+    public void loadAdditional(ValueInput tag) {
+        super.loadAdditional(tag);
+        this.cooldown = tag.getIntOr("Cooldown", 0);
+        this.gingerbreadTeamColor = tag.getIntOr("TeamColor", 0);
+        this.gingerbreadSpawns = tag.getIntOr("GingerbreadSpawns", 0);
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
+    protected void saveAdditional(ValueOutput tag) {
+        super.saveAdditional(tag);
         tag.putInt("Cooldown", this.cooldown);
         tag.putInt("TeamColor", this.gingerbreadTeamColor);
         tag.putInt("GingerbreadSpawns", this.gingerbreadSpawns);
@@ -236,9 +236,9 @@ public class ConfectionOvenBlockEntity extends BlockEntity {
     }
 
     @Override
-    public void handleUpdateTag(CompoundTag tag, HolderLookup.Provider registries) {
-        this.cooldown = tag.getInt("Cooldown");
-        this.gingerbreadTeamColor = tag.getInt("TeamColor");
-        this.gingerbreadSpawns = tag.getInt("GingerbreadSpawns");
+    public void handleUpdateTag(ValueInput tag) {
+        this.cooldown = tag.getIntOr("Cooldown", 0);
+        this.gingerbreadTeamColor = tag.getIntOr("TeamColor", 0);
+        this.gingerbreadSpawns = tag.getIntOr("GingerbreadSpawns", 0);
     }
 }

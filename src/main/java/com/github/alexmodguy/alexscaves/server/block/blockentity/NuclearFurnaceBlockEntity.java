@@ -17,7 +17,7 @@ import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -53,6 +53,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseFireBlock;
 import net.minecraft.world.level.block.entity.BaseContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
@@ -357,35 +359,34 @@ public class NuclearFurnaceBlockEntity extends BaseContainerBlockEntity implemen
     }
 
     @Override
-    protected void loadAdditional(CompoundTag compoundTag, HolderLookup.Provider registries) {
-        super.loadAdditional(compoundTag, registries);
+    protected void loadAdditional(ValueInput compoundTag) {
+        super.loadAdditional(compoundTag);
         this.items.clear();
-        ContainerHelper.loadAllItems(compoundTag, this.items, registries);
-        currentWaste = compoundTag.getInt("Waste");
-        cookTime = compoundTag.getInt("CookTime");
-        maxCookTime = compoundTag.getInt("MaxCookTime");
-        fissionTime = compoundTag.getInt("FissionTime");
-        barrelTime = compoundTag.getInt("BarrelTime");
-        CompoundTag compoundtag = compoundTag.getCompound("RecipesUsed");
-        for(String s : compoundtag.getAllKeys()) {
-            this.recipesUsed.put(Identifier.parse(s), compoundtag.getInt(s));
+        ContainerHelper.loadAllItems(compoundTag, this.items);
+        currentWaste = compoundTag.getIntOr("Waste", 0);
+        cookTime = compoundTag.getIntOr("CookTime", 0);
+        maxCookTime = compoundTag.getIntOr("MaxCookTime", 0);
+        fissionTime = compoundTag.getIntOr("FissionTime", 0);
+        barrelTime = compoundTag.getIntOr("BarrelTime", 0);
+        CompoundTag compoundtag = compoundTag.read("RecipesUsed", CompoundTag.CODEC).orElseGet(CompoundTag::new);
+        for(String s : compoundtag.keySet()) {
+            this.recipesUsed.put(Identifier.parse(s), compoundtag.getIntOr(s, 0));
         }
     }
 
     @Override
-    protected void saveAdditional(CompoundTag compoundTag, HolderLookup.Provider registries) {
-        super.saveAdditional(compoundTag, registries);
-        ContainerHelper.saveAllItems(compoundTag, this.items, true, registries);
+    protected void saveAdditional(ValueOutput compoundTag) {
+        super.saveAdditional(compoundTag);
+        ContainerHelper.saveAllItems(compoundTag, this.items, true);
         compoundTag.putInt("Waste", currentWaste);
         compoundTag.putInt("CookTime", cookTime);
         compoundTag.putInt("MaxCookTime", maxCookTime);
         compoundTag.putInt("FissionTime", fissionTime);
         compoundTag.putInt("BarrelTime", barrelTime);
-        CompoundTag compoundtag = new CompoundTag();
+        ValueOutput compoundtag = compoundTag.child("RecipesUsed");
         this.recipesUsed.forEach((resLoc, count) -> {
             compoundtag.putInt(resLoc.toString(), count);
         });
-        compoundtag.put("RecipesUsed", compoundtag);
     }
 
     public ClientboundBlockEntityDataPacket getUpdatePacket() {
@@ -393,13 +394,13 @@ public class NuclearFurnaceBlockEntity extends BaseContainerBlockEntity implemen
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+    public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
         return this.saveWithoutMetadata(registries);
     }
 
     @Override
-    public void handleUpdateTag(CompoundTag tag, HolderLookup.Provider registries) {
-        this.loadAdditional(tag, registries);
+    public void handleUpdateTag(ValueInput tag) {
+        this.loadAdditional(tag);
     }
 
     public int getContainerSize() {
