@@ -1,16 +1,13 @@
 package com.github.alexmodguy.alexscaves.client.particle;
 
+import com.github.alexthe666.citadel.client.render.CitadelParticle;
 import com.github.alexthe666.citadel.client.render.LightningBoltData;
 import com.github.alexthe666.citadel.client.render.LightningRender;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Camera;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleProvider;
-import net.minecraft.client.particle.ParticleRenderType;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -19,7 +16,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import org.joml.Vector4f;
 
-public class ResistorShieldLightningParticle extends Particle {
+public class ResistorShieldLightningParticle extends CitadelParticle {
 
     private LightningRender lightningRender = new LightningRender();
 
@@ -61,24 +58,17 @@ public class ResistorShieldLightningParticle extends Particle {
     }
 
 
-    public void render(VertexConsumer consumer, Camera camera, float partialTick) {
-        MultiBufferSource.BufferSource multibuffersource$buffersource = Minecraft.getInstance().renderBuffers().bufferSource();
-        Vec3 cameraPos = camera.getPosition();
+    @Override
+    public void extract(Frame frame, Camera camera, float partialTick) {
+
+        Vec3 cameraPos = camera.position();
         float x = (float) (Mth.lerp((double) partialTick, this.xo, this.x));
         float y = (float) (Mth.lerp((double) partialTick, this.yo, this.y));
         float z = (float) (Mth.lerp((double) partialTick, this.zo, this.z));
         PoseStack posestack = new PoseStack();
-        posestack.pushPose();
         posestack.translate(-cameraPos.x, -cameraPos.y, -cameraPos.z);
         posestack.translate(x, y, z);
-        lightningRender.render(partialTick, posestack, multibuffersource$buffersource);
-        multibuffersource$buffersource.endBatch();
-        posestack.popPose();
-    }
-
-    @Override
-    public ParticleRenderType getRenderType() {
-        return ParticleRenderType.CUSTOM;
+        frame.add((collector, cameraState) -> lightningRender.render(partialTick, posestack, collector));
     }
 
     @OnlyIn(Dist.CLIENT)

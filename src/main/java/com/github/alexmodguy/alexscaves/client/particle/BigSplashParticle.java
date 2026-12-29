@@ -3,16 +3,14 @@ package com.github.alexmodguy.alexscaves.client.particle;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.client.model.SplashModel;
 import com.github.alexmodguy.alexscaves.client.render.ColorUtil;
+import com.github.alexthe666.citadel.client.render.CitadelParticle;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Camera;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleProvider;
-import net.minecraft.client.particle.ParticleRenderType;
 import net.minecraft.client.renderer.BiomeColors;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
@@ -22,7 +20,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
 
-public class BigSplashParticle extends Particle {
+public class BigSplashParticle extends CitadelParticle {
     private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "textures/particle/splash.png");
     private static final Identifier TEXTURE_OVERLAY = Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "textures/particle/splash_overlay.png");
     private static final SplashModel MODEL = new SplashModel();
@@ -61,8 +59,9 @@ public class BigSplashParticle extends Particle {
         super.remove();
     }
 
-    public void render(VertexConsumer vertexConsumer, Camera camera, float partialTick) {
-        Vec3 vec3 = camera.getPosition();
+    @Override
+    public void extract(Frame frame, Camera camera, float partialTick) {
+        Vec3 vec3 = camera.position();
         float f = (float) (Mth.lerp((double) partialTick, this.xo, this.x) - vec3.x());
         float f1 = (float) (Mth.lerp((double) partialTick, this.yo, this.y) - vec3.y());
         float f2 = (float) (Mth.lerp((double) partialTick, this.zo, this.z) - vec3.z());
@@ -74,19 +73,13 @@ public class BigSplashParticle extends Particle {
         posestack.pushPose();
         posestack.translate(f, f1 - 0.5F, f2);
         posestack.scale(-scale, -scale, scale);
-        MultiBufferSource.BufferSource multibuffersource$buffersource = Minecraft.getInstance().renderBuffers().bufferSource();
-        MODEL.setupAnim(null, 0, lifetime, age + partialTick, 0, 0);
-        VertexConsumer baseConsumer = multibuffersource$buffersource.getBuffer(RenderTypes.entityTranslucent(TEXTURE));
-        MODEL.renderToBuffer(posestack, baseConsumer, packedLight, OverlayTexture.NO_OVERLAY, ColorUtil.packColor(colorR, colorG, colorB, alpha));
-        VertexConsumer overlayconsumer = multibuffersource$buffersource.getBuffer(RenderTypes.entityTranslucent(TEXTURE_OVERLAY));
-        MODEL.renderToBuffer(posestack, overlayconsumer, packedLight, OverlayTexture.NO_OVERLAY, ColorUtil.packColor(1.0F, 1.0F, 1.0F, alpha));
-        multibuffersource$buffersource.endBatch();
-        posestack.popPose();
-    }
 
-    @Override
-    public ParticleRenderType getRenderType() {
-        return ParticleRenderType.CUSTOM;
+        MODEL.setupAnim(null, 0, lifetime, age + partialTick, 0, 0);
+        VertexConsumer baseConsumer = frame.getBuffer(RenderTypes.entityTranslucent(TEXTURE));
+        MODEL.renderToBuffer(posestack, baseConsumer, packedLight, OverlayTexture.NO_OVERLAY, ColorUtil.packColor(colorR, colorG, colorB, alpha));
+        VertexConsumer overlayconsumer = frame.getBuffer(RenderTypes.entityTranslucent(TEXTURE_OVERLAY));
+        MODEL.renderToBuffer(posestack, overlayconsumer, packedLight, OverlayTexture.NO_OVERLAY, ColorUtil.packColor(1.0F, 1.0F, 1.0F, alpha));
+        posestack.popPose();
     }
 
     public static class Factory implements ParticleProvider<SimpleParticleType> {

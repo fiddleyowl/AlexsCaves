@@ -1,6 +1,7 @@
 package com.github.alexmodguy.alexscaves.client.particle;
 
 import com.github.alexmodguy.alexscaves.AlexsCaves;
+import com.github.alexthe666.citadel.client.render.CitadelParticle;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Camera;
@@ -8,8 +9,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleProvider;
-import net.minecraft.client.particle.ParticleRenderType;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.resources.Identifier;
@@ -26,7 +25,7 @@ import org.joml.Vector3f;
 
 import static net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY;
 
-public class VoidBeingTendrilParticle extends Particle {
+public class VoidBeingTendrilParticle extends CitadelParticle {
 
     private static final Identifier TENDRIL_TEXTURE = Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "textures/particle/void_being_cloud_tendril.png");
 
@@ -103,8 +102,9 @@ public class VoidBeingTendrilParticle extends Particle {
     }
 
 
-    public void render(VertexConsumer vertexConsumer, Camera camera, float partialTick) {
-        Vec3 cameraPos = camera.getPosition();
+    @Override
+    public void extract(Frame frame, Camera camera, float partialTick) {
+        Vec3 cameraPos = camera.position();
         double x = (float) (Mth.lerp((double) partialTick, this.xo, this.x));
         double y = (float) (Mth.lerp((double) partialTick, this.yo, this.y));
         double z = (float) (Mth.lerp((double) partialTick, this.zo, this.z));
@@ -112,8 +112,8 @@ public class VoidBeingTendrilParticle extends Particle {
         Quaternionf quaternion = new Quaternionf(camera.rotation());
         cameraOffset.rotate(quaternion);
         float width = targetId == -1 ? 1.5F : 1.5F + (age / (float) lifetime);
-        MultiBufferSource.BufferSource multibuffersource$buffersource = Minecraft.getInstance().renderBuffers().bufferSource();
-        VertexConsumer vertexconsumer = multibuffersource$buffersource.getBuffer(RenderTypes.entityTranslucentCull(TENDRIL_TEXTURE));
+
+        VertexConsumer vertexconsumer = frame.getBuffer(RenderTypes.entityTranslucentCull(TENDRIL_TEXTURE));
         PoseStack posestack = new PoseStack();
         posestack.pushPose();
         posestack.translate(-cameraPos.x + x + cameraOffset.x, -cameraPos.y + y + cameraOffset.y + 0.2F * (float) Math.sin((age + partialTick + animationOffset) * 0.1F), -cameraPos.z + z + cameraOffset.z);
@@ -142,7 +142,6 @@ public class VoidBeingTendrilParticle extends Particle {
             samples++;
             drawFrom = drawTo;
         }
-        multibuffersource$buffersource.endBatch();
         posestack.popPose();
     }
 
@@ -159,12 +158,7 @@ public class VoidBeingTendrilParticle extends Particle {
 
     private Quaternionf calcCameraAngle(Camera camera, float sampleScale) {
         float followCameraAmount = sampleScale * sampleScale;
-        return new Quaternionf(camera.rotation()).rotateX(followCameraAmount * -0.017453292F * camera.getXRot()).rotateY(followCameraAmount * 0.017453292F * camera.getYRot());
-    }
-
-    @Override
-    public ParticleRenderType getRenderType() {
-        return ParticleRenderType.CUSTOM;
+        return new Quaternionf(camera.rotation()).rotateX(followCameraAmount * -0.017453292F * camera.xRot()).rotateY(followCameraAmount * 0.017453292F * camera.yRot());
     }
 
 

@@ -2,26 +2,23 @@ package com.github.alexmodguy.alexscaves.client.particle;
 
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.client.model.WatcherModel;
-import com.mojang.blaze3d.systems.RenderSystem;
+import com.github.alexthe666.citadel.client.render.CitadelParticle;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.minecraft.client.Camera;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleProvider;
-import net.minecraft.client.particle.ParticleRenderType;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.FastColor;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.RandomSource;
 
-public class WatcherAppearanceParticle extends Particle {
+public class WatcherAppearanceParticle extends CitadelParticle {
     private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "textures/entity/watcher_appearance.png");
     private final WatcherModel model = new WatcherModel();
     private final RenderType renderType = RenderTypes.entityTranslucent(TEXTURE);
@@ -33,19 +30,14 @@ public class WatcherAppearanceParticle extends Particle {
         this.lifetime = 30;
     }
 
-    public ParticleRenderType getRenderType() {
-        return ParticleRenderType.CUSTOM;
-    }
-
-    public void render(VertexConsumer vertexConsumer, Camera camera, float partialTick) {
-        float fogBefore = RenderSystem.getShaderFogEnd();
-        RenderSystem.setShaderFogEnd(40);
+    @Override
+    public void extract(Frame frame, Camera camera, float partialTick) {
         float age = this.age + partialTick;
         float f = (age - 5) / (float) (this.lifetime - 5);
         float initalFlip = Math.min(f, 0.1F) / 0.1F;
         float scale = 1;
         float alpha = Math.clamp(1 - f * f, 0F, 1F);
-        int color = FastColor.ARGB32.colorFromFloat(alpha, 1.0F, 1.0F, 1.0F);
+        int color = ARGB.colorFromFloat(alpha, 1.0F, 1.0F, 1.0F);
         
         PoseStack posestack = new PoseStack();
         posestack.pushPose();
@@ -54,14 +46,11 @@ public class WatcherAppearanceParticle extends Particle {
         posestack.translate(0.0D, 0F, -1.2F);
         posestack.scale(-scale, -scale, scale);
         posestack.translate(0.0D, 0.5F, 2 + (1F - initalFlip));
-        
-        MultiBufferSource.BufferSource multibuffersource$buffersource = Minecraft.getInstance().renderBuffers().bufferSource();
-        VertexConsumer vertexconsumer = multibuffersource$buffersource.getBuffer(this.renderType);
+
+        VertexConsumer vertexconsumer = frame.getBuffer(this.renderType);
         this.model.positionForParticle(partialTick, age);
         this.model.renderToBuffer(posestack, vertexconsumer, 240, OverlayTexture.NO_OVERLAY, color);
-        multibuffersource$buffersource.endBatch();
         posestack.popPose();
-        RenderSystem.setShaderFogEnd(fogBefore);
     }
 
     public static class Factory implements ParticleProvider<SimpleParticleType> {

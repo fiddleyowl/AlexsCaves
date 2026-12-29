@@ -2,18 +2,16 @@ package com.github.alexmodguy.alexscaves.client.particle;
 
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.client.render.ACRenderTypes;
+import com.github.alexthe666.citadel.client.render.CitadelParticle;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.minecraft.client.Camera;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleProvider;
-import net.minecraft.client.particle.ParticleRenderType;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.core.particles.ParticleGroup;
+import net.minecraft.core.particles.ParticleLimit;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
@@ -28,8 +26,8 @@ import java.util.Optional;
 
 import static net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY;
 
-public class RainbowParticle extends Particle {
-    public static final ParticleGroup PARTICLE_GROUP = new ParticleGroup(100);
+public class RainbowParticle extends CitadelParticle {
+    public static final ParticleLimit PARTICLE_GROUP = new ParticleLimit(100);
     private static final RenderType RAINBOW_RENDER_TYPE = ACRenderTypes.getRainbow(Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "textures/particle/rainbow.png"));
     public int rainbowVecCount = 64;
     public int fadeSpeed = 15;
@@ -76,10 +74,11 @@ public class RainbowParticle extends Particle {
         return false;
     }
 
-    public void render(VertexConsumer consumer, Camera camera, float partialTick) {
-        MultiBufferSource.BufferSource multibuffersource$buffersource = Minecraft.getInstance().renderBuffers().bufferSource();
-        VertexConsumer vertexconsumer = multibuffersource$buffersource.getBuffer(RAINBOW_RENDER_TYPE);
-        Vec3 cameraPos = camera.getPosition();
+    @Override
+    public void extract(Frame frame, Camera camera, float partialTick) {
+
+        VertexConsumer vertexconsumer = frame.getBuffer(RAINBOW_RENDER_TYPE);
+        Vec3 cameraPos = camera.position();
         PoseStack posestack = new PoseStack();
         posestack.pushPose();
         posestack.translate(origin.x - cameraPos.x, origin.y - cameraPos.y, origin.z - cameraPos.z);
@@ -110,7 +109,6 @@ public class RainbowParticle extends Particle {
             vertIndex++;
             posestack.popPose();
         }
-        multibuffersource$buffersource.endBatch();
         posestack.popPose();
 
     }
@@ -130,11 +128,6 @@ public class RainbowParticle extends Particle {
         return Math.clamp(alphaIn - vertIndex, 0, 1F);
     }
 
-    @Override
-    public ParticleRenderType getRenderType() {
-        return ParticleRenderType.CUSTOM;
-    }
-
     public void tick() {
         super.tick();
         this.prevAlpha = alpha;
@@ -150,7 +143,7 @@ public class RainbowParticle extends Particle {
     }
 
     @Override
-    public Optional<ParticleGroup> getParticleGroup() {
+    public Optional<ParticleLimit> getParticleLimit() {
         return Optional.of(PARTICLE_GROUP);
     }
 

@@ -1,13 +1,10 @@
 package com.github.alexmodguy.alexscaves.client.particle;
 
+import com.github.alexthe666.citadel.client.render.CitadelParticle;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Camera;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.particle.Particle;
-import net.minecraft.client.particle.ParticleRenderType;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
@@ -17,7 +14,7 @@ import org.joml.Matrix4f;
 
 import static net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY;
 
-public abstract class AbstractTrailParticle extends Particle {
+public abstract class AbstractTrailParticle extends CitadelParticle {
 
     protected Vec3[] trailPositions = new Vec3[64];
     private int trailPointer = -1;
@@ -65,12 +62,13 @@ public abstract class AbstractTrailParticle extends Particle {
         this.trailPositions[this.trailPointer] = currentPosition;
     }
 
-    public void render(VertexConsumer consumer, Camera camera, float partialTick) {
+    @Override
+    public void extract(Frame frame, Camera camera, float partialTick) {
         if (trailPointer > -1) {
-            MultiBufferSource.BufferSource multibuffersource$buffersource = Minecraft.getInstance().renderBuffers().bufferSource();
-            VertexConsumer vertexconsumer = getVetrexConsumer(multibuffersource$buffersource);
 
-            Vec3 cameraPos = camera.getPosition();
+            VertexConsumer vertexconsumer = getVetrexConsumer(frame);
+
+            Vec3 cameraPos = camera.position();
             double x = (float) (Mth.lerp((double) partialTick, this.xo, this.x));
             double y = (float) (Mth.lerp((double) partialTick, this.yo, this.y));
             double z = (float) (Mth.lerp((double) partialTick, this.zo, this.z));
@@ -102,17 +100,16 @@ public abstract class AbstractTrailParticle extends Particle {
                 samples++;
                 drawFrom = sample;
             }
-            multibuffersource$buffersource.endBatch();
             posestack.popPose();
         }
     }
 
-    protected VertexConsumer getVetrexConsumer(MultiBufferSource.BufferSource multibuffersource$buffersource) {
-        return multibuffersource$buffersource.getBuffer(RenderTypes.entityTranslucentCull(getTrailTexture()));
+    protected VertexConsumer getVetrexConsumer(Frame frame) {
+        return frame.getBuffer(RenderTypes.entityTranslucentCull(getTrailTexture()));
     }
 
     public float getTrailRot(Camera camera) {
-        return -0.017453292F * camera.getXRot();
+        return -0.017453292F * camera.xRot();
     }
 
     public abstract float getTrailHeight();
@@ -139,8 +136,4 @@ public abstract class AbstractTrailParticle extends Particle {
         return d0.add(d1.scale(partialTick));
     }
 
-    @Override
-    public ParticleRenderType getRenderType() {
-        return ParticleRenderType.CUSTOM;
-    }
 }
