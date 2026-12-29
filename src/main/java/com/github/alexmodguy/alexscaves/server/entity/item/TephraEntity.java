@@ -4,7 +4,6 @@ import com.github.alexmodguy.alexscaves.client.particle.ACParticleRegistry;
 import com.github.alexmodguy.alexscaves.server.entity.ACEntityRegistry;
 import com.github.alexmodguy.alexscaves.server.entity.util.TephraExplosion;
 import com.github.alexmodguy.alexscaves.server.misc.ACSoundRegistry;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -20,6 +19,8 @@ import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -200,13 +201,13 @@ public class TephraEntity extends Projectile {
         return id == null ? null : ((ServerLevel) level()).getEntity(id);
     }
 
-    protected void readAdditionalSaveData(CompoundTag tag) {
-        this.setScale(tag.getFloat("Scale"));
-        this.setMaxScale(tag.getFloat("MaxScale"));
+    protected void readAdditionalSaveData(ValueInput tag) {
+        this.setScale(tag.getFloatOr("Scale", 0.0F));
+        this.setMaxScale(tag.getFloatOr("MaxScale", 0.0F));
 
     }
 
-    protected void addAdditionalSaveData(CompoundTag compoundTag) {
+    protected void addAdditionalSaveData(ValueOutput compoundTag) {
         compoundTag.putFloat("Scale", this.getScale());
         compoundTag.putFloat("MaxScale", this.getMaxScale());
     }

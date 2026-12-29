@@ -10,9 +10,9 @@ import com.github.alexmodguy.alexscaves.server.misc.ACSoundRegistry;
 import com.github.alexmodguy.alexscaves.server.misc.ACTagRegistry;
 import com.github.alexthe666.citadel.server.entity.collision.ICustomCollisions;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.Vec3i;
 import net.minecraft.core.particles.BlockParticleOption;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -46,6 +46,8 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.pathfinder.Node;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.level.pathfinder.PathFinder;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -854,7 +856,7 @@ public class GumWormEntity extends Monster implements ICustomCollisions, KaijuMo
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag compoundTag) {
+    public void addAdditionalSaveData(ValueOutput compoundTag) {
         super.addAdditionalSaveData(compoundTag);
         BlockPos gobthumperPos = getGobthumperPos();
         if (gobthumperPos != null) {
@@ -863,21 +865,19 @@ public class GumWormEntity extends Monster implements ICustomCollisions, KaijuMo
             compoundTag.putInt("GobthumperZ", gobthumperPos.getZ());
         }
         if (this.getRidingSegmentUUID() != null) {
-            compoundTag.putUUID("RidingSegmentUUID", this.getRidingSegmentUUID());
+            compoundTag.store("RidingSegmentUUID", UUIDUtil.CODEC, this.getRidingSegmentUUID());
         }
         compoundTag.putBoolean("TempSummon", this.isTempSummon());
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag compoundTag) {
+    public void readAdditionalSaveData(ValueInput compoundTag) {
         super.readAdditionalSaveData(compoundTag);
-        if (compoundTag.contains("GobthumperX") && compoundTag.contains("GobthumperY") && compoundTag.contains("GobthumperZ")) {
-            this.setGobthumperPos(new BlockPos(compoundTag.getInt("GobthumperX"), compoundTag.getInt("GobthumperY"), compoundTag.getInt("GobthumperZ")));
+        if (compoundTag.getInt("GobthumperX").isPresent() && compoundTag.getInt("GobthumperY").isPresent() && compoundTag.getInt("GobthumperZ").isPresent()) {
+            this.setGobthumperPos(new BlockPos(compoundTag.getIntOr("GobthumperX", 0), compoundTag.getIntOr("GobthumperY", 0), compoundTag.getIntOr("GobthumperZ", 0)));
         }
-        if (compoundTag.hasUUID("RidingSegmentUUID")) {
-            this.setRidingSegmentUUID(compoundTag.getUUID("RidingSegmentUUID"));
-        }
-        this.setTempSummon(compoundTag.getBoolean("TempSummon"));
+        compoundTag.read("RidingSegmentUUID", UUIDUtil.CODEC).ifPresent(this::setRidingSegmentUUID);
+        this.setTempSummon(compoundTag.getBooleanOr("TempSummon", false));
     }
 
     @Override

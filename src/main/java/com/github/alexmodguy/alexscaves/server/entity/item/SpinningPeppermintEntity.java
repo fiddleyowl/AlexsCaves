@@ -4,7 +4,7 @@ import com.github.alexmodguy.alexscaves.server.block.ACBlockRegistry;
 import com.github.alexmodguy.alexscaves.server.entity.ACEntityDataRegistry;
 import com.github.alexmodguy.alexscaves.server.entity.ACEntityRegistry;
 import com.github.alexmodguy.alexscaves.server.entity.living.LicowitchEntity;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -15,6 +15,8 @@ import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -233,30 +235,28 @@ public class SpinningPeppermintEntity extends Entity {
 
 
     @Override
-    protected void readAdditionalSaveData(CompoundTag compoundTag) {
-        this.setStraight(compoundTag.getBoolean("Straight"));
-        if (compoundTag.contains("DespawnsIn")) {
-            this.despawnsIn = compoundTag.getInt("DespawnsIn");
+    protected void readAdditionalSaveData(ValueInput compoundTag) {
+        this.setStraight(compoundTag.getBooleanOr("Straight", false));
+        if (compoundTag.getInt("DespawnsIn").isPresent()) {
+            this.despawnsIn = compoundTag.getIntOr("DespawnsIn", 0);
         }
-        this.setLifespan(compoundTag.getInt("Lifespan"));
-        if (compoundTag.hasUUID("Owner")) {
-            this.ownerUUID = compoundTag.getUUID("Owner");
+        this.setLifespan(compoundTag.getIntOr("Lifespan", 0));
+        compoundTag.read("Owner", UUIDUtil.CODEC).ifPresent(uuid -> this.ownerUUID = uuid);
+        if (compoundTag.keySet().contains("AroundX") && compoundTag.keySet().contains("AroundY") && compoundTag.keySet().contains("AroundZ")) {
+            this.setSpinAroundPosition(new Vec3(compoundTag.getDoubleOr("AroundX", 0.0D), compoundTag.getDoubleOr("AroundZ", 0.0D), compoundTag.getDoubleOr("AroundZ", 0.0D)));
         }
-        if (compoundTag.contains("AroundX") && compoundTag.contains("AroundY") && compoundTag.contains("AroundZ")) {
-            this.setSpinAroundPosition(new Vec3(compoundTag.getDouble("AroundX"), compoundTag.getDouble("AroundZ"), compoundTag.getDouble("AroundZ")));
-        }
-        this.setSpinSpeed(compoundTag.getFloat("SpinSpeed"));
-        this.setSpinRadius(compoundTag.getFloat("SpinRadius"));
-        this.setStartAngle(compoundTag.getFloat("StartAngle"));
-        this.spinAngle = compoundTag.getFloat("SpinAngle");
+        this.setSpinSpeed(compoundTag.getFloatOr("SpinSpeed", 0.0F));
+        this.setSpinRadius(compoundTag.getFloatOr("SpinRadius", 0.0F));
+        this.setStartAngle(compoundTag.getFloatOr("StartAngle", 0.0F));
+        this.spinAngle = compoundTag.getFloatOr("SpinAngle", 0.0F);
     }
 
     @Override
-    protected void addAdditionalSaveData(CompoundTag compoundTag) {
+    protected void addAdditionalSaveData(ValueOutput compoundTag) {
         compoundTag.putInt("DespawnsIn", this.despawnsIn);
         compoundTag.putBoolean("Straight", this.isStraight());
         if (this.ownerUUID != null) {
-            compoundTag.putUUID("Owner", this.ownerUUID);
+            compoundTag.store("Owner", UUIDUtil.CODEC, this.ownerUUID);
         }
         Vec3 vec3 = getSpinAroundPosition();
         if (vec3 != null) {

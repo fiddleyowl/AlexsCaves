@@ -7,8 +7,8 @@ import com.github.alexmodguy.alexscaves.server.item.ACItemRegistry;
 import com.github.alexmodguy.alexscaves.server.misc.ACAdvancementTriggerRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -34,6 +34,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.ShulkerBoxBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -388,13 +390,11 @@ public class MagneticWeaponEntity extends Entity {
     }
 
     @Override
-    protected void readAdditionalSaveData(CompoundTag tag) {
-        if (tag.contains("WeaponStack")) {
-            this.setItemStack(ItemStack.parseOptional(this.registryAccess(), tag.getCompound("WeaponStack")));
+    protected void readAdditionalSaveData(ValueInput tag) {
+        if (tag.child("WeaponStack").isPresent()) {
+            this.setItemStack(tag.read("WeaponStack", ItemStack.CODEC).orElse(ItemStack.EMPTY));
         }
-        if (tag.hasUUID("ControllerUUID")) {
-            this.setControllerUUID(tag.getUUID("ControllerUUID"));
-        }
+        tag.read("ControllerUUID", UUIDUtil.CODEC).ifPresent(this::setControllerUUID);
     }
 
     public double getDamageForItem(ItemStack itemStack) {
@@ -413,12 +413,12 @@ public class MagneticWeaponEntity extends Entity {
     }
 
     @Override
-    protected void addAdditionalSaveData(CompoundTag tag) {
+    protected void addAdditionalSaveData(ValueOutput tag) {
         if (!this.getItemStack().isEmpty()) {
-            tag.put("WeaponStack", this.getItemStack().save(this.registryAccess()));
+            tag.store("WeaponStack", ItemStack.CODEC, this.getItemStack());
         }
         if (this.getControllerUUID() != null) {
-            tag.putUUID("ControllerUUID", this.getControllerUUID());
+            tag.store("ControllerUUID", UUIDUtil.CODEC, this.getControllerUUID());
         }
     }
 

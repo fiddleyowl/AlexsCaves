@@ -6,7 +6,7 @@ import com.github.alexmodguy.alexscaves.server.entity.util.PossessesCamera;
 import com.github.alexmodguy.alexscaves.server.message.BeholderSyncMessage;
 import com.github.alexmodguy.alexscaves.server.message.PossessionKeyMessage;
 import com.github.alexmodguy.alexscaves.server.misc.ACSoundRegistry;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.protocol.game.ClientboundLevelChunkWithLightPacket;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -21,6 +21,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.world.chunk.TicketController;
 
@@ -158,17 +160,15 @@ public class BeholderEyeEntity extends Entity implements PossessesCamera {
     }
 
     @Override
-    protected void readAdditionalSaveData(CompoundTag tag) {
-        if (tag.contains("UsingPlayerUUID")) {
-            this.setUsingPlayerUUID(tag.getUUID("UsingPlayerUUID"));
-        }
+    protected void readAdditionalSaveData(ValueInput tag) {
+        tag.read("UsingPlayerUUID", UUIDUtil.CODEC).ifPresent(this::setUsingPlayerUUID);
     }
 
     @Override
-    protected void addAdditionalSaveData(CompoundTag tag) {
+    protected void addAdditionalSaveData(ValueOutput tag) {
         UUID uuid1 = getUsingPlayerUUID();
         if (uuid1 != null) {
-            tag.putUUID("UsingPlayerUUID", uuid1);
+            tag.store("UsingPlayerUUID", UUIDUtil.CODEC, uuid1);
         }
     }
 

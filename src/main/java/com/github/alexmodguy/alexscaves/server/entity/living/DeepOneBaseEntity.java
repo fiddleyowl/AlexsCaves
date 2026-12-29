@@ -15,14 +15,13 @@ import com.github.alexthe666.citadel.animation.AnimationHandler;
 import com.github.alexthe666.citadel.animation.IAnimatedEntity;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -51,6 +50,8 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
@@ -352,7 +353,7 @@ public abstract class DeepOneBaseEntity extends PathfinderMob implements IAnimat
         this.entityData.set(ALTAR_POS, Optional.ofNullable(lastAltarPos));
     }
 
-    public void addAdditionalSaveData(CompoundTag compound) {
+    public void addAdditionalSaveData(ValueOutput compound) {
         super.addAdditionalSaveData(compound);
         BlockPos lastAltarPos = getLastAltarPos();
         if (lastAltarPos != null) {
@@ -361,27 +362,27 @@ public abstract class DeepOneBaseEntity extends PathfinderMob implements IAnimat
             compound.putInt("AltarZ", lastAltarPos.getZ());
         }
         if (!swappedItem.isEmpty()) {
-            compound.put("SwappedItem", swappedItem.saveOptional(this.registryAccess()));
+            compound.store("SwappedItem", ItemStack.CODEC, swappedItem);
         }
         compound.putBoolean("ConchSummoned", this.isSummoned());
         if (summonerUUID != null) {
-            compound.putUUID("ConchUUID", summonerUUID);
+            compound.store("ConchUUID", UUIDUtil.CODEC, summonerUUID);
             compound.putInt("ConchTime", getSummonTime());
         }
     }
 
-    public void readAdditionalSaveData(CompoundTag compound) {
+    public void readAdditionalSaveData(ValueInput compound) {
         super.readAdditionalSaveData(compound);
-        if (compound.contains("AltarX") && compound.contains("AltarY") && compound.contains("AltarZ")) {
-            this.setLastAltarPos(new BlockPos(compound.getInt("AltarX"), compound.getInt("AltarY"), compound.getInt("AltarZ")));
+        if (compound.getInt("AltarX").isPresent() && compound.getInt("AltarY").isPresent() && compound.getInt("AltarZ").isPresent()) {
+            this.setLastAltarPos(new BlockPos(compound.getIntOr("AltarX", 0), compound.getIntOr("AltarY", 0), compound.getIntOr("AltarZ", 0)));
         }
-        if (compound.contains("SwappedWeapon")) {
-            swappedItem = ItemStack.parseOptional(this.registryAccess(), compound.getCompound("SwappedWeapon"));
+        if (compound.child("SwappedWeapon").isPresent()) {
+            swappedItem = compound.read("SwappedWeapon", ItemStack.CODEC).orElse(ItemStack.EMPTY);
         }
-        this.setSummoned(compound.getBoolean("ConchSummoned"));
-        if (compound.contains("ConchUUID")) {
-            this.summonerUUID = compound.getUUID("ConchUUID");
-            this.setSummonTime(compound.getInt("ConchTime"));
+        this.setSummoned(compound.getBooleanOr("ConchSummoned", false));
+        if (compound.read("ConchUUID", UUIDUtil.CODEC).isPresent()) {
+            this.summonerUUID = compound.read("ConchUUID", UUIDUtil.CODEC).orElse(null);
+            this.setSummonTime(compound.getIntOr("ConchTime", 0));
         }
     }
 

@@ -16,6 +16,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.AABB;
@@ -163,16 +165,16 @@ public abstract class AbstractMovingBlockEntity extends Entity {
     }
 
     @Override
-    protected void readAdditionalSaveData(CompoundTag compound) {
-        if (compound.contains("BlockDataContainer", 10)) {
-            this.setAllBlockData(compound.getCompound("BlockDataContainer"));
+    protected void readAdditionalSaveData(ValueInput compound) {
+        if (compound.child("BlockDataContainer").isPresent()) {
+            this.setAllBlockData(compound.read("BlockDataContainer", CompoundTag.CODEC).orElseGet(CompoundTag::new));
         }
     }
 
     @Override
-    protected void addAdditionalSaveData(CompoundTag compound) {
+    protected void addAdditionalSaveData(ValueOutput compound) {
         if (this.getAllBlockData() != null) {
-            compound.put("BlockDataContainer", this.getAllBlockData());
+            compound.store("BlockDataContainer", CompoundTag.CODEC, this.getAllBlockData());
         }
     }
 

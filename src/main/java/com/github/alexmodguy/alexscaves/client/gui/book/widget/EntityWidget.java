@@ -2,6 +2,7 @@ package com.github.alexmodguy.alexscaves.client.gui.book.widget;
 
 import com.github.alexmodguy.alexscaves.client.render.ACRenderTypes;
 import com.github.alexmodguy.alexscaves.client.render.entity.CustomBookEntityRenderer;
+import com.github.alexmodguy.alexscaves.mixin.LivingEntityAccessor;
 import com.google.gson.annotations.Expose;
 import com.google.gson.annotations.SerializedName;
 import com.mojang.blaze3d.platform.Lighting;
@@ -22,11 +23,13 @@ import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.nbt.TagParser;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.world.level.storage.TagValueInput;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 public class EntityWidget extends BookWidget {
@@ -70,7 +73,7 @@ public class EntityWidget extends BookWidget {
                 actualRenderEntity = type.create(Minecraft.getInstance().level);
                 if (actualRenderEntity instanceof LivingEntity living && nbt != null && !nbt.isEmpty()) {
                     try {
-                        living.readAdditionalSaveData(TagParser.parseTag(nbt));
+                        ((LivingEntityAccessor) living).alexscaves$readAdditionalSaveData(TagValueInput.create(ProblemReporter.DISCARDING, living.registryAccess(), TagParser.parseCompoundFully(nbt)));
                     } catch (CommandSyntaxException e) {
                         throw new RuntimeException(e);
                     }

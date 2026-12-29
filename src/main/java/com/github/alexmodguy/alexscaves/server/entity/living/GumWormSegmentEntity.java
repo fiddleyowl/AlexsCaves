@@ -12,8 +12,8 @@ import com.github.alexmodguy.alexscaves.server.message.MountedEntityKeyMessage;
 import com.github.alexmodguy.alexscaves.server.misc.ACLoadedMods;
 import com.github.alexthe666.citadel.server.entity.collision.ICustomCollisions;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.particles.BlockParticleOption;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -30,6 +30,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.entity.EntityTypeTest;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -153,28 +155,22 @@ public class GumWormSegmentEntity extends Entity implements ICustomCollisions, K
     }
 
 
-    public void readAdditionalSaveData(CompoundTag compound) {
-        if (compound.hasUUID("HeadUUID")) {
-            this.setHeadUUID(compound.getUUID("HeadUUID"));
-        }
-        if (compound.hasUUID("FrontUUID")) {
-            this.setFrontEntityUUID(compound.getUUID("FrontUUID"));
-        }
-        if (compound.hasUUID("BackUUID")) {
-            this.setBackEntityUUID(compound.getUUID("BackUUID"));
-        }
-        this.setIndex(compound.getInt("Index"));
+    public void readAdditionalSaveData(ValueInput compound) {
+        compound.read("HeadUUID", UUIDUtil.CODEC).ifPresent(this::setHeadUUID);
+        compound.read("FrontUUID", UUIDUtil.CODEC).ifPresent(this::setFrontEntityUUID);
+        compound.read("BackUUID", UUIDUtil.CODEC).ifPresent(this::setBackEntityUUID);
+        this.setIndex(compound.getIntOr("Index", 0));
     }
 
-    public void addAdditionalSaveData(CompoundTag compound) {
+    public void addAdditionalSaveData(ValueOutput compound) {
         if (this.getHeadUUID() != null) {
-            compound.putUUID("HeadUUID", this.getHeadUUID());
+            compound.store("HeadUUID", UUIDUtil.CODEC, this.getHeadUUID());
         }
         if (this.getFrontEntityUUID() != null) {
-            compound.putUUID("FrontUUID", this.getFrontEntityUUID());
+            compound.store("FrontUUID", UUIDUtil.CODEC, this.getFrontEntityUUID());
         }
         if (this.getBackEntityUUID() != null) {
-            compound.putUUID("BackUUID", this.getBackEntityUUID());
+            compound.store("BackUUID", UUIDUtil.CODEC, this.getBackEntityUUID());
         }
         compound.putInt("Index", this.getIndex());
     }

@@ -4,13 +4,14 @@ import com.github.alexmodguy.alexscaves.server.entity.ACEntityRegistry;
 import com.github.alexmodguy.alexscaves.server.entity.util.MovingBlockData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
 public class FallingTreeBlockEntity extends AbstractMovingBlockEntity {
 
@@ -31,13 +32,13 @@ public class FallingTreeBlockEntity extends AbstractMovingBlockEntity {
         builder.define(FALL_PROGRESS, 0F);
     }
 
-    public void readAdditionalSaveData(CompoundTag compound) {
+    public void readAdditionalSaveData(ValueInput compound) {
         super.readAdditionalSaveData(compound);
-        this.setFallDirection(Direction.from3DDataValue(compound.getByte("FallDirection")));
-        this.setFallProgress(compound.getFloat("FallProgress"));
+        this.setFallDirection(Direction.from3DDataValue(compound.getByteOr("FallDirection", (byte) 0)));
+        this.setFallProgress(compound.getFloatOr("FallProgress", 0.0F));
     }
 
-    public void addAdditionalSaveData(CompoundTag compound) {
+    public void addAdditionalSaveData(ValueOutput compound) {
         super.addAdditionalSaveData(compound);
         compound.putByte("FallDirection", (byte) this.getFallDirection().get3DDataValue());
         compound.putFloat("FallProgress", 0F);

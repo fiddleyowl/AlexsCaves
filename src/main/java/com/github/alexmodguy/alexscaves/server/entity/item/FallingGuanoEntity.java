@@ -22,6 +22,8 @@ import net.minecraft.world.level.block.Fallable;
 import net.minecraft.world.level.block.FallingBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 
 public class FallingGuanoEntity extends FallingBlockEntity {
@@ -144,14 +146,14 @@ public class FallingGuanoEntity extends FallingBlockEntity {
         return state.is(ACBlockRegistry.GUANO_LAYER.get()) && state.getValue(GuanoLayerBlock.LAYERS) == 8;
     }
 
-    protected void addAdditionalSaveData(CompoundTag tag) {
+    protected void addAdditionalSaveData(ValueOutput tag) {
         super.addAdditionalSaveData(tag);
-        tag.put("BlockState", NbtUtils.writeBlockState(this.guanoState));
+        tag.store("BlockState", CompoundTag.CODEC, NbtUtils.writeBlockState(this.guanoState));
     }
 
-    protected void readAdditionalSaveData(CompoundTag tag) {
+    protected void readAdditionalSaveData(ValueInput tag) {
         super.readAdditionalSaveData(tag);
-        this.guanoState = NbtUtils.readBlockState(this.level().holderLookup(Registries.BLOCK), tag.getCompound("BlockState"));
+        this.guanoState = NbtUtils.readBlockState(this.level().holderLookup(Registries.BLOCK), tag.read("BlockState", CompoundTag.CODEC).orElseGet(CompoundTag::new));
     }
 
     public BlockState getBlockState() {

@@ -2,7 +2,7 @@ package com.github.alexmodguy.alexscaves.server.entity.item;
 
 import com.github.alexmodguy.alexscaves.server.entity.ACEntityRegistry;
 import com.github.alexmodguy.alexscaves.server.entity.living.MineGuardianEntity;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -11,6 +11,8 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForgeMod;
 
@@ -108,16 +110,14 @@ public class MineGuardianAnchorEntity extends Entity {
     }
 
 
-    public void readAdditionalSaveData(CompoundTag compound) {
-        if (compound.hasUUID("GuardianUUID")) {
-            this.setGuardianUUID(compound.getUUID("GuardianUUID"));
-        }
+    public void readAdditionalSaveData(ValueInput compound) {
+        compound.read("GuardianUUID", UUIDUtil.CODEC).ifPresent(this::setGuardianUUID);
     }
 
 
-    public void addAdditionalSaveData(CompoundTag compound) {
+    public void addAdditionalSaveData(ValueOutput compound) {
         if (this.getGuardianUUID() != null) {
-            compound.putUUID("GuardianUUID", this.getGuardianUUID());
+            compound.store("GuardianUUID", UUIDUtil.CODEC, this.getGuardianUUID());
         }
     }
 

@@ -8,7 +8,7 @@ import com.github.alexmodguy.alexscaves.server.level.storage.ACWorldData;
 import com.github.alexmodguy.alexscaves.server.misc.ACSoundRegistry;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -34,6 +34,8 @@ import net.minecraft.world.level.*;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.PathType;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -330,20 +332,18 @@ public class MineGuardianEntity extends Monster {
         return SoundEvents.GUARDIAN_FLOP;
     }
 
-    public void readAdditionalSaveData(CompoundTag compound) {
+    public void readAdditionalSaveData(ValueInput compound) {
         super.readAdditionalSaveData(compound);
-        if (compound.hasUUID("AnchorUUID")) {
-            this.setAnchorUUID(compound.getUUID("AnchorUUID"));
-        }
-        this.setMaxChainLength(compound.getInt("MaxChainLength"));
-        this.scanTime = compound.getInt("ScanTime");
-        this.setEyeClosed(compound.getBoolean("EyeClosed"));
+        compound.read("AnchorUUID", UUIDUtil.CODEC).ifPresent(this::setAnchorUUID);
+        this.setMaxChainLength(compound.getIntOr("MaxChainLength", 0));
+        this.scanTime = compound.getIntOr("ScanTime", 0);
+        this.setEyeClosed(compound.getBooleanOr("EyeClosed", false));
     }
 
-    public void addAdditionalSaveData(CompoundTag compound) {
+    public void addAdditionalSaveData(ValueOutput compound) {
         super.addAdditionalSaveData(compound);
         if (this.getAnchorUUID() != null) {
-            compound.putUUID("AnchorUUID", this.getAnchorUUID());
+            compound.store("AnchorUUID", UUIDUtil.CODEC, this.getAnchorUUID());
         }
         compound.putInt("MaxChainLength", this.getMaxChainLength());
         compound.putBoolean("EyeClosed", this.isEyeClosed());

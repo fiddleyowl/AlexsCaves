@@ -8,7 +8,6 @@ import com.github.alexmodguy.alexscaves.server.misc.ACMath;
 import com.github.alexmodguy.alexscaves.server.misc.ACSoundRegistry;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -26,6 +25,8 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForgeMod;
 import net.neoforged.neoforge.common.ItemAbilities;
@@ -90,21 +91,21 @@ public class SubmarineEntity extends Entity implements KeybindUsingMount {
     }
 
     @Override
-    protected void readAdditionalSaveData(CompoundTag tag) {
-        this.setOxidizationLevel(tag.getInt("Oxidization"));
-        this.setDamageLevel(tag.getInt("DamageLevel"));
-        this.setWaxed(tag.getBoolean("Waxed"));
-        this.setLightsOn(tag.getBoolean("LightsOn"));
-        if (tag.contains("OxidizeTime")) {
-            this.oxidizeTime = tag.getInt("OxidizeTime");
+    protected void readAdditionalSaveData(ValueInput tag) {
+        this.setOxidizationLevel(tag.getIntOr("Oxidization", 0));
+        this.setDamageLevel(tag.getIntOr("DamageLevel", 0));
+        this.setWaxed(tag.getBooleanOr("Waxed", false));
+        this.setLightsOn(tag.getBooleanOr("LightsOn", false));
+        if (tag.getInt("OxidizeTime").isPresent()) {
+            this.oxidizeTime = tag.getIntOr("OxidizeTime", 0);
         }
-        if (tag.contains("DamageSustained")) {
-            this.damageSustained = tag.getInt("DamageSustained");
+        if (tag.getInt("DamageSustained").isPresent()) {
+            this.damageSustained = tag.getIntOr("DamageSustained", 0);
         }
     }
 
     @Override
-    protected void addAdditionalSaveData(CompoundTag tag) {
+    protected void addAdditionalSaveData(ValueOutput tag) {
         tag.putInt("Oxidization", this.getOxidizationLevel());
         tag.putInt("DamageLevel", this.getDamageLevel());
         tag.putBoolean("Waxed", this.isWaxed());

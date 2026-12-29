@@ -42,6 +42,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.entity.PartEntity;
@@ -331,21 +333,21 @@ public class MagnetronEntity extends Monster {
 
 
     @Override
-    public void readAdditionalSaveData(CompoundTag compound) {
-        this.setFormed(compound.getBoolean("Formed"));
-        if (compound.contains("Blockstates", 10)) {
-            this.entityData.set(BLOCKSTATES, compound.getCompound("Blockstates"));
+    public void readAdditionalSaveData(ValueInput compound) {
+        this.setFormed(compound.getBooleanOr("Formed", false));
+        if (compound.child("Blockstates").isPresent()) {
+            this.entityData.set(BLOCKSTATES, compound.read("Blockstates", CompoundTag.CODEC).orElseGet(CompoundTag::new));
         }
-        if (compound.contains("BlockPoses", 10)) {
-            this.entityData.set(BLOCK_POSES, compound.getCompound("BlockPoses"));
+        if (compound.child("BlockPoses").isPresent()) {
+            this.entityData.set(BLOCK_POSES, compound.read("BlockPoses", CompoundTag.CODEC).orElseGet(CompoundTag::new));
         }
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag compound) {
+    public void addAdditionalSaveData(ValueOutput compound) {
         compound.putBoolean("Formed", this.isFormed());
-        compound.put("Blockstates", this.entityData.get(BLOCKSTATES));
-        compound.put("BlockPoses", this.entityData.get(BLOCK_POSES));
+        compound.store("Blockstates", CompoundTag.CODEC, this.entityData.get(BLOCKSTATES));
+        compound.store("BlockPoses", CompoundTag.CODEC, this.entityData.get(BLOCK_POSES));
 
     }
 

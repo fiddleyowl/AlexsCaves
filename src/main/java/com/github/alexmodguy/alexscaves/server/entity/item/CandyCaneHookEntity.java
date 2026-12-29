@@ -3,12 +3,12 @@ package com.github.alexmodguy.alexscaves.server.entity.item;
 import com.github.alexmodguy.alexscaves.server.enchantment.ACEnchantmentRegistry;
 import com.github.alexmodguy.alexscaves.server.entity.ACEntityDataRegistry;
 import com.github.alexmodguy.alexscaves.server.entity.ACEntityRegistry;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.registries.Registries;
 import com.github.alexmodguy.alexscaves.server.entity.living.GumWormEntity;
 import com.github.alexmodguy.alexscaves.server.entity.living.GumWormSegmentEntity;
 import com.github.alexmodguy.alexscaves.server.item.CandyCaneHookItem;
 import com.github.alexmodguy.alexscaves.server.misc.ACDamageTypes;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -28,6 +28,8 @@ import net.minecraft.world.entity.projectile.ThrowableProjectile;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
@@ -382,20 +384,18 @@ public class CandyCaneHookEntity extends ThrowableProjectile {
         this.entityData.set(OWNER_ID, owner == null ? -1 : owner.getId());
     }
 
-    public void readAdditionalSaveData(CompoundTag tag) {
+    public void readAdditionalSaveData(ValueInput tag) {
         super.readAdditionalSaveData(tag);
-        this.setReeling(tag.getBoolean("Reeling"));
-        if(tag.contains("HookedEntityUUID")){
-            this.setHookedEntityUUID(tag.getUUID("HookedEntityUUID"));
-        }
-        this.setOffhand(tag.getBoolean("Offhand"));
+        this.setReeling(tag.getBooleanOr("Reeling", false));
+        tag.read("HookedEntityUUID", UUIDUtil.CODEC).ifPresent(this::setHookedEntityUUID);
+        this.setOffhand(tag.getBooleanOr("Offhand", false));
     }
 
-    public void addAdditionalSaveData(CompoundTag tag) {
+    public void addAdditionalSaveData(ValueOutput tag) {
         super.addAdditionalSaveData(tag);
         tag.putBoolean("Reeling", this.isReeling());
         if(this.getHookedEntityUUID() != null){
-            tag.putUUID("HookedEntityUUID", this.getHookedEntityUUID());
+            tag.store("HookedEntityUUID", UUIDUtil.CODEC, this.getHookedEntityUUID());
         }
         tag.putBoolean("Offhand", this.isOffhand());
     }

@@ -4,9 +4,9 @@ import com.github.alexmodguy.alexscaves.client.particle.ACParticleRegistry;
 import com.github.alexmodguy.alexscaves.server.entity.ACEntityRegistry;
 import com.github.alexmodguy.alexscaves.server.entity.living.DeepOneBaseEntity;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -16,6 +16,8 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -92,18 +94,16 @@ public class WaveEntity extends Entity {
         return (prevSlamProgress + (slamProgress - prevSlamProgress) * partialTicks) * 0.1F;
     }
 
-    protected void readAdditionalSaveData(CompoundTag tag) {
-        if (tag.hasUUID("Owner")) {
-            this.ownerUUID = tag.getUUID("Owner");
-        }
-        if (tag.contains("Lifespan")) {
-            this.setLifespan(tag.getInt("Lifespan"));
+    protected void readAdditionalSaveData(ValueInput tag) {
+        tag.read("Owner", UUIDUtil.CODEC).ifPresent(uuid -> this.ownerUUID = uuid);
+        if (tag.getInt("Lifespan").isPresent()) {
+            this.setLifespan(tag.getIntOr("Lifespan", 0));
         }
     }
 
-    protected void addAdditionalSaveData(CompoundTag compoundTag) {
+    protected void addAdditionalSaveData(ValueOutput compoundTag) {
         if (this.ownerUUID != null) {
-            compoundTag.putUUID("Owner", this.ownerUUID);
+            compoundTag.store("Owner", UUIDUtil.CODEC, this.ownerUUID);
         }
         compoundTag.putInt("Lifespan", this.getLifespan());
     }

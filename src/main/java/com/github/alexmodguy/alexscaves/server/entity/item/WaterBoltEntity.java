@@ -7,7 +7,6 @@ import com.github.alexmodguy.alexscaves.server.misc.ACSoundRegistry;
 import com.github.alexmodguy.alexscaves.server.potion.ACEffectRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -23,6 +22,8 @@ import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.*;
 
 import java.util.Optional;
@@ -266,12 +267,12 @@ public class WaterBoltEntity extends Projectile {
         return id == null ? null : ((ServerLevel) level()).getEntity(id);
     }
 
-    protected void readAdditionalSaveData(CompoundTag tag) {
-        this.setBubbling(tag.getBoolean("Bubbling"));
+    protected void readAdditionalSaveData(ValueInput tag) {
+        this.setBubbling(tag.getBooleanOr("Bubbling", false));
 
     }
 
-    protected void addAdditionalSaveData(CompoundTag compoundTag) {
+    protected void addAdditionalSaveData(ValueOutput compoundTag) {
         compoundTag.putBoolean("Bubbling", this.isBubbling());
     }
 

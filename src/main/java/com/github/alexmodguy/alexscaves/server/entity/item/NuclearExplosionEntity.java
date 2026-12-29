@@ -12,7 +12,6 @@ import com.github.alexmodguy.alexscaves.server.misc.ACMath;
 import com.github.alexmodguy.alexscaves.server.misc.ACTagRegistry;
 import com.github.alexmodguy.alexscaves.server.potion.ACEffectRegistry;
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -28,6 +27,8 @@ import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.Vec3;
@@ -261,12 +262,12 @@ public class NuclearExplosionEntity extends Entity {
 
 
     @Override
-    protected void readAdditionalSaveData(CompoundTag compoundTag) {
-        loadingChunks = compoundTag.getBoolean("WasLoadingChunks");
+    protected void readAdditionalSaveData(ValueInput compoundTag) {
+        loadingChunks = compoundTag.getBooleanOr("WasLoadingChunks", false);
     }
 
     @Override
-    protected void addAdditionalSaveData(CompoundTag compoundTag) {
+    protected void addAdditionalSaveData(ValueOutput compoundTag) {
         compoundTag.putBoolean("WasLoadingChunks", loadingChunks);
 
     }

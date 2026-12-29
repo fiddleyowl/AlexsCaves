@@ -12,7 +12,6 @@ import com.github.alexmodguy.alexscaves.server.misc.ACDamageTypes;
 import com.github.alexmodguy.alexscaves.server.misc.ACSoundRegistry;
 import com.google.common.base.Predicates;
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -39,6 +38,8 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
 import java.util.EnumSet;
 import java.util.stream.Stream;
@@ -128,16 +129,16 @@ public class NucleeperEntity extends Monster implements ActivatesSirens, Powerab
         this.entityData.set(CHARGED, explode);
     }
 
-    public void addAdditionalSaveData(CompoundTag compoundTag) {
+    public void addAdditionalSaveData(ValueOutput compoundTag) {
         super.addAdditionalSaveData(compoundTag);
         compoundTag.putBoolean("Charged", this.isCharged());
         compoundTag.putInt("CloseTime", this.getCloseTime());
     }
 
-    public void readAdditionalSaveData(CompoundTag compoundTag) {
+    public void readAdditionalSaveData(ValueInput compoundTag) {
         super.readAdditionalSaveData(compoundTag);
-        this.setCharged(compoundTag.getBoolean("Charged"));
-        this.setCloseTime(compoundTag.getInt("CloseTime"));
+        this.setCharged(compoundTag.getBooleanOr("Charged", false));
+        this.setCloseTime(compoundTag.getIntOr("CloseTime", 0));
     }
 
     public void thunderHit(ServerLevel serverLevel, LightningBolt lightningBolt) {

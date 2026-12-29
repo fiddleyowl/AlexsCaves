@@ -14,7 +14,6 @@ import com.github.alexthe666.citadel.animation.IAnimatedEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -37,6 +36,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 
 import javax.annotation.Nullable;
@@ -449,7 +450,7 @@ public class UnderzealotEntity extends Monster implements PackAnimal, IAnimatedE
         return prayers >= 3;
     }
 
-    public void addAdditionalSaveData(CompoundTag compound) {
+    public void addAdditionalSaveData(ValueOutput compound) {
         super.addAdditionalSaveData(compound);
         compound.putInt("SacrificeCooldown", this.sacrificeCooldown);
         compound.putBoolean("Buried", this.isBuried());
@@ -466,15 +467,15 @@ public class UnderzealotEntity extends Monster implements PackAnimal, IAnimatedE
         }
     }
 
-    public void readAdditionalSaveData(CompoundTag compound) {
+    public void readAdditionalSaveData(ValueInput compound) {
         super.readAdditionalSaveData(compound);
-        this.sacrificeCooldown = compound.getInt("SacrificeCooldown");
-        this.setBuried(compound.getBoolean("Buried"));
-        if (compound.contains("RX") && compound.contains("RY") && compound.contains("RZ")) {
-            this.remergePos = new BlockPos(compound.getInt("RX"), compound.getInt("RY"), compound.getInt("RZ"));
+        this.sacrificeCooldown = compound.getIntOr("SacrificeCooldown", 0);
+        this.setBuried(compound.getBooleanOr("Buried", false));
+        if (compound.getInt("RX").isPresent() && compound.getInt("RY").isPresent() && compound.getInt("RZ").isPresent()) {
+            this.remergePos = new BlockPos(compound.getIntOr("RX", 0), compound.getIntOr("RY", 0), compound.getIntOr("RZ", 0));
         }
-        if (compound.contains("SX") && compound.contains("SY") && compound.contains("SZ")) {
-            this.setLastSacrificePos(new BlockPos(compound.getInt("SX"), compound.getInt("SY"), compound.getInt("SZ")));
+        if (compound.getInt("SX").isPresent() && compound.getInt("SY").isPresent() && compound.getInt("SZ").isPresent()) {
+            this.setLastSacrificePos(new BlockPos(compound.getIntOr("SX", 0), compound.getIntOr("SY", 0), compound.getIntOr("SZ", 0)));
         }
     }
 

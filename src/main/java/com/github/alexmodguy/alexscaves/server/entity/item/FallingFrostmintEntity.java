@@ -28,6 +28,8 @@ import net.minecraft.world.level.block.FallingBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.SlabType;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -161,14 +163,14 @@ public class FallingFrostmintEntity extends FallingBlockEntity {
         }
     }
 
-    protected void addAdditionalSaveData(CompoundTag tag) {
+    protected void addAdditionalSaveData(ValueOutput tag) {
         super.addAdditionalSaveData(tag);
-        tag.put("BlockState", NbtUtils.writeBlockState(this.frostMintState));
+        tag.store("BlockState", CompoundTag.CODEC, NbtUtils.writeBlockState(this.frostMintState));
     }
 
-    protected void readAdditionalSaveData(CompoundTag tag) {
+    protected void readAdditionalSaveData(ValueInput tag) {
         super.readAdditionalSaveData(tag);
-        this.frostMintState = NbtUtils.readBlockState(this.level().holderLookup(Registries.BLOCK), tag.getCompound("BlockState"));
+        this.frostMintState = NbtUtils.readBlockState(this.level().holderLookup(Registries.BLOCK), tag.read("BlockState", CompoundTag.CODEC).orElseGet(CompoundTag::new));
     }
 
     public BlockState getBlockState() {

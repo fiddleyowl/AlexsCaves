@@ -17,7 +17,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -36,6 +35,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
@@ -178,20 +179,20 @@ public abstract class DinosaurEntity extends TamableAnimal implements IDancesToJ
         super.travel(vec3d);
     }
 
-    public void addAdditionalSaveData(CompoundTag compound) {
+    public void addAdditionalSaveData(ValueOutput compound) {
         super.addAdditionalSaveData(compound);
         compound.putInt("Command", this.getCommand());
         compound.putBoolean("Egg", this.hasEgg());
         compound.putInt("AltSkin", this.getAltSkin());
     }
 
-    public void readAdditionalSaveData(CompoundTag compound) {
+    public void readAdditionalSaveData(ValueInput compound) {
         super.readAdditionalSaveData(compound);
-        this.setCommand(compound.getInt("Command"));
-        this.setHasEgg(compound.getBoolean("Egg"));
-        int altSkin = compound.getInt("AltSkin");
+        this.setCommand(compound.getIntOr("Command", 0));
+        this.setHasEgg(compound.getBooleanOr("Egg", false));
+        int altSkin = compound.getIntOr("AltSkin", 0);
         //compatibility with pre 1.1.0 saves
-        if (compound.contains("Retro") && compound.getBoolean("Retro")) {
+        if (compound.keySet().contains("Retro") && compound.getBooleanOr("Retro", false)) {
             altSkin = 1;
         }
         this.setAltSkin(altSkin);

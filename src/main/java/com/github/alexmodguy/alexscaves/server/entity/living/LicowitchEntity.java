@@ -16,10 +16,8 @@ import com.github.alexthe666.citadel.animation.AnimationHandler;
 import com.github.alexthe666.citadel.animation.IAnimatedEntity;
 import com.google.common.collect.Lists;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -56,6 +54,8 @@ import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.pathfinder.Node;
 import net.minecraft.world.level.pathfinder.Path;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -312,16 +312,15 @@ public class LicowitchEntity extends Monster implements IAnimatedEntity {
     }
 
 
-    public void addAdditionalSaveData(CompoundTag compoundTag) {
+    public void addAdditionalSaveData(ValueOutput compoundTag) {
         super.addAdditionalSaveData(compoundTag);
         List<UUID> list = this.getPossessedUUIDs();
-        ListTag listtag = new ListTag();
+        ValueOutput.TypedOutputList<UUID> listtag = compoundTag.list("Possessed", UUIDUtil.CODEC);
         for (UUID uuid : list) {
             if (uuid != null) {
-                listtag.add(NbtUtils.createUUID(uuid));
+                listtag.add(uuid);
             }
         }
-        compoundTag.put("Possessed", listtag);
 
         BlockPos cruciblePos = getLastCruciblePos();
         if (cruciblePos != null) {
@@ -332,16 +331,15 @@ public class LicowitchEntity extends Monster implements IAnimatedEntity {
         compoundTag.putInt("TeleportCooldown", teleportCooldown);
     }
 
-    public void readAdditionalSaveData(CompoundTag compoundTag) {
+    public void readAdditionalSaveData(ValueInput compoundTag) {
         super.readAdditionalSaveData(compoundTag);
-        ListTag listtag = compoundTag.getList("Possessed", 11);
-        for (int i = 0; i < listtag.size(); ++i) {
-            this.addPossessedUUID(NbtUtils.loadUUID(listtag.get(i)));
+        for (UUID uuid : compoundTag.listOrEmpty("Possessed", UUIDUtil.CODEC)) {
+            this.addPossessedUUID(uuid);
         }
-        if (compoundTag.contains("CrucibleX") && compoundTag.contains("CrucibleY") && compoundTag.contains("CrucibleZ")) {
-            this.setLastCruciblePos(new BlockPos(compoundTag.getInt("CrucibleX"), compoundTag.getInt("CrucibleY"), compoundTag.getInt("CrucibleZ")));
+        if (compoundTag.getInt("CrucibleX").isPresent() && compoundTag.getInt("CrucibleY").isPresent() && compoundTag.getInt("CrucibleZ").isPresent()) {
+            this.setLastCruciblePos(new BlockPos(compoundTag.getIntOr("CrucibleX", 0), compoundTag.getIntOr("CrucibleY", 0), compoundTag.getIntOr("CrucibleZ", 0)));
         }
-        teleportCooldown = compoundTag.getInt("TeleportCooldown");
+        teleportCooldown = compoundTag.getIntOr("TeleportCooldown", 0);
     }
 
     @Override

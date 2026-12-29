@@ -20,7 +20,6 @@ import com.github.alexthe666.citadel.animation.IAnimatedEntity;
 import com.github.alexthe666.citadel.server.entity.IDancesToJukebox;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -63,6 +62,8 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -181,7 +182,7 @@ public class GummyBearEntity extends Animal implements IDancesToJukebox, IAnimat
         this.targetSelector.addGoal(4, new NearestAttackableTargetGoal<>(this, Husk.class, true, false));
     }
 
-    public void addAdditionalSaveData(CompoundTag compound) {
+    public void addAdditionalSaveData(ValueOutput compound) {
         super.addAdditionalSaveData(compound);
         compound.putInt("GummyColor", this.getGummyColor().ordinal());
         if (digestingEffect != null) {
@@ -194,18 +195,18 @@ public class GummyBearEntity extends Animal implements IDancesToJukebox, IAnimat
         compound.putInt("SitTime", sitFor);
     }
 
-    public void readAdditionalSaveData(CompoundTag compound) {
+    public void readAdditionalSaveData(ValueInput compound) {
         super.readAdditionalSaveData(compound);
-        this.setGummyColor(GummyColors.fromOrdinal(compound.getInt("GummyColor")));
-        if (compound.contains("DigestingEffect")) {
-            this.digestEffect(BuiltInRegistries.POTION.get(Identifier.parse(compound.getString("DigestingEffect"))));
+        this.setGummyColor(GummyColors.fromOrdinal(compound.getIntOr("GummyColor", 0)));
+        if (compound.getString("DigestingEffect").isPresent()) {
+            this.digestEffect(BuiltInRegistries.POTION.getValue(Identifier.parse(compound.getStringOr("DigestingEffect", ""))));
             this.setDigesting(digestingEffect != null);
-            this.jellybeansToMake = compound.getInt("JellyBeansToMake");
+            this.jellybeansToMake = compound.getIntOr("JellyBeansToMake", 0);
         }
-        this.setBearSleeping(compound.getBoolean("BearSleeping"));
-        this.setStanding(compound.getBoolean("BearSitting"));
-        this.sleepFor = compound.getInt("SleepTime");
-        this.sitFor = compound.getInt("SitTime");
+        this.setBearSleeping(compound.getBooleanOr("BearSleeping", false));
+        this.setStanding(compound.getBooleanOr("BearSitting", false));
+        this.sleepFor = compound.getIntOr("SleepTime", 0);
+        this.sitFor = compound.getIntOr("SitTime", 0);
     }
 
     @Override

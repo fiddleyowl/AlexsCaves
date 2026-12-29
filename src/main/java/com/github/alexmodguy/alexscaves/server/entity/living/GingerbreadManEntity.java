@@ -14,7 +14,6 @@ import com.github.alexthe666.citadel.server.entity.IDancesToJukebox;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -43,6 +42,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 
 import javax.annotation.Nullable;
@@ -432,7 +433,7 @@ public class GingerbreadManEntity extends Monster implements IAnimatedEntity, ID
         return super.finalizeSpawn(level, difficultyIn, reason, spawnDataIn);
     }
 
-    public void addAdditionalSaveData(CompoundTag compound) {
+    public void addAdditionalSaveData(ValueOutput compound) {
         super.addAdditionalSaveData(compound);
         compound.putInt("Variant", this.getVariant());
         compound.putBoolean("CarryingItem", this.isCarryingItem());
@@ -445,17 +446,17 @@ public class GingerbreadManEntity extends Monster implements IAnimatedEntity, ID
         compound.putBoolean("LostRightArm", this.hasLostLimb(false, true));
     }
 
-    public void readAdditionalSaveData(CompoundTag compound) {
+    public void readAdditionalSaveData(ValueInput compound) {
         super.readAdditionalSaveData(compound);
-        this.setVariant(compound.getInt("Variant"));
-        this.setCarryingItem(compound.getBoolean("CarryingItem"));
-        this.setOvenSpawned(compound.getBoolean("OvenSpawned"));
-        this.setGingerbreadTeamColor(compound.getInt("GingerbreadTeamColor"));
-        this.despawnFromOvenCooldown = compound.getInt("OvenDespawnCooldown");
-        this.setLostLimb(true, false, compound.getBoolean("LostLeftLeg"));
-        this.setLostLimb(false, false, compound.getBoolean("LostRightLeg"));
-        this.setLostLimb(true, true, compound.getBoolean("LostLeftArm"));
-        this.setLostLimb(false, true, compound.getBoolean("LostRightArm"));
+        this.setVariant(compound.getIntOr("Variant", 0));
+        this.setCarryingItem(compound.getBooleanOr("CarryingItem", false));
+        this.setOvenSpawned(compound.getBooleanOr("OvenSpawned", false));
+        this.setGingerbreadTeamColor(compound.getIntOr("GingerbreadTeamColor", 0));
+        this.despawnFromOvenCooldown = compound.getIntOr("OvenDespawnCooldown", 0);
+        this.setLostLimb(true, false, compound.getBooleanOr("LostLeftLeg", false));
+        this.setLostLimb(false, false, compound.getBooleanOr("LostRightLeg", false));
+        this.setLostLimb(true, true, compound.getBooleanOr("LostLeftArm", false));
+        this.setLostLimb(false, true, compound.getBooleanOr("LostRightArm", false));
     }
 
     @Override

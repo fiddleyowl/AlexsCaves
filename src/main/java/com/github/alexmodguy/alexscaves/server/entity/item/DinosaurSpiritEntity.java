@@ -5,8 +5,8 @@ import com.github.alexmodguy.alexscaves.server.item.ACItemRegistry;
 import com.github.alexmodguy.alexscaves.server.misc.ACDamageTypes;
 import com.github.alexmodguy.alexscaves.server.misc.ACSoundRegistry;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -16,6 +16,8 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.Optional;
@@ -193,18 +195,16 @@ public class DinosaurSpiritEntity extends Entity {
     }
 
     @Override
-    protected void readAdditionalSaveData(CompoundTag tag) {
-        if (tag.contains("UsingPlayerUUID")) {
-            this.setPlayerUUID(tag.getUUID("UsingPlayerUUID"));
-        }
-        this.setDinosaurTypeInt(tag.getInt("DinosaurType"));
+    protected void readAdditionalSaveData(ValueInput tag) {
+        tag.read("UsingPlayerUUID", UUIDUtil.CODEC).ifPresent(this::setPlayerUUID);
+        this.setDinosaurTypeInt(tag.getIntOr("DinosaurType", 0));
     }
 
     @Override
-    protected void addAdditionalSaveData(CompoundTag tag) {
+    protected void addAdditionalSaveData(ValueOutput tag) {
         UUID uuid1 = getPlayerUUID();
         if (uuid1 != null) {
-            tag.putUUID("UsingPlayerUUID", uuid1);
+            tag.store("UsingPlayerUUID", UUIDUtil.CODEC, uuid1);
         }
         tag.putInt("DinosaurType", this.getDinosaurTypeInt());
     }
