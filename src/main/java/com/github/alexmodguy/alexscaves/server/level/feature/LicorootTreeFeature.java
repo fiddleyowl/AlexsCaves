@@ -5,7 +5,7 @@ import com.github.alexmodguy.alexscaves.server.block.LicorootVineBlock;
 import com.github.alexmodguy.alexscaves.server.misc.ACMath;
 import com.github.alexmodguy.alexscaves.server.misc.ACTagRegistry;
 import com.google.common.collect.Maps;
-import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.util.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -14,14 +14,13 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
-import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 import net.minecraft.world.level.material.Fluids;
 
 import java.util.Map;
 
-public class LicorootTreeFeature extends Feature<NoneFeatureConfiguration> {
+public class LicorootTreeFeature implements Feature {
 
     private static final Map<Direction, Direction[]> SPIRAL_UP_MAP = Util.make(Maps.newHashMap(), (map) -> {
         map.put(Direction.NORTH, new Direction[]{Direction.NORTH, Direction.UP, Direction.SOUTH, Direction.DOWN});
@@ -37,15 +36,14 @@ public class LicorootTreeFeature extends Feature<NoneFeatureConfiguration> {
         map.put(Direction.WEST, new Direction[]{Direction.WEST, Direction.DOWN, Direction.EAST, Direction.UP});
     });
 
-    public LicorootTreeFeature(Codec<NoneFeatureConfiguration> codec) {
-        super(codec);
+    @Override
+    public MapCodec<? extends Feature> codec() {
+        return ACFeatureRegistry.LICOROOT_TREE.get();
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
-        RandomSource randomsource = context.random();
-        WorldGenLevel level = context.level();
-        BlockPos treeGround = context.origin();
+    public boolean place(WorldGenLevel level, ChunkGenerator chunkGenerator, RandomSource randomsource, BlockPos origin) {
+        BlockPos treeGround = origin;
         int centerAboveGround = 5 + randomsource.nextInt(5);
         int height = centerAboveGround + 4 + randomsource.nextInt(7);
         if (!checkCanTreePlace(level, treeGround, height)) {

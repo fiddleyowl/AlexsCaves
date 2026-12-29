@@ -3,7 +3,7 @@ package com.github.alexmodguy.alexscaves.server.level.feature;
 import com.github.alexmodguy.alexscaves.server.block.NeodymiumNodeBlock;
 import com.github.alexmodguy.alexscaves.server.block.NeodymiumPillarBlock;
 import com.github.alexmodguy.alexscaves.server.level.feature.config.MagneticNodeFeatureConfiguration;
-import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
@@ -11,25 +11,30 @@ import net.minecraft.core.Vec3i;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider;
 import net.minecraft.world.level.material.Fluids;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public class MagneticNodeFeature extends Feature<MagneticNodeFeatureConfiguration> {
+public class MagneticNodeFeature implements Feature {
 
-    public MagneticNodeFeature(Codec<MagneticNodeFeatureConfiguration> codec) {
-        super(codec);
+    final MagneticNodeFeatureConfiguration config;
+
+    public MagneticNodeFeature(MagneticNodeFeatureConfiguration config) {
+        this.config = config;
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<MagneticNodeFeatureConfiguration> context) {
-        BlockPos pos = context.origin();
-        WorldGenLevel level = context.level();
-        RandomSource randomSource = context.random();
+    public MapCodec<? extends Feature> codec() {
+        return ACFeatureRegistry.MAGNETIC_NODE.get();
+    }
+
+    @Override
+    public boolean place(WorldGenLevel level, ChunkGenerator chunkGenerator, RandomSource randomSource, BlockPos origin) {
+        BlockPos pos = origin;
         if (canReplace(level.getBlockState(pos))) {
             List<Direction> possiblities = new ArrayList<>();
             for (Direction possible : Direction.values()) {
@@ -41,14 +46,14 @@ public class MagneticNodeFeature extends Feature<MagneticNodeFeatureConfiguratio
             Direction direction = selectDirection(possiblities, randomSource);
             if (direction != null) {
                 int centerHeight = 3 + randomSource.nextInt(3);
-                generatePillar(level, pos, context.config().pillarBlock, context.config().nodeBlock, direction, randomSource, centerHeight);
+                generatePillar(level, pos, this.config.pillarBlock, this.config.nodeBlock, direction, randomSource, centerHeight);
                 int pillarSpread = 2;
                 Vec3i inverseVec = new Vec3i(1, 1, 1).subtract(new Vec3i(Math.abs(direction.getStepX()), Math.abs(direction.getStepY()), Math.abs(direction.getStepZ())));
                 for (int pillar = 0; pillar < 2 + randomSource.nextInt(3); pillar++) {
                     BlockPos genAt = pos.offset((randomSource.nextInt(pillarSpread * 2) - pillarSpread) * inverseVec.getX(), (randomSource.nextInt(pillarSpread * 2) - pillarSpread) * inverseVec.getY(), (randomSource.nextInt(pillarSpread * 2) - pillarSpread) * inverseVec.getZ());
                     if (genAt.distManhattan(pos) > 0) {
                         int pillarHeight = (int) Math.max(centerHeight - genAt.distManhattan(pos) - randomSource.nextInt(2), 1) + 2;
-                        generatePillar(level, genAt, context.config().pillarBlock, context.config().nodeBlock, direction, randomSource, pillarHeight);
+                        generatePillar(level, genAt, this.config.pillarBlock, this.config.nodeBlock, direction, randomSource, pillarHeight);
                     }
                 }
                 return true;
@@ -92,7 +97,7 @@ public class MagneticNodeFeature extends Feature<MagneticNodeFeatureConfiguratio
     }
 
     private static void placeBlock(WorldGenLevel level, BlockPos pos, BlockStateProvider blockState, Direction facing, RandomSource randomSource, boolean flag) {
-        BlockState state = blockState.getState(randomSource, pos);
+        BlockState state = blockState.getState(level, randomSource, pos);
         if (state.getBlock() instanceof NeodymiumNodeBlock) {
             state = state.setValue(NeodymiumNodeBlock.FACING, facing).setValue(NeodymiumNodeBlock.WATERLOGGED, flag);
 

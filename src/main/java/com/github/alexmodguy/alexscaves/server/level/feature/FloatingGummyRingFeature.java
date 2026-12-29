@@ -4,29 +4,27 @@ import com.github.alexmodguy.alexscaves.server.block.ACBlockRegistry;
 import com.github.alexmodguy.alexscaves.server.block.FrostmintBlock;
 import com.github.alexmodguy.alexscaves.server.block.GummyRingBlock;
 import com.github.alexmodguy.alexscaves.server.block.fluid.ACFluidRegistry;
-import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.SlabType;
+import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
-import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 
-public class FloatingGummyRingFeature extends Feature<NoneFeatureConfiguration> {
+public class FloatingGummyRingFeature implements Feature {
 
-    public FloatingGummyRingFeature(Codec<NoneFeatureConfiguration> config) {
-        super(config);
+    @Override
+    public MapCodec<? extends Feature> codec() {
+        return ACFeatureRegistry.FLOATING_GUMMY_RING.get();
     }
 
-    public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
-        WorldGenLevel worldgenlevel = context.level();
-        RandomSource randomsource = context.random();
+    public boolean place(WorldGenLevel worldgenlevel, ChunkGenerator chunkGenerator, RandomSource randomsource, BlockPos origin) {
         boolean aboveSoda = false;
         BlockPos.MutableBlockPos scanPos = new BlockPos.MutableBlockPos();
-        for (scanPos.set(context.origin()); scanPos.getY() > worldgenlevel.getMinY(); scanPos.move(0, -1, 0)) {
-            if (worldgenlevel.getFluidState(scanPos).getFluidType() == ACFluidRegistry.PURPLE_SODA_FLUID_TYPE.get()) {
+        for (scanPos.set(origin); scanPos.getY() > worldgenlevel.getMinY(); scanPos.move(0, -1, 0)) {
+            if (worldgenlevel.getFluidState(scanPos).getType() == ACFluidRegistry.PURPLE_SODA_FLUID_SOURCE.get()) {
                 aboveSoda = true;
                 break;
             }
@@ -34,7 +32,7 @@ public class FloatingGummyRingFeature extends Feature<NoneFeatureConfiguration> 
         if (aboveSoda) {
             boolean sunk = randomsource.nextBoolean();
             if(sunk){
-                while(scanPos.getY() > worldgenlevel.getMinY() && worldgenlevel.getFluidState(scanPos).getFluidType() == ACFluidRegistry.PURPLE_SODA_FLUID_TYPE.get()){
+                while(scanPos.getY() > worldgenlevel.getMinY() && worldgenlevel.getFluidState(scanPos).getType() == ACFluidRegistry.PURPLE_SODA_FLUID_SOURCE.get()){
                     scanPos.move(0, -1, 0);
                 }
             }

@@ -1,36 +1,41 @@
 package com.github.alexmodguy.alexscaves.server.level.feature;
 
 import com.github.alexmodguy.alexscaves.server.level.feature.config.AbyssalFloraFeatureConfiguration;
-import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 
-public class AbyssalFloraFeature extends Feature<AbyssalFloraFeatureConfiguration> {
+public class AbyssalFloraFeature implements Feature {
 
-    public AbyssalFloraFeature(Codec<AbyssalFloraFeatureConfiguration> codec) {
-        super(codec);
+    final AbyssalFloraFeatureConfiguration config;
+
+    public AbyssalFloraFeature(AbyssalFloraFeatureConfiguration config) {
+        this.config = config;
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<AbyssalFloraFeatureConfiguration> context) {
-        RandomSource randomsource = context.random();
-        WorldGenLevel level = context.level();
+    public MapCodec<? extends Feature> codec() {
+        return ACFeatureRegistry.ABYSSAL_FLORA.get();
+    }
+
+    @Override
+    public boolean place(WorldGenLevel level, ChunkGenerator chunkGenerator, RandomSource randomsource, BlockPos origin) {
         BlockPos.MutableBlockPos trenchBottom = new BlockPos.MutableBlockPos();
-        trenchBottom.set(context.origin());
+        trenchBottom.set(origin);
         while (!level.getBlockState(trenchBottom).getFluidState().isEmpty() && trenchBottom.getY() > level.getMinY()) {
             trenchBottom.move(0, -1, 0);
         }
-        if (context.origin().getY() - trenchBottom.getY() < 15) {
+        if (origin.getY() - trenchBottom.getY() < 15) {
             return false;
         }
         BlockPos above = trenchBottom.above();
         if (canReplace(level.getBlockState(above))) {
-            level.setBlock(above, context.config().floraBlock.getState(randomsource, above), 2);
+            level.setBlock(above, this.config.floraBlock.getState(level, randomsource, above), 2);
         }
         return true;
     }

@@ -3,7 +3,7 @@ package com.github.alexmodguy.alexscaves.server.level.feature;
 import com.github.alexmodguy.alexscaves.server.block.ACBlockRegistry;
 import com.github.alexmodguy.alexscaves.server.block.AmbersolBlock;
 import com.github.alexmodguy.alexscaves.server.block.IceCreamBlock;
-import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
@@ -14,23 +14,21 @@ import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.block.state.properties.StairsShape;
+import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
-import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 
-public class CeilingIceCreamConeFeature extends Feature<NoneFeatureConfiguration> {
+public class CeilingIceCreamConeFeature implements Feature {
 
-    public CeilingIceCreamConeFeature(Codec<NoneFeatureConfiguration> config) {
-        super(config);
+    @Override
+    public MapCodec<? extends Feature> codec() {
+        return ACFeatureRegistry.CEILING_ICE_CREAM_CONE.get();
     }
 
-    public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
+    public boolean place(WorldGenLevel worldgenlevel, ChunkGenerator chunkGenerator, RandomSource randomsource, BlockPos origin) {
         BlockPos blockpos;
-        WorldGenLevel worldgenlevel = context.level();
-        RandomSource randomsource = context.random();
         int iceCreamType = randomsource.nextInt(3);
         Block iceCreamBlock = iceCreamType == 1 ? ACBlockRegistry.CHOCOLATE_ICE_CREAM.get() : iceCreamType == 2 ? ACBlockRegistry.SWEETBERRY_ICE_CREAM.get() : ACBlockRegistry.VANILLA_ICE_CREAM.get();
-        for (blockpos = context.origin(); blockpos.getY() >= worldgenlevel.getMaxY() - 2; blockpos = blockpos.above()) {
+        for (blockpos = origin; blockpos.getY() >= worldgenlevel.getMaxY() - 2; blockpos = blockpos.above()) {
             if (!worldgenlevel.isEmptyBlock(blockpos.above())) {
                 break;
             }

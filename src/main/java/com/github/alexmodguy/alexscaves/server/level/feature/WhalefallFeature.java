@@ -5,7 +5,7 @@ import com.github.alexmodguy.alexscaves.server.block.MusselBlock;
 import com.github.alexmodguy.alexscaves.server.level.feature.config.WhalefallFeatureConfiguration;
 import com.github.alexmodguy.alexscaves.server.level.structure.processor.WhalefallProcessor;
 import com.github.alexmodguy.alexscaves.server.misc.ACTagRegistry;
-import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
@@ -17,36 +17,41 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 
-public class WhalefallFeature extends Feature<WhalefallFeatureConfiguration> {
+public class WhalefallFeature implements Feature {
 
-    public WhalefallFeature(Codec<WhalefallFeatureConfiguration> codec) {
-        super(codec);
+    final WhalefallFeatureConfiguration config;
+
+    public WhalefallFeature(WhalefallFeatureConfiguration config) {
+        this.config = config;
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<WhalefallFeatureConfiguration> context) {
-        RandomSource randomsource = context.random();
-        WorldGenLevel level = context.level();
+    public MapCodec<? extends Feature> codec() {
+        return ACFeatureRegistry.WHALEFALL.get();
+    }
+
+    @Override
+    public boolean place(WorldGenLevel level, ChunkGenerator chunkGenerator, RandomSource randomsource, BlockPos origin) {
         BlockPos.MutableBlockPos trenchBottom = new BlockPos.MutableBlockPos();
-        trenchBottom.set(context.origin());
+        trenchBottom.set(origin);
         while (!level.getBlockState(trenchBottom).getFluidState().isEmpty() && trenchBottom.getY() > level.getMinY()) {
             trenchBottom.move(0, -1, 0);
         }
         if (level.getBlockState(trenchBottom.below()).is(ACBlockRegistry.MUCK.get())) {
             Rotation rotation = Rotation.getRandom(randomsource);
-            Identifier head = context.config().headStructures.get(randomsource.nextInt(context.config().headStructures.size()));
-            Identifier body = context.config().bodyStructures.get(randomsource.nextInt(context.config().bodyStructures.size()));
-            Identifier tail = context.config().tailStructures.get(randomsource.nextInt(context.config().tailStructures.size()));
+            Identifier head = this.config.headStructures.get(randomsource.nextInt(this.config.headStructures.size()));
+            Identifier body = this.config.bodyStructures.get(randomsource.nextInt(this.config.bodyStructures.size()));
+            Identifier tail = this.config.tailStructures.get(randomsource.nextInt(this.config.tailStructures.size()));
             Direction direction = rotation.rotate(Direction.SOUTH);
             Direction bendTo = randomsource.nextBoolean() ? direction.getClockWise() : direction.getCounterClockWise();
-            StructureTemplateManager structuretemplatemanager = level.getLevel().getServer().getStructureManager();
+            StructureTemplateManager structuretemplatemanager = level.getLevel().getServer().getStructureTemplateManager();
             BlockPos startAt = trenchBottom.immutable().relative(direction.getOpposite(), 5);
             int i = generateStructurePiece(level, structuretemplatemanager, rotation, randomsource, head, startAt, false);
             int bendToDist = randomsource.nextInt(2);
@@ -58,7 +63,7 @@ public class WhalefallFeature extends Feature<WhalefallFeatureConfiguration> {
     }
 
     private int generateStructurePiece(WorldGenLevel level, StructureTemplateManager structuretemplatemanager, Rotation rotation, RandomSource randomsource, Identifier head, BlockPos blockpos, boolean gravity) {
-        StructureTemplate structuretemplate = structuretemplatemanager.getOrCreate(head);
+        StructureTemplate structuretemplate = structuretemplatemanager.getOrEmpty(head);
         StructurePlaceSettings structureplacesettings = (new StructurePlaceSettings()).setRotation(rotation).setRandom(randomsource).addProcessor(gravity ? WhalefallProcessor.INSTANCE_GRAVITY : WhalefallProcessor.INSTANCE_NO_GRAVITY);
         Vec3i defaultSize = structuretemplate.getSize(Rotation.NONE);
         Vec3i rotatedSize = structuretemplate.getSize(rotation);

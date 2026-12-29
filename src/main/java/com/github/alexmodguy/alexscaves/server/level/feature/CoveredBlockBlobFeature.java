@@ -1,30 +1,36 @@
 package com.github.alexmodguy.alexscaves.server.level.feature;
 
 import com.github.alexmodguy.alexscaves.server.level.feature.config.CoveredBlockBlobConfiguration;
-import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 
-public class CoveredBlockBlobFeature extends Feature<CoveredBlockBlobConfiguration> {
+public class CoveredBlockBlobFeature implements Feature {
 
-    public CoveredBlockBlobFeature(Codec<CoveredBlockBlobConfiguration> config) {
-        super(config);
+    final CoveredBlockBlobConfiguration config;
+
+    public CoveredBlockBlobFeature(CoveredBlockBlobConfiguration config) {
+        this.config = config;
     }
 
-    public boolean place(FeaturePlaceContext<CoveredBlockBlobConfiguration> context) {
-        BlockPos blockpos = context.origin();
-        WorldGenLevel worldgenlevel = context.level();
-        RandomSource randomsource = context.random();
+    @Override
+    public MapCodec<? extends Feature> codec() {
+        return ACFeatureRegistry.COVERED_BLOCK_BLOB.get();
+    }
+
+    public boolean place(WorldGenLevel worldgenlevel, ChunkGenerator chunkGenerator, RandomSource randomsource, BlockPos origin) {
+        BlockPos blockpos = origin;
 
         CoveredBlockBlobConfiguration blockstateconfiguration;
-        for (blockstateconfiguration = context.config(); blockpos.getY() > worldgenlevel.getMinY() + 3; blockpos = blockpos.below()) {
+        for (blockstateconfiguration = this.config; blockpos.getY() > worldgenlevel.getMinY() + 3; blockpos = blockpos.below()) {
             if (!worldgenlevel.isEmptyBlock(blockpos.below())) {
                 BlockState blockstate = worldgenlevel.getBlockState(blockpos.below());
-                if (isDirt(blockstate) || isStone(blockstate)) {
+                if (blockstate.is(BlockTags.DIRT) || blockstate.is(BlockTags.BASE_STONE_OVERWORLD)) {
                     break;
                 }
             }
@@ -41,10 +47,10 @@ public class CoveredBlockBlobFeature extends Feature<CoveredBlockBlobConfigurati
                 double radius = (double) (f * f);
                 for (BlockPos blockpos1 : BlockPos.betweenClosed(blockpos.offset(-i, -j, -k), blockpos.offset(i, j, k))) {
                     if (blockpos1.distSqr(blockpos) <= radius) {
-                        worldgenlevel.setBlock(blockpos1, blockstateconfiguration.block.getState(randomsource, blockpos1), 3);
+                        worldgenlevel.setBlock(blockpos1, blockstateconfiguration.block.getState(worldgenlevel, randomsource, blockpos1), 3);
                         BlockPos blockpos2 = blockpos1.above();
                         if (blockpos2.distSqr(blockpos) > radius && worldgenlevel.getBlockState(blockpos2).isAir()) {
-                            worldgenlevel.setBlock(blockpos2, blockstateconfiguration.coverBlock.getState(randomsource, blockpos2), 3);
+                            worldgenlevel.setBlock(blockpos2, blockstateconfiguration.coverBlock.getState(worldgenlevel, randomsource, blockpos2), 3);
                         }
                     }
                 }

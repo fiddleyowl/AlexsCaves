@@ -3,11 +3,10 @@ package com.github.alexmodguy.alexscaves.server.level.feature.config;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
 
 import java.util.List;
 
-public class LollipopFeatureConfiguration implements FeatureConfiguration {
+public class LollipopFeatureConfiguration {
 
     public static final Codec<LollipopFeatureConfiguration> CODEC = RecordCodecBuilder.create((configurationInstance) -> {
         return configurationInstance.group(Identifier.CODEC.listOf().fieldOf("big_lollipop_top_structures").forGetter((p_159830_) -> {

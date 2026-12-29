@@ -4,28 +4,26 @@ import com.github.alexmodguy.alexscaves.server.block.ACBlockRegistry;
 import com.github.alexmodguy.alexscaves.server.block.SulfurBudBlock;
 import com.github.alexmodguy.alexscaves.server.block.fluid.ACFluidRegistry;
 import com.github.alexmodguy.alexscaves.server.misc.ACTagRegistry;
-import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
-import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 import net.minecraft.world.level.material.Fluids;
 
-public class SulfurStackFeature extends Feature<NoneFeatureConfiguration> {
+public class SulfurStackFeature implements Feature {
 
-    public SulfurStackFeature(Codec<NoneFeatureConfiguration> codec) {
-        super(codec);
+    @Override
+    public MapCodec<? extends Feature> codec() {
+        return ACFeatureRegistry.SULFUR_STACK.get();
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
-        RandomSource randomsource = context.random();
-        WorldGenLevel level = context.level();
-        BlockPos below = context.origin();
+    public boolean place(WorldGenLevel level, ChunkGenerator chunkGenerator, RandomSource randomsource, BlockPos origin) {
+        BlockPos below = origin;
         if (!level.getBlockState(below.below()).is(ACBlockRegistry.RADROCK.get())) {
             return false;
         }
@@ -82,7 +80,7 @@ public class SulfurStackFeature extends Feature<NoneFeatureConfiguration> {
         if (crystal.getBlock() instanceof SulfurBudBlock) {
             if (level.getFluidState(placeAt).is(Fluids.WATER)) {
                 crystal = crystal.setValue(SulfurBudBlock.LIQUID_LOGGED, 1);
-            } else if (level.getFluidState(placeAt).getFluidType() == ACFluidRegistry.ACID_FLUID_TYPE.get()) {
+            } else if (level.getFluidState(placeAt).getType() == ACFluidRegistry.ACID_FLUID_SOURCE.get()) {
                 crystal = crystal.setValue(SulfurBudBlock.LIQUID_LOGGED, 2);
             }
         }

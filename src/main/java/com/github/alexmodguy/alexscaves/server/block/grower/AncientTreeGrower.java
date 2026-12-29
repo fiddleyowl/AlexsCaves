@@ -5,37 +5,27 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.random.WeightedList;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.grower.TreeGrower;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
+import net.minecraft.world.level.levelgen.feature.Feature;
 
-import java.util.Optional;
 
 public class AncientTreeGrower {
 
-    public static final ResourceKey<ConfiguredFeature<?, ?>> ANCIENT_TREE = ResourceKey.create(Registries.CONFIGURED_FEATURE, Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "ancient_tree"));
-    public static final ResourceKey<ConfiguredFeature<?, ?>> GIANT_ANCIENT_TREE = ResourceKey.create(Registries.CONFIGURED_FEATURE, Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "giant_ancient_tree"));
+    public static final ResourceKey<Feature> ANCIENT_TREE = ResourceKey.create(Registries.FEATURE, Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "ancient_tree"));
+    public static final ResourceKey<Feature> GIANT_ANCIENT_TREE = ResourceKey.create(Registries.FEATURE, Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "giant_ancient_tree"));
 
-    // TreeGrower is a record in 1.21, we create an instance with mega tree support
+    // No 2x2 mega tree here. Ancient saplings use a 3x3 area.
     public static final TreeGrower GROWER = new TreeGrower(
-            "ancient",
-            0.1F, // secondaryChance - 10% chance for mega tree when 2x2 saplings
-            Optional.empty(), // megaTree - no 2x2 mega tree (we use 3x3)
-            Optional.empty(), // secondaryMegaTree
-            Optional.of(ANCIENT_TREE), // tree - normal tree
-            Optional.empty(), // secondaryTree
-            Optional.empty(), // flowers
-            Optional.empty()  // floweringTree
+            WeightedList.of(ANCIENT_TREE), WeightedList.of(), WeightedList.of(), ANCIENT_TREE
     );
     
     // For 3x3 mega tree, we provide a separate grower
     public static final TreeGrower MEGA_GROWER = new TreeGrower(
-            "ancient_mega",
-            Optional.empty(),
-            Optional.of(GIANT_ANCIENT_TREE),
-            Optional.empty()
+            WeightedList.of(GIANT_ANCIENT_TREE), WeightedList.of(), WeightedList.of(), GIANT_ANCIENT_TREE
     );
 
     public static boolean isThreeByThreeSapling(BlockState state, BlockGetter level, BlockPos pos, int x, int z) {

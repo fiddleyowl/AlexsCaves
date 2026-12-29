@@ -2,14 +2,13 @@ package com.github.alexmodguy.alexscaves.server.level.feature.config;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
 import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider;
 
-public class MagneticNodeFeatureConfiguration implements FeatureConfiguration {
+public class MagneticNodeFeatureConfiguration {
     public static final Codec<MagneticNodeFeatureConfiguration> CODEC = RecordCodecBuilder.create((config) -> {
-        return config.group(BlockStateProvider.CODEC.fieldOf("pillar").forGetter((otherConfig) -> {
+        return config.group(BlockStateProvider.DIRECT_CODEC.fieldOf("pillar").forGetter((otherConfig) -> {
             return otherConfig.pillarBlock;
-        }), BlockStateProvider.CODEC.fieldOf("node").forGetter((otherConfig) -> {
+        }), BlockStateProvider.DIRECT_CODEC.fieldOf("node").forGetter((otherConfig) -> {
             return otherConfig.nodeBlock;
         })).apply(config, MagneticNodeFeatureConfiguration::new);
     });

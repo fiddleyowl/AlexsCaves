@@ -5,7 +5,6 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.RegistryCodecs;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.LevelReader;
@@ -17,7 +16,7 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.*;
 
 import javax.annotation.Nullable;
 
-public class LollipopProcessor extends StructureProcessor {
+public class LollipopProcessor implements StructureProcessor {
 
     private static Block[][] BLOCK_COLOR_PALETTES = new Block[][]{
             {ACBlockRegistry.LIGHT_BLUE_ROCK_CANDY.get(), ACBlockRegistry.GREEN_ROCK_CANDY.get(), ACBlockRegistry.ORANGE_ROCK_CANDY.get(), ACBlockRegistry.RED_ROCK_CANDY.get()},
@@ -52,7 +51,7 @@ public class LollipopProcessor extends StructureProcessor {
     }
 
     @Nullable
-    public StructureTemplate.StructureBlockInfo processBlock(LevelReader levelReader, BlockPos blockPosUnused, BlockPos pos, StructureTemplate.StructureBlockInfo relativeInfo, StructureTemplate.StructureBlockInfo info, StructurePlaceSettings settings) {
+    public StructureTemplate.StructureBlockInfo processBlock(LevelReader levelReader, BlockPos blockPosUnused, BlockPos pos, BlockPos templateRelativePos, StructureTemplate.StructureBlockInfo info, StructurePlaceSettings settings) {
         BlockState in = info.state();
         int clampedPaletteIndex = Math.clamp(paletteIndex, 0, BLOCK_COLOR_PALETTES.length);
         if(in.is(ACBlockRegistry.BLACK_ROCK_CANDY.get())){ // color palette 0
@@ -68,7 +67,7 @@ public class LollipopProcessor extends StructureProcessor {
     }
 
     @Override
-    protected StructureProcessorType<?> getType() {
+    public MapCodec<? extends StructureProcessor> codec() {
         return ACStructureProcessorRegistry.LOLLIPOP.get();
     }
 }

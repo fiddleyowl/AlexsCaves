@@ -1,32 +1,34 @@
 package com.github.alexmodguy.alexscaves.server.level.feature;
 
 import com.github.alexmodguy.alexscaves.server.level.feature.config.FillBiomeAboveConfiguration;
-import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Holder;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
-import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.chunk.LevelChunkSection;
-import net.minecraft.world.level.chunk.PalettedContainer;
 import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
-import net.neoforged.fml.util.ObfuscationReflectionHelper;
 
-import java.lang.reflect.Field;
 
-public class FillBiomeAboveFeature extends Feature<FillBiomeAboveConfiguration> {
+public class FillBiomeAboveFeature implements Feature {
 
-    public FillBiomeAboveFeature(Codec<FillBiomeAboveConfiguration> codec) {
-        super(codec);
+    final FillBiomeAboveConfiguration config;
+
+    public FillBiomeAboveFeature(FillBiomeAboveConfiguration config) {
+        this.config = config;
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<FillBiomeAboveConfiguration> context) {
-        WorldGenLevel level = context.level();
+    public MapCodec<? extends Feature> codec() {
+        return ACFeatureRegistry.FILL_BIOME_ABOVE.get();
+    }
+
+    @Override
+    public boolean place(WorldGenLevel level, ChunkGenerator chunkGenerator, RandomSource random, BlockPos origin) {
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
-        int startY = level.getSeaLevel() + context.config().yAboveSeaLevel;
-        pos.set(context.origin().getX(), startY, context.origin().getZ());
+        int startY = level.getSeaLevel() + this.config.yAboveSeaLevel;
+        pos.set(origin.getX(), startY, origin.getZ());
         ChunkAccess chunkAccess = level.getChunk(pos);
         if (chunkAccess != null) {
             int lastSectionIndex = -1;
@@ -37,21 +39,8 @@ public class FillBiomeAboveFeature extends Feature<FillBiomeAboveConfiguration> 
                     int sectionIndex = chunkAccess.getSectionIndex(pos.getY());
                     if (sectionIndex >= 0 && sectionIndex < chunkAccess.getSections().length) {
                         LevelChunkSection section = chunkAccess.getSection(sectionIndex);
-                        PalettedContainer<Holder<Biome>> container = section.getBiomes().recreate();
-                        for (int biomeX = 0; biomeX < 4; ++biomeX) {
-                            for (int biomeY = 0; biomeY < 4; ++biomeY) {
-                                for (int biomeZ = 0; biomeZ < 4; ++biomeZ) {
-                                    container.getAndSetUnchecked(biomeX, biomeY, biomeZ, context.config().newBiome);
-                                }
-                            }
-                        }
-                        try {
-                            Field biomesField = ObfuscationReflectionHelper.findField(LevelChunkSection.class, "biomes");
-                            biomesField.setAccessible(true);
-                            biomesField.set(section, container);
-                        } catch (Exception e) {
-                            e.printStackTrace();
-                        }
+                        section.fillBiome((x, y, z) -> this.config.newBiome, chunkAccess.getPos().getMinBlockX(),
+                                lastSectionIndex << 4, chunkAccess.getPos().getMinBlockZ());
                     }
                 }
             }

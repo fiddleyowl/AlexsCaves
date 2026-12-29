@@ -1,25 +1,24 @@
 package com.github.alexmodguy.alexscaves.server.level.feature;
 
 import com.github.alexmodguy.alexscaves.server.block.ACBlockRegistry;
-import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
-import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
+import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.levelgen.feature.Feature;
 
 public class LicorootTreeWithSproutsFeature extends LicorootTreeFeature {
 
-    public LicorootTreeWithSproutsFeature(Codec<NoneFeatureConfiguration> codec) {
-        super(codec);
+    @Override
+    public MapCodec<? extends Feature> codec() {
+        return ACFeatureRegistry.LICOROOT_TREE_WITH_SPROUTS.get();
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
-        BlockPos pos = context.origin();
-        if (super.place(context)) {
-            RandomSource randomSource = context.random();
-            WorldGenLevel level = context.level();
+    public boolean place(WorldGenLevel level, ChunkGenerator chunkGenerator, RandomSource randomSource, BlockPos origin) {
+        BlockPos pos = origin;
+        if (super.place(level, chunkGenerator, randomSource, origin)) {
             BlockPos.MutableBlockPos branchPos = new BlockPos.MutableBlockPos();
 
             for (int i = 0; i < 3 + randomSource.nextInt(4); i++) {

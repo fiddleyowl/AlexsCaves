@@ -5,12 +5,11 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
 import net.minecraft.world.level.storage.loot.LootTable;
 
 import java.util.List;
 
-public class UndergroundRuinsFeatureConfiguration implements FeatureConfiguration {
+public class UndergroundRuinsFeatureConfiguration {
 
     public static final Codec<UndergroundRuinsFeatureConfiguration> CODEC = RecordCodecBuilder.create((configurationInstance) -> {
         return configurationInstance.group(Identifier.CODEC.listOf().fieldOf("structures").forGetter((p_159830_) -> {

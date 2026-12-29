@@ -11,9 +11,8 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
+import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.feature.OreFeature;
-import net.minecraft.world.level.levelgen.feature.configurations.OreConfiguration;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -52,8 +51,8 @@ public class OreFeatureMixin {
      * Capture the WorldGenLevel at the start of the place method.
      */
     @Inject(method = "place", at = @At("HEAD"))
-    private void ac_captureLevel(FeaturePlaceContext<OreConfiguration> context, CallbackInfoReturnable<Boolean> cir) {
-        alexscaves$currentLevel.set(context.level());
+    private void ac_captureLevel(WorldGenLevel level, ChunkGenerator generator, RandomSource random, BlockPos origin, CallbackInfoReturnable<Boolean> cir) {
+        alexscaves$currentLevel.set(level);
         alexscaves$sectionCache.get().clear(); // Clear cache for each new ore vein
     }
 
@@ -61,34 +60,31 @@ public class OreFeatureMixin {
      * Clear the captured level after place method completes.
      */
     @Inject(method = "place", at = @At("RETURN"))
-    private void ac_clearLevel(FeaturePlaceContext<OreConfiguration> context, CallbackInfoReturnable<Boolean> cir) {
+    private void ac_clearLevel(WorldGenLevel level, ChunkGenerator generator, RandomSource random, BlockPos origin, CallbackInfoReturnable<Boolean> cir) {
         alexscaves$currentLevel.remove();
         alexscaves$sectionCache.get().clear();
     }
 
     /**
-     * Wrap canPlaceOre to check structure protection before allowing ore placement.
+     * Wrap the final air exposure check to check structure protection before allowing ore placement.
      * This is called for each potential ore position with the actual BlockPos.
-     * canPlaceOre is a static method, so we use a static wrapper method.
      */
     @WrapOperation(
         method = "doPlace",
         at = @At(
             value = "INVOKE",
-            target = "Lnet/minecraft/world/level/levelgen/feature/OreFeature;canPlaceOre(Lnet/minecraft/world/level/block/state/BlockState;Ljava/util/function/Function;Lnet/minecraft/util/RandomSource;Lnet/minecraft/world/level/levelgen/feature/configurations/OreConfiguration;Lnet/minecraft/world/level/levelgen/feature/configurations/OreConfiguration$TargetBlockState;Lnet/minecraft/core/BlockPos$MutableBlockPos;)Z"
+            target = "Lnet/minecraft/world/level/levelgen/feature/OreFeature;checkAirExposure(Ljava/util/function/Function;Lnet/minecraft/util/RandomSource;Lnet/minecraft/core/BlockPos$MutableBlockPos;)Z"
         )
     )
     private boolean ac_wrapCanPlaceOre(
-        BlockState state,
+        OreFeature feature,
         Function<BlockPos, BlockState> adjacentStateAccessor,
         RandomSource random,
-        OreConfiguration config,
-        OreConfiguration.TargetBlockState targetState,
         BlockPos.MutableBlockPos mutablePos,
         Operation<Boolean> original
     ) {
         // First check if the original would allow placement
-        boolean canPlace = original.call(state, adjacentStateAccessor, random, config, targetState, mutablePos);
+        boolean canPlace = original.call(feature, adjacentStateAccessor, random, mutablePos);
         
         if (!canPlace) {
             return false;
@@ -141,7 +137,7 @@ public class OreFeatureMixin {
             
             if (structureManager != null) {
                 StructureStart structureStart = structureManager.getStructureWithPieceAt(pos, ACTagRegistry.ORE_PROTECTED);
-                return structureStart.isValid();
+                return structureStart != null;
             }
         } catch (Exception e) {
             // Fail safely - if we can't check, allow ore generation

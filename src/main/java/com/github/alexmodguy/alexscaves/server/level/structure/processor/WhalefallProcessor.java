@@ -12,12 +12,11 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessor;
-import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 
 import javax.annotation.Nullable;
 
-public class WhalefallProcessor extends StructureProcessor {
+public class WhalefallProcessor implements StructureProcessor {
 
     public static final MapCodec<WhalefallProcessor> CODEC = MapCodec.unit(() -> {
         return WhalefallProcessor.INSTANCE_GRAVITY;
@@ -36,7 +35,7 @@ public class WhalefallProcessor extends StructureProcessor {
     }
 
     @Nullable
-    public StructureTemplate.StructureBlockInfo processBlock(LevelReader levelReader, BlockPos blockPosUnused, BlockPos pos, StructureTemplate.StructureBlockInfo relativeInfo, StructureTemplate.StructureBlockInfo info, StructurePlaceSettings settings) {
+    public StructureTemplate.StructureBlockInfo processBlock(LevelReader levelReader, BlockPos blockPosUnused, BlockPos pos, BlockPos templateRelativePos, StructureTemplate.StructureBlockInfo info, StructurePlaceSettings settings) {
         RandomSource randomsource = settings.getRandom(info.pos());
         BlockPos fallTo = info.pos();
         if (gravity) {
@@ -45,7 +44,7 @@ public class WhalefallProcessor extends StructureProcessor {
                 mutableBlockPos.move(0, -1, 0);
             }
             int i = mutableBlockPos.getY();
-            int j = relativeInfo.pos().getY() + 1;
+            int j = templateRelativePos.getY() + 1;
             fallTo = new BlockPos(info.pos().getX(), i + j, info.pos().getZ());
         }
         BlockState in = info.state();
@@ -60,7 +59,7 @@ public class WhalefallProcessor extends StructureProcessor {
         return !blockState.getFluidState().isEmpty() || blockState.is(ACTagRegistry.WHALEFALL_IGNORES) || blockState.isAir();
     }
 
-    protected StructureProcessorType<?> getType() {
+    public MapCodec<? extends StructureProcessor> codec() {
         return gravity ? ACStructureProcessorRegistry.WHALEFALL.get() : ACStructureProcessorRegistry.WHALEFALL_SKULL.get();
     }
 }

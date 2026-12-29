@@ -2,38 +2,43 @@ package com.github.alexmodguy.alexscaves.server.level.feature;
 
 import com.github.alexmodguy.alexscaves.server.block.ACBlockRegistry;
 import com.github.alexmodguy.alexscaves.server.level.feature.config.GalenaHexagonFeatureConfiguration;
-import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public class GalenaHexagonFeature extends Feature<GalenaHexagonFeatureConfiguration> {
+public class GalenaHexagonFeature implements Feature {
 
-    public GalenaHexagonFeature(Codec<GalenaHexagonFeatureConfiguration> codec) {
-        super(codec);
+    final GalenaHexagonFeatureConfiguration config;
+
+    public GalenaHexagonFeature(GalenaHexagonFeatureConfiguration config) {
+        this.config = config;
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<GalenaHexagonFeatureConfiguration> context) {
-        BlockPos pos = context.origin();
-        WorldGenLevel level = context.level();
-        RandomSource randomSource = context.random();
+    public MapCodec<? extends Feature> codec() {
+        return ACFeatureRegistry.GALENA_HEXAGON.get();
+    }
+
+    @Override
+    public boolean place(WorldGenLevel level, ChunkGenerator chunkGenerator, RandomSource randomSource, BlockPos origin) {
+        BlockPos pos = origin;
         List<BlockPos> genPos = new ArrayList<>();
-        BlockPos chunkCenter = new BlockPos(context.origin().getX(), level.getMinY() + 3, context.origin().getZ());
+        BlockPos chunkCenter = new BlockPos(origin.getX(), level.getMinY() + 3, origin.getZ());
         int surface = level.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, chunkCenter.getX(), chunkCenter.getZ());
         while (chunkCenter.getY() < surface) {
             BlockPos next = chunkCenter.above();
             BlockState currentState = level.getBlockState(chunkCenter);
             BlockState nextState = level.getBlockState(next);
-            if (context.config().ceiling) {
+            if (this.config.ceiling) {
                 if (nextState.is(ACBlockRegistry.GALENA.get()) && canReplace(currentState)) {
                     genPos.add(chunkCenter);
                 }
@@ -45,7 +50,7 @@ public class GalenaHexagonFeature extends Feature<GalenaHexagonFeatureConfigurat
             chunkCenter = next;
         }
         for (BlockPos floor : genPos) {
-            drawHexagon(level, floor, randomSource, context.config().hexBlock, 3 + randomSource.nextInt(6), 1 + randomSource.nextInt(3), !context.config().ceiling);
+            drawHexagon(level, floor, randomSource, this.config.hexBlock, 3 + randomSource.nextInt(6), 1 + randomSource.nextInt(3), !this.config.ceiling);
         }
         return true;
     }
@@ -64,7 +69,7 @@ public class GalenaHexagonFeature extends Feature<GalenaHexagonFeatureConfigurat
                     BlockPos fill = center.offset(x, setY, z);
                     if (fill.distToLowCornerSqr(center.getX(), fill.getY(), center.getZ()) <= radius * radius) {
                         if (canReplace(level.getBlockState(fill))) {
-                            level.setBlock(fill, blockState.getState(random, fill), 3);
+                            level.setBlock(fill, blockState.getState(level, random, fill), 3);
                         }
                     }
                 }

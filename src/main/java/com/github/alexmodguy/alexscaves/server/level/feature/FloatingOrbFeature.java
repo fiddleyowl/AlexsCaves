@@ -1,33 +1,38 @@
 package com.github.alexmodguy.alexscaves.server.level.feature;
 
 import com.github.alexmodguy.alexscaves.server.level.feature.config.FloatingOrbFeatureConfig;
-import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider;
 
-public class FloatingOrbFeature extends Feature<FloatingOrbFeatureConfig> {
+public class FloatingOrbFeature implements Feature {
 
-    public FloatingOrbFeature(Codec<FloatingOrbFeatureConfig> codec) {
-        super(codec);
+    final FloatingOrbFeatureConfig config;
+
+    public FloatingOrbFeature(FloatingOrbFeatureConfig config) {
+        this.config = config;
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<FloatingOrbFeatureConfig> context) {
-        BlockPos pos = context.origin();
-        WorldGenLevel level = context.level();
-        RandomSource randomSource = context.random();
+    public MapCodec<? extends Feature> codec() {
+        return ACFeatureRegistry.FLOATING_ORB.get();
+    }
+
+    @Override
+    public boolean place(WorldGenLevel level, ChunkGenerator chunkGenerator, RandomSource randomSource, BlockPos origin) {
+        BlockPos pos = origin;
         if (!canReplace(level.getBlockState(pos))) {
             return false;
         }
-        int minRadius = context.config().minRadius;
-        int radAdd = Math.max(1, context.config().maxRadius - context.config().minRadius);
+        int minRadius = this.config.minRadius;
+        int radAdd = Math.max(1, this.config.maxRadius - this.config.minRadius);
         int radius = minRadius + randomSource.nextInt(radAdd);
-        drawOrb(level, pos, randomSource, context.config().orbBlock, radius + randomSource.nextInt(2) - 1, radius + randomSource.nextInt(2) - 1, radius + randomSource.nextInt(2) - 1);
+        drawOrb(level, pos, randomSource, this.config.orbBlock, radius + randomSource.nextInt(2) - 1, radius + randomSource.nextInt(2) - 1, radius + randomSource.nextInt(2) - 1);
         return true;
     }
 
@@ -43,7 +48,7 @@ public class FloatingOrbFeature extends Feature<FloatingOrbFeatureConfig> {
                     BlockPos fill = center.offset(x, y, z);
                     if (fill.distToLowCornerSqr(center.getX(), center.getY(), center.getZ()) <= equalRadius * equalRadius + random.nextFloat() * 2) {
                         if (canReplace(level.getBlockState(fill))) {
-                            level.setBlock(fill, blockState.getState(random, fill), 3);
+                            level.setBlock(fill, blockState.getState(level, random, fill), 3);
                         }
                     }
                 }

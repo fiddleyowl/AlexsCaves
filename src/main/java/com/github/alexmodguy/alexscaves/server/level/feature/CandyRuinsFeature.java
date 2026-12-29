@@ -3,11 +3,12 @@ package com.github.alexmodguy.alexscaves.server.level.feature;
 import com.github.alexmodguy.alexscaves.server.block.ACBlockRegistry;
 import com.github.alexmodguy.alexscaves.server.level.feature.config.UndergroundRuinsFeatureConfiguration;
 import com.google.common.collect.Sets;
-import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
@@ -16,8 +17,13 @@ import java.util.Set;
 
 public class CandyRuinsFeature extends UndergroundRuinsFeature {
 
-    public CandyRuinsFeature(Codec<UndergroundRuinsFeatureConfiguration> codec) {
-        super(codec);
+    public CandyRuinsFeature(UndergroundRuinsFeatureConfiguration config) {
+        super(config);
+    }
+
+    @Override
+    public MapCodec<? extends Feature> codec() {
+        return ACFeatureRegistry.CANDY_RUINS.get();
     }
 
     @Override

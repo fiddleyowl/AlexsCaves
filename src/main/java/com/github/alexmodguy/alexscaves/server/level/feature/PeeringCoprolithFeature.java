@@ -1,7 +1,7 @@
 package com.github.alexmodguy.alexscaves.server.level.feature;
 
 import com.github.alexmodguy.alexscaves.server.block.ACBlockRegistry;
-import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.util.Mth;
@@ -9,29 +9,28 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.BulkSectionAccess;
+import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.feature.AbstractOreFeature;
 import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
-import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 
 import java.util.BitSet;
 import java.util.function.Function;
 
-public class PeeringCoprolithFeature extends Feature<NoneFeatureConfiguration> {
+public class PeeringCoprolithFeature implements Feature {
 
     private static final int SIZE = 18;
 
-    public PeeringCoprolithFeature(Codec<NoneFeatureConfiguration> codec) {
-        super(codec);
+    @Override
+    public MapCodec<? extends Feature> codec() {
+        return ACFeatureRegistry.PEERING_COPROLITH.get();
     }
 
     @Override
 
-    public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
-        RandomSource randomsource = context.random();
-        BlockPos blockpos = context.origin();
-        WorldGenLevel worldgenlevel = context.level();
+    public boolean place(WorldGenLevel worldgenlevel, ChunkGenerator chunkGenerator, RandomSource randomsource, BlockPos origin) {
+        BlockPos blockpos = origin;
         float f = randomsource.nextFloat() * (float) Math.PI;
         float f1 = (float) SIZE / 8.0F;
         int i = Mth.ceil(((float) SIZE / 16.0F * 2.0F + 1.0F) / 2.0F);
@@ -158,7 +157,7 @@ public class PeeringCoprolithFeature extends Feature<NoneFeatureConfiguration> {
         if (!blockState.is(ACBlockRegistry.COPROLITH.get()) && !blockState.is(ACBlockRegistry.GUANOSTONE.get())) {
             return false;
         } else {
-            return isAdjacentToAir(blockStateFunction, blockPos);
+            return AbstractOreFeature.checkNeighbors(blockStateFunction, blockPos, BlockState::isAir);
         }
     }
 }

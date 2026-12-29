@@ -7,34 +7,33 @@ import com.github.alexmodguy.alexscaves.server.entity.ACEntityRegistry;
 import com.github.alexmodguy.alexscaves.server.entity.living.SubterranodonEntity;
 import com.github.alexmodguy.alexscaves.server.misc.ACMath;
 import com.github.alexmodguy.alexscaves.server.misc.ACTagRegistry;
-import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
-import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 import net.minecraft.world.phys.Vec3;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
-public class SubterranodonRoostFeature extends Feature<NoneFeatureConfiguration> {
+public class SubterranodonRoostFeature implements Feature {
 
-    public SubterranodonRoostFeature(Codec<NoneFeatureConfiguration> codec) {
-        super(codec);
+    @Override
+    public MapCodec<? extends Feature> codec() {
+        return ACFeatureRegistry.SUBTERRANODON_ROOST.get();
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
-        BlockPos pos = context.origin();
-        WorldGenLevel level = context.level();
-        RandomSource randomSource = context.random();
+    public boolean place(WorldGenLevel level, ChunkGenerator chunkGenerator, RandomSource randomSource, BlockPos origin) {
+        BlockPos pos = origin;
         Direction direction = getCliffDirection(level, pos, randomSource);
         if (direction != null) {
             int centerLength = 2 + randomSource.nextInt(1);
@@ -90,9 +89,9 @@ public class SubterranodonRoostFeature extends Feature<NoneFeatureConfiguration>
                     level.setBlock(immutable, ACBlockRegistry.FERN_THATCH.get().defaultBlockState(), 3);
                     level.setBlock(immutable.above(), ACBlockRegistry.SUBTERRANODON_EGG.get().defaultBlockState().setValue(MultipleDinosaurEggsBlock.EGGS, 1 + randomSource.nextInt(3)).setValue(DinosaurEggBlock.NEEDS_PLAYER, true), 3);
                     Vec3 spawnMobAt = Vec3.atCenterOf(immutable.relative(direction).above());
-                    SubterranodonEntity subterranodon = ACEntityRegistry.SUBTERRANODON.get().create(level.getLevel());
+                    SubterranodonEntity subterranodon = ACEntityRegistry.SUBTERRANODON.get().create(level.getLevel(), EntitySpawnReason.STRUCTURE);
                     subterranodon.setPos(spawnMobAt);
-                    subterranodon.restrictTo(immutable.above(), 20 + randomSource.nextInt(20));
+                    subterranodon.setHomeTo(immutable.above(), 20 + randomSource.nextInt(20));
                     if (!level.collidesWithSuffocatingBlock(subterranodon, subterranodon.getBoundingBox())) {
                         level.addFreshEntity(subterranodon);
                     }

@@ -3,7 +3,7 @@ package com.github.alexmodguy.alexscaves.server.level.feature;
 import com.github.alexmodguy.alexscaves.server.block.ACBlockRegistry;
 import com.github.alexmodguy.alexscaves.server.block.FrostmintBlock;
 import com.github.alexmodguy.alexscaves.server.block.IceCreamBlock;
-import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
@@ -15,29 +15,27 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.block.state.properties.StairsShape;
+import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
-import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 
-public class CeilingFrostmintFeature extends Feature<NoneFeatureConfiguration> {
+public class CeilingFrostmintFeature implements Feature {
 
-    public CeilingFrostmintFeature(Codec<NoneFeatureConfiguration> config) {
-        super(config);
+    @Override
+    public MapCodec<? extends Feature> codec() {
+        return ACFeatureRegistry.CEILING_FROSTMINT.get();
     }
 
-    public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
-        WorldGenLevel worldgenlevel = context.level();
-        RandomSource randomsource = context.random();
+    public boolean place(WorldGenLevel worldgenlevel, ChunkGenerator chunkGenerator, RandomSource randomsource, BlockPos origin) {
         boolean aboveSoda = false;
         BlockPos.MutableBlockPos scanPos = new BlockPos.MutableBlockPos();
-        for (scanPos.set(context.origin()); scanPos.getY() > worldgenlevel.getMinY(); scanPos.move(0, -1, 0)) {
+        for (scanPos.set(origin); scanPos.getY() > worldgenlevel.getMinY(); scanPos.move(0, -1, 0)) {
             if (worldgenlevel.getBlockState(scanPos).is(ACBlockRegistry.PURPLE_SODA.get())) {
                 aboveSoda = true;
                 break;
             }
         }
         if (aboveSoda) {
-            for (scanPos.set(context.origin()); scanPos.getY() >= worldgenlevel.getMaxY() - 2; scanPos.move(0, 1, 0)) {
+            for (scanPos.set(origin); scanPos.getY() >= worldgenlevel.getMaxY() - 2; scanPos.move(0, 1, 0)) {
                 if (!worldgenlevel.isEmptyBlock(scanPos)) {
                     break;
                 }

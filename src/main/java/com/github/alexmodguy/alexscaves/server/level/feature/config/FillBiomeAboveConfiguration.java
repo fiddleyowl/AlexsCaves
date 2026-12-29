@@ -4,9 +4,8 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.Holder;
 import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
 
-public class FillBiomeAboveConfiguration implements FeatureConfiguration {
+public class FillBiomeAboveConfiguration {
     public static final Codec<FillBiomeAboveConfiguration> CODEC = RecordCodecBuilder.create((config) -> {
         return config.group(Biome.CODEC.fieldOf("replacing").forGetter((otherConfig) -> {
             return otherConfig.replacing;

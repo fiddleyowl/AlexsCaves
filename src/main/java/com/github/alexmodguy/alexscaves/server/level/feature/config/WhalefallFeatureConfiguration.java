@@ -3,11 +3,10 @@ package com.github.alexmodguy.alexscaves.server.level.feature.config;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
 
 import java.util.List;
 
-public class WhalefallFeatureConfiguration implements FeatureConfiguration {
+public class WhalefallFeatureConfiguration {
 
     public static final Codec<WhalefallFeatureConfiguration> CODEC = RecordCodecBuilder.create((configurationInstance) -> {
         return configurationInstance.group(Identifier.CODEC.listOf().fieldOf("head_structures").forGetter((p_159830_) -> {

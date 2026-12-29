@@ -13,7 +13,7 @@ import net.minecraft.world.level.block.SaplingBlock;
 import net.minecraft.world.level.block.grower.TreeGrower;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
-import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
+import net.minecraft.world.level.levelgen.feature.Feature;
 
 /**
  * Custom sapling block for Ancient Trees that supports 3x3 mega tree growth.
@@ -45,9 +45,9 @@ public class AncientSaplingBlock extends SaplingBlock {
      * @return true if a mega tree was successfully grown, false otherwise
      */
     private boolean tryGrowThreeByThreeMegaTree(ServerLevel level, BlockPos pos, BlockState state, RandomSource random) {
-        Holder<ConfiguredFeature<?, ?>> holder = level.registryAccess()
-                .registryOrThrow(Registries.CONFIGURED_FEATURE)
-                .getHolder(AncientTreeGrower.GIANT_ANCIENT_TREE)
+        Holder<Feature> holder = level.registryAccess()
+                .lookupOrThrow(Registries.FEATURE)
+                .get(AncientTreeGrower.GIANT_ANCIENT_TREE)
                 .orElse(null);
 
         if (holder == null) {
@@ -68,7 +68,7 @@ public class AncientSaplingBlock extends SaplingBlock {
             for (int zOffset = 0; zOffset >= -2; zOffset--) {
                 if (isThreeByThreeSapling(state, level, pos, xOffset, zOffset)) {
                     BlockPos originPos = pos.offset(xOffset, 0, zOffset);
-                    ConfiguredFeature<?, ?> configuredFeature = holder.value();
+                    Feature configuredFeature = holder.value();
 
                     // Clear all 9 saplings
                     BlockState airState = Blocks.AIR.defaultBlockState();

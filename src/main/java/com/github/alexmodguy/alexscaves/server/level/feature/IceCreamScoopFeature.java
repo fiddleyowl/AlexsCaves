@@ -4,29 +4,34 @@ import com.github.alexmodguy.alexscaves.server.block.ACBlockRegistry;
 import com.github.alexmodguy.alexscaves.server.block.GiantSweetberryBlock;
 import com.github.alexmodguy.alexscaves.server.block.IceCreamBlock;
 import com.github.alexmodguy.alexscaves.server.level.feature.config.IceCreamScoopFeatureConfiguration;
-import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 
-public class IceCreamScoopFeature extends Feature<IceCreamScoopFeatureConfiguration> {
+public class IceCreamScoopFeature implements Feature {
 
-    public IceCreamScoopFeature(Codec<IceCreamScoopFeatureConfiguration> codec) {
-        super(codec);
+    final IceCreamScoopFeatureConfiguration config;
+
+    public IceCreamScoopFeature(IceCreamScoopFeatureConfiguration config) {
+        this.config = config;
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<IceCreamScoopFeatureConfiguration> context) {
-        RandomSource randomsource = context.random();
-        WorldGenLevel level = context.level();
-        BlockPos genAt = context.origin();
+    public MapCodec<? extends Feature> codec() {
+        return ACFeatureRegistry.ICE_CREAM_SCOOP.get();
+    }
+
+    @Override
+    public boolean place(WorldGenLevel level, ChunkGenerator chunkGenerator, RandomSource randomsource, BlockPos origin) {
+        BlockPos genAt = origin;
         BlockState belowState = level.getBlockState(genAt);
-        BlockState ourIceCream = context.config().iceCreamBlock.getState(randomsource, genAt);
+        BlockState ourIceCream = this.config.iceCreamBlock.getState(level, randomsource, genAt);
         int pileHeight = 6 + randomsource.nextInt(3);
         int pileWidth = 2 + randomsource.nextInt(3);
         if(belowState.getBlock() instanceof IceCreamBlock){
@@ -52,7 +57,7 @@ public class IceCreamScoopFeature extends Feature<IceCreamScoopFeatureConfigurat
                     double dist = yAdd >= 0 ? pos.distToLowCornerSqr(genAt.getX(), genAt.getY(), genAt.getZ()) : pos.distToLowCornerSqr(genAt.getX(), pos.getY(), genAt.getZ());
                     BlockState replacingState = level.getBlockState(pos);
                     if((replacingState.canBeReplaced() || replacingState.is(ACBlockRegistry.GIANT_SWEETBERRY.get())) && dist < circleFat){
-                        level.setBlock(pos, lastState = context.config().iceCreamBlock.getState(randomsource, pos), 3);
+                        level.setBlock(pos, lastState = this.config.iceCreamBlock.getState(level, randomsource, pos), 3);
                     }
                     yAdd--;
                 }

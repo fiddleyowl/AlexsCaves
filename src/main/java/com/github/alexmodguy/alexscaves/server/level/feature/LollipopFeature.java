@@ -7,7 +7,7 @@ import com.github.alexmodguy.alexscaves.server.level.feature.config.LollipopFeat
 import com.github.alexmodguy.alexscaves.server.level.structure.processor.LollipopProcessor;
 import com.github.alexmodguy.alexscaves.server.level.structure.processor.WhalefallProcessor;
 import com.github.alexmodguy.alexscaves.server.misc.ACMath;
-import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.util.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -19,28 +19,32 @@ import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
-import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 
-public class LollipopFeature extends Feature<LollipopFeatureConfiguration> {
+public class LollipopFeature implements Feature {
 
-    public LollipopFeature(Codec<LollipopFeatureConfiguration> codec) {
-        super(codec);
+    final LollipopFeatureConfiguration config;
+
+    public LollipopFeature(LollipopFeatureConfiguration config) {
+        this.config = config;
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<LollipopFeatureConfiguration> context) {
-        RandomSource randomsource = context.random();
-        WorldGenLevel level = context.level();
-         BlockPos genAt = context.origin();
+    public MapCodec<? extends Feature> codec() {
+        return ACFeatureRegistry.LOLLIPOP.get();
+    }
+
+    @Override
+    public boolean place(WorldGenLevel level, ChunkGenerator chunkGenerator, RandomSource randomsource, BlockPos origin) {
+         BlockPos genAt = origin;
         if (!level.getBlockState(genAt).is(ACBlockRegistry.BLOCK_OF_FROSTED_CHOCOLATE.get())) {
             return false;
         }
-        boolean big = randomsource.nextFloat() < context.config().bigChance;
+        boolean big = randomsource.nextFloat() < this.config.bigChance;
         genAt = genAt.above();
         int poleHeight = 3 + randomsource.nextInt(3);
         if(big){
@@ -52,10 +56,10 @@ public class LollipopFeature extends Feature<LollipopFeatureConfiguration> {
             }
             BlockPos structurePos = genAt.above(poleHeight);
             Rotation rotation = Rotation.getRandom(randomsource);
-            Identifier structureLocation = big ? context.config().bigLollipopTopStructures.get(randomsource.nextInt(context.config().bigLollipopTopStructures.size())) : context.config().smallLollipopTopStructures.get(randomsource.nextInt(context.config().smallLollipopTopStructures.size()));
-            StructureTemplateManager structuretemplatemanager = level.getLevel().getServer().getStructureManager();
+            Identifier structureLocation = big ? this.config.bigLollipopTopStructures.get(randomsource.nextInt(this.config.bigLollipopTopStructures.size())) : this.config.smallLollipopTopStructures.get(randomsource.nextInt(this.config.smallLollipopTopStructures.size()));
+            StructureTemplateManager structuretemplatemanager = level.getLevel().getServer().getStructureTemplateManager();
 
-            StructureTemplate structuretemplate = structuretemplatemanager.getOrCreate(structureLocation);
+            StructureTemplate structuretemplate = structuretemplatemanager.getOrEmpty(structureLocation);
             StructurePlaceSettings structureplacesettings = (new StructurePlaceSettings()).setRotation(rotation).setRandom(randomsource).addProcessor(new LollipopProcessor(randomsource));
             Vec3i rotatedSize = structuretemplate.getSize(rotation);
             BlockPos blockpos1 = structurePos.offset((int) -Math.round(rotatedSize.getX() / 2F - 1), 0, (int) -Math.ceil(rotatedSize.getZ() / 2F - 1));
