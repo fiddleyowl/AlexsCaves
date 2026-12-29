@@ -93,11 +93,11 @@ public class AlexsCaves {
         CLIENT_CONFIG = clientPair.getLeft();
         CLIENT_CONFIG_SPEC = clientPair.getRight();
         // Initialize proxy based on dist
-        PROXY = FMLEnvironment.dist.isClient() ? new ClientProxy() : new CommonProxy();
+        PROXY = FMLEnvironment.getDist().isClient() ? new ClientProxy() : new CommonProxy();
     }
 
     public AlexsCaves(IEventBus modEventBus, ModContainer modContainer) {
-        modContainer.registerConfig(ModConfig.Type.COMMON, COMMON_CONFIG_SPEC, "alexscaves-general.toml");
+        modContainer.registerConfig(ModConfig.Type.LOCAL, COMMON_CONFIG_SPEC, "alexscaves-general.toml");
         modContainer.registerConfig(ModConfig.Type.CLIENT, CLIENT_CONFIG_SPEC, "alexscaves-client.toml");
         modEventBus.addListener(this::commonSetup);
         modEventBus.addListener(this::clientSetup);
