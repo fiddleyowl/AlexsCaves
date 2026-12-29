@@ -5,11 +5,14 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockState;
@@ -17,6 +20,7 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -37,7 +41,7 @@ public class PingPongSpongeBlock extends BushBlock implements LiquidBlockContain
     public static final VoxelShape SHAPE_TOP = Block.box(3, 0, 3, 13, 16, 13);
 
     public PingPongSpongeBlock() {
-        super(Properties.of().mapColor(DyeColor.WHITE).dynamicShape().instabreak().lightLevel(blockstate -> 5).sound(BlockSoundSets.WET_GRASS).offsetType(OffsetType.XZ));
+        super(Properties.of().mapColor(MapColor.DYE_TO_DEFAULT_COLOR.pick(DyeColor.WHITE)).dynamicShape().instabreak().lightLevel(blockstate -> 5).sound(BlockSoundSets.WET_GRASS).offsetType(OffsetType.XZ));
         this.registerDefaultState(this.defaultBlockState().setValue(TOP, Boolean.valueOf(true)));
     }
 
@@ -51,7 +55,7 @@ public class PingPongSpongeBlock extends BushBlock implements LiquidBlockContain
 
     @Override
     public VoxelShape getShape(BlockState state, BlockGetter getter, BlockPos pos, CollisionContext context) {
-        Vec3 vec3 = state.getOffset(getter, pos);
+        Vec3 vec3 = state.getOffset(pos);
         VoxelShape shape = state.getValue(TOP) ? SHAPE_TOP : SHAPE;
         return shape.move(vec3.x, vec3.y, vec3.z);
     }
@@ -76,10 +80,10 @@ public class PingPongSpongeBlock extends BushBlock implements LiquidBlockContain
     }
 
     @Override
-    public BlockState updateShape(BlockState state, Direction direction, BlockState state1, LevelAccessor levelAccessor, BlockPos blockPos, BlockPos blockPos1) {
-        BlockState prev = super.updateShape(state, direction, state1, levelAccessor, blockPos, blockPos1);
+    public BlockState updateShape(BlockState state, LevelReader levelAccessor, ScheduledTickAccess ticks, BlockPos blockPos, Direction direction, BlockPos blockPos1, BlockState state1, RandomSource random) {
+        BlockState prev = super.updateShape(state, levelAccessor, ticks, blockPos, direction, blockPos1, state1, random);
         if (!prev.isAir()) {
-            levelAccessor.scheduleTick(blockPos, Fluids.WATER, Fluids.WATER.getTickDelay(levelAccessor));
+            ticks.scheduleTick(blockPos, Fluids.WATER, Fluids.WATER.getTickDelay(levelAccessor));
         }
         if (prev.getBlock() == this) {
             if (levelAccessor.getBlockState(blockPos.above()).getBlock() == this) {

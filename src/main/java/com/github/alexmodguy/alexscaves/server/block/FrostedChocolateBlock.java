@@ -9,8 +9,8 @@ import net.minecraft.util.ARGB;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
-import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SupportType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -48,8 +48,8 @@ public class FrostedChocolateBlock extends Block {
     }
 
 
-    public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState1, LevelAccessor levelAccessor, BlockPos blockPos, BlockPos blockPos1) {
-        return direction == Direction.UP && !shouldRemain(levelAccessor, blockPos) ? ACBlockRegistry.BLOCK_OF_CHOCOLATE.get().defaultBlockState() : super.updateShape(blockState, direction, blockState1, levelAccessor, blockPos, blockPos1);
+    public BlockState updateShape(BlockState blockState, LevelReader levelAccessor, ScheduledTickAccess ticks, BlockPos blockPos, Direction direction, BlockPos blockPos1, BlockState blockState1, RandomSource random) {
+        return direction == Direction.UP && !shouldRemain(levelAccessor, blockPos) ? ACBlockRegistry.BLOCK_OF_CHOCOLATE.get().defaultBlockState() : super.updateShape(blockState, levelAccessor, ticks, blockPos, direction, blockPos1, blockState1, random);
     }
 
     public BlockState getStateForPlacement(BlockPlaceContext context) {

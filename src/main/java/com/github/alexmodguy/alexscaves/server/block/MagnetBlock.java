@@ -25,8 +25,9 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
-import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.redstone.Orientation;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -34,7 +35,7 @@ import org.jetbrains.annotations.Nullable;
 
 public class MagnetBlock extends BaseEntityBlock {
     public static final MapCodec<MagnetBlock> CODEC = MapCodec.unit(() -> new MagnetBlock(false));
-    public static final DirectionProperty FACING = BlockStateProperties.FACING;
+    public static final EnumProperty<Direction> FACING = BlockStateProperties.FACING;
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
     private final boolean azure;
 
@@ -80,7 +81,7 @@ public class MagnetBlock extends BaseEntityBlock {
     );
 
     protected MagnetBlock(boolean azure) {
-        super(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).requiresCorrectToolForDrops().strength(4F, 12.0F).sound(ACSoundTypes.NEODYMIUM).noOcclusion().dynamicShape().lightLevel((i) -> 3).emissiveRendering((state, level, pos) -> true));
+        super(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).requiresCorrectToolForDrops().strength(4F, 12.0F).sound(ACSoundTypes.NEODYMIUM).noOcclusion().dynamicShape().lightLevel((i) -> 3).emissiveRendering(state -> true));
         this.registerDefaultState(this.defaultBlockState().setValue(FACING, Direction.UP).setValue(POWERED, Boolean.valueOf(false)));
         this.azure = azure;
     }
@@ -127,7 +128,7 @@ public class MagnetBlock extends BaseEntityBlock {
         return createTickerHelper(p_152182_, ACBlockEntityRegistry.MAGNET.get(), MagnetBlockEntity::tick);
     }
 
-    public void neighborChanged(BlockState state, Level worldIn, BlockPos pos, Block blockIn, BlockPos fromPos, boolean isMoving) {
+    public void neighborChanged(BlockState state, Level worldIn, BlockPos pos, Block blockIn, Orientation orientation, boolean isMoving) {
         if (!worldIn.isClientSide()) {
             this.updateState(state, worldIn, pos, blockIn);
         }

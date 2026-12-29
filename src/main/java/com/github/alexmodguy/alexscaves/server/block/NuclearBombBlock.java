@@ -25,6 +25,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
+import net.minecraft.world.level.redstone.Orientation;
 import net.minecraft.world.phys.BlockHitResult;
 
 import javax.annotation.Nullable;
@@ -54,7 +55,7 @@ public class NuclearBombBlock extends Block {
         }
     }
 
-    public void neighborChanged(BlockState state, Level level, BlockPos blockPos, Block block, BlockPos blockPos1, boolean forced) {
+    public void neighborChanged(BlockState state, Level level, BlockPos blockPos, Block block, Orientation orientation, boolean forced) {
         if (level.hasNeighborSignal(blockPos)) {
             onCaughtFire(state, level, blockPos, null, null);
             level.removeBlock(blockPos, false);
@@ -98,7 +99,7 @@ public class NuclearBombBlock extends Block {
     }
 
     public PushReaction getPistonPushReaction(BlockState state) {
-        return PushReaction.DESTROY;
+        return PushReaction.POPPED;
     }
 
 }

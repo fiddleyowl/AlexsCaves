@@ -13,6 +13,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.InsideBlockEffectApplier;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -23,7 +24,8 @@ import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -53,7 +55,7 @@ public class FissurePrimalMagmaBlock extends Block {
             return 5;
         }).strength(0.5F).isValidSpawn((state, getter, pos, entityType) -> {
             return entityType.fireImmune();
-        }).hasPostProcess((state, getter, pos) -> true).emissiveRendering((state, getter, pos) -> true).sound(ACSoundTypes.FLOOD_BASALT).randomTicks());
+        }).postProcess((state, getter, pos) -> pos).emissiveRendering(state -> true).sound(ACSoundTypes.FLOOD_BASALT).randomTicks());
         this.registerDefaultState(this.defaultBlockState().setValue(REGEN_HEIGHT, 0));
     }
 
@@ -68,7 +70,7 @@ public class FissurePrimalMagmaBlock extends Block {
         super.stepOn(level, blockPos, blockState, entity);
     }
 
-    public void entityInside(BlockState state, Level level, BlockPos blockPos, Entity entity) {
+    public void entityInside(BlockState state, Level level, BlockPos blockPos, Entity entity, InsideBlockEffectApplier effectApplier, boolean isPrecise) {
         if (!(entity instanceof LuxtructosaurusEntity)) {
             entity.setDeltaMovement(entity.getDeltaMovement().multiply(0.9D, 0.1D, 0.9D));
             entity.hurt(level.damageSources().hotFloor(), 1.0F);
@@ -143,9 +145,9 @@ public class FissurePrimalMagmaBlock extends Block {
         return level.getBlockState(blockPos);
     }
 
-    public BlockState updateShape(BlockState state, Direction direction, BlockState state1, LevelAccessor levelAccessor, BlockPos blockPos, BlockPos blockPos1) {
-        BlockState newState = super.updateShape(state, direction, state1, levelAccessor, blockPos, blockPos1);
-        levelAccessor.scheduleTick(blockPos, this, 2);
+    public BlockState updateShape(BlockState state, LevelReader levelAccessor, ScheduledTickAccess ticks, BlockPos blockPos, Direction direction, BlockPos blockPos1, BlockState state1, RandomSource random) {
+        BlockState newState = super.updateShape(state, levelAccessor, ticks, blockPos, direction, blockPos1, state1, random);
+        ticks.scheduleTick(blockPos, this, 2);
         return newState;
     }
 

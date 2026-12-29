@@ -7,20 +7,22 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.InsideBlockEffectApplier;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Fallable;
 import net.minecraft.world.level.block.FallingBlock;
 import net.minecraft.world.level.block.SnowLayerBlock;
 import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.EntityCollisionContext;
@@ -31,7 +33,7 @@ import javax.annotation.Nullable;
 public class GuanoLayerBlock extends SnowLayerBlock implements Fallable {
 
     public GuanoLayerBlock() {
-        super(BlockBehaviour.Properties.of().mapColor(DyeColor.BROWN).strength(0.3F).sound(BlockSoundSets.FROGSPAWN).forceSolidOff().randomTicks());
+        super(BlockBehaviour.Properties.of().mapColor(MapColor.DYE_TO_DEFAULT_COLOR.pick(DyeColor.BROWN)).strength(0.3F).sound(BlockSoundSets.FROGSPAWN).forceSolidOff().randomTicks());
     }
 
     @Override
@@ -40,9 +42,9 @@ public class GuanoLayerBlock extends SnowLayerBlock implements Fallable {
     }
 
     @Override
-    public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState1, LevelAccessor levelAccessor, BlockPos pos, BlockPos pos1) {
-        levelAccessor.scheduleTick(pos, this, this.getDelayAfterPlace());
-        return super.updateShape(blockState, direction, blockState1, levelAccessor, pos, pos1);
+    public BlockState updateShape(BlockState blockState, LevelReader levelAccessor, ScheduledTickAccess ticks, BlockPos pos, Direction direction, BlockPos pos1, BlockState blockState1, RandomSource random) {
+        ticks.scheduleTick(pos, this, this.getDelayAfterPlace());
+        return super.updateShape(blockState, levelAccessor, ticks, pos, direction, pos1, blockState1, random);
     }
 
     @Override
@@ -83,7 +85,7 @@ public class GuanoLayerBlock extends SnowLayerBlock implements Fallable {
     public void randomTick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
     }
 
-    public void entityInside(BlockState state, Level level, BlockPos blockPos, Entity entity) {
+    public void entityInside(BlockState state, Level level, BlockPos blockPos, Entity entity, InsideBlockEffectApplier effectApplier, boolean isPrecise) {
         if (!(entity instanceof LivingEntity) || level.getBlockState(entity.blockPosition()).is(this)) {
             if (GuanoBlock.isForlornEntity(entity)) {
                 entity.setDeltaMovement(entity.getDeltaMovement().multiply(0.9D, 1.0D, 0.9D));

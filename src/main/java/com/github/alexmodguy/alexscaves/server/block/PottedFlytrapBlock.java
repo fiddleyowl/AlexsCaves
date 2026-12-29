@@ -20,7 +20,7 @@ public class PottedFlytrapBlock extends FlowerPotBlock {
     public static final BooleanProperty OPEN = BooleanProperty.create("open");
 
     public PottedFlytrapBlock() {
-        super(() -> (FlowerPotBlock) Blocks.FLOWER_POT, () -> ACBlockRegistry.FLYTRAP.get(), BlockBehaviour.Properties.of().instabreak().noOcclusion().pushReaction(PushReaction.DESTROY).randomTicks());
+        super(() -> (FlowerPotBlock) Blocks.FLOWER_POT, () -> ACBlockRegistry.FLYTRAP.get(), BlockBehaviour.Properties.of().instabreak().noOcclusion().pushReaction(PushReaction.POPPED).randomTicks());
         this.registerDefaultState(this.defaultBlockState().setValue(OPEN, Boolean.valueOf(true)));
     }
 
@@ -46,7 +46,7 @@ public class PottedFlytrapBlock extends FlowerPotBlock {
 
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource randomSource) {
         if (state.getValue(OPEN) && randomSource.nextInt(3) == 0) {
-            Vec3 center = Vec3.upFromBottomCenterOf(pos, 0.75F).add(state.getOffset(level, pos));
+            Vec3 center = Vec3.upFromBottomCenterOf(pos, 0.75F).add(state.getOffset(pos));
             level.addParticle(ACParticleRegistry.FLY.get(), center.x, center.y, center.z, center.x, center.y, center.z);
         }
     }

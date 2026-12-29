@@ -44,7 +44,7 @@ public class DrainBlock extends TransparentBlock {
     private static final int DRAIN_TIME = 20;
 
     public DrainBlock() {
-        super(Properties.of().mapColor(MapColor.METAL).pushReaction(PushReaction.IGNORE).noOcclusion().requiresCorrectToolForDrops().strength(5F, 15.0F).sound(BlockSoundSets.METAL));
+        super(Properties.of().mapColor(MapColor.METAL).pushReaction(PushReaction.IGNORE_ENTITY).noOcclusion().requiresCorrectToolForDrops().strength(5F, 15.0F).sound(BlockSoundSets.METAL));
         this.registerDefaultState(this.defaultBlockState().setValue(OPEN, Boolean.valueOf(false)));
     }
 

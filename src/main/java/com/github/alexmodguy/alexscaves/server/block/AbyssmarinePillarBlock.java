@@ -5,7 +5,8 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.context.BlockPlaceContext;
-import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -22,10 +23,10 @@ public class AbyssmarinePillarBlock extends RotatedPillarBlock implements Activa
         serverLevel.setBlock(pos, updateDistance(state, serverLevel, pos), 3);
     }
 
-    public BlockState updateShape(BlockState state, Direction direction, BlockState state1, LevelAccessor levelAccessor, BlockPos blockPos, BlockPos blockPos1) {
+    public BlockState updateShape(BlockState state, LevelReader levelAccessor, ScheduledTickAccess ticks, BlockPos blockPos, Direction direction, BlockPos blockPos1, BlockState state1, RandomSource random) {
         int i = ActivatedByAltar.getDistanceAt(state1) + 1;
         if (i != 1 || state.getValue(DISTANCE) != i) {
-            levelAccessor.scheduleTick(blockPos, this, 2);
+            ticks.scheduleTick(blockPos, this, 2);
         }
         return state;
     }

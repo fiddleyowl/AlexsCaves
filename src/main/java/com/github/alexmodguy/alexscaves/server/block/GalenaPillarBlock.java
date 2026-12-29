@@ -2,8 +2,11 @@ package com.github.alexmodguy.alexscaves.server.block;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.sounds.BlockSoundSets;
@@ -31,7 +34,7 @@ public class GalenaPillarBlock extends RotatedPillarBlock {
         return this.defaultBlockState().setValue(AXIS, axis).setValue(SHAPE, getShapeInt(levelaccessor, context.getClickedPos(), axis));
     }
 
-    public int getShapeInt(LevelAccessor levelAccessor, BlockPos pos, Direction.Axis axis) {
+    public int getShapeInt(LevelReader levelAccessor, BlockPos pos, Direction.Axis axis) {
         Direction belowDir = Direction.UP;
         Direction aboveDir = Direction.UP;
         switch (axis) {
@@ -62,7 +65,7 @@ public class GalenaPillarBlock extends RotatedPillarBlock {
     }
 
     @Override
-    public BlockState updateShape(BlockState state, Direction direction, BlockState state1, LevelAccessor levelAccessor, BlockPos blockPos, BlockPos blockPos1) {
+    public BlockState updateShape(BlockState state, LevelReader levelAccessor, ScheduledTickAccess ticks, BlockPos blockPos, Direction direction, BlockPos blockPos1, BlockState state1, RandomSource random) {
         return state.setValue(SHAPE, getShapeInt(levelAccessor, blockPos, state.getValue(AXIS)));
     }
 
