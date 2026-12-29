@@ -186,7 +186,7 @@ public class CandicornEntity extends TamableAnimal implements KeybindUsingMount,
     @Nullable
     @Override
     public AgeableMob getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
-        CandicornEntity candicornEntity = ACEntityRegistry.CANDICORN.get().create(serverLevel);
+        CandicornEntity candicornEntity = ACEntityRegistry.CANDICORN.get().create(serverLevel, EntitySpawnReason.BREEDING);
         candicornEntity.setVariant(this.getVariant());
         return candicornEntity;
     }

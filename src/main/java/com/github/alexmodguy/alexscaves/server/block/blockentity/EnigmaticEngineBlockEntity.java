@@ -7,6 +7,7 @@ import com.github.alexmodguy.alexscaves.server.misc.ACMath;
 import com.github.alexmodguy.alexscaves.server.misc.ACTagRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -46,7 +47,7 @@ public class EnigmaticEngineBlockEntity extends BlockEntity {
                 }
             }
             if(!level.isClientSide()){
-                SubmarineEntity submarine = ACEntityRegistry.SUBMARINE.get().create(level);
+                SubmarineEntity submarine = ACEntityRegistry.SUBMARINE.get().create(level, EntitySpawnReason.MOB_SUMMONED);
                 Vec3 vec31 = Vec3.atCenterOf(this.getBlockPos()).add(0, -1, 0);
                 submarine.setYRot(assembleIn.toYRot());
                 submarine.setPos(vec31.x, vec31.y, vec31.z);

@@ -5,6 +5,7 @@ import com.github.alexmodguy.alexscaves.server.entity.item.FloaterEntity;
 import com.github.alexthe666.citadel.server.entity.EntityFluidHelper;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -18,7 +19,7 @@ public class FloaterItem extends Item {
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
         ItemStack itemstack = player.getItemInHand(hand);
         if(EntityFluidHelper.isInWaterOrBubble(player) && !player.isShiftKeyDown()){
-            FloaterEntity floaterEntity = ACEntityRegistry.FLOATER.get().create(level);
+            FloaterEntity floaterEntity = ACEntityRegistry.FLOATER.get().create(level, EntitySpawnReason.SPAWN_ITEM_USE);
             floaterEntity.copyPosition(player);
             if(!level.isClientSide()){
                 level.addFreshEntity(floaterEntity);

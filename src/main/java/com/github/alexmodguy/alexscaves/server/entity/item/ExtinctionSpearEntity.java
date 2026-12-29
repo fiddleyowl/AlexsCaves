@@ -16,6 +16,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
@@ -152,7 +153,7 @@ public class ExtinctionSpearEntity extends AbstractArrow {
                 this.doPostHurtEffects(livingentity1);
             }
             if(entity1 != null){
-                DinosaurSpiritEntity dinosaurSpirit = ACEntityRegistry.DINOSAUR_SPIRIT.get().create(level());
+                DinosaurSpiritEntity dinosaurSpirit = ACEntityRegistry.DINOSAUR_SPIRIT.get().create(level(), EntitySpawnReason.TRIGGERED);
                 dinosaurSpirit.setPos(entity.getX(), entity.getY() + entity.getBbHeight(), entity.getZ());
                 dinosaurSpirit.setDinosaurType(DinosaurSpiritEntity.DinosaurType.SUBTERRANODON);
                 dinosaurSpirit.setPlayerUUID(entity1.getUUID());

@@ -15,6 +15,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntitySelector;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -99,7 +100,7 @@ public class VolcanicCoreBlockEntity extends BlockEntity {
                     }
                 }
             }
-            LuxtructosaurusEntity luxtructosaurus = ACEntityRegistry.LUXTRUCTOSAURUS.get().create(level);
+            LuxtructosaurusEntity luxtructosaurus = ACEntityRegistry.LUXTRUCTOSAURUS.get().create(level, EntitySpawnReason.MOB_SUMMONED);
             luxtructosaurus.setPos(Vec3.upFromBottomCenterOf(volcanoTop, 2.0F));
             luxtructosaurus.setInvisible(true);
             luxtructosaurus.setAnimation(SauropodBaseEntity.ANIMATION_SUMMON);
@@ -126,7 +127,7 @@ public class VolcanicCoreBlockEntity extends BlockEntity {
             Vec3 volcanoVec = Vec3.upFromBottomCenterOf(volcanoTop, 3F);
             Player nearestPlayer = level.getNearestPlayer(volcanoVec.x, volcanoVec.y, volcanoVec.z, 400D, true);
             if (big) {
-                TephraEntity bigTephra = ACEntityRegistry.TEPHRA.get().create(level);
+                TephraEntity bigTephra = ACEntityRegistry.TEPHRA.get().create(level, EntitySpawnReason.TRIGGERED);
                 bigTephra.setPos(volcanoVec);
                 bigTephra.setMaxScale(2F + level.getRandom().nextFloat());
                 Vec3 targetVec;
@@ -142,7 +143,7 @@ public class VolcanicCoreBlockEntity extends BlockEntity {
                 level.addFreshEntity(bigTephra);
             }
             for(int smalls = 0; smalls < 3 + level.getRandom().nextInt(3); smalls++){
-                TephraEntity smallTephra = ACEntityRegistry.TEPHRA.get().create(level);
+                TephraEntity smallTephra = ACEntityRegistry.TEPHRA.get().create(level, EntitySpawnReason.TRIGGERED);
                 smallTephra.setPos(volcanoVec);
                 smallTephra.setMaxScale(0.6F + 0.6F * level.getRandom().nextFloat());
                 Vec3 targetVec = new Vec3(level.getRandom().nextFloat() - 0.5F, 0, level.getRandom().nextFloat() - 0.5F).normalize().scale(level.getRandom().nextInt(30) + 30);

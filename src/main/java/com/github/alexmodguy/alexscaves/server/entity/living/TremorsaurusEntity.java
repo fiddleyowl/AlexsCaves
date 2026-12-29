@@ -374,7 +374,7 @@ public class TremorsaurusEntity extends DinosaurEntity implements KeybindUsingMo
     @Nullable
     @Override
     public AgeableMob getBreedOffspring(ServerLevel level, AgeableMob mob) {
-        return ACEntityRegistry.TREMORSAURUS.get().create(level);
+        return ACEntityRegistry.TREMORSAURUS.get().create(level, EntitySpawnReason.BREEDING);
     }
 
     @Override

@@ -161,7 +161,7 @@ public class VallumraptorEntity extends DinosaurEntity implements IAnimatedEntit
     @Nullable
     @Override
     public AgeableMob getBreedOffspring(ServerLevel level, AgeableMob mob) {
-        return ACEntityRegistry.VALLUMRAPTOR.get().create(level);
+        return ACEntityRegistry.VALLUMRAPTOR.get().create(level, EntitySpawnReason.BREEDING);
     }
 
     public int getMaxFallDistance() {

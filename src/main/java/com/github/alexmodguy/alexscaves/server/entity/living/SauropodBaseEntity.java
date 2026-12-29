@@ -25,6 +25,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.EntitySelector;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.control.MoveControl;
@@ -341,7 +342,7 @@ public abstract class SauropodBaseEntity extends DinosaurEntity implements Shake
                                 if (currentBlocksInChunk < 16) {
                                     currentBlocksInChunk++;
                                 } else {
-                                    CrushedBlockEntity crushed = ACEntityRegistry.CRUSHED_BLOCK.get().create(level());
+                                    CrushedBlockEntity crushed = ACEntityRegistry.CRUSHED_BLOCK.get().create(level(), EntitySpawnReason.TRIGGERED);
                                     crushed.snapTo(Vec3.atCenterOf(center.above(y)));
                                     crushed.setAllBlockData(FallingTreeBlockEntity.createTagFromData(dataPerYLevel));
                                     crushed.setPlacementCooldown(10);
@@ -356,7 +357,7 @@ public abstract class SauropodBaseEntity extends DinosaurEntity implements Shake
                     }
                 }
                 if (!dataPerYLevel.isEmpty()) {
-                    CrushedBlockEntity crushed = ACEntityRegistry.CRUSHED_BLOCK.get().create(level());
+                    CrushedBlockEntity crushed = ACEntityRegistry.CRUSHED_BLOCK.get().create(level(), EntitySpawnReason.TRIGGERED);
                     crushed.snapTo(Vec3.atCenterOf(center.above(y)));
                     crushed.setAllBlockData(FallingTreeBlockEntity.createTagFromData(dataPerYLevel));
                     crushed.setDropChance(dropChance);

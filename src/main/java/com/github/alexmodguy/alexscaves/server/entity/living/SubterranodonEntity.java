@@ -498,7 +498,7 @@ public class SubterranodonEntity extends DinosaurEntity implements PackAnimal, F
     @Nullable
     @Override
     public AgeableMob getBreedOffspring(ServerLevel serverLevel, AgeableMob mob) {
-        return ACEntityRegistry.SUBTERRANODON.get().create(serverLevel);
+        return ACEntityRegistry.SUBTERRANODON.get().create(serverLevel, EntitySpawnReason.BREEDING);
     }
 
     public AABB getBoundingBoxForCulling() {

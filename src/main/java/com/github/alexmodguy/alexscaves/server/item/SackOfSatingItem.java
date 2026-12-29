@@ -9,6 +9,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.SlotAccess;
 import net.minecraft.world.entity.player.Player;
@@ -126,7 +127,7 @@ public class SackOfSatingItem extends Item {
         }
         if(isExploding(stack)){
             if(!level.isClientSide()){
-                NuclearExplosionEntity explosion = ACEntityRegistry.NUCLEAR_EXPLOSION.get().create(level);
+                NuclearExplosionEntity explosion = ACEntityRegistry.NUCLEAR_EXPLOSION.get().create(level, EntitySpawnReason.TRIGGERED);
                 explosion.setPos(entity.position().add(0, 4, 0));
                 explosion.setSize(0.5F);
                 explosion.setIntentionalGameDesign(true);

@@ -17,6 +17,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySelector;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -94,7 +95,7 @@ public class MagnetBlockEntity extends BlockEntity {
                             for (BlockPos pos : gathered) {
                                 level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
                             }
-                            MovingMetalBlockEntity metalBlockEntity = ACEntityRegistry.MOVING_METAL_BLOCK.get().create(level);
+                            MovingMetalBlockEntity metalBlockEntity = ACEntityRegistry.MOVING_METAL_BLOCK.get().create(level, EntitySpawnReason.TRIGGERED);
                             metalBlockEntity.snapTo(Vec3.atCenterOf(checkMetalAt));
                             metalBlockEntity.setAllBlockData(MovingMetalBlockEntity.createTagFromData(allData));
                             metalBlockEntity.setPlacementCooldown(1);

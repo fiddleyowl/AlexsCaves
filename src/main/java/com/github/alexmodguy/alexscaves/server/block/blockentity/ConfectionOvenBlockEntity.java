@@ -19,6 +19,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.ai.village.poi.PoiManager;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.Level;
@@ -95,7 +96,7 @@ public class ConfectionOvenBlockEntity extends BlockEntity {
     }
     private void makeGingerbreadMen() {
         if(cooldown % spawnIteratesBy == 0 && gingerbreadSpawns > 0){
-            GingerbreadManEntity gingerbreadMan = ACEntityRegistry.GINGERBREAD_MAN.get().create(level);
+            GingerbreadManEntity gingerbreadMan = ACEntityRegistry.GINGERBREAD_MAN.get().create(level, EntitySpawnReason.MOB_SUMMONED);
             Direction facing = getBlockState().getValue(ConfectionOvenBlock.FACING);
             Vec3 spawnVec = rotateCenteredVec(new Vec3(0, -0.25F, -0.7F), facing);
             gingerbreadMan.setPos(spawnVec.add(Vec3.atCenterOf(this.getBlockPos())));

@@ -13,6 +13,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -103,7 +104,7 @@ public class GalenaGauntletItem extends Item {
             if(!otherMagneticWeaponsInUse) {
                 ItemStack copy = otherStack.copy();
                 otherStack.setCount(0);
-                MagneticWeaponEntity magneticWeapon = ACEntityRegistry.MAGNETIC_WEAPON.get().create(level);
+                MagneticWeaponEntity magneticWeapon = ACEntityRegistry.MAGNETIC_WEAPON.get().create(level, EntitySpawnReason.SPAWN_ITEM_USE);
                 magneticWeapon.setItemStack(copy);
                 magneticWeapon.setPos(living.position().add(0, 1, 0));
                 magneticWeapon.setControllerUUID(living.getUUID());

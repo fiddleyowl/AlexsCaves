@@ -345,7 +345,7 @@ public class GummyBearEntity extends Animal implements IDancesToJukebox, IAnimat
     @Nullable
     @Override
     public AgeableMob getBreedOffspring(ServerLevel level, AgeableMob ageableMob) {
-        GummyBearEntity gummyBear = ACEntityRegistry.GUMMY_BEAR.get().create(level);
+        GummyBearEntity gummyBear = ACEntityRegistry.GUMMY_BEAR.get().create(level, EntitySpawnReason.BREEDING);
         gummyBear.setGummyColor(this.getGummyColor());
         return gummyBear;
     }

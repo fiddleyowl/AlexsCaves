@@ -17,6 +17,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AgeableMob;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -155,7 +156,7 @@ public class GrottoceratopsEntity extends DinosaurEntity implements IAnimatedEnt
     @Nullable
     @Override
     public AgeableMob getBreedOffspring(ServerLevel level, AgeableMob mob) {
-        return ACEntityRegistry.GROTTOCERATOPS.get().create(level);
+        return ACEntityRegistry.GROTTOCERATOPS.get().create(level, EntitySpawnReason.BREEDING);
     }
 
     @Override

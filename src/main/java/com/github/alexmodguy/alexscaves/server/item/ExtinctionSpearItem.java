@@ -9,6 +9,7 @@ import com.github.alexmodguy.alexscaves.server.misc.ACSoundRegistry;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -51,7 +52,7 @@ public class ExtinctionSpearItem extends SpearItem {
             int grottoHeads = 3 + ACEnchantmentHelper.getEnchantmentLevel(level, ACEnchantmentRegistry.HERD_PHALANX, stack);
             float grottoRotateBy = 360F / grottoHeads;
             for(int i = 0; i < grottoHeads; i++){
-                DinosaurSpiritEntity dinosaurSpirit = ACEntityRegistry.DINOSAUR_SPIRIT.get().create(level);
+                DinosaurSpiritEntity dinosaurSpirit = ACEntityRegistry.DINOSAUR_SPIRIT.get().create(level, EntitySpawnReason.SPAWN_ITEM_USE);
                 dinosaurSpirit.copyPosition(living);
                 dinosaurSpirit.setDinosaurType(DinosaurSpiritEntity.DinosaurType.GROTTOCERATOPS);
                 dinosaurSpirit.setPlayerUUID(living.getUUID());
@@ -81,7 +82,7 @@ public class ExtinctionSpearItem extends SpearItem {
 
     public boolean hurtEnemy(ItemStack stack, LivingEntity hurtEntity, LivingEntity player) {
         hurtEntity.igniteForSeconds(5);
-        DinosaurSpiritEntity dinosaurSpirit = ACEntityRegistry.DINOSAUR_SPIRIT.get().create(player.level());
+        DinosaurSpiritEntity dinosaurSpirit = ACEntityRegistry.DINOSAUR_SPIRIT.get().create(player.level(), EntitySpawnReason.TRIGGERED);
         Vec3 between = player.position().add(hurtEntity.position()).scale(0.5F);
         dinosaurSpirit.setPos(between.x, player.getY() + 1.0F, between.z);
         dinosaurSpirit.setDinosaurType(DinosaurSpiritEntity.DinosaurType.TREMORSAURUS);

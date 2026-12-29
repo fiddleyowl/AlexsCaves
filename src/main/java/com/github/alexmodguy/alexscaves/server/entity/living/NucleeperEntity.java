@@ -228,7 +228,7 @@ public class NucleeperEntity extends Monster implements ActivatesSirens, Powerab
     }
 
     private void explode() {
-        NuclearExplosionEntity explosion = ACEntityRegistry.NUCLEAR_EXPLOSION.get().create(level());
+        NuclearExplosionEntity explosion = ACEntityRegistry.NUCLEAR_EXPLOSION.get().create(level(), EntitySpawnReason.TRIGGERED);
         explosion.copyPosition(this);
         explosion.setSize(isCharged() ? 1.75F : 1F);
         if(!level().getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)){

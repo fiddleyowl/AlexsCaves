@@ -10,6 +10,7 @@ import com.github.alexthe666.citadel.animation.IAnimatedEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.MoveToBlockGoal;
@@ -91,7 +92,7 @@ public class RelicheirusPushTreesGoal extends MoveToBlockGoal {
                                 for (BlockPos pos : gathered) {
                                     relicheirus.level().setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
                                 }
-                                FallingTreeBlockEntity fallingTree = ACEntityRegistry.FALLING_TREE_BLOCK.get().create(relicheirus.level());
+                                FallingTreeBlockEntity fallingTree = ACEntityRegistry.FALLING_TREE_BLOCK.get().create(relicheirus.level(), EntitySpawnReason.TRIGGERED);
                                 fallingTree.snapTo(Vec3.atCenterOf(blockPos));
                                 fallingTree.setAllBlockData(FallingTreeBlockEntity.createTagFromData(allData));
                                 fallingTree.setPlacementCooldown(1);

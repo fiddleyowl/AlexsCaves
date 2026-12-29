@@ -432,7 +432,7 @@ public class UnderzealotEntity extends Monster implements PackAnimal, IAnimatedE
 
     private void spawnReinforcements(ServerLevelAccessor worldIn) {
         for (int i = 0; i < 3 + random.nextInt(2); i++) {
-            UnderzealotEntity friend = ACEntityRegistry.UNDERZEALOT.get().create(worldIn.getLevel());
+            UnderzealotEntity friend = ACEntityRegistry.UNDERZEALOT.get().create(worldIn.getLevel(), EntitySpawnReason.REINFORCEMENT);
             friend.copyPosition(this);
             worldIn.addFreshEntity(friend);
         }

@@ -31,6 +31,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.Container;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.WorldlyContainer;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.AreaEffectCloud;
@@ -248,7 +249,7 @@ public class NuclearFurnaceBlockEntity extends BaseContainerBlockEntity implemen
             }
         }
         for (int i = 0; i < wasteBlocks; i++) {
-            FallingBlockEntity fallingblockentity = EntityTypes.FALLING_BLOCK.create(level);
+            FallingBlockEntity fallingblockentity = EntityTypes.FALLING_BLOCK.create(level, EntitySpawnReason.TRIGGERED);
             if (fallingblockentity instanceof FallingBlockEntityAccessor accessor) {
                 accessor.setBlockState(waste);
             }
@@ -257,7 +258,7 @@ public class NuclearFurnaceBlockEntity extends BaseContainerBlockEntity implemen
             level.addFreshEntity(fallingblockentity);
         }
         if (nuke) {
-            NuclearExplosionEntity explosion = ACEntityRegistry.NUCLEAR_EXPLOSION.get().create(level);
+            NuclearExplosionEntity explosion = ACEntityRegistry.NUCLEAR_EXPLOSION.get().create(level, EntitySpawnReason.TRIGGERED);
             explosion.setPos(vec3.add(0, -1.5F, 0));
             explosion.setSize(0.75F);
             level.addFreshEntity(explosion);

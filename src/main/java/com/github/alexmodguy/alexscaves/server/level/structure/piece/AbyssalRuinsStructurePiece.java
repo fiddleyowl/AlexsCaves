@@ -9,6 +9,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.*;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Mirror;
@@ -115,7 +116,7 @@ public class AbyssalRuinsStructurePiece extends TemplateStructurePiece {
     }
 
     private void spawnSubmarine(ServerLevelAccessor level, BlockPos pos, boolean totaled) {
-        SubmarineEntity submarine = ACEntityRegistry.SUBMARINE.get().create(level.getLevel());
+        SubmarineEntity submarine = ACEntityRegistry.SUBMARINE.get().create(level.getLevel(), EntitySpawnReason.STRUCTURE);
         while (level.getBlockState(pos).getFluidState().isEmpty() && !level.isEmptyBlock(pos) && pos.getY() <= level.getMaxY()) {
             pos = pos.above();
         }

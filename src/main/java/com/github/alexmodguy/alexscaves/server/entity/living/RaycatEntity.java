@@ -287,7 +287,7 @@ public class RaycatEntity extends TamableAnimal implements IComandableMob {
     @Nullable
     @Override
     public AgeableMob getBreedOffspring(ServerLevel serverLevel, AgeableMob mob) {
-        return ACEntityRegistry.RAYCAT.get().create(serverLevel);
+        return ACEntityRegistry.RAYCAT.get().create(serverLevel, EntitySpawnReason.BREEDING);
     }
 
     protected SoundEvent getAmbientSound() {
