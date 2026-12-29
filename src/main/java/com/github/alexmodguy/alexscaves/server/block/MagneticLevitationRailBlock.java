@@ -2,7 +2,7 @@ package com.github.alexmodguy.alexscaves.server.block;
 
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.entity.vehicle.AbstractMinecart;
+import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -24,7 +24,7 @@ public class MagneticLevitationRailBlock extends BaseRailBlock {
     }
 
     public MagneticLevitationRailBlock() {
-        super(true, BlockBehaviour.Properties.of().noCollission().strength(0.7F).sound(SoundType.METAL).lightLevel((i) -> 3).emissiveRendering((state, level, pos) -> true));
+        super(true, BlockBehaviour.Properties.of().noCollision().strength(0.7F).sound(SoundType.METAL).lightLevel((i) -> 3).emissiveRendering((state, level, pos) -> true));
         this.registerDefaultState(this.defaultBlockState().setValue(SHAPE, RailShape.NORTH_SOUTH).setValue(WATERLOGGED, Boolean.valueOf(false)));
     }
 

@@ -14,7 +14,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
@@ -82,14 +82,14 @@ public class CaveInfoItem extends Item {
         ItemStack itemstack = player.getItemInHand(hand);
         ResourceKey<Biome> biomeResourceKey = getCaveBiome(itemstack);
         if(itemstack.is(ACItemRegistry.CAVE_CODEX.get()) && biomeResourceKey != null){
-            String biomeStr = biomeResourceKey.location().toString();
+            String biomeStr = biomeResourceKey.identifier().toString();
             CaveBookProgress progress = CaveBookProgress.getCaveBookProgress(player);
             if(progress.unlockNextFor(biomeStr)){
                 player.swing(hand);
                 if(!level.isClientSide){
                     CaveBookProgress.saveCaveBookProgress(progress, player);
                     CaveBookProgress.Subcategory subcategory = progress.getLastUnlockedCategory(biomeStr);
-                    Component biomeTitle = Component.translatable("biome." + biomeResourceKey.location().toString().replace(":", "."));
+                    Component biomeTitle = Component.translatable("biome." + biomeResourceKey.identifier().toString().replace(":", "."));
                     if(AlexsCaves.COMMON_CONFIG.onlyOneResearchNeeded.get()){
                         player.displayClientMessage(Component.translatable("item.alexscaves.cave_codex.add_all", biomeTitle), true);
                     }else{
@@ -125,7 +125,7 @@ public class CaveInfoItem extends Item {
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flagIn) {
         ResourceKey<Biome> biomeResourceKey = getCaveBiome(stack);
         if (biomeResourceKey != null && !this.hideCaveId) {
-            String biomeName = "biome." + biomeResourceKey.location().toString().replace(":", ".");
+            String biomeName = "biome." + biomeResourceKey.identifier().toString().replace(":", ".");
             tooltip.add(Component.translatable(biomeName).withStyle(ChatFormatting.GRAY));
         }
         super.appendHoverText(stack, context, tooltip, flagIn);
@@ -141,7 +141,7 @@ public class CaveInfoItem extends Item {
         if (customData != null) {
             CompoundTag tag = customData.copyTag();
             String s = tag.getString("CaveBiome");
-            return s == null || s.isEmpty() ? null : ResourceKey.create(Registries.BIOME, ResourceLocation.parse(s));
+            return s == null || s.isEmpty() ? null : ResourceKey.create(Registries.BIOME, Identifier.parse(s));
         }
         return null;
     }

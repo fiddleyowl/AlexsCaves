@@ -6,7 +6,7 @@ import com.github.alexmodguy.alexscaves.server.misc.ACMath;
 import com.github.alexmodguy.alexscaves.server.misc.ACSoundRegistry;
 import com.github.alexmodguy.alexscaves.server.potion.ACEffectRegistry;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -30,7 +30,7 @@ import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.monster.Monster;
-import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
@@ -57,7 +57,7 @@ public class BoundroidEntity extends Monster {
     public int stopSlammingFor = 0;
     private int stayOnGroundFor = 0;
 
-    private static final ResourceLocation REMOVED_GRAVITY_MODIFIER_ID = ResourceLocation.fromNamespaceAndPath("alexscaves", "remove_gravity_reduction");
+    private static final Identifier REMOVED_GRAVITY_MODIFIER_ID = Identifier.fromNamespaceAndPath("alexscaves", "remove_gravity_reduction");
     private static final AttributeModifier REMOVED_GRAVITY_MODIFIER = new AttributeModifier(REMOVED_GRAVITY_MODIFIER_ID, -0.08, AttributeModifier.Operation.ADD_VALUE);
 
     public BoundroidEntity(EntityType<? extends Monster> entityType, Level level) {
@@ -68,7 +68,7 @@ public class BoundroidEntity extends Monster {
         return Monster.createMonsterAttributes().add(Attributes.ATTACK_DAMAGE, 5.0D).add(Attributes.ARMOR, 20.0D).add(Attributes.MOVEMENT_SPEED, 0.2D).add(Attributes.FOLLOW_RANGE, 32.0D).add(Attributes.MAX_HEALTH, 20.0D);
     }
 
-    public static boolean checkMagneticCaveSpawnRules(EntityType<? extends Monster> entityType, ServerLevelAccessor levelAccessor, MobSpawnType mobSpawnType, BlockPos blockPos, RandomSource randomSource) {
+    public static boolean checkMagneticCaveSpawnRules(EntityType<? extends Monster> entityType, ServerLevelAccessor levelAccessor, EntitySpawnReason mobSpawnType, BlockPos blockPos, RandomSource randomSource) {
         return checkAnyLightMonsterSpawnRules(entityType, levelAccessor, mobSpawnType, blockPos, randomSource);
     }
 

@@ -13,11 +13,11 @@ public class ACFoods {
     public static final FoodProperties DINOSAUR_NUGGETS = (new FoodProperties.Builder()).nutrition(3).saturationModifier(0.3F).build();
     public static final FoodProperties SERENE_SALAD = (new FoodProperties.Builder()).nutrition(5).saturationModifier(0.35F).build();
     public static final FoodProperties SEETHING_STEW = (new FoodProperties.Builder()).nutrition(6).saturationModifier(0.6F).effect(() -> new MobEffectInstance(ACEffectRegistry.RAGE, 2200), 1.0F).build();
-    public static final FoodProperties PRIMORDIAL_SOUP = (new FoodProperties.Builder()).nutrition(6).saturationModifier(0.6F).effect(() -> new MobEffectInstance(MobEffects.DIG_SPEED, 800), 1.0F).build();
+    public static final FoodProperties PRIMORDIAL_SOUP = (new FoodProperties.Builder()).nutrition(6).saturationModifier(0.6F).effect(() -> new MobEffectInstance(MobEffects.HASTE, 800), 1.0F).build();
     public static final FoodProperties RADGILL = (new FoodProperties.Builder()).nutrition(2).saturationModifier(0.2F).effect(() -> new MobEffectInstance(ACEffectRegistry.IRRADIATED, 2000), 1.0F).build();
     public static final FoodProperties RADGILL_COOKED = (new FoodProperties.Builder()).nutrition(5).saturationModifier(0.3F).effect(() -> new MobEffectInstance(ACEffectRegistry.IRRADIATED, 1000), 0.1F).build();
     public static final FoodProperties SPELUNKIE = (new FoodProperties.Builder()).nutrition(2).saturationModifier(0.1F).build();
-    public static final FoodProperties SLAM = (new FoodProperties.Builder()).nutrition(4).saturationModifier(0.5F).effect(() -> new MobEffectInstance(MobEffects.DAMAGE_BOOST, 400), 1.0F).build();
+    public static final FoodProperties SLAM = (new FoodProperties.Builder()).nutrition(4).saturationModifier(0.5F).effect(() -> new MobEffectInstance(MobEffects.STRENGTH, 400), 1.0F).build();
     public static final FoodProperties SOYLENT_GREEN = (new FoodProperties.Builder()).nutrition(3).saturationModifier(0.35F).alwaysEdible().build();
     public static final FoodProperties LANTERNFISH = (new FoodProperties.Builder()).nutrition(1).saturationModifier(0.175F).build();
     public static final FoodProperties LANTERNFISH_COOKED = (new FoodProperties.Builder()).nutrition(2).saturationModifier(0.3F).build();
@@ -38,8 +38,8 @@ public class ACFoods {
     public static final FoodProperties COOKIE = (new FoodProperties.Builder()).nutrition(2).saturationModifier(0.1F).effect(() -> new MobEffectInstance(ACEffectRegistry.SUGAR_RUSH, 200), 0.01F).build();
     public static final FoodProperties COOKIE_HALF = (new FoodProperties.Builder()).nutrition(1).saturationModifier(0.05F).effect(() -> new MobEffectInstance(ACEffectRegistry.SUGAR_RUSH, 200), 0.01F).build();
     public static final FoodProperties DOUGH = (new FoodProperties.Builder()).nutrition(2).saturationModifier(0.1F).effect(() -> new MobEffectInstance(ACEffectRegistry.SUGAR_RUSH, 200), 0.01F).build();
-    public static final FoodProperties LICOROOT = (new FoodProperties.Builder()).nutrition(3).saturationModifier(0.1F).effect(() -> new MobEffectInstance(MobEffects.CONFUSION, 200), 0.1F).build();
-    public static final FoodProperties LICOROOT_VINE = (new FoodProperties.Builder()).nutrition(1).saturationModifier(0.1F).effect(() -> new MobEffectInstance(MobEffects.CONFUSION, 200), 0.1F).build();
+    public static final FoodProperties LICOROOT = (new FoodProperties.Builder()).nutrition(3).saturationModifier(0.1F).effect(() -> new MobEffectInstance(MobEffects.NAUSEA, 200), 0.1F).build();
+    public static final FoodProperties LICOROOT_VINE = (new FoodProperties.Builder()).nutrition(1).saturationModifier(0.1F).effect(() -> new MobEffectInstance(MobEffects.NAUSEA, 200), 0.1F).build();
     public static final FoodProperties SMALL_PEPPERMINT = (new FoodProperties.Builder()).nutrition(3).saturationModifier(0.15F).effect(() -> new MobEffectInstance(ACEffectRegistry.SUGAR_RUSH, 200), 0.01F).build();
     public static final FoodProperties LARGE_PEPPERMINT = (new FoodProperties.Builder()).nutrition(5).saturationModifier(0.15F).effect(() -> new MobEffectInstance(ACEffectRegistry.SUGAR_RUSH, 200), 0.01F).build();
     public static final FoodProperties VANILLA_ICE_CREAM = (new FoodProperties.Builder()).nutrition(4).saturationModifier(0.2F).effect(() -> new MobEffectInstance(ACEffectRegistry.SUGAR_RUSH, 200), 0.03F).build();
@@ -68,7 +68,7 @@ public class ACFoods {
     public static final FoodProperties CARAMEL = (new FoodProperties.Builder()).nutrition(2).saturationModifier(0.3F).effect(() -> new MobEffectInstance(ACEffectRegistry.SUGAR_RUSH, 200), 0.04F).build();
     public static final FoodProperties CARAMEL_APPLE = (new FoodProperties.Builder()).nutrition(6).saturationModifier(0.2F).effect(() -> new MobEffectInstance(ACEffectRegistry.SUGAR_RUSH, 200), 0.02F).build();
     public static final FoodProperties GUMBALL_PILE = (new FoodProperties.Builder()).nutrition(3).saturationModifier(0.2F).effect(() -> new MobEffectInstance(ACEffectRegistry.SUGAR_RUSH, 200), 0.01F).build();
-    public static final FoodProperties ALEX_MEAL = (new FoodProperties.Builder()).nutrition(40).saturationModifier(5.0F).effect(() -> new MobEffectInstance(MobEffects.CONFUSION, 200), 1.0F).effect(() -> new MobEffectInstance(MobEffects.BAD_OMEN, 48000), 1.0F).build();
+    public static final FoodProperties ALEX_MEAL = (new FoodProperties.Builder()).nutrition(40).saturationModifier(5.0F).effect(() -> new MobEffectInstance(MobEffects.NAUSEA, 200), 1.0F).effect(() -> new MobEffectInstance(MobEffects.BAD_OMEN, 48000), 1.0F).build();
     public static final FoodProperties BIOME_TREAT = (new FoodProperties.Builder()).nutrition(20).saturationModifier(0.1F).build();
     public static final FoodProperties BIOME_TREAT_DONE = (new FoodProperties.Builder()).nutrition(1).saturationModifier(0.1F).build();
 

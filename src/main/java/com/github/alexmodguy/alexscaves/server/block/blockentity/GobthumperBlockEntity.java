@@ -10,7 +10,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -66,8 +66,8 @@ public class GobthumperBlockEntity extends BlockEntity {
                     BlockPos summonPos = null;
                     for(int i = 0; i < 15; i++){
                         summonPos = this.getBlockPos().offset(level.getRandom().nextInt(200) - 100, -30, level.getRandom().nextInt(200) - 100);
-                        if(summonPos.getY() < level.getMinBuildHeight() + 2){
-                            summonPos = summonPos.atY(level.getMinBuildHeight() + 2);
+                        if(summonPos.getY() < level.getMinY() + 2){
+                            summonPos = summonPos.atY(level.getMinY() + 2);
                         }
                         if(level.isLoaded(summonPos) && level.getBlockState(summonPos).isSolid() && !level.getBlockState(summonPos).is(ACTagRegistry.GUM_WORM_BLOCKS_DIGGING)){
                             flag = true;
@@ -78,7 +78,7 @@ public class GobthumperBlockEntity extends BlockEntity {
                         GumWormEntity summonedWorm = ACEntityRegistry.GUM_WORM.get().create(level);
                         summonedWorm.setPos(Vec3.atCenterOf(summonPos));
                         summonedWorm.setTempSummon(true);
-                        summonedWorm.finalizeSpawn((ServerLevel) level, level.getCurrentDifficultyAt(summonPos), MobSpawnType.MOB_SUMMONED, (SpawnGroupData) null);
+                        summonedWorm.finalizeSpawn((ServerLevel) level, level.getCurrentDifficultyAt(summonPos), EntitySpawnReason.MOB_SUMMONED, (SpawnGroupData) null);
                         level.addFreshEntity(summonedWorm);
                         summonedWorm.setGobthumperPos(this.getBlockPos());
                         this.summonedWormId = summonedWorm.getId();

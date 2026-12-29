@@ -3,7 +3,7 @@ package com.github.alexmodguy.alexscaves.server.level.feature;
 import com.github.alexmodguy.alexscaves.server.block.*;
 import com.github.alexmodguy.alexscaves.server.misc.ACMath;
 import com.mojang.serialization.Codec;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
@@ -39,7 +39,7 @@ public class CandyCaneFeature extends Feature<NoneFeatureConfiguration> {
             level.setBlock(genAt.above(height).relative(randomDir), ACBlockRegistry.CANDY_CANE_POLE.get().defaultBlockState().setValue(CandyCanePoleBlock.getPropertyByDirection(randomDir.getOpposite()), true), 3);
             for (int i = 0; i < 6 + randomsource.nextInt(7); i++) {
                 BlockPos offset = genAt.offset(randomsource.nextInt(8) - 4, 2, randomsource.nextInt(8) - 4);
-                while (level.isEmptyBlock(offset) && offset.getY() > level.getMinBuildHeight()) {
+                while (level.isEmptyBlock(offset) && offset.getY() > level.getMinY()) {
                     offset = offset.below();
                 }
                 if (level.getBlockState(offset).isFaceSturdy(level, offset, Direction.UP) && level.getBlockState(offset).is(ACBlockRegistry.BLOCK_OF_FROSTED_CHOCOLATE.get()) && level.isEmptyBlock(offset.above())) {

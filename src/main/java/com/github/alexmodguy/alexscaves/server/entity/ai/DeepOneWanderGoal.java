@@ -77,9 +77,9 @@ public class DeepOneWanderGoal extends Goal {
         for (int i = 0; i < 15; i++) {
             BlockPos blockPos = around.offset(mob.getRandom().nextInt(range) - range / 2, mob.getRandom().nextInt(range) - range / 2, mob.getRandom().nextInt(range) - range / 2);
 
-            if (mob.level().getFluidState(blockPos).is(FluidTags.WATER) && !isTargetBlocked(Vec3.atCenterOf(blockPos)) && blockPos.getY() > mob.level().getMinBuildHeight() + 1) {
+            if (mob.level().getFluidState(blockPos).is(FluidTags.WATER) && !isTargetBlocked(Vec3.atCenterOf(blockPos)) && blockPos.getY() > mob.level().getMinY() + 1) {
                 if (groundTarget) {
-                    while (groundTarget && mob.level().getFluidState(blockPos.below()).is(FluidTags.WATER) && blockPos.getY() > mob.level().getMinBuildHeight()) {
+                    while (groundTarget && mob.level().getFluidState(blockPos.below()).is(FluidTags.WATER) && blockPos.getY() > mob.level().getMinY()) {
                         blockPos = blockPos.below();
                     }
                     if (mob instanceof DeepOneMageEntity) {

@@ -49,16 +49,16 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.goal.AvoidEntityGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
-import net.minecraft.world.entity.animal.Fox;
+import net.minecraft.world.entity.animal.fox.Fox;
 import net.minecraft.world.entity.animal.frog.Frog;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Creeper;
-import net.minecraft.world.entity.monster.Drowned;
+import net.minecraft.world.entity.monster.zombie.Drowned;
 import net.minecraft.world.entity.npc.VillagerProfession;
 import net.minecraft.world.entity.npc.VillagerTrades;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantment;
@@ -119,7 +119,7 @@ public class CommonEvents {
 
     @SubscribeEvent
     public void livingDie(LivingDeathEvent event) {
-        if (event.getEntity().getType() == EntityType.MAGMA_CUBE && event.getSource() != null && event.getSource().getEntity() instanceof Frog frog) {
+        if (event.getEntity().getType() == EntityTypes.MAGMA_CUBE && event.getSource() != null && event.getSource().getEntity() instanceof Frog frog) {
             // In 1.21, getVariant() returns Holder<FrogVariant>, use is() to compare
             if (frog.getVariant().is(ACFrogRegistry.PRIMORDIAL)) {
                 event.getEntity().spawnAtLocation(new ItemStack(ACBlockRegistry.CARMINE_FROGLIGHT.get()));
@@ -128,10 +128,10 @@ public class CommonEvents {
         if (!event.getEntity().level().isClientSide && event.getEntity() instanceof Mob mob && event.getSource() != null && event.getSource().getDirectEntity() instanceof LivingEntity directSource && directSource.getItemInHand(InteractionHand.MAIN_HAND).is(ACItemRegistry.PRIMITIVE_CLUB.get())) {
             // In 1.21, use helper method for enchantment check with data-driven enchantments
             if (hasEnchantment(directSource.getItemInHand(InteractionHand.MAIN_HAND), event.getEntity().level(), ACEnchantmentRegistry.BONKING) && event.getEntity().level().random.nextFloat() < 0.33F) {
-                Creeper fakeCreeperForSkullDrop = EntityType.CREEPER.create(mob.level());
+                Creeper fakeCreeperForSkullDrop = EntityTypes.CREEPER.create(mob.level());
                 if (fakeCreeperForSkullDrop != null) {
                     if (event.getEntity().level() instanceof ServerLevel serverLevel) {
-                        LightningBolt fakeThunder = EntityType.LIGHTNING_BOLT.create(serverLevel);
+                        LightningBolt fakeThunder = EntityTypes.LIGHTNING_BOLT.create(serverLevel);
                         if (fakeThunder != null) {
                             fakeThunder.setVisualOnly(true);
                             fakeCreeperForSkullDrop.thunderHit(serverLevel, fakeThunder);

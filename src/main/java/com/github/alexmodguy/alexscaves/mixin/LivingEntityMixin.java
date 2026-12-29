@@ -123,7 +123,7 @@ public abstract class LivingEntityMixin extends Entity implements HeadRotationEn
                                        CallbackInfo ci) {
         if (attacker instanceof net.minecraft.world.entity.raid.Raider atk) {
             var self = (net.minecraft.world.entity.LivingEntity) (Object) this;
-            if (self instanceof net.minecraft.world.entity.raid.Raider || self instanceof net.minecraft.world.entity.monster.AbstractIllager) {
+            if (self instanceof net.minecraft.world.entity.raid.Raider || self instanceof net.minecraft.world.entity.monster.illager.AbstractIllager) {
                 if (isPossessed(atk)) {
                     if (self instanceof net.minecraft.world.entity.Mob mob) {
                         mob.setTarget(atk);

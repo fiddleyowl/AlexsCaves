@@ -75,7 +75,7 @@ public class UnderzealotSacrificeGoal extends Goal {
             if (!entity.level().isLoaded(check)) {
                 continue;
             }
-            while (entity.level().isEmptyBlock(check) && check.getY() > entity.level().getMinBuildHeight()) {
+            while (entity.level().isEmptyBlock(check) && check.getY() > entity.level().getMinY()) {
                 check.move(0, -1, 0);
             }
             if (isValidSacrificePos(check) && canReach(check)) {
@@ -212,7 +212,7 @@ public class UnderzealotSacrificeGoal extends Goal {
         while (!entity.level().isEmptyBlock(blockPos) && blockPos.getY() < entity.level().getMaxBuildHeight()) {
             blockPos.move(0, 1, 0);
         }
-        while (entity.level().isEmptyBlock(blockPos.below()) && blockPos.getY() > entity.level().getMinBuildHeight()) {
+        while (entity.level().isEmptyBlock(blockPos.below()) && blockPos.getY() > entity.level().getMinY()) {
             blockPos.move(0, -1, 0);
         }
         return new Vec3(in.x, blockPos.getY(), in.z);

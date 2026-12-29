@@ -28,7 +28,7 @@ import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.monster.Monster;
-import net.minecraft.world.entity.npc.AbstractVillager;
+import net.minecraft.world.entity.npc.villager.AbstractVillager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -120,8 +120,8 @@ public class BrainiacEntity extends Monster implements IAnimatedEntity {
             if (this.getAnimation() == ANIMATION_DRINK_BARREL && this.getAnimationTick() >= 60) {
                 this.setHasBarrel(false);
                 this.heal(10);
-                this.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 400, 0));
-                this.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 400, 0));
+                this.addEffect(new MobEffectInstance(MobEffects.STRENGTH, 400, 0));
+                this.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 400, 0));
                 this.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 400, 4));
             }
             if (this.getAnimation() == ANIMATION_THROW_BARREL && this.getAnimationTick() >= 15) {

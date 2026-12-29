@@ -85,8 +85,8 @@ public class BiomeTreatItem extends CaveInfoItem {
     }
 
     @Override
-    public UseAnim getUseAnimation(ItemStack itemStack) {
-        return UseAnim.DRINK;
+    public ItemUseAnimation getUseAnimation(ItemStack itemStack) {
+        return ItemUseAnimation.DRINK;
     }
 
     @Override

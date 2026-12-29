@@ -52,7 +52,7 @@ public class MagneticCavesAmbientParticle extends Particle {
                 pos = pos.above();
             }
         } else {
-            while (pos.getY() > level.getMinBuildHeight() && level.getBlockState(pos).isAir()) {
+            while (pos.getY() > level.getMinY() && level.getBlockState(pos).isAir()) {
                 pos = pos.below();
             }
         }

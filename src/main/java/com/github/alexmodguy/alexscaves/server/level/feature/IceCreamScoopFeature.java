@@ -47,7 +47,7 @@ public class IceCreamScoopFeature extends Feature<IceCreamScoopFeatureConfigurat
                 int minFall = -3 - randomsource.nextInt(5);
                 pos.set(genAt.getX() + x, genAt.getY() + yAdd, genAt.getZ() + z);
                 BlockState lastState = null;
-                while(yAdd > 0 || level.getBlockState(pos.below()).canBeReplaced() && pos.getY() > level.getMinBuildHeight() && yAdd > minFall){
+                while(yAdd > 0 || level.getBlockState(pos.below()).canBeReplaced() && pos.getY() > level.getMinY() && yAdd > minFall){
                     pos.set(genAt.getX() + x, genAt.getY() + yAdd, genAt.getZ() + z);
                     double dist = yAdd >= 0 ? pos.distToLowCornerSqr(genAt.getX(), genAt.getY(), genAt.getZ()) : pos.distToLowCornerSqr(genAt.getX(), pos.getY(), genAt.getZ());
                     BlockState replacingState = level.getBlockState(pos);

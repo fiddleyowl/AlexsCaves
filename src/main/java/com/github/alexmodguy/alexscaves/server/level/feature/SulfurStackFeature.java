@@ -38,7 +38,7 @@ public class SulfurStackFeature extends Feature<NoneFeatureConfiguration> {
         }
         for (int i = 0; i < 4 + randomsource.nextInt(6); i++) {
             BlockPos offset = below.offset(randomsource.nextInt(6) - 3, 4, randomsource.nextInt(6) - 3);
-            while (level.isEmptyBlock(offset) && offset.getY() > level.getMinBuildHeight()) {
+            while (level.isEmptyBlock(offset) && offset.getY() > level.getMinY()) {
                 offset = offset.below();
             }
             if (level.getBlockState(offset).isFaceSturdy(level, offset, Direction.UP) && level.isEmptyBlock(offset.above())) {

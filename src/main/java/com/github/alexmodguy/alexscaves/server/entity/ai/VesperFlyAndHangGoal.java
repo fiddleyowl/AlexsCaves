@@ -124,10 +124,10 @@ public class VesperFlyAndHangGoal extends Goal {
 
     private boolean isOverWaterOrVoid() {
         BlockPos position = entity.blockPosition();
-        while (position.getY() > entity.level().getMinBuildHeight() && entity.level().isEmptyBlock(position)) {
+        while (position.getY() > entity.level().getMinY() && entity.level().isEmptyBlock(position)) {
             position = position.below();
         }
-        return !entity.level().getFluidState(position).isEmpty() || entity.level().getBlockState(position).is(Blocks.VINE) || position.getY() <= entity.level().getMinBuildHeight();
+        return !entity.level().getFluidState(position).isEmpty() || entity.level().getBlockState(position).is(Blocks.VINE) || position.getY() <= entity.level().getMinY();
     }
 
     public Vec3 groundPosition(Vec3 airPosition) {
@@ -139,7 +139,7 @@ public class VesperFlyAndHangGoal extends Goal {
             flag = true;
         }
         ground.move(0, -1, 0);
-        while (ground.getY() > entity.level().getMinBuildHeight() && !entity.level().getBlockState(ground).isSolid() && entity.level().getFluidState(ground).isEmpty()) {
+        while (ground.getY() > entity.level().getMinY() && !entity.level().getBlockState(ground).isSolid() && entity.level().getFluidState(ground).isEmpty()) {
             ground.move(0, -1, 0);
         }
         return Vec3.atCenterOf(flag ? ground.above() : ground.below());

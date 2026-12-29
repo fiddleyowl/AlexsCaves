@@ -9,14 +9,14 @@ import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
 import net.minecraft.util.StringDecomposer;
 
 public class SpelunkeryTableWordButton extends AbstractWidget {
 
-    public static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(AlexsCaves.MODID, "textures/gui/spelunkery_table.png");
+    public static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "textures/gui/spelunkery_table.png");
     private SpelunkeryTableScreen parent;
 
     private Font font;
@@ -36,7 +36,7 @@ public class SpelunkeryTableWordButton extends AbstractWidget {
         if (!parent.hasTablet()) {
             return;
         }
-        float revealWordsAmount = parent.getRevealWordsAmount(Minecraft.getInstance().getTimer().getRealtimeDeltaTicks());
+        float revealWordsAmount = parent.getRevealWordsAmount(Minecraft.getInstance().getDeltaTracker().getRealtimeDeltaTicks());
         int textColor = active ? 4210752 : 0XBFBFBF;
         int revealTextColor = parent.isTargetWord(this) ? parent.getHighlightColor() : 0XBFBFBF;
         int alpha = (int) ((1F - revealWordsAmount) * 255);
@@ -95,7 +95,7 @@ public class SpelunkeryTableWordButton extends AbstractWidget {
         if (!this.active) {
             guiGraphics.pose().pushPose();
             guiGraphics.enableScissor((int) magnifyingXMin, (int) magnifyingYMin, (int) magnifyingXMax, (int) magnifyingYMax);
-            float age = (float) (Math.sin((tickCount + Minecraft.getInstance().getTimer().getRealtimeDeltaTicks()) * 0.2F) + 1F) * 0.5F;
+            float age = (float) (Math.sin((tickCount + Minecraft.getInstance().getDeltaTracker().getRealtimeDeltaTicks()) * 0.2F) + 1F) * 0.5F;
             int alpha = (int) (Mth.clamp(age, 0.1F, 1F) * 255);
             int r = (int) (textColor >> 16 & 255);
             int g = (int) (textColor >> 8 & 255);

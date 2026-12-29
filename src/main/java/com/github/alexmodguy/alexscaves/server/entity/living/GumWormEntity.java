@@ -33,7 +33,7 @@ import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.navigation.FlyingPathNavigation;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.entity.monster.Husk;
+import net.minecraft.world.entity.monster.zombie.Husk;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.monster.Phantom;
 import net.minecraft.world.entity.player.Player;
@@ -136,7 +136,7 @@ public class GumWormEntity extends Monster implements ICustomCollisions, KaijuMo
         return Monster.createMonsterAttributes().add(Attributes.MOVEMENT_SPEED, 0.25D).add(Attributes.GRAVITY, 0.15D).add(Attributes.MAX_HEALTH, 150.0D).add(Attributes.ARMOR, 10.0D).add(Attributes.ATTACK_DAMAGE, 9.0D).add(Attributes.FOLLOW_RANGE, 128.0D);
     }
 
-    public static boolean checkGumWormSpawnRules(EntityType<? extends Monster> entityType, ServerLevelAccessor levelAccessor, MobSpawnType mobSpawnType, BlockPos blockPos, RandomSource randomSource) {
+    public static boolean checkGumWormSpawnRules(EntityType<? extends Monster> entityType, ServerLevelAccessor levelAccessor, EntitySpawnReason mobSpawnType, BlockPos blockPos, RandomSource randomSource) {
         return checkMonsterSpawnRules(entityType, levelAccessor, mobSpawnType, blockPos, randomSource) && randomSource.nextInt(6) == 0;
     }
 
@@ -483,7 +483,7 @@ public class GumWormEntity extends Monster implements ICustomCollisions, KaijuMo
                 float upOrDown = 0.4F;
                 if(surfaceY < worldHeight + 1.0F){
                     upOrDown = 0.8F;
-                }else if(this.getY() > level().getMinBuildHeight() + 3.0F){
+                }else if(this.getY() > level().getMinY() + 3.0F){
                     upOrDown = -0.1F;
                 }
                 this.setDeltaMovement(this.getDeltaMovement().scale(0.9).add(0, upOrDown, 0));
@@ -823,7 +823,7 @@ public class GumWormEntity extends Monster implements ICustomCollisions, KaijuMo
     private double calculateSurfaceY() {
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
         mutableBlockPos.set(Math.round(surfacePosition.x), Math.max(surfacePosition.y, this.getY(1.0F)) + 2, Math.round(surfacePosition.z));
-        while (mutableBlockPos.getY() > level().getMinBuildHeight() && !level().getBlockState(mutableBlockPos).isSuffocating(level(), mutableBlockPos)) {
+        while (mutableBlockPos.getY() > level().getMinY() && !level().getBlockState(mutableBlockPos).isSuffocating(level(), mutableBlockPos)) {
             mutableBlockPos.move(0, -1, 0);
         }
         return 1D + mutableBlockPos.getY();
@@ -835,8 +835,8 @@ public class GumWormEntity extends Monster implements ICustomCollisions, KaijuMo
 
 
     @javax.annotation.Nullable
-    public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficultyIn, MobSpawnType reason, @javax.annotation.Nullable SpawnGroupData spawnDataIn) {
-        if (reason == MobSpawnType.NATURAL) {
+    public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficultyIn, EntitySpawnReason reason, @javax.annotation.Nullable SpawnGroupData spawnDataIn) {
+        if (reason == EntitySpawnReason.NATURAL) {
             doInitialPosing(level);
         }
         GumWormSegmentEntity.createWormSegmentsFor(this, 15 + random.nextInt(5));
@@ -846,7 +846,7 @@ public class GumWormEntity extends Monster implements ICustomCollisions, KaijuMo
     private void doInitialPosing(LevelAccessor world) {
         BlockPos down = this.blockPosition().below();
         int downCount = 0;
-        while (!world.getBlockState(down).isAir()  && downCount < 10 && down.getY() > world.getMinBuildHeight()) {
+        while (!world.getBlockState(down).isAir()  && downCount < 10 && down.getY() > world.getMinY()) {
             down = down.below();
             downCount++;
         }

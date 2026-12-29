@@ -131,7 +131,7 @@ public class ForlornBridgeStructurePiece extends StructurePiece {
     private void buildBeam(WorldGenLevel level, BlockPos below) {
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         pos.set(below);
-        while (!checkedGetBlock(level, pos).isSolid() && pos.getY() > level.getMinBuildHeight()) {
+        while (!checkedGetBlock(level, pos).isSolid() && pos.getY() > level.getMinY()) {
             checkedSetBlock(level, pos, Blocks.STRIPPED_DARK_OAK_LOG.defaultBlockState());
             pos.move(0, -1, 0);
         }

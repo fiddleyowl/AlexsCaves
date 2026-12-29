@@ -4,7 +4,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.RandomSource;
@@ -36,11 +36,11 @@ public abstract class UndergroundTemplateStructurePiece extends TemplateStructur
 
     private BlockPos centeredPos;
 
-    public UndergroundTemplateStructurePiece(StructurePieceType structurePieceType, int i, StructureTemplateManager structureTemplateManager, ResourceLocation resourceLocation, String id, StructurePlaceSettings settings, BlockPos blockPos) {
+    public UndergroundTemplateStructurePiece(StructurePieceType structurePieceType, int i, StructureTemplateManager structureTemplateManager, Identifier resourceLocation, String id, StructurePlaceSettings settings, BlockPos blockPos) {
         super(structurePieceType, i, structureTemplateManager, resourceLocation, id, settings, blockPos);
     }
 
-    public UndergroundTemplateStructurePiece(StructurePieceType structurePieceType, CompoundTag compoundTag, StructureTemplateManager structureTemplateManager, Function<ResourceLocation, StructurePlaceSettings> function) {
+    public UndergroundTemplateStructurePiece(StructurePieceType structurePieceType, CompoundTag compoundTag, StructureTemplateManager structureTemplateManager, Function<Identifier, StructurePlaceSettings> function) {
         super(structurePieceType, compoundTag, structureTemplateManager, function);
         this.placedInCaveFlag = compoundTag.getBoolean("PlacedInCave");
     }
@@ -71,7 +71,7 @@ public abstract class UndergroundTemplateStructurePiece extends TemplateStructur
             this.placedInCaveFlag = true;
             this.centeredPos = structureCenter.atY(templatePosition.getY());
         }
-        if (templatePosition.getY() >= worldGenLevel.getMinBuildHeight()) {
+        if (templatePosition.getY() >= worldGenLevel.getMinY()) {
             super.postProcess(worldGenLevel, structureManager, chunkGenerator, randomSource, boundingBox, chunkPos, pos);
         }
     }
@@ -86,7 +86,7 @@ public abstract class UndergroundTemplateStructurePiece extends TemplateStructur
             BlockPos.MutableBlockPos blockpos$mutableblockpos = new BlockPos.MutableBlockPos(x, y, z);
             BlockState blockstate = level.getBlockState(blockpos$mutableblockpos);
 
-            for (FluidState fluidstate = level.getFluidState(blockpos$mutableblockpos); (blockstate.isAir() || fluidstate.is(FluidTags.WATER) || blockstate.is(BlockTags.ICE)) && y > level.getMinBuildHeight() + 1; fluidstate = level.getFluidState(blockpos$mutableblockpos)) {
+            for (FluidState fluidstate = level.getFluidState(blockpos$mutableblockpos); (blockstate.isAir() || fluidstate.is(FluidTags.WATER) || blockstate.is(BlockTags.ICE)) && y > level.getMinY() + 1; fluidstate = level.getFluidState(blockpos$mutableblockpos)) {
                 --y;
                 blockpos$mutableblockpos.set(x, y, z);
                 blockstate = level.getBlockState(blockpos$mutableblockpos);
@@ -100,7 +100,7 @@ public abstract class UndergroundTemplateStructurePiece extends TemplateStructur
         List<BlockPos> possibilities = new ArrayList<>();
         int j = 0;
         int seaLevel = Math.max(level.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, currentStructureCenter.getX(), currentStructureCenter.getZ()), 63);
-        BlockPos.MutableBlockPos chunkCenter = new BlockPos.MutableBlockPos(currentStructureCenter.getX(), level.getMinBuildHeight() + 3, currentStructureCenter.getZ());
+        BlockPos.MutableBlockPos chunkCenter = new BlockPos.MutableBlockPos(currentStructureCenter.getX(), level.getMinY() + 3, currentStructureCenter.getZ());
         while (chunkCenter.getY() < seaLevel - minimumDepthBeneathSurface()) {
             BlockState currentState = level.getBlockState(chunkCenter);
             chunkCenter.move(0, 1, 0);

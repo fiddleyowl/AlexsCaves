@@ -12,7 +12,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
@@ -75,7 +75,7 @@ public class CaveMapItem extends Item implements UpdatesStackTags {
     public static ItemStack createMap(ResourceKey<Biome> biomeResourceKey) {
         ItemStack map = new ItemStack(ACItemRegistry.CAVE_MAP.get());
         CompoundTag tag = new CompoundTag();
-        tag.putString("BiomeTargetResourceKey", biomeResourceKey.location().toString());
+        tag.putString("BiomeTargetResourceKey", biomeResourceKey.identifier().toString());
         map.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
         return map;
     }
@@ -130,8 +130,8 @@ public class CaveMapItem extends Item implements UpdatesStackTags {
                         } else {
                             uuid = tag.getUUID("MapUUID");
                         }
-                        String currentBiomeName = currentBiome.unwrapKey().isPresent() ? currentBiome.unwrapKey().get().location().toString() : "NULL";
-                        String wantedBiomeName = biomeResourceKey == null ? "NULL" : biomeResourceKey.location().toString();
+                        String currentBiomeName = currentBiome.unwrapKey().isPresent() ? currentBiome.unwrapKey().get().identifier().toString() : "NULL";
+                        String wantedBiomeName = biomeResourceKey == null ? "NULL" : biomeResourceKey.identifier().toString();
                         AlexsCaves.LOGGER.info("regenerating cave biome map, incorrect biome {} found at {} {} {}, should be {}", currentBiomeName, biomePos.getX(), biomePos.getY(), biomePos.getZ(), wantedBiomeName);
                         acWorldData.fillOutCaveMap(uuid, stack, (ServerLevel) level, entity.getRootVehicle().blockPosition(), (Player) entity);
                     }
@@ -174,7 +174,7 @@ public class CaveMapItem extends Item implements UpdatesStackTags {
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flagIn) {
         ResourceKey<Biome> biomeResourceKey = getBiomeTarget(stack);
         if (biomeResourceKey != null) {
-            String biomeName = "biome." + biomeResourceKey.location().toString().replace(":", ".");
+            String biomeName = "biome." + biomeResourceKey.identifier().toString().replace(":", ".");
             tooltip.add(Component.translatable(biomeName).withStyle(ChatFormatting.GRAY));
         }
         super.appendHoverText(stack, context, tooltip, flagIn);
@@ -184,7 +184,7 @@ public class CaveMapItem extends Item implements UpdatesStackTags {
         CompoundTag tag = getCustomTag(stack);
         if (tag != null) {
             String s = tag.getString("BiomeTargetResourceKey");
-            return s == null || s.isEmpty() ? null : ResourceKey.create(Registries.BIOME, ResourceLocation.parse(s));
+            return s == null || s.isEmpty() ? null : ResourceKey.create(Registries.BIOME, Identifier.parse(s));
         }
         return null;
     }

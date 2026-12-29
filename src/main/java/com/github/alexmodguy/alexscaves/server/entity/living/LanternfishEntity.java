@@ -28,8 +28,8 @@ import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.ai.navigation.WaterBoundPathNavigation;
-import net.minecraft.world.entity.animal.Bucketable;
-import net.minecraft.world.entity.animal.WaterAnimal;
+import net.minecraft.world.entity.Bucketable;
+import net.minecraft.world.entity.animal.fish.WaterAnimal;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -269,7 +269,7 @@ public class LanternfishEntity extends WaterAnimal implements Bucketable {
         return this.distanceToSqr(this.groupLeader) <= 121.0D;
     }
 
-    public static boolean checkLanternfishSpawnRules(EntityType<? extends LivingEntity> type, ServerLevelAccessor level, MobSpawnType spawnType, BlockPos pos, RandomSource randomSource) {
+    public static boolean checkLanternfishSpawnRules(EntityType<? extends LivingEntity> type, ServerLevelAccessor level, EntitySpawnReason spawnType, BlockPos pos, RandomSource randomSource) {
         return level.getFluidState(pos).is(FluidTags.WATER) && pos.getY() < level.getSeaLevel() - 30;
     }
 
@@ -282,7 +282,7 @@ public class LanternfishEntity extends WaterAnimal implements Bucketable {
 
     private void doInitialPosing(LevelAccessor world) {
         BlockPos down = this.blockPosition();
-        while (!world.getFluidState(down).isEmpty() && down.getY() > world.getMinBuildHeight()) {
+        while (!world.getFluidState(down).isEmpty() && down.getY() > world.getMinY()) {
             down = down.below();
         }
         this.setPos(down.getX() + 0.5F, down.getY() + 2, down.getZ() + 0.5F);
@@ -303,13 +303,13 @@ public class LanternfishEntity extends WaterAnimal implements Bucketable {
     }
 
     @Nullable
-    public SpawnGroupData finalizeSpawn(ServerLevelAccessor worldIn, DifficultyInstance difficultyIn, MobSpawnType reason, @Nullable SpawnGroupData spawnDataIn) {
+    public SpawnGroupData finalizeSpawn(ServerLevelAccessor worldIn, DifficultyInstance difficultyIn, EntitySpawnReason reason, @Nullable SpawnGroupData spawnDataIn) {
         if (spawnDataIn == null) {
             spawnDataIn = new LanternfishEntity.GroupData(this);
         } else {
             this.createAndSetLeader(((LanternfishEntity.GroupData) spawnDataIn).groupLeader);
         }
-        if (reason == MobSpawnType.NATURAL) {
+        if (reason == EntitySpawnReason.NATURAL) {
             doInitialPosing(worldIn);
         }
         return super.finalizeSpawn(worldIn, difficultyIn, reason, spawnDataIn);
@@ -399,7 +399,7 @@ public class LanternfishEntity extends WaterAnimal implements Bucketable {
             }
             surfaceY = move.getY();
             move.set(fish.getX(), fish.getY() - 1, fish.getZ());
-            while (move.getY() > level().getMinBuildHeight() && level().getFluidState(move).is(FluidTags.WATER)) {
+            while (move.getY() > level().getMinY() && level().getFluidState(move).is(FluidTags.WATER)) {
                 move.move(0, -5, 0);
             }
             floorY = move.getY();
@@ -412,7 +412,7 @@ public class LanternfishEntity extends WaterAnimal implements Bucketable {
 
             for (int i = 0; i < 15; i++) {
                 BlockPos blockPos = base.offset(random.nextInt(range) - range / 2, random.nextInt(range) - range / 2, random.nextInt(range) - range / 2);
-                if (fish.level().getFluidState(blockPos).is(FluidTags.WATER) && blockPos.getY() > level().getMinBuildHeight() + 1) {
+                if (fish.level().getFluidState(blockPos).is(FluidTags.WATER) && blockPos.getY() > level().getMinY() + 1) {
                     return blockPos;
                 }
             }

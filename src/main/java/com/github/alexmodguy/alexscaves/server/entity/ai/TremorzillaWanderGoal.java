@@ -64,7 +64,7 @@ public class TremorzillaWanderGoal extends Goal {
         around = around.atY(Math.min(surfaceY - 1, around.getY()));
         for (int i = 0; i < 15; i++) {
             BlockPos blockPos = around.offset(tremorzilla.getRandom().nextInt(range) - range / 2, tremorzilla.getRandom().nextInt(range) - range / 2, tremorzilla.getRandom().nextInt(range) - range / 2);
-            if (!tremorzilla.level().getFluidState(blockPos).isEmpty() && !isTargetBlocked(Vec3.atCenterOf(blockPos)) && blockPos.getY() > tremorzilla.level().getMinBuildHeight() + 1) {
+            if (!tremorzilla.level().getFluidState(blockPos).isEmpty() && !isTargetBlocked(Vec3.atCenterOf(blockPos)) && blockPos.getY() > tremorzilla.level().getMinY() + 1) {
                 return blockPos;
             }
         }

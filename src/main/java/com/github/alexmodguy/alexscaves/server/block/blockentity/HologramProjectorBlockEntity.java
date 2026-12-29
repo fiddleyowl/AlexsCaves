@@ -6,10 +6,11 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -88,7 +89,7 @@ public class HologramProjectorBlockEntity extends BlockEntity {
         super.loadAdditional(tag, registries);
         if (tag.contains("EntityType")) {
             String str = tag.getString("EntityType");
-            this.entityType = BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.parse(str));
+            this.entityType = BuiltInRegistries.ENTITY_TYPE.get(Identifier.parse(str));
         }
         if (tag.contains("EntityTag")) {
             this.entityTag = tag.getCompound("EntityTag");
@@ -129,7 +130,7 @@ public class HologramProjectorBlockEntity extends BlockEntity {
     public void handleUpdateTag(CompoundTag tag, HolderLookup.Provider registries) {
         if (tag.contains("EntityType")) {
             String str = tag.getString("EntityType");
-            this.entityType = BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.parse(str));
+            this.entityType = BuiltInRegistries.ENTITY_TYPE.get(Identifier.parse(str));
         }
         this.entityTag = tag.getCompound("EntityTag");
         this.rotation = tag.getFloat("Rotation");
@@ -162,7 +163,7 @@ public class HologramProjectorBlockEntity extends BlockEntity {
     }
 
     public boolean isPlayerRender() {
-        return entityType == EntityType.PLAYER;
+        return entityType == EntityTypes.PLAYER;
     }
 
     public UUID getLastPlayerUUID() {

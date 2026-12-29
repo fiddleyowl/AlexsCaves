@@ -67,7 +67,7 @@ public class MobWanderThroughStructureGoal extends RandomStrollGoal {
             }
             if (!validPieceCenters.isEmpty()) {
                 BlockPos randomCenter = validPieceCenters.size() > 1 ? validPieceCenters.get(mob.getRandom().nextInt(validPieceCenters.size() - 1)) : validPieceCenters.get(0);
-                while(mob.level().getBlockState(randomCenter).isAir() && randomCenter.getY() > mob.level().getMinBuildHeight()){
+                while(mob.level().getBlockState(randomCenter).isAir() && randomCenter.getY() > mob.level().getMinY()){
                     randomCenter = randomCenter.below();
                 }
                 while(!mob.level().getBlockState(randomCenter).isAir() && randomCenter.getY() < mob.level().getMaxBuildHeight()){

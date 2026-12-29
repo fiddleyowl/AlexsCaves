@@ -11,7 +11,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.random.WeightedRandomList;
@@ -112,7 +112,7 @@ public class AmberMonolithBlockEntity extends BlockEntity {
                 if (spawnType.canSummon() && SpawnPlacements.getPlacementType(spawnType).isSpawnPositionOk(level, blockpos, spawnType)) {
                     double d0 = blockpos.getX() + 0.5F;
                     double d1 = blockpos.getZ() + 0.5F;
-                    if (!level.noCollision(spawnType.getDimensions().makeBoundingBox(d0, (double) blockpos.getY(), d1)) || !SpawnPlacements.checkSpawnRules(spawnType, (ServerLevelAccessor) level, MobSpawnType.SPAWNER, BlockPos.containing(d0, (double) blockpos.getY(), d1), level.getRandom())) {
+                    if (!level.noCollision(spawnType.getDimensions().makeBoundingBox(d0, (double) blockpos.getY(), d1)) || !SpawnPlacements.checkSpawnRules(spawnType, (ServerLevelAccessor) level, EntitySpawnReason.SPAWNER, BlockPos.containing(d0, (double) blockpos.getY(), d1), level.getRandom())) {
                         continue;
                     }
 
@@ -131,8 +131,8 @@ public class AmberMonolithBlockEntity extends BlockEntity {
                     entity.moveTo(d0, (double) blockpos.getY(), d1, level.random.nextFloat() * 360.0F, 0.0F);
                     if (entity instanceof Mob) {
                         Mob mob = (Mob) entity;
-                        if (net.neoforged.neoforge.event.EventHooks.checkSpawnPosition(mob, (ServerLevelAccessor) level, MobSpawnType.CHUNK_GENERATION)) {
-                            spawngroupdata = mob.finalizeSpawn((ServerLevelAccessor) level, level.getCurrentDifficultyAt(mob.blockPosition()), MobSpawnType.CHUNK_GENERATION, spawngroupdata);
+                        if (net.neoforged.neoforge.event.EventHooks.checkSpawnPosition(mob, (ServerLevelAccessor) level, EntitySpawnReason.CHUNK_GENERATION)) {
+                            spawngroupdata = mob.finalizeSpawn((ServerLevelAccessor) level, level.getCurrentDifficultyAt(mob.blockPosition()), EntitySpawnReason.CHUNK_GENERATION, spawngroupdata);
                             ((ServerLevel) level).addFreshEntityWithPassengers(mob);
                             spawned = true;
                             flag = true;
@@ -163,7 +163,7 @@ public class AmberMonolithBlockEntity extends BlockEntity {
             if (!level.isLoaded(mutableBlockPos)) {
                 continue;
             } else {
-                while ((level.getBlockState(mutableBlockPos).isAir() || level.getBlockState(mutableBlockPos).canBeReplaced()) && mutableBlockPos.getY() > level.getMinBuildHeight()) {
+                while ((level.getBlockState(mutableBlockPos).isAir() || level.getBlockState(mutableBlockPos).canBeReplaced()) && mutableBlockPos.getY() > level.getMinY()) {
                     mutableBlockPos.move(0, -1, 0);
                 }
                 if (Math.abs(mutableBlockPos.getY() - this.getBlockPos().getY()) < 20) {
@@ -254,7 +254,7 @@ public class AmberMonolithBlockEntity extends BlockEntity {
         if (packet != null && packet.getTag() != null) {
             if (packet.getTag().contains("EntityType")) {
                 String str = packet.getTag().getString("EntityType");
-                this.spawnType = BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.parse(str));
+                this.spawnType = BuiltInRegistries.ENTITY_TYPE.get(Identifier.parse(str));
             }
             this.spawnCount = packet.getTag().getInt("SpawnCount");
             this.spawnsMobIn = packet.getTag().getInt("SpawnMobsIn");
@@ -267,7 +267,7 @@ public class AmberMonolithBlockEntity extends BlockEntity {
         super.loadAdditional(tag, registries);
         if (tag.contains("EntityType")) {
             String str = tag.getString("EntityType");
-            this.spawnType = BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.parse(str));
+            this.spawnType = BuiltInRegistries.ENTITY_TYPE.get(Identifier.parse(str));
         }
         this.spawnCount = tag.getInt("SpawnCount");
         this.spawnsMobIn = tag.getInt("SpawnMobsIn");

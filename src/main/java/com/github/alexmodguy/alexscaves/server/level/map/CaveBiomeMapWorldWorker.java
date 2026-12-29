@@ -7,7 +7,7 @@ import com.github.alexmodguy.alexscaves.server.level.biome.ACBiomeRegistry;
 import com.github.alexmodguy.alexscaves.server.message.UpdateCaveBiomeMapTagMessage;
 import com.google.common.base.Stopwatch;
 import net.minecraft.ChatFormatting;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.core.*;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.core.component.DataComponents;
@@ -89,7 +89,7 @@ public class CaveBiomeMapWorldWorker implements WorldWorkerManager.IWorker {
                 nextPos.move(sampleDirection, SAMPLE_INCREMENT);
             }
 
-            int[] searchedHeights = Mth.outFromOrigin(y, serverLevel.getMinBuildHeight() + 1, serverLevel.getMaxBuildHeight(), height).toArray();
+            int[] searchedHeights = Mth.outFromOrigin(y, serverLevel.getMinY() + 1, serverLevel.getMaxBuildHeight(), height).toArray();
 
             int nextBlockX = nextPos.getX();
             int nextBlockZ = nextPos.getZ();
@@ -138,14 +138,14 @@ public class CaveBiomeMapWorldWorker implements WorldWorkerManager.IWorker {
                 tag.putInt("BiomeZ", centered.getZ());
                 tag.putLong("RandomSeed", serverLevel.getRandom().nextLong());
                 tag.putBoolean("Filled", true);
-                AlexsCaves.LOGGER.info("Found {} at {} {} {} in {}s", biomeResourceKey.location(), centered.getX(), centered.getY(), centered.getZ(), stopwatch.elapsed().toSeconds());
+                AlexsCaves.LOGGER.info("Found {} at {} {} {} in {}s", biomeResourceKey.identifier(), centered.getX(), centered.getY(), centered.getZ(), stopwatch.elapsed().toSeconds());
             } else {
                 int distance = 0;
                 if (lastSampledPos != null) {
                     distance = (int) Math.sqrt(center.distSqr(lastSampledPos));
                 }
                 player.sendSystemMessage(Component.translatable("item.alexscaves.cave_map.error", distance).withStyle(ChatFormatting.RED));
-                AlexsCaves.LOGGER.info("Could not find {} after {}s", biomeResourceKey.location(), stopwatch.elapsed().toSeconds());
+                AlexsCaves.LOGGER.info("Could not find {} after {}s", biomeResourceKey.identifier(), stopwatch.elapsed().toSeconds());
             }
             tag.putBoolean("Loading", false);
             tag.remove("MapUUID");
@@ -240,7 +240,7 @@ public class CaveBiomeMapWorldWorker implements WorldWorkerManager.IWorker {
                         mutableBlockPos.setY(first.getY() - 5);
                         holder1 = source.getNoiseBiome(mutableBlockPos.getX() >> 2, mutableBlockPos.getY() >> 2, mutableBlockPos.getZ() >> 2, sampler);
                     } else {
-                        for (int yUpFromBottom = serverLevel.getMinBuildHeight() + 1; yUpFromBottom < serverLevel.getSeaLevel(); yUpFromBottom += 32) {
+                        for (int yUpFromBottom = serverLevel.getMinY() + 1; yUpFromBottom < serverLevel.getSeaLevel(); yUpFromBottom += 32) {
                             mutableBlockPos.setY(yUpFromBottom);
                             holder1 = source.getNoiseBiome(mutableBlockPos.getX() >> 2, mutableBlockPos.getY() >> 2, mutableBlockPos.getZ() >> 2, sampler);
                             if (holder1.is(biomeResourceKey)) {

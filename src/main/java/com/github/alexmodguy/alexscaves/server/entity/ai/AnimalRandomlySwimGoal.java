@@ -64,7 +64,7 @@ public class AnimalRandomlySwimGoal extends Goal {
         around = around.atY(Math.min(surfaceY - belowSeaLevel, around.getY()));
         for (int i = 0; i < 15; i++) {
             BlockPos blockPos = around.offset(mob.getRandom().nextInt(range) - range / 2, mob.getRandom().nextInt(range) - range / 2, mob.getRandom().nextInt(range) - range / 2);
-            if (mob.level().getFluidState(blockPos).is(FluidTags.WATER) && !isTargetBlocked(Vec3.atCenterOf(blockPos)) && blockPos.getY() > mob.level().getMinBuildHeight() + 1) {
+            if (mob.level().getFluidState(blockPos).is(FluidTags.WATER) && !isTargetBlocked(Vec3.atCenterOf(blockPos)) && blockPos.getY() > mob.level().getMinY() + 1) {
                 return blockPos;
             }
         }

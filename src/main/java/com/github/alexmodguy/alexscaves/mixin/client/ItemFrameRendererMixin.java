@@ -14,7 +14,7 @@ import net.minecraft.client.resources.model.ModelManager;
 import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
@@ -70,7 +70,7 @@ public abstract class ItemFrameRendererMixin {
             poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - entity.getYRot()));
             if (!entity.isInvisible()) {
                 ModelManager modelmanager = this.blockRenderer.getBlockModelShaper().getModelManager();
-                ModelResourceLocation modelresourcelocation = entity.getType() == EntityType.GLOW_ITEM_FRAME ? GLOW_MAP_FRAME_LOCATION : MAP_FRAME_LOCATION;
+                ModelResourceLocation modelresourcelocation = entity.getType() == EntityTypes.GLOW_ITEM_FRAME ? GLOW_MAP_FRAME_LOCATION : MAP_FRAME_LOCATION;
                 poseStack.pushPose();
                 poseStack.translate(-0.5F, -0.5F, -0.5F);
                 this.blockRenderer.getModelRenderer().renderModel(poseStack.last(), bufferSource.getBuffer(Sheets.solidBlockSheet()), (BlockState) null, modelmanager.getModel(modelresourcelocation), 1.0F, 1.0F, 1.0F, packedLight, OverlayTexture.NO_OVERLAY);

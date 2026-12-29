@@ -29,7 +29,7 @@ public class GuanoPileFeature extends Feature<NoneFeatureConfiguration> {
         if (!level.getBlockState(pileBottom).isAir() || level.canSeeSky(pileBottom)) {
             return false;
         }
-        while (pileBottom.getY() > level.getMinBuildHeight() && level.getBlockState(pileBottom).canBeReplaced()) {
+        while (pileBottom.getY() > level.getMinY() && level.getBlockState(pileBottom).canBeReplaced()) {
             pileBottom.move(0, -1, 0);
         }
         int centerLayerHeight = 1 + randomsource.nextInt(3);
@@ -43,7 +43,7 @@ public class GuanoPileFeature extends Feature<NoneFeatureConfiguration> {
                 while (!level.getBlockState(side).canBeReplaced() && side.getY() < level.getMaxBuildHeight()) {
                     side.move(0, 1, 0);
                 }
-                while (level.getBlockState(side).canBeReplaced() && side.getY() > level.getMinBuildHeight()) {
+                while (level.getBlockState(side).canBeReplaced() && side.getY() > level.getMinY()) {
                     side.move(0, -1, 0);
                 }
                 double dist = side.distToLowCornerSqr(center.getX(), side.getY(), center.getZ());

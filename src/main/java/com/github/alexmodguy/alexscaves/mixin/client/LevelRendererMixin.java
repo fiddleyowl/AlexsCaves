@@ -11,12 +11,13 @@ import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.*;
+import net.minecraft.client.renderer.fog.FogRenderer;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
-import net.minecraft.world.level.BlockAndTintGetter;
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FogType;
@@ -62,11 +63,11 @@ public abstract class LevelRendererMixin {
 
     @Shadow
     @Final
-    private static ResourceLocation SUN_LOCATION;
+    private static Identifier SUN_LOCATION;
 
     @Shadow
     @Final
-    private static ResourceLocation MOON_LOCATION;
+    private static Identifier MOON_LOCATION;
 
     @Shadow
     @Nullable

@@ -12,6 +12,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
@@ -85,7 +86,7 @@ public class HologramProjectorBlock extends BaseEntityBlock implements SimpleWat
                 }
             }
             if (!flag) {
-                entityType = EntityType.PLAYER;
+                entityType = EntityTypes.PLAYER;
                 CompoundTag playerTag = new CompoundTag();
                 playerTag.putUUID("UUID", player.getUUID());
                 String s = player.getEncodeId();

@@ -11,17 +11,18 @@ import com.github.alexmodguy.alexscaves.server.potion.DarknessIncarnateEffect;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.AbstractArrow;
-import net.minecraft.world.entity.projectile.Arrow;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
+import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.item.*;
@@ -59,7 +60,7 @@ public class DreadbowItem extends ProjectileWeaponItem implements UpdatesStackTa
         CompoundTag tag = getCustomData(itemStackIn);
         if(tag.contains("LastUsedArrowType")) {
             String str = tag.getString("LastUsedArrowType");
-            return BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.parse(str));
+            return BuiltInRegistries.ENTITY_TYPE.get(Identifier.parse(str));
         }
         return null;
     }
@@ -80,7 +81,7 @@ public class DreadbowItem extends ProjectileWeaponItem implements UpdatesStackTa
         boolean flag = player.isCreative();
         if(flag || !ammo.isEmpty()){
             AbstractArrow lastArrow = createArrow(player, itemstack, ItemStack.EMPTY);
-            EntityType lastArrowType = lastArrow == null ? EntityType.ARROW : lastArrow.getType();
+            EntityType lastArrowType = lastArrow == null ? EntityTypes.ARROW : lastArrow.getType();
             CompoundTag tag = getCustomData(itemstack);
             tag.putString("LastUsedArrowType", BuiltInRegistries.ENTITY_TYPE.getKey(lastArrowType).toString());
             setCustomData(itemstack, tag);
@@ -185,8 +186,8 @@ public class DreadbowItem extends ProjectileWeaponItem implements UpdatesStackTa
     }
 
 
-    public UseAnim getUseAnimation(ItemStack stack) {
-        return UseAnim.BOW;
+    public ItemUseAnimation getUseAnimation(ItemStack stack) {
+        return ItemUseAnimation.BOW;
     }
 
     public static float getPowerForTime(Level level, int i, ItemStack itemStack) {
