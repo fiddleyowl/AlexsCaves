@@ -10,6 +10,7 @@ import com.github.alexmodguy.alexscaves.server.misc.ACTagRegistry;
 import com.github.alexthe666.citadel.animation.Animation;
 import com.github.alexthe666.citadel.animation.AnimationHandler;
 import com.github.alexthe666.citadel.animation.IAnimatedEntity;
+import com.github.alexthe666.citadel.server.entity.EntityFluidHelper;
 import com.github.alexthe666.citadel.server.entity.IDancesToJukebox;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ItemParticleOption;
@@ -601,7 +602,7 @@ public class GingerbreadManEntity extends Monster implements IAnimatedEntity, ID
         }
 
         public boolean canUse() {
-            if (GingerbreadManEntity.this.isInWaterOrBubble()) {
+            if (EntityFluidHelper.isInWaterOrBubble(GingerbreadManEntity.this)) {
                 return false;
             } else {
                 return GingerbreadManEntity.this.isMovementBlocked();

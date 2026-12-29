@@ -20,6 +20,7 @@ import com.github.alexthe666.citadel.server.entity.pathfinding.raycoms.ITallWalk
 import com.google.common.base.Predicates;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -60,6 +61,7 @@ import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -67,7 +69,6 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.entity.PartEntity;
-import net.neoforged.neoforge.fluids.FluidType;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -233,7 +234,7 @@ public class TremorzillaEntity extends DinosaurEntity implements KeybindUsingMou
         prevBeamProgress = beamProgress;
         prevClientBeamEndPosition = clientBeamEndPosition;
         prevClientSpikesDownAmount = clientSpikesDownAmount;
-        boolean water = this.isInFluidType();
+        boolean water = this.isInLiquid();
         if (water && this.isLandNavigator) {
             switchNavigator(false);
         }
@@ -299,7 +300,7 @@ public class TremorzillaEntity extends DinosaurEntity implements KeybindUsingMou
         if (screenShakeAmount > 0) {
             screenShakeAmount = Math.max(0, screenShakeAmount - 0.15F);
         }
-        if (this.onGround() && !this.isInFluidType() && this.walkAnimation.speed() > 0.1F && !this.isBaby() && !this.isNoAi() && this.isAlive()) {
+        if (this.onGround() && !this.isInLiquid() && this.walkAnimation.speed() > 0.1F && !this.isBaby() && !this.isNoAi() && this.isAlive()) {
             float f = (float) Math.cos(this.walkAnimation.position() * 0.25F - 1.5F);
             float f1 = (float) Math.cos(this.walkAnimation.position() * 0.25F - 1.0F);
             float f2 = (float) Math.sin(this.walkAnimation.position() * 0.25F - 1.0F);
@@ -553,7 +554,7 @@ public class TremorzillaEntity extends DinosaurEntity implements KeybindUsingMou
     }
 
     private double getMaxFluidHeight() {
-        return getFluidTypeHeight(getMaxHeightFluidType());
+        return getFluidHeight(getMaxHeightFluid());
     }
 
     private void healEveryTick(int i, float health) {
@@ -603,7 +604,7 @@ public class TremorzillaEntity extends DinosaurEntity implements KeybindUsingMou
         if (this.getAnimation() == ANIMATION_LEFT_STOMP || this.getAnimation() == ANIMATION_RIGHT_STOMP || this.getAnimation() == ANIMATION_LEFT_TAIL || this.getAnimation() == ANIMATION_RIGHT_TAIL || this.isFiring() && !this.isVehicle()) {
             vec3d = Vec3.ZERO;
             super.travel(vec3d);
-        } else if (this.isInFluidType() && (this.isEffectiveAi() || this.isVehicle())) {
+        } else if (this.isInLiquid() && (this.isEffectiveAi() || this.isVehicle())) {
             this.moveRelative(this.getSpeed(), vec3d);
             Vec3 delta = this.getDeltaMovement();
             this.move(MoverType.SELF, delta);
@@ -1196,8 +1197,8 @@ public class TremorzillaEntity extends DinosaurEntity implements KeybindUsingMou
     }
 
     @Override
-    public boolean canBeRiddenUnderFluidType(FluidType type, Entity rider) {
-        return true;
+    public boolean dismountsUnderFluid(Holder<Fluid> type, Entity rider) {
+        return false;
     }
 
     protected float getBlockSpeedFactor() {
@@ -1210,7 +1211,7 @@ public class TremorzillaEntity extends DinosaurEntity implements KeybindUsingMou
 
     protected Vec3 getRiddenInput(Player player, Vec3 deltaIn) {
         float f = player.zza < 0.0F ? 0.5F : 1.0F;
-        if (this.isInFluidType()) {
+        if (this.isInLiquid()) {
             Vec3 lookVec = player.getLookAngle();
             float y = (float) lookVec.y;
             return new Vec3(player.xxa * 0.25F, y, player.zza * 0.8F * f);

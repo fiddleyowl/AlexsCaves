@@ -8,6 +8,7 @@ import com.github.alexmodguy.alexscaves.server.entity.item.WaveEntity;
 import com.github.alexmodguy.alexscaves.server.misc.ACSoundRegistry;
 import com.github.alexmodguy.alexscaves.server.potion.ACEffectRegistry;
 import com.github.alexthe666.citadel.animation.Animation;
+import com.github.alexthe666.citadel.server.entity.EntityFluidHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
@@ -71,12 +72,12 @@ public class DeepOneMageEntity extends DeepOneBaseEntity {
         this.goalSelector.addGoal(5, new RandomStrollGoal(this, 1.0D, 45) {
             @Override
             public boolean canUse() {
-                return !DeepOneMageEntity.this.isInWaterOrBubble() && super.canUse() && DeepOneMageEntity.this.getAnimation() != DeepOneMageEntity.ANIMATION_TRADE;
+                return !EntityFluidHelper.isInWaterOrBubble(DeepOneMageEntity.this) && super.canUse() && DeepOneMageEntity.this.getAnimation() != DeepOneMageEntity.ANIMATION_TRADE;
             }
 
             @Override
             public boolean canContinueToUse() {
-                return !DeepOneMageEntity.this.isInWaterOrBubble() && DeepOneMageEntity.this.getAnimation() != DeepOneMageEntity.ANIMATION_TRADE && super.canContinueToUse();
+                return !EntityFluidHelper.isInWaterOrBubble(DeepOneMageEntity.this) && DeepOneMageEntity.this.getAnimation() != DeepOneMageEntity.ANIMATION_TRADE && super.canContinueToUse();
             }
 
             protected Vec3 getPosition() {
@@ -113,13 +114,13 @@ public class DeepOneMageEntity extends DeepOneBaseEntity {
     @Override
     public void tick() {
         super.tick();
-        if (!this.isInWaterOrBubble() && !this.hasEffect(ACEffectRegistry.BUBBLED)) {
+        if (!EntityFluidHelper.isInWaterOrBubble(this) && !this.hasEffect(ACEffectRegistry.BUBBLED)) {
             this.addEffect(new MobEffectInstance(ACEffectRegistry.BUBBLED, 200));
         }
-        if (this.isInWaterOrBubble() && this.hasEffect(ACEffectRegistry.BUBBLED)) {
+        if (EntityFluidHelper.isInWaterOrBubble(this) && this.hasEffect(ACEffectRegistry.BUBBLED)) {
             this.removeEffect(ACEffectRegistry.BUBBLED);
         }
-        isMageInWater = this.isInWaterOrBubble();
+        isMageInWater = EntityFluidHelper.isInWaterOrBubble(this);
         if (this.getAnimation() == ANIMATION_SPIN) {
             this.setDeltaMovement(this.getDeltaMovement().scale(0.6F));
             LivingEntity target = this.getTarget();

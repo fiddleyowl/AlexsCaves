@@ -1,6 +1,7 @@
 package com.github.alexmodguy.alexscaves.server.entity.living;
 
 import com.github.alexmodguy.alexscaves.server.item.ACItemRegistry;
+import com.github.alexthe666.citadel.server.entity.EntityFluidHelper;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.item.component.CustomData;
@@ -126,7 +127,7 @@ public class SeaPigEntity extends WaterAnimal implements Bucketable {
                 this.digestItem();
             }
         }
-        boolean grounded = this.onGround() && !isInWaterOrBubble();
+        boolean grounded = this.onGround() && !EntityFluidHelper.isInWaterOrBubble(this);
         if (grounded && squishProgress < 5F) {
             squishProgress++;
         }
@@ -145,7 +146,7 @@ public class SeaPigEntity extends WaterAnimal implements Bucketable {
     }
 
     protected void handleAirSupply(int prevAir) {
-        if (this.isAlive() && !isInWaterOrBubble()) {
+        if (this.isAlive() && !EntityFluidHelper.isInWaterOrBubble(this)) {
             this.setAirSupply(prevAir - 1);
             if (this.getAirSupply() == -20) {
                 this.setAirSupply(0);
@@ -157,7 +158,7 @@ public class SeaPigEntity extends WaterAnimal implements Bucketable {
     }
 
     public void travel(Vec3 travelVector) {
-        if (this.isEffectiveAi() && this.isInWaterOrBubble()) {
+        if (this.isEffectiveAi() && EntityFluidHelper.isInWaterOrBubble(this)) {
             this.moveRelative(this.getSpeed(), travelVector);
             Vec3 delta = this.getDeltaMovement();
             this.move(MoverType.SELF, delta);
@@ -357,7 +358,7 @@ public class SeaPigEntity extends WaterAnimal implements Bucketable {
         @javax.annotation.Nullable
         protected Vec3 getPosition() {
             BlockPos water = findWaterBlock();
-            if (SeaPigEntity.this.isInWaterOrBubble()) {
+            if (EntityFluidHelper.isInWaterOrBubble(SeaPigEntity.this)) {
                 if (water == null) {
                     return null;
                 }

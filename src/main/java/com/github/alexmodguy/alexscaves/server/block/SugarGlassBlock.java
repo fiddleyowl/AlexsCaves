@@ -19,7 +19,7 @@ public class SugarGlassBlock extends TransparentBlock {
     }
 
     public void fallOn(Level level, BlockState state, BlockPos pos, Entity entityIn, float fallDistance) {
-        if (!(entityIn.is(ACTagRegistry.CANDY_MOBS)) && !entityIn.isInFluidType() && !level.isClientSide()) {
+        if (!(entityIn.is(ACTagRegistry.CANDY_MOBS)) && !entityIn.isInLiquid() && !level.isClientSide()) {
             level.destroyBlock(pos, true);
         }
         super.fallOn(level, state, pos, entityIn, fallDistance);

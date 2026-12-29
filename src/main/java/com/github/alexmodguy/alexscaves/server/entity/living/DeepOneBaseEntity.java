@@ -13,6 +13,7 @@ import com.github.alexmodguy.alexscaves.server.misc.ACTagRegistry;
 import com.github.alexthe666.citadel.animation.Animation;
 import com.github.alexthe666.citadel.animation.AnimationHandler;
 import com.github.alexthe666.citadel.animation.IAnimatedEntity;
+import com.github.alexthe666.citadel.server.entity.EntityFluidHelper;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.UUIDUtil;
@@ -140,7 +141,7 @@ public abstract class DeepOneBaseEntity extends PathfinderMob implements IAnimat
         super.tick();
         prevFishPitch = fishPitch;
         prevSummonedProgress = summonedProgress;
-        boolean water = this.isInWaterOrBubble();
+        boolean water = EntityFluidHelper.isInWaterOrBubble(this);
         if (water && this.isLandNavigator) {
             switchNavigator(false);
         }
@@ -417,7 +418,7 @@ public abstract class DeepOneBaseEntity extends PathfinderMob implements IAnimat
     }
 
     public void travel(Vec3 travelVector) {
-        if (this.isEffectiveAi() && this.isInWaterOrBubble()) {
+        if (this.isEffectiveAi() && EntityFluidHelper.isInWaterOrBubble(this)) {
             this.moveRelative(this.getSpeed(), travelVector);
             Vec3 delta = this.getDeltaMovement();
             if (Double.isNaN(delta.y)) {
@@ -722,7 +723,7 @@ public abstract class DeepOneBaseEntity extends PathfinderMob implements IAnimat
 
         @Override
         protected double getGroundY(Vec3 vec3) {
-            if (isDeepOneSwimming() || !DeepOneBaseEntity.this.isInWaterOrBubble()) {
+            if (isDeepOneSwimming() || !EntityFluidHelper.isInWaterOrBubble(DeepOneBaseEntity.this)) {
                 return super.getGroundY(vec3);
             } else {
                 BlockPos blockpos = BlockPos.containing(vec3);

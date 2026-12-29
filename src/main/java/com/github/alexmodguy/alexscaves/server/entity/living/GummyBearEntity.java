@@ -17,6 +17,7 @@ import com.github.alexmodguy.alexscaves.server.potion.ACEffectRegistry;
 import com.github.alexthe666.citadel.animation.Animation;
 import com.github.alexthe666.citadel.animation.AnimationHandler;
 import com.github.alexthe666.citadel.animation.IAnimatedEntity;
+import com.github.alexthe666.citadel.server.entity.EntityFluidHelper;
 import com.github.alexthe666.citadel.server.entity.IDancesToJukebox;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -712,7 +713,7 @@ public class GummyBearEntity extends Animal implements IDancesToJukebox, IAnimat
         }
 
         public boolean canUse() {
-            if (GummyBearEntity.this.isInWaterOrBubble()) {
+            if (EntityFluidHelper.isInWaterOrBubble(GummyBearEntity.this)) {
                 return false;
             } else {
                 return GummyBearEntity.this.isMovementBlocked();

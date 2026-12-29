@@ -2,10 +2,10 @@ package com.github.alexmodguy.alexscaves.client.sound;
 
 import com.github.alexmodguy.alexscaves.server.entity.item.SubmarineEntity;
 import com.github.alexmodguy.alexscaves.server.misc.ACSoundRegistry;
+import com.github.alexthe666.citadel.server.entity.EntityFluidHelper;
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.level.block.Blocks;
 
 public class SubmarineSound extends AbstractTickableSoundInstance {
     private final SubmarineEntity submarine;
@@ -33,7 +33,7 @@ public class SubmarineSound extends AbstractTickableSoundInstance {
             this.y = (double)((float)this.submarine.getY());
             this.z = (double)((float)this.submarine.getZ());
             float f = submarine.getAcceleration();
-            if (f <= 0.1F || !this.submarine.isVehicle() || !this.submarine.isInWater() && !this.submarine.getInBlockState().is(Blocks.BUBBLE_COLUMN)) {
+            if (f <= 0.1F || !this.submarine.isVehicle() || !EntityFluidHelper.isInWaterOrBubble(this.submarine)) {
                 this.moveFade = Math.min(1F, this.moveFade + 0.1F);
             }else{
                 this.moveFade = Math.max(0F, this.moveFade - 0.25F);

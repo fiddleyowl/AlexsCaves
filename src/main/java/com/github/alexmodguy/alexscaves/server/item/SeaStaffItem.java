@@ -4,6 +4,7 @@ import com.github.alexmodguy.alexscaves.server.enchantment.ACEnchantmentHelper;
 import com.github.alexmodguy.alexscaves.server.enchantment.ACEnchantmentRegistry;
 import com.github.alexmodguy.alexscaves.server.entity.item.WaterBoltEntity;
 import com.github.alexmodguy.alexscaves.server.misc.ACSoundRegistry;
+import com.github.alexthe666.citadel.server.entity.EntityFluidHelper;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.util.Mth;
@@ -103,7 +104,7 @@ public class SeaStaffItem extends Item {
         if (!level.isClientSide()) {
             if (ACEnchantmentHelper.getEnchantmentLevel(level, ACEnchantmentRegistry.SEAPAIRING, stack) > 0 && !using) {
                 if (level.getRandom().nextFloat() < 0.02F) {
-                    if (entity.isInWaterRainOrBubble()) {
+                    if (EntityFluidHelper.isInWaterRainOrBubble(entity)) {
                         stack.setDamageValue(Math.min(0, stack.getDamageValue() - 1));
                     }
                 }

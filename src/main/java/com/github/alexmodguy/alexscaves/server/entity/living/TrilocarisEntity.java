@@ -3,6 +3,7 @@ package com.github.alexmodguy.alexscaves.server.entity.living;
 import com.github.alexmodguy.alexscaves.server.entity.ai.SemiAquaticPathNavigator;
 import com.github.alexmodguy.alexscaves.server.item.ACItemRegistry;
 import com.github.alexmodguy.alexscaves.server.misc.ACSoundRegistry;
+import com.github.alexthe666.citadel.server.entity.EntityFluidHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
@@ -152,7 +153,7 @@ public class TrilocarisEntity extends WaterAnimal implements Bucketable {
         }
         if (!level().isClientSide()) {
             float delta = (float) this.getDeltaMovement().horizontalDistance();
-            if (crawling || !this.isInWaterOrBubble()) {
+            if (crawling || !EntityFluidHelper.isInWaterOrBubble(this)) {
                 timeSwimming = 0;
                 if(delta > 0.01F){
                     if(tickCount - lastStepSoundTimestamp > 10){
@@ -177,7 +178,7 @@ public class TrilocarisEntity extends WaterAnimal implements Bucketable {
     }
 
     public void travel(Vec3 travelVector) {
-        if (this.isEffectiveAi() && this.isInWaterOrBubble()) {
+        if (this.isEffectiveAi() && EntityFluidHelper.isInWaterOrBubble(this)) {
             this.moveRelative(this.getSpeed(), travelVector);
             Vec3 delta = this.getDeltaMovement();
             this.move(MoverType.SELF, delta);
@@ -330,7 +331,7 @@ public class TrilocarisEntity extends WaterAnimal implements Bucketable {
         @Nullable
         protected Vec3 getPosition() {
             BlockPos water = findWaterBlock();
-            if (TrilocarisEntity.this.isInWaterOrBubble()) {
+            if (EntityFluidHelper.isInWaterOrBubble(TrilocarisEntity.this)) {
                 if (water == null) {
                     return null;
                 }
@@ -366,7 +367,7 @@ public class TrilocarisEntity extends WaterAnimal implements Bucketable {
             duration++;
             LivingEntity target = TrilocarisEntity.this.getTarget();
             if (target != null && target.isAlive()) {
-                if (target.isInWaterOrBubble()) {
+                if (EntityFluidHelper.isInWaterOrBubble(target)) {
                     TrilocarisEntity.this.getNavigation().moveTo(target, 1F);
                 }
                 if (TrilocarisEntity.this.distanceTo(target) < 1.2F && cooldown == 0) {

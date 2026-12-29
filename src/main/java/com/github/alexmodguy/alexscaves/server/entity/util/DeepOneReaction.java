@@ -1,6 +1,7 @@
 package com.github.alexmodguy.alexscaves.server.entity.util;
 
 import com.github.alexmodguy.alexscaves.server.entity.living.DeepOneBaseEntity;
+import com.github.alexthe666.citadel.server.entity.EntityFluidHelper;
 import net.minecraft.world.entity.player.Player;
 
 public enum DeepOneReaction {
@@ -43,7 +44,7 @@ public enum DeepOneReaction {
             return false;
         }
         if (this != AGGRESSIVE && this != HELPFUL) {
-            return player.isInWaterOrBubble() || !deepOne.isInWaterOrBubble();
+            return EntityFluidHelper.isInWaterOrBubble(player) || !EntityFluidHelper.isInWaterOrBubble(deepOne);
         }
         return true;
     }

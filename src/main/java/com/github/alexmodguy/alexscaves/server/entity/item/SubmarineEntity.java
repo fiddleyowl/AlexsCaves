@@ -6,6 +6,8 @@ import com.github.alexmodguy.alexscaves.server.entity.util.KeybindUsingMount;
 import com.github.alexmodguy.alexscaves.server.message.MountedEntityKeyMessage;
 import com.github.alexmodguy.alexscaves.server.misc.ACMath;
 import com.github.alexmodguy.alexscaves.server.misc.ACSoundRegistry;
+import com.github.alexthe666.citadel.server.entity.EntityFluidHelper;
+import net.minecraft.core.Holder;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -25,12 +27,12 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.common.NeoForgeMod;
 import net.neoforged.neoforge.common.ItemAbilities;
-import net.neoforged.neoforge.fluids.FluidType;
 
 import javax.annotation.Nullable;
 
@@ -170,7 +172,7 @@ public class SubmarineEntity extends Entity implements KeybindUsingMount {
                     floodlightToggleCooldown = 5;
                 }
             }
-            if (this.isVehicle() && this.isInWaterOrBubble() && this.isAlive()) {
+            if (this.isVehicle() && EntityFluidHelper.isInWaterOrBubble(this) && this.isAlive()) {
                 AlexsCaves.PROXY.playWorldSound(this, (byte) 15);
             }
         }
@@ -193,7 +195,7 @@ public class SubmarineEntity extends Entity implements KeybindUsingMount {
                 Vec3 vec3 = new Vec3(0, 0, Math.clamp(acceleration, -0.25F, TOP_SPEED) * 0.2F).xRot(-this.getXRot() * ((float) Math.PI / 180F)).yRot(-this.getYRot() * ((float) Math.PI / 180F));
                 this.setDeltaMovement(this.getDeltaMovement().add(vec3));
             }
-            if (this.isInWaterOrBubble()) {
+            if (EntityFluidHelper.isInWaterOrBubble(this)) {
                 this.move(MoverType.SELF, this.getDeltaMovement());
                 this.setDeltaMovement(this.getDeltaMovement().multiply(0.8F, 0.8F, 0.8F));
             } else {
@@ -350,8 +352,8 @@ public class SubmarineEntity extends Entity implements KeybindUsingMount {
     }
 
     @Override
-    public boolean canBeRiddenUnderFluidType(FluidType type, Entity rider) {
-        return type.supportsBoating(null);
+    public boolean dismountsUnderFluid(Holder<Fluid> type, Entity rider) {
+        return !type.value().supportsBoating(null);
     }
 
     @Nullable
@@ -582,7 +584,7 @@ public class SubmarineEntity extends Entity implements KeybindUsingMount {
     }
 
     public float getWaterHeight() {
-        return (float) getFluidTypeHeight(NeoForgeMod.WATER_TYPE.value());
+        return (float) getFluidHeight(Fluids.WATER);
     }
 
     @Override

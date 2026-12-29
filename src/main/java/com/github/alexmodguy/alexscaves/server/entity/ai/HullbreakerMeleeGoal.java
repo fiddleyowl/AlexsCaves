@@ -5,6 +5,7 @@ import com.github.alexmodguy.alexscaves.server.entity.living.HullbreakerEntity;
 import com.github.alexmodguy.alexscaves.server.misc.ACSoundRegistry;
 import com.github.alexthe666.citadel.animation.Animation;
 import com.github.alexthe666.citadel.animation.IAnimatedEntity;
+import com.github.alexthe666.citadel.server.entity.EntityFluidHelper;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -80,7 +81,7 @@ public class HullbreakerMeleeGoal extends Goal {
     private boolean tryAnimation(Animation animation) {
         if (hullbreaker.getAnimation() == IAnimatedEntity.NO_ANIMATION) {
             hullbreaker.setAnimation(animation);
-            if(hullbreaker.isInWaterOrBubble()){
+            if(EntityFluidHelper.isInWaterOrBubble(hullbreaker)){
                 hullbreaker.playSound(ACSoundRegistry.HULLBREAKER_ATTACK.get());
             }
             return true;

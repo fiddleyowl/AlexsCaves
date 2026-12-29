@@ -1,6 +1,7 @@
 package com.github.alexmodguy.alexscaves.server.entity.living;
 
 import com.github.alexmodguy.alexscaves.server.entity.ai.AnimalRandomlySwimGoal;
+import com.github.alexthe666.citadel.server.entity.EntityFluidHelper;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.item.component.CustomData;
@@ -130,7 +131,7 @@ public class GossamerWormEntity extends WaterAnimal implements Bucketable {
         this.yBodyRot = Mth.approachDegrees(this.yBodyRotO, yBodyRot, getHeadRotSpeed());
         fakeYRot = Mth.approachDegrees(fakeYRot, this.yBodyRot, 10);
         this.tickMultipart();
-        float targetPitch = isInWaterOrBubble() ? Math.clamp((float) this.getDeltaMovement().y * 25, -1.4F, 1.4F) * -(float) (180F / (float) Math.PI) : 0;
+        float targetPitch = EntityFluidHelper.isInWaterOrBubble(this) ? Math.clamp((float) this.getDeltaMovement().y * 25, -1.4F, 1.4F) * -(float) (180F / (float) Math.PI) : 0;
         fishPitch = Mth.approachDegrees(fishPitch, targetPitch, 1);
         if (fleeFor > 0) {
             fleeFor--;
@@ -138,7 +139,7 @@ public class GossamerWormEntity extends WaterAnimal implements Bucketable {
                 hurtPos = null;
             }
         }
-        boolean grounded = !isInWaterOrBubble();
+        boolean grounded = !EntityFluidHelper.isInWaterOrBubble(this);
         if (grounded && squishProgress < 5F) {
             squishProgress++;
         }
@@ -220,7 +221,7 @@ public class GossamerWormEntity extends WaterAnimal implements Bucketable {
     }
 
     public void travel(Vec3 travelVector) {
-        if (this.isEffectiveAi() && this.isInWaterOrBubble()) {
+        if (this.isEffectiveAi() && EntityFluidHelper.isInWaterOrBubble(this)) {
             this.moveRelative(this.getSpeed(), travelVector);
             Vec3 delta = this.getDeltaMovement();
             this.move(MoverType.SELF, delta);

@@ -1,6 +1,7 @@
 package com.github.alexmodguy.alexscaves.server.entity.living;
 
 import com.github.alexmodguy.alexscaves.client.particle.ACParticleRegistry;
+import com.github.alexthe666.citadel.server.entity.EntityFluidHelper;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.item.component.CustomData;
@@ -180,7 +181,7 @@ public class RadgillEntity extends WaterAnimal implements Bucketable {
     }
 
     private boolean checkInLiquid() {
-        return this.isInWaterOrBubble() || this.isInAcid();
+        return EntityFluidHelper.isInWaterOrBubble(this) || this.isInAcid();
     }
 
     protected void handleAirSupply(int prevAir) {
@@ -196,7 +197,7 @@ public class RadgillEntity extends WaterAnimal implements Bucketable {
     }
 
     private boolean isInAcid() {
-        return this.getFluidTypeHeight(ACFluidRegistry.ACID_FLUID_TYPE.get()) > 0;
+        return this.getFluidHeight(ACFluidRegistry.ACID_FLUID_SOURCE.get()) > 0;
     }
 
     public void calculateEntityAnimation(boolean flying) {

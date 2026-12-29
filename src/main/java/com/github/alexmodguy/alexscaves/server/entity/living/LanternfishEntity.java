@@ -1,6 +1,7 @@
 package com.github.alexmodguy.alexscaves.server.entity.living;
 
 import com.github.alexmodguy.alexscaves.server.item.ACItemRegistry;
+import com.github.alexthe666.citadel.server.entity.EntityFluidHelper;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.item.component.CustomData;
@@ -94,7 +95,7 @@ public class LanternfishEntity extends WaterAnimal implements Bucketable {
     }
 
     public void travel(Vec3 travelVector) {
-        if (this.isEffectiveAi() && this.isInWaterOrBubble()) {
+        if (this.isEffectiveAi() && EntityFluidHelper.isInWaterOrBubble(this)) {
             this.moveRelative(this.getSpeed(), travelVector);
             Vec3 delta = this.getDeltaMovement();
             this.move(MoverType.SELF, delta);
@@ -146,7 +147,7 @@ public class LanternfishEntity extends WaterAnimal implements Bucketable {
         super.tick();
         prevLandProgress = landProgress;
         prevFishPitch = fishPitch;
-        boolean grounded = this.onGround() && !isInWaterOrBubble();
+        boolean grounded = this.onGround() && !EntityFluidHelper.isInWaterOrBubble(this);
         if (grounded && landProgress < 5F) {
             landProgress++;
         }
@@ -154,7 +155,7 @@ public class LanternfishEntity extends WaterAnimal implements Bucketable {
             landProgress--;
         }
         fishPitch = Math.clamp((float) this.getDeltaMovement().y * 3F, -1.4F, 1.4F) * -(float) (180F / (float) Math.PI);
-        if (!isInWaterOrBubble() && this.isAlive()) {
+        if (!EntityFluidHelper.isInWaterOrBubble(this) && this.isAlive()) {
             if (this.onGround()) {
                 this.setDeltaMovement(this.getDeltaMovement().add((this.random.nextFloat() * 2.0F - 1.0F) * 0.2F, 0.5D, (this.random.nextFloat() * 2.0F - 1.0F) * 0.2F));
                 this.setYRot(this.random.nextFloat() * 360.0F);
@@ -171,7 +172,7 @@ public class LanternfishEntity extends WaterAnimal implements Bucketable {
     }
 
     protected void handleAirSupply(int prevAir) {
-        if (this.isAlive() && !isInWaterOrBubble()) {
+        if (this.isAlive() && !EntityFluidHelper.isInWaterOrBubble(this)) {
             this.setAirSupply(prevAir - 1);
             if (this.getAirSupply() == -20) {
                 this.setAirSupply(0);
@@ -497,7 +498,7 @@ public class LanternfishEntity extends WaterAnimal implements Bucketable {
         }
 
         public void tick() {
-            if (this.operation == MoveControl.Operation.MOVE_TO && mob.isInWaterOrBubble()) {
+            if (this.operation == MoveControl.Operation.MOVE_TO && EntityFluidHelper.isInWaterOrBubble(mob)) {
                 final Vec3 vector3d = new Vec3(this.wantedX - mob.getX(), this.wantedY - mob.getY(), this.wantedZ - mob.getZ());
                 final double d5 = vector3d.length();
                 double maxDist = mob.getBoundingBox().getSize() > 1.0F ? 1.0F : mob.getBoundingBox().getSize();

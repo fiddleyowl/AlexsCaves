@@ -5,6 +5,7 @@ import com.github.alexmodguy.alexscaves.server.entity.living.DeepOneMageEntity;
 import com.github.alexmodguy.alexscaves.server.entity.util.DeepOneReaction;
 import com.github.alexmodguy.alexscaves.server.misc.ACAdvancementTriggerRegistry;
 import com.github.alexmodguy.alexscaves.server.misc.ACTagRegistry;
+import com.github.alexthe666.citadel.server.entity.EntityFluidHelper;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.Goal;
@@ -121,7 +122,7 @@ public class DeepOneReactToPlayerGoal extends Goal {
         }
         deepOne.setSoundsAngry(reaction == DeepOneReaction.AGGRESSIVE);
         if (!deepOne.getNavigation().isDone() && (moveTarget == null || moveTarget.y < deepOne.getY() + 2)) {
-            deepOne.setDeepOneSwimming(!deepOne.onGround() && deepOne.isInWaterOrBubble());
+            deepOne.setDeepOneSwimming(!deepOne.onGround() && EntityFluidHelper.isInWaterOrBubble(deepOne));
         }
     }
 
@@ -206,7 +207,7 @@ public class DeepOneReactToPlayerGoal extends Goal {
             }
             if (moveTarget != null && moveTarget.distanceTo(deepOne.position()) > 3 && (isBeingLookedAt || distance >= 12)) {
                 if (moveTarget.y > deepOne.getY() + 1) {
-                    deepOne.setDeepOneSwimming(deepOne.isInWaterOrBubble());
+                    deepOne.setDeepOneSwimming(EntityFluidHelper.isInWaterOrBubble(deepOne));
                 }
                 float mageUp = deepOne instanceof DeepOneMageEntity ? 2 : 0;
                 deepOne.getNavigation().moveTo(moveTarget.x, moveTarget.y + mageUp, moveTarget.z, isBeingLookedAt ? 2F : 1F);

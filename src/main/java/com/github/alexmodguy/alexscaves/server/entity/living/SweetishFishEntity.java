@@ -8,6 +8,7 @@ import com.github.alexmodguy.alexscaves.server.entity.util.GummyColors;
 import com.github.alexmodguy.alexscaves.server.entity.util.HasGummyColors;
 import com.github.alexmodguy.alexscaves.server.item.ACItemRegistry;
 import com.github.alexmodguy.alexscaves.server.misc.ACSoundRegistry;
+import com.github.alexthe666.citadel.server.entity.EntityFluidHelper;
 import net.minecraft.advancements.triggers.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
@@ -147,11 +148,11 @@ public class SweetishFishEntity extends WaterAnimal implements Bucketable, HasGu
     }
 
     private boolean isInLiquidInternal() {
-        return this.isInWaterOrBubble() || this.isInSoda();
+        return EntityFluidHelper.isInWaterOrBubble(this) || this.isInSoda();
     }
 
     private boolean isInSoda() {
-        return this.getFluidTypeHeight(ACFluidRegistry.PURPLE_SODA_FLUID_TYPE.get()) > 0;
+        return this.getFluidHeight(ACFluidRegistry.PURPLE_SODA_FLUID_SOURCE.get()) > 0;
     }
 
     protected void handleAirSupply(int prevAir) {

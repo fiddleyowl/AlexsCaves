@@ -6,6 +6,7 @@ import com.github.alexmodguy.alexscaves.server.entity.item.MineGuardianAnchorEnt
 import com.github.alexmodguy.alexscaves.server.entity.util.MineExplosion;
 import com.github.alexmodguy.alexscaves.server.level.storage.ACWorldData;
 import com.github.alexmodguy.alexscaves.server.misc.ACSoundRegistry;
+import com.github.alexthe666.citadel.server.entity.EntityFluidHelper;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.UUIDUtil;
@@ -97,7 +98,7 @@ public class MineGuardianEntity extends Monster {
     }
 
     public void travel(Vec3 travelVector) {
-        if (this.isEffectiveAi() && this.isInWaterOrBubble()) {
+        if (this.isEffectiveAi() && EntityFluidHelper.isInWaterOrBubble(this)) {
             this.moveRelative(this.getSpeed(), travelVector);
             Vec3 delta = this.getDeltaMovement();
             this.move(MoverType.SELF, delta);
@@ -127,15 +128,15 @@ public class MineGuardianEntity extends Monster {
     }
 
     protected SoundEvent getAmbientSound() {
-        return isInWaterOrBubble() ? ACSoundRegistry.MINE_GUARDIAN_IDLE.get() : ACSoundRegistry.MINE_GUARDIAN_LAND_IDLE.get();
+        return EntityFluidHelper.isInWaterOrBubble(this) ? ACSoundRegistry.MINE_GUARDIAN_IDLE.get() : ACSoundRegistry.MINE_GUARDIAN_LAND_IDLE.get();
     }
 
     protected SoundEvent getHurtSound(DamageSource damageSource) {
-        return isInWaterOrBubble() ? ACSoundRegistry.MINE_GUARDIAN_HURT.get() : ACSoundRegistry.MINE_GUARDIAN_LAND_HURT.get();
+        return EntityFluidHelper.isInWaterOrBubble(this) ? ACSoundRegistry.MINE_GUARDIAN_HURT.get() : ACSoundRegistry.MINE_GUARDIAN_LAND_HURT.get();
     }
 
     protected SoundEvent getDeathSound() {
-        return isInWaterOrBubble() ? ACSoundRegistry.MINE_GUARDIAN_DEATH.get() : ACSoundRegistry.MINE_GUARDIAN_LAND_DEATH.get();
+        return EntityFluidHelper.isInWaterOrBubble(this) ? ACSoundRegistry.MINE_GUARDIAN_DEATH.get() : ACSoundRegistry.MINE_GUARDIAN_LAND_DEATH.get();
     }
 
 
@@ -199,7 +200,7 @@ public class MineGuardianEntity extends Monster {
             if (explodeProgress >= 10.0F) {
                 this.remove(RemovalReason.KILLED);
                 Explosion.BlockInteraction blockinteraction = net.neoforged.neoforge.event.EventHooks.canEntityGrief(level(), this) ? level().getGameRules().getBoolean(GameRules.RULE_MOB_EXPLOSION_DROP_DECAY) ? Explosion.BlockInteraction.DESTROY_WITH_DECAY : Explosion.BlockInteraction.DESTROY : Explosion.BlockInteraction.KEEP;
-                MineExplosion explosion = new MineExplosion(level(), this, this.getX(), this.getY(0.5), this.getZ(), 5.0F, this.isInWaterOrBubble(), blockinteraction);
+                MineExplosion explosion = new MineExplosion(level(), this, this.getX(), this.getY(0.5), this.getZ(), 5.0F, EntityFluidHelper.isInWaterOrBubble(this), blockinteraction);
                 explosion.explode();
                 explosion.finalizeExplosion(true);
             }
@@ -218,7 +219,7 @@ public class MineGuardianEntity extends Monster {
                     anchorEntity.linkWithGuardian(this);
                 }
             }
-            if (this.isInWaterOrBubble()) {
+            if (EntityFluidHelper.isInWaterOrBubble(this)) {
                 this.setAirSupply(300);
             } else if (this.onGround()) {
                 this.setDeltaMovement(this.getDeltaMovement().add((double) ((this.random.nextFloat() * 2.0F - 1.0F) * 0.6F), 0.6F, (double) ((this.random.nextFloat() * 2.0F - 1.0F) * 0.6F)));
@@ -270,16 +271,16 @@ public class MineGuardianEntity extends Monster {
                 }
             } else if (this.isEyeClosed()) {
                 int j = this.tickCount - lastScanTime;
-                if (timeSinceHadTarget == 0 || !this.isInWaterOrBubble()) {
+                if (timeSinceHadTarget == 0 || !EntityFluidHelper.isInWaterOrBubble(this)) {
                     this.setEyeClosed(false);
-                } else if (this.isInWaterOrBubble() && (timeSinceHadTarget > maxSleepTime && j > 200 || this.hurtTime > 0)) {
+                } else if (EntityFluidHelper.isInWaterOrBubble(this) && (timeSinceHadTarget > maxSleepTime && j > 200 || this.hurtTime > 0)) {
                     maxSleepTime = 200 + random.nextInt(100);
                     this.setScanning(true);
                     scanTime = 0;
                     maxScanTime = 100 + random.nextInt(100);
                 }
             } else {
-                if (this.isInWaterOrBubble() && timeSinceHadTarget > 100) {
+                if (EntityFluidHelper.isInWaterOrBubble(this) && timeSinceHadTarget > 100) {
                     this.setEyeClosed(true);
                 }
             }
@@ -399,7 +400,7 @@ public class MineGuardianEntity extends Monster {
                 double dist = MineGuardianEntity.this.distanceTo(target);
                 MineGuardianEntity.this.lookAt(EntityAnchorArgument.Anchor.EYES, target.getEyePosition());
                 if (dist > 2.0F) {
-                    if (MineGuardianEntity.this.isInWaterOrBubble()) {
+                    if (EntityFluidHelper.isInWaterOrBubble(MineGuardianEntity.this)) {
                         MineGuardianEntity.this.getNavigation().moveTo(target, 1.6D);
                     }
                 } else {

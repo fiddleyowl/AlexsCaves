@@ -3,6 +3,7 @@ package com.github.alexmodguy.alexscaves.server.entity.living;
 import com.github.alexmodguy.alexscaves.server.entity.ai.VerticalSwimmingMoveControl;
 import com.github.alexmodguy.alexscaves.server.item.ACItemRegistry;
 import com.github.alexmodguy.alexscaves.server.misc.ACSoundRegistry;
+import com.github.alexthe666.citadel.server.entity.EntityFluidHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.util.ProblemReporter;
@@ -107,7 +108,7 @@ public class TripodfishEntity extends WaterAnimal implements Bucketable {
     }
 
     public void travel(Vec3 travelVector) {
-        if (this.isEffectiveAi() && this.isInWaterOrBubble()) {
+        if (this.isEffectiveAi() && EntityFluidHelper.isInWaterOrBubble(this)) {
             this.moveRelative(this.getSpeed(), travelVector);
             Vec3 delta = this.getDeltaMovement();
             if (this.getTarget() == null && !this.isStanding()) {
@@ -187,14 +188,14 @@ public class TripodfishEntity extends WaterAnimal implements Bucketable {
             }
         }
         fishPitch = Mth.approachDegrees(fishPitch, Math.clamp(pitchTarget, -1.4F, 1.4F) * -(float) (180F / (float) Math.PI), 5);
-        boolean grounded = !isInWaterOrBubble();
+        boolean grounded = !EntityFluidHelper.isInWaterOrBubble(this);
         if (grounded && landProgress < 5F) {
             landProgress++;
         }
         if (!grounded && landProgress > 0F) {
             landProgress--;
         }
-        if (!isInWaterOrBubble() && this.isAlive()) {
+        if (!EntityFluidHelper.isInWaterOrBubble(this) && this.isAlive()) {
             if (this.onGround()) {
                 this.setDeltaMovement(this.getDeltaMovement().add((this.random.nextFloat() * 2.0F - 1.0F) * 0.2F, 0.5D, (this.random.nextFloat() * 2.0F - 1.0F) * 0.2F));
                 this.setYRot(this.random.nextFloat() * 360.0F);
@@ -435,7 +436,7 @@ public class TripodfishEntity extends WaterAnimal implements Bucketable {
         @Nullable
         protected Vec3 getPosition() {
             BlockPos water = findWaterBlock();
-            if (TripodfishEntity.this.isInWaterOrBubble()) {
+            if (EntityFluidHelper.isInWaterOrBubble(TripodfishEntity.this)) {
                 if (water == null) {
                     return null;
                 }

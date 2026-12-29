@@ -1,5 +1,6 @@
 package com.github.alexmodguy.alexscaves.server.entity.ai;
 
+import com.github.alexthe666.citadel.server.entity.EntityFluidHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.navigation.WaterBoundPathNavigation;
@@ -32,7 +33,7 @@ public class SemiAquaticPathNavigator extends WaterBoundPathNavigation {
 
     @Override
     protected Vec3 getTempMobPos() {
-        return this.mob.isInWaterOrBubble() ? super.getTempMobPos() :  new Vec3(this.mob.getX(), Math.floor(this.mob.getY() + 0.5D), this.mob.getZ());
+        return EntityFluidHelper.isInWaterOrBubble(this.mob) ? super.getTempMobPos() :  new Vec3(this.mob.getX(), Math.floor(this.mob.getY() + 0.5D), this.mob.getZ());
     }
 
 

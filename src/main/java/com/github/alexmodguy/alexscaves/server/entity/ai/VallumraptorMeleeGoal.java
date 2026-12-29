@@ -4,6 +4,7 @@ import com.github.alexmodguy.alexscaves.server.entity.living.VallumraptorEntity;
 import com.github.alexmodguy.alexscaves.server.misc.ACSoundRegistry;
 import com.github.alexthe666.citadel.animation.Animation;
 import com.github.alexthe666.citadel.animation.IAnimatedEntity;
+import com.github.alexthe666.citadel.server.entity.EntityFluidHelper;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -39,7 +40,7 @@ public class VallumraptorMeleeGoal extends Goal {
             double dist = raptor.distanceTo(target);
             if (raptor.isLeaping()) {
                 checkAndDealDamage(target);
-                if (raptor.onGround() || raptor.isInWaterOrBubble()) {
+                if (raptor.onGround() || EntityFluidHelper.isInWaterOrBubble(raptor)) {
                     raptor.setLeaping(false);
                 }
             } else if (raptor.getAnimation() == VallumraptorEntity.ANIMATION_STARTLEAP) {

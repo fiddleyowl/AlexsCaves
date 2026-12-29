@@ -2,6 +2,7 @@ package com.github.alexmodguy.alexscaves.server.entity.ai;
 
 import com.github.alexmodguy.alexscaves.server.entity.living.DeepOneBaseEntity;
 import com.github.alexmodguy.alexscaves.server.entity.living.DeepOneMageEntity;
+import com.github.alexthe666.citadel.server.entity.EntityFluidHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.LivingEntity;
@@ -30,7 +31,7 @@ public class DeepOneWanderGoal extends Goal {
     @Override
     public boolean canUse() {
         LivingEntity target = mob.getTarget();
-        return mob.isInWaterOrBubble() && (target == null || !target.isAlive()) && (chance == 0 || mob.getRandom().nextInt(chance) == 0) && !mob.isTradingLocked();
+        return EntityFluidHelper.isInWaterOrBubble(mob) && (target == null || !target.isAlive()) && (chance == 0 || mob.getRandom().nextInt(chance) == 0) && !mob.isTradingLocked();
     }
 
     @Override
