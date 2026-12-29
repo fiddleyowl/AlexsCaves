@@ -8,7 +8,6 @@ import com.github.alexthe666.citadel.server.message.PropertiesMessage;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.biome.Biome;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
@@ -130,7 +129,7 @@ public class CaveBookProgress {
         }
 
         public static Subcategory getByOrdinal(int subCategory) {
-            return Subcategory.values()[Mth.clamp(subCategory, 0, Subcategory.values().length - 1)];
+            return Subcategory.values()[Math.clamp(subCategory, 0, Subcategory.values().length - 1)];
         }
 
         public static boolean canUnlockNext(String category, int currentLevel){

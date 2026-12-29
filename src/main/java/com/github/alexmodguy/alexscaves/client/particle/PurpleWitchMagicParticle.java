@@ -102,7 +102,7 @@ public class PurpleWitchMagicParticle extends AbstractTrailParticle {
     }
 
     public float getAlpha() {
-        return Mth.clamp( 1F - age / (float) this.lifetime, 0.0F, 1.0F);
+        return Math.clamp( 1F - age / (float) this.lifetime, 0.0F, 1.0F);
     }
 
     public Identifier getTexture() {
@@ -123,8 +123,8 @@ public class PurpleWitchMagicParticle extends AbstractTrailParticle {
             this.zd *= 0.4;
             this.age = Math.min(this.age + 3, this.lifetime);
         }
-        float fadeIn = 0.8F * Mth.clamp(age / (float) this.lifetime * 32.0F, 0.0F, 1.0F);
-        float fadeOut = Mth.clamp( 1F - age / (float) this.lifetime, 0.0F, 1.0F);
+        float fadeIn = 0.8F * Math.clamp(age / (float) this.lifetime * 32.0F, 0.0F, 1.0F);
+        float fadeOut = Math.clamp( 1F - age / (float) this.lifetime, 0.0F, 1.0F);
         this.trailA = fadeIn * fadeOut;
     }
 

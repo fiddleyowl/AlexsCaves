@@ -79,7 +79,7 @@ public class GingerbreadManRenderer extends MobRenderer<GingerbreadManEntity, Gi
                 return TEXTURE_VAKY;
             }
         }
-        return TEXTURES_FOR_VARIANT[Mth.clamp(entity.getVariant(), 0, GingerbreadManEntity.MAX_VARIANTS)];
+        return TEXTURES_FOR_VARIANT[Math.clamp(entity.getVariant(), 0, GingerbreadManEntity.MAX_VARIANTS)];
     }
 
 

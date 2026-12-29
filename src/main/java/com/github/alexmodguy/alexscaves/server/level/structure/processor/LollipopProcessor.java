@@ -7,7 +7,6 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.RegistryCodecs;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
@@ -55,7 +54,7 @@ public class LollipopProcessor extends StructureProcessor {
     @Nullable
     public StructureTemplate.StructureBlockInfo processBlock(LevelReader levelReader, BlockPos blockPosUnused, BlockPos pos, StructureTemplate.StructureBlockInfo relativeInfo, StructureTemplate.StructureBlockInfo info, StructurePlaceSettings settings) {
         BlockState in = info.state();
-        int clampedPaletteIndex = Mth.clamp(paletteIndex, 0, BLOCK_COLOR_PALETTES.length);
+        int clampedPaletteIndex = Math.clamp(paletteIndex, 0, BLOCK_COLOR_PALETTES.length);
         if(in.is(ACBlockRegistry.BLACK_ROCK_CANDY.get())){ // color palette 0
             return new StructureTemplate.StructureBlockInfo(info.pos(), BLOCK_COLOR_PALETTES[clampedPaletteIndex][0].defaultBlockState(), info.nbt());
         }else if(in.is(ACBlockRegistry.GRAY_ROCK_CANDY.get())){ // color palette 1

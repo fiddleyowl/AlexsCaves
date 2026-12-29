@@ -4,7 +4,6 @@ import com.github.alexmodguy.alexscaves.server.misc.ACTagRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -110,7 +109,7 @@ public class MusselBlock extends Block implements SimpleWaterloggedBlock {
                         }
                     }
                     if (chosen != null) {
-                        int taxicab = Mth.clamp(6 - (int) (Math.ceil(randomOffsetPos.distToLowCornerSqr(blockPos.getX(), blockPos.getY(), blockPos.getZ()))), 1, 5);
+                        int taxicab = Math.clamp(6 - (int) (Math.ceil(randomOffsetPos.distToLowCornerSqr(blockPos.getX(), blockPos.getY(), blockPos.getZ()))), 1, 5);
                         int currentMussels = randomOffsetState.is(this) ? randomOffsetState.getValue(MUSSELS) : 0;
                         int setMussels = Math.max(currentMussels, taxicab);
                         int musselCountOf = randomOffsetState.is(this) ? Math.min(randomOffsetState.getValue(MUSSELS) + 1, setMussels) : 1;

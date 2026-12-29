@@ -77,8 +77,8 @@ public class MagneticWeaponRenderer extends EntityRenderer<MagneticWeaponEntity>
             Vec3 toVec = entity.position().add(0, 0.24F, 0);
             poseStack.pushPose();
             poseStack.translate(-x, -y, -z);
-            int segCount = Mth.clamp((int) entity.distanceTo(player) + 2, 3, 30);
-            float spreadFactor = Mth.clamp((10 - entity.distanceTo(player)) / 10F * 0.2F, 0.01F, 0.2F);
+            int segCount = Math.clamp((int) entity.distanceTo(player) + 2, 3, 30);
+            float spreadFactor = Math.clamp((10 - entity.distanceTo(player)) / 10F * 0.2F, 0.01F, 0.2F);
             float returnProgress = entity.getReturnProgress(partialTicks);
             LightningBoltData.BoltRenderInfo boltData = new LightningBoltData.BoltRenderInfo(0.0F, spreadFactor, 0.0F, 0.0F, new Vector4f(0.1F + returnProgress * 0.9F, 0.1F, 0.9F - returnProgress * 0.8F, 0.8F), 0.1F);
             LightningBoltData bolt1 = new LightningBoltData(boltData, fromVec, toVec, segCount)

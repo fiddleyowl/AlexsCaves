@@ -13,7 +13,6 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.texture.DynamicTexture;
-import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.dimension.DimensionType;
@@ -181,7 +180,7 @@ public abstract class LightTextureMixin {
                             //INSERTION BY AC
                             float biomeAmbientLight = ClientProxy.lastBiomeAmbientLightAmountPrev + (ClientProxy.lastBiomeAmbientLightAmount - ClientProxy.lastBiomeAmbientLightAmountPrev) * Minecraft.getInstance().getDeltaTracker().getRealtimeDeltaTicks();
                             if(biomeAmbientLight > 0.0F){
-                                f14 = Mth.clamp(f14 + biomeAmbientLight, 0.0F, 1.0F);
+                                f14 = Math.clamp(f14 + biomeAmbientLight, 0.0F, 1.0F);
                             }
 
                             Vector3f vector3f4 = new Vector3f(this.notGamma(vector3f1.x), this.notGamma(vector3f1.y), this.notGamma(vector3f1.z));

@@ -201,7 +201,7 @@ public class GloomothEntity extends PathfinderMob implements UnderzealotSacrific
                 flightRoll = Math.min(flightRoll + 5, 0);
             }
         }
-        flightRoll = Mth.clamp(flightRoll, -60, 60);
+        flightRoll = Math.clamp(flightRoll, -60, 60);
     }
 
     public boolean isFlying() {

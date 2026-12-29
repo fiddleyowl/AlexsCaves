@@ -249,14 +249,14 @@ public class DreadbowItem extends ProjectileWeaponItem implements UpdatesStackTa
                         }else if(perfectShot){
                             abstractArrow.setBaseDamage(abstractArrow.getBaseDamage() * 2.0F);
                         }
-                        Vec3 vec3 = mutableSkyPos.getCenter().add(level.getRandom().nextFloat() * 16 - 8, level.getRandom().nextFloat() * 4 - 2, level.getRandom().nextFloat() * 16 - 8);
+                        Vec3 vec3 = Vec3.atCenterOf(mutableSkyPos).add(level.getRandom().nextFloat() * 16 - 8, level.getRandom().nextFloat() * 4 - 2, level.getRandom().nextFloat() * 16 - 8);
                         int clearTries = 0;
                         while (clearTries < 6 && !level.isEmptyBlock(BlockPos.containing(vec3)) && level.getFluidState(BlockPos.containing(vec3)).isEmpty()){
                             clearTries++;
-                            vec3 = mutableSkyPos.getCenter().add(level.getRandom().nextFloat() * 16 - 8, level.getRandom().nextFloat() * 4 - 2, level.getRandom().nextFloat() * 16 - 8);
+                            vec3 = Vec3.atCenterOf(mutableSkyPos).add(level.getRandom().nextFloat() * 16 - 8, level.getRandom().nextFloat() * 4 - 2, level.getRandom().nextFloat() * 16 - 8);
                         }
                         if(!level.isEmptyBlock(BlockPos.containing(vec3)) && level.getFluidState(BlockPos.containing(vec3)).isEmpty()){
-                            vec3 = mutableSkyPos.getCenter();
+                            vec3 = Vec3.atCenterOf(mutableSkyPos);
                         }
                         abstractArrow.setPos(vec3);
                         Vec3 vec31 = realHitResult.getLocation().subtract(vec3);

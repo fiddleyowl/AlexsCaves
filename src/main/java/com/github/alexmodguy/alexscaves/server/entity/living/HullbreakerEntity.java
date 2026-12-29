@@ -240,7 +240,7 @@ public class HullbreakerEntity extends WaterAnimal implements IAnimatedEntity, K
         prevLandProgress = landProgress;
         prevFishPitch = fishPitch;
         prevPulseAmount = pulseAmount;
-        float targetFishPitch = Mth.clamp((float) this.getDeltaMovement().y * 2F, -1.4F, 1.4F) * -(float) (180F / (float) Math.PI);
+        float targetFishPitch = Math.clamp((float) this.getDeltaMovement().y * 2F, -1.4F, 1.4F) * -(float) (180F / (float) Math.PI);
         if(!isAlive()){
             targetFishPitch = 0.0F;
         }

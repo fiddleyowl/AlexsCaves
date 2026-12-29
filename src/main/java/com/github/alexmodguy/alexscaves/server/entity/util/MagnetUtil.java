@@ -49,7 +49,7 @@ public class MagnetUtil {
             Stream<BlockPos> repels = getNearbyRepellingMagnets(entity.blockPosition(), serverLevel, range);
             attracts.forEach((magnet) -> {
                 Vec3 center = Vec3.atCenterOf(magnet);
-                double distance = Mth.clamp(Math.sqrt(entity.distanceToSqr(center)) / range, 0, 1);
+                double distance = Math.clamp(Math.sqrt(entity.distanceToSqr(center)) / range, 0, 1);
                 Vec3 pull = Vec3.atCenterOf(magnet).subtract(entity.position());
                 Vec3 pullNorm = pull.length() < 1.0F ? pull : pull.normalize();
                 Vec3 pullScale = pullNorm.scale((1 - distance) * 0.25F);
@@ -57,7 +57,7 @@ public class MagnetUtil {
             });
             repels.forEach((magnet) -> {
                 Vec3 center = Vec3.atCenterOf(magnet);
-                double distance = Mth.clamp(Math.sqrt(entity.distanceToSqr(center)) / range, 0, 1);
+                double distance = Math.clamp(Math.sqrt(entity.distanceToSqr(center)) / range, 0, 1);
                 Vec3 pull = entity.position().subtract(Vec3.atCenterOf(magnet));
                 Vec3 pullNorm = pull.length() < 1.0F ? pull : pull.normalize();
                 Vec3 pullScale = pullNorm.scale((1 - distance) * 0.25F);
@@ -347,10 +347,10 @@ public class MagnetUtil {
             entity.setXRot(entity.getXRot() + f);
         }
         entity.setYRot(entity.getYRot() + f1);
-        entity.setXRot(Mth.clamp(entity.getXRot(), -90.0F + magnetOffset, 90.0F + magnetOffset));
+        entity.setXRot(Math.clamp(entity.getXRot(), -90.0F + magnetOffset, 90.0F + magnetOffset));
         entity.xRotO += f;
         entity.yRotO += f1;
-        entity.xRotO = Mth.clamp(entity.xRotO, -90.0F + magnetOffset, 90.0F + magnetOffset);
+        entity.xRotO = Math.clamp(entity.xRotO, -90.0F + magnetOffset, 90.0F + magnetOffset);
     }
 
     public static AABB rotateBoundingBox(EntityDimensions dimensions, Direction dir, Vec3 position) {

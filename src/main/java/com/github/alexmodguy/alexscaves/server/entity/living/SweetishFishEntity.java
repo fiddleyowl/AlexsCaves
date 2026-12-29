@@ -260,7 +260,7 @@ public class SweetishFishEntity extends WaterAnimal implements Bucketable, HasGu
         if(grounded){
             pitchTarget = 0;
         }
-        fishPitch = Mth.approachDegrees(fishPitch, Mth.clamp(pitchTarget, -1.4F, 1.4F) * -(float) (180F / (float) Math.PI), 5);
+        fishPitch = Mth.approachDegrees(fishPitch, Math.clamp(pitchTarget, -1.4F, 1.4F) * -(float) (180F / (float) Math.PI), 5);
     }
 
     public float getLandProgress(float partialTicks) {

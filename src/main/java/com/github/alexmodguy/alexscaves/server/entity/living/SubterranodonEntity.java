@@ -308,7 +308,7 @@ public class SubterranodonEntity extends DinosaurEntity implements PackAnimal, F
                 attackProgress--;
             }
         }
-        tickRotation(Mth.clamp(yMov, -1.0F, 1.0F) * -(float) (180F / (float) Math.PI));
+        tickRotation(Math.clamp(yMov, -1.0F, 1.0F) * -(float) (180F / (float) Math.PI));
         lastStepX = this.xo;
         lastStepZ = this.zo;
     }
@@ -402,7 +402,7 @@ public class SubterranodonEntity extends DinosaurEntity implements PackAnimal, F
                 flightRoll = Math.min(flightRoll + 5, 0);
             }
         }
-        flightRoll = Mth.clamp(flightRoll, -60, 60);
+        flightRoll = Math.clamp(flightRoll, -60, 60);
         tailYaw = Mth.approachDegrees(this.tailYaw, yBodyRot, 8);
     }
 

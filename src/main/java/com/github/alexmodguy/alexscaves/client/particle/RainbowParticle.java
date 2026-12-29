@@ -126,7 +126,7 @@ public class RainbowParticle extends Particle {
     }
 
     private float calcAlphaForVertex(int vertIndex, float alphaIn) {
-        return Mth.clamp(alphaIn - vertIndex, 0, 1F);
+        return Math.clamp(alphaIn - vertIndex, 0, 1F);
     }
 
     @Override
@@ -142,7 +142,7 @@ public class RainbowParticle extends Particle {
         if (left <= fadeSpeed) {
             this.alpha = left / (float) fadeSpeed;
         } else {
-            float ageClamp = Mth.clamp(age / ((float) lifetime - fillSpeed), 0, 1F);
+            float ageClamp = Math.clamp(age / ((float) lifetime - fillSpeed), 0, 1F);
             this.alphaProgression = ageClamp * rainbowVecCount;
         }
 

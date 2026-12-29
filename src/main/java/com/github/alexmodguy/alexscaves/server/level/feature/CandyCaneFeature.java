@@ -6,7 +6,6 @@ import com.mojang.serialization.Codec;
 import net.minecraft.util.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.state.BlockState;
@@ -43,7 +42,7 @@ public class CandyCaneFeature extends Feature<NoneFeatureConfiguration> {
                     offset = offset.below();
                 }
                 if (level.getBlockState(offset).isFaceSturdy(level, offset, Direction.UP) && level.getBlockState(offset).is(ACBlockRegistry.BLOCK_OF_FROSTED_CHOCOLATE.get()) && level.isEmptyBlock(offset.above())) {
-                    int count = Mth.clamp(1 + randomsource.nextInt(4), 1, 4);
+                    int count = Math.clamp(1 + randomsource.nextInt(4), 1, 4);
                     BlockState randomState = ACBlockRegistry.CANDY_CANE.get().defaultBlockState().setValue(SmallCandyCaneBlock.FACING, Util.getRandom(ACMath.HORIZONTAL_DIRECTIONS, randomsource)).setValue(SmallCandyCaneBlock.COUNT, count);
                     level.setBlock(offset.above(), randomState, 3);
                 }

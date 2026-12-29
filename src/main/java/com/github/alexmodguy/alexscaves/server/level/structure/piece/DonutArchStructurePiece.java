@@ -7,7 +7,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.StructureManager;
@@ -106,7 +105,7 @@ public class DonutArchStructurePiece extends StructurePiece {
         for (int x = 0; x < 16; x++) {
             for (int z = 0; z < 16; z++) {
                 for (int y = 15; y >= 0; y--) {
-                    pos.set(cornerX + x, Mth.clamp(cornerY + y, level.getMinY(), level.getMaxY() + 1), cornerZ + z);
+                    pos.set(cornerX + x, Math.clamp(cornerY + y, level.getMinY(), level.getMaxY() + 1), cornerZ + z);
                     double forwardsNoise1 = (ACMath.sampleNoise2D(direction.getAxis() == Direction.Axis.X ? pos.getZ() : pos.getX(), pos.getY(), 20) + 1.0D) * 0.5D;
                     double length = 15 - 4 * forwardsNoise1;
                     double frostingNoise = (ACMath.sampleNoise2D(direction.getAxis() == Direction.Axis.X ? pos.getZ() : pos.getX(), pos.getY(), 10) + 1.0D) * 0.5D;
@@ -141,7 +140,7 @@ public class DonutArchStructurePiece extends StructurePiece {
         if(info.distance() < 0.5F){
             float sprinkleNoise = Math.abs(ACMath.sampleNoise3D(pos.getX() + 3334, pos.getY() - 200, pos.getZ() + 22223, 1.0F));
             if(Math.abs(sprinkleNoise) < 0.1){
-                int index = (int) Mth.clamp((info.hash() + 1.0F) * 0.5F * SPRINKLES_BLOCKS.length, 0, SPRINKLES_BLOCKS.length - 1);
+                int index = (int) Math.clamp((info.hash() + 1.0F) * 0.5F * SPRINKLES_BLOCKS.length, 0, SPRINKLES_BLOCKS.length - 1);
                 BlockState block = SPRINKLES_BLOCKS[index].defaultBlockState();
                 checkedSetBlock(level, pos, block);
                 return true;

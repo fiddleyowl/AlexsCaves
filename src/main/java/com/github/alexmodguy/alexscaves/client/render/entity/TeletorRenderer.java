@@ -95,8 +95,8 @@ public class TeletorRenderer extends MobRenderer<TeletorEntity, TeletorModel> {
             Vec3 fromVec2 = entityIn.getHelmetPosition(1).add(headModelPos);
             Vec3 toVec = weapon.getPosition(partialTicks).add(0F, weapon.getBbHeight() * 0.5F - 0.1F + Math.sin((weapon.tickCount + partialTicks) * 0.1F) * 0.1F, 0F);
 
-            int segCount = Mth.clamp((int) weapon.distanceTo(entityIn) + 2, 3, 30);
-            float spreadFactor = Mth.clamp((10 - weapon.distanceTo(entityIn)) / 10F * 0.2F, 0.01F, 0.2F);
+            int segCount = Math.clamp((int) weapon.distanceTo(entityIn) + 2, 3, 30);
+            float spreadFactor = Math.clamp((10 - weapon.distanceTo(entityIn)) / 10F * 0.2F, 0.01F, 0.2F);
 
             LightningBoltData.BoltRenderInfo blueBoltData = new LightningBoltData.BoltRenderInfo(0.0F, spreadFactor, 0.0F, 0.0F, new Vector4f(0.2F, 0.2F, 0.8F, 0.8F), 0.1F);
             LightningBoltData.BoltRenderInfo redBoltData = new LightningBoltData.BoltRenderInfo(0.0F, spreadFactor, 0.0F, 0.0F, new Vector4f(0.8F, 0.2F, 0.2F, 0.8F), 0.1F);

@@ -126,7 +126,7 @@ public class CaramelCubeEntity extends Monster implements PossessedByLicowitch {
     }
 
     public void setSlimeSize(int i, boolean heal) {
-        int size = Mth.clamp(i, 0, 2);
+        int size = Math.clamp(i, 0, 2);
         this.entityData.set(SIZE, size);
         this.reapplyPosition();
         this.refreshDimensions();

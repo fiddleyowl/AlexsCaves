@@ -13,7 +13,6 @@ import com.github.alexthe666.citadel.client.model.basic.BasicModelPart;
 import com.google.common.collect.ImmutableList;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.util.Mth;
 
 public class RelicheirusModel extends AdvancedEntityModel<RelicheirusEntity> {
     private final AdvancedModelBox body;
@@ -667,7 +666,7 @@ public class RelicheirusModel extends AdvancedEntityModel<RelicheirusEntity> {
                 animationIntensity = ACMath.cullAnimationTick(entity.getAnimationTick(), 3, animation, partialTick, 0);
             }
             float peckY = (float) (entity.getPeckY() - (entity.getEyePosition(partialTick).y - bodyDown / 16));
-            float peckYPixel = Mth.clamp(peckY, -2F, 2F) * animationIntensity * entity.getScale();
+            float peckYPixel = Math.clamp(peckY, -2F, 2F) * animationIntensity * entity.getScale();
             this.neck.rotateAngleX -= peckYPixel * 0.2F;
             this.head.rotateAngleX -= peckYPixel * 0.2F;
             this.neck.rotationPointY -= peckYPixel * 16 * 0.15F;

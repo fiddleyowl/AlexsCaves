@@ -5,7 +5,6 @@ import com.github.alexmodguy.alexscaves.server.entity.living.TremorzillaEntity;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.*;
 import net.minecraft.core.particles.SimpleParticleType;
-import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
 public class TremorzillaLightningParticle extends TextureSheetParticle {
@@ -53,7 +52,7 @@ public class TremorzillaLightningParticle extends TextureSheetParticle {
                 Vec3 dist = beamPos.add(beamPosOffset).subtract(inMouthPos);
                 int distInTicks = (int)Math.ceil(beamPos.length() * 0.005F);
                 this.lifetime = Math.max(this.lifetime, distInTicks);
-                float f = Mth.clamp(this.age / (float)lifetime, 0F, 1F);
+                float f = Math.clamp(this.age / (float)lifetime, 0F, 1F);
                 Vec3 setPosVec = inMouthPos.add(dist.scale(f));
                 this.setPos(setPosVec.x, setPosVec.y, setPosVec.z);
             }else{

@@ -5,7 +5,6 @@ import com.github.alexmodguy.alexscaves.server.entity.living.ForsakenEntity;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.*;
 import net.minecraft.core.particles.SimpleParticleType;
-import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
 public class ForsakenSpitParticle extends TextureSheetParticle {
@@ -38,7 +37,7 @@ public class ForsakenSpitParticle extends TextureSheetParticle {
     }
 
     public float getQuadSize(float f) {
-        return this.quadSize * Mth.clamp(((float) this.age + f) / (float) this.lifetime * 32.0F, 0.0F, 1.0F);
+        return this.quadSize * Math.clamp(((float) this.age + f) / (float) this.lifetime * 32.0F, 0.0F, 1.0F);
     }
 
     public void tick() {

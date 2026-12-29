@@ -153,7 +153,7 @@ public class LanternfishEntity extends WaterAnimal implements Bucketable {
         if (!grounded && landProgress > 0F) {
             landProgress--;
         }
-        fishPitch = Mth.clamp((float) this.getDeltaMovement().y * 3F, -1.4F, 1.4F) * -(float) (180F / (float) Math.PI);
+        fishPitch = Math.clamp((float) this.getDeltaMovement().y * 3F, -1.4F, 1.4F) * -(float) (180F / (float) Math.PI);
         if (!isInWaterOrBubble() && this.isAlive()) {
             if (this.onGround()) {
                 this.setDeltaMovement(this.getDeltaMovement().add((this.random.nextFloat() * 2.0F - 1.0F) * 0.2F, 0.5D, (this.random.nextFloat() * 2.0F - 1.0F) * 0.2F));
@@ -410,9 +410,9 @@ public class LanternfishEntity extends WaterAnimal implements Bucketable {
             floorY = move.getY();
             int oceanHeight = surfaceY - floorY;
             if (level().isNight()) {
-                base = fish.blockPosition().atY(Mth.clamp(fishY, floorY + (int) (oceanHeight * 0.85F), surfaceY));
+                base = fish.blockPosition().atY(Math.clamp(fishY, floorY + (int) (oceanHeight * 0.85F), surfaceY));
             } else {
-                base = fish.blockPosition().atY(Mth.clamp(fishY, floorY + (int) (oceanHeight * 0.25F), surfaceY - (int) (oceanHeight * 0.85F)));
+                base = fish.blockPosition().atY(Math.min(Math.max(fishY, floorY + (int) (oceanHeight * 0.25F)), surfaceY - (int) (oceanHeight * 0.85F)));
             }
 
             for (int i = 0; i < 15; i++) {

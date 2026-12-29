@@ -6,7 +6,6 @@ import com.github.alexmodguy.alexscaves.server.misc.ACMath;
 import com.github.alexmodguy.alexscaves.server.misc.ACTagRegistry;
 import com.mojang.serialization.Codec;
 import net.minecraft.core.BlockPos;
-import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.state.BlockState;
@@ -58,7 +57,7 @@ public class GuanoPileFeature extends Feature<NoneFeatureConfiguration> {
                         if (y < centerLayerHeight) {
                             guanoState = guanoState.setValue(GuanoLayerBlock.LAYERS, 8);
                         } else {
-                            int j = Mth.clamp((int) Math.round(8 * invDist * invDist) - randomsource.nextInt(2), 1, 8);
+                            int j = Math.clamp((int) Math.round(8 * invDist * invDist) - randomsource.nextInt(2), 1, 8);
                             guanoState = guanoState.setValue(GuanoLayerBlock.LAYERS, j);
                         }
                         if (canReplace(level.getBlockState(side)) && !level.canSeeSky(side.above()) && level.getBlockState(side.below()).isCollisionShapeFullBlock(level, side.below())) {

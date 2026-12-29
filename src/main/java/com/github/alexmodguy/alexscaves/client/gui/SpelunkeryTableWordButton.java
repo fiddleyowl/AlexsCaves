@@ -11,7 +11,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.FastColor;
-import net.minecraft.util.Mth;
 import net.minecraft.util.StringDecomposer;
 
 public class SpelunkeryTableWordButton extends AbstractWidget {
@@ -96,7 +95,7 @@ public class SpelunkeryTableWordButton extends AbstractWidget {
             guiGraphics.pose().pushPose();
             guiGraphics.enableScissor((int) magnifyingXMin, (int) magnifyingYMin, (int) magnifyingXMax, (int) magnifyingYMax);
             float age = (float) (Math.sin((tickCount + Minecraft.getInstance().getDeltaTracker().getRealtimeDeltaTicks()) * 0.2F) + 1F) * 0.5F;
-            int alpha = (int) (Mth.clamp(age, 0.1F, 1F) * 255);
+            int alpha = (int) (Math.clamp(age, 0.1F, 1F) * 255);
             int r = (int) (textColor >> 16 & 255);
             int g = (int) (textColor >> 8 & 255);
             int b = (int) (textColor & 255);

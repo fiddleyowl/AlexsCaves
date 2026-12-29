@@ -158,7 +158,7 @@ public class RadgillEntity extends WaterAnimal implements Bucketable {
         if (!grounded && landProgress > 0F) {
             landProgress--;
         }
-        fishPitch = Mth.clamp((float) this.getDeltaMovement().y * 1.8F, -1.0F, 1.0F) * -(float) (180F / (float) Math.PI);
+        fishPitch = Math.clamp((float) this.getDeltaMovement().y * 1.8F, -1.0F, 1.0F) * -(float) (180F / (float) Math.PI);
         boolean inAcid = this.isInAcid();
         if (inAcid != wasJustInAcid) {
             for (int i = 0; i < 5 + random.nextInt(5); i++) {

@@ -131,7 +131,7 @@ public class ForsakenSonarParticle extends TextureSheetParticle {
     public float getQuadSize(float scaleFactor) {
         float f = massive ? 4.0F : 2.0F;
         float f1 = massive ? 1.0F : 1.5F;
-        return this.quadSize * Mth.clamp(((float) this.age + scaleFactor) * f1 / (float) this.lifetime, 0.0F, 1.0F) * f;
+        return this.quadSize * Math.clamp(((float) this.age + scaleFactor) * f1 / (float) this.lifetime, 0.0F, 1.0F) * f;
     }
 
     public void render(VertexConsumer vertexConsumer, Camera camera, float partialTick) {

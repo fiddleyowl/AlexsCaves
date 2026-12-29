@@ -55,7 +55,7 @@ public class OrtholanceItem extends Item {
     }
 
     public void releaseUsing(ItemStack stack, Level level, LivingEntity livingEntity, int useTime) {
-        int i = Mth.clamp(this.getUseDuration(stack, livingEntity) - useTime, 0, 60);
+        int i = Math.clamp(this.getUseDuration(stack, livingEntity) - useTime, 0, 60);
         int flinging = ACEnchantmentHelper.getEnchantmentLevel(level, ACEnchantmentRegistry.FLINGING, stack);
         boolean tsunami = ACEnchantmentHelper.getEnchantmentLevel(level, ACEnchantmentRegistry.TSUNAMI, stack) > 0;
         if (i > 0) {

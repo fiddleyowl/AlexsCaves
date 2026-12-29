@@ -75,7 +75,7 @@ public class CorrodentDigRandomlyGoal extends Goal {
                     check.move(0, 1, 0);
                 }
                 if (entity.level().isEmptyBlock(check)) {
-                    return check.immutable().getCenter();
+                    return Vec3.atCenterOf(check.immutable());
                 }
             } else {
                 while (entity.level().isEmptyBlock(check) && check.getY() > entity.level().getMinY() - 1) {

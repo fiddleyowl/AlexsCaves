@@ -438,7 +438,7 @@ public abstract class SauropodBaseModel<T extends SauropodBaseEntity> extends Ad
             float tailPart2Pitch = (float) Math.toRadians(entity.tailPart2.calculateAnimationAngle(partialTicks, true)) + 0.076F;
             float tailPart3Pitch = (float) Math.toRadians(entity.tailPart3.calculateAnimationAngle(partialTicks, true)) * 0.5F;
             float neckPart2Yaw = entity.neckPart2.calculateAnimationAngle(partialTicks, false);
-            float pitchAmount = entity.getAnimation() == SauropodBaseEntity.ANIMATION_SPEW_FLAMES ? 0.0F : Mth.clamp(headPitch, -30, 30) / 57.295776F;
+            float pitchAmount = entity.getAnimation() == SauropodBaseEntity.ANIMATION_SPEW_FLAMES ? 0.0F : Math.clamp(headPitch, -30, 30) / 57.295776F;
             float headApproach = Mth.approachDegrees(neckPart2Yaw, entity.headPart.calculateAnimationAngle(partialTicks, false), 45F) - neckPart2Yaw;
             neck.rotateAngleX -= neckPart1Pitch + neckPart2Pitch;
             neck.rotateAngleY += Math.toRadians(180F + entity.neckPart1.calculateAnimationAngle(partialTicks, false)) - this.chest.rotateAngleY - this.body.rotateAngleY - this.root.rotateAngleY;
@@ -503,7 +503,7 @@ public abstract class SauropodBaseModel<T extends SauropodBaseEntity> extends Ad
 
 
     private void animateDancing(SauropodBaseEntity entity, float danceAmount, float ageInTicks) {
-        float ageSine = Mth.clamp((float) Math.sin(ageInTicks * 0.08F) * 2F, 0, 1);
+        float ageSine = Math.clamp((float) Math.sin(ageInTicks * 0.08F) * 2F, 0, 1);
         float gangnam1 = danceAmount * ageSine;
         float gangnam2 = danceAmount * (1 - ageSine);
         float gangnamSpeed = 0.65F;

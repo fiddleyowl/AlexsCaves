@@ -49,7 +49,7 @@ public class BeholderBlockEntity extends BlockEntity  {
         }
         if(entity.soundCooldown-- <= 0){
             entity.soundCooldown = level.getRandom().nextInt(100) + 100;
-            Vec3 vec3 = entity.getBlockPos().getCenter();
+            Vec3 vec3 = Vec3.atCenterOf(entity.getBlockPos());
             level.playSound((Player)null, vec3.x, vec3.y, vec3.z, entity.currentlyUsingEntityId == -1 ? ACSoundRegistry.BEHOLDER_IDLE.get() : ACSoundRegistry.BEHOLDER_VIEW_IDLE.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
         }
         if(!level.isClientSide()){
@@ -80,7 +80,7 @@ public class BeholderBlockEntity extends BlockEntity  {
         if(dist > 1000){
             ACAdvancementTriggerRegistry.BEHOLDER_FAR_AWAY.get().triggerForEntity(player);
         }
-        Vec3 vec = this.getBlockPos().getCenter().add(0, -0.15, 0);
+        Vec3 vec = Vec3.atCenterOf(this.getBlockPos()).add(0, -0.15, 0);
         beholderEyeEntity.setPos(vec);
         beholderEyeEntity.setUsingPlayerUUID(player.getUUID());
         beholderEyeEntity.setYRot(player.getYRot());

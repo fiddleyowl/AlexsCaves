@@ -113,7 +113,7 @@ public class AcidBlock extends LiquidBlock {
                     transform = transform.hasProperty(prop) ? transform.setValue(prop, state1.getValue(prop)) : transform;
                 }
                 worldIn.setBlockAndUpdate(offset, transform);
-                Vec3 vec3 = offset.getCenter();
+                Vec3 vec3 = Vec3.atCenterOf(offset);
                 Player player = worldIn.getNearestPlayer(vec3.x, vec3.y, vec3.z, 8, false);
                 if (player != null) {
                     ACAdvancementTriggerRegistry.ACID_CREATE_RUST.get().triggerForEntity(player);

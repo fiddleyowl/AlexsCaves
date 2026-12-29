@@ -238,7 +238,7 @@ public abstract class DeepOneBaseEntity extends PathfinderMob implements IAnimat
         if (spawnedLootItem && this.getAnimation() != getTradingAnimation()) {
             spawnedLootItem = false;
         }
-        fishPitch = Mth.approachDegrees(fishPitch, Mth.clamp((float) pitchTarget, -1.4F, 1.4F) * -(float) (180F / (float) Math.PI), 5);
+        fishPitch = Mth.approachDegrees(fishPitch, Math.clamp((float) pitchTarget, -1.4F, 1.4F) * -(float) (180F / (float) Math.PI), 5);
         AnimationHandler.INSTANCE.updateAnimations(this);
     }
 

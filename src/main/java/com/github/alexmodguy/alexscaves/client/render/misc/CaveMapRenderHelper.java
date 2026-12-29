@@ -131,7 +131,7 @@ public class CaveMapRenderHelper {
 
     private static float calculateMapTilt(float pitch) {
         float f = 1.0F - pitch / 45.0F + 0.1F;
-        f = Mth.clamp(f, 0.0F, 1.0F);
+        f = Math.clamp(f, 0.0F, 1.0F);
         return -Mth.cos(f * (float)Math.PI) * 0.5F + 0.5F;
     }
 

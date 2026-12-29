@@ -304,7 +304,7 @@ public class CandicornEntity extends TamableAnimal implements KeybindUsingMount,
         prevVehicleProgress = vehicleProgress;
         prevManeAngle = maneAngle;
         prevLeapPitch = leapPitch;
-        leapPitch = Mth.clamp((float) this.getDeltaMovement().y, -0.5F, 1.5F) * -(float) (180F / (float) Math.PI);
+        leapPitch = Math.clamp((float) this.getDeltaMovement().y, -0.5F, 1.5F) * -(float) (180F / (float) Math.PI);
         if (this.isLeaping() && leapProgress < 5F) {
             leapProgress++;
         }

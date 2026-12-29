@@ -16,7 +16,6 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -179,7 +178,7 @@ public class NuclearExplosionEntity extends Entity {
             for (int z = 0; z < 16; z++) {
                 for (int y = 15; y >= 0; y--) {
                     boolean canSetToFire = false;
-                    carve.set(chunkCorner.getX() + x, Mth.clamp(chunkCorner.getY() + y, level().getMinY(), level().getMaxY() + 1), chunkCorner.getZ() + z);
+                    carve.set(chunkCorner.getX() + x, Math.clamp(chunkCorner.getY() + y, level().getMinY(), level().getMaxY() + 1), chunkCorner.getZ() + z);
                     float widthSimplexNoise1 = (ACMath.sampleNoise3D(carve.getX(), carve.getY(), carve.getZ(), radius) - 0.5F) * 0.45F + 0.55F;
                     double yDist = ACMath.smin(0.6F - Math.abs(this.blockPosition().getY() - carve.getY()) / (float) radius, 0.6F, 0.2F);
                     double distToCenter = carve.distToLowCornerSqr(this.blockPosition().getX(), carve.getY() - 1, this.blockPosition().getZ());

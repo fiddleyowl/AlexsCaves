@@ -82,7 +82,7 @@ public class GloomothFlightGoal extends Goal {
     }
 
     private Vec3 findLightCirclePos(BlockPos lightPos) {
-        Vec3 center = lightPos.getCenter();
+        Vec3 center = Vec3.atCenterOf(lightPos);
         Vec3 offset = new Vec3(entity.getRandom().nextFloat() * 4 + 1F, entity.getRandom().nextFloat() * 2, 0).yRot((float) (Math.PI * 2 * entity.getRandom().nextFloat()));
         return center.add(offset);
     }

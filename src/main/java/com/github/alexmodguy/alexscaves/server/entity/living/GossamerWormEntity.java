@@ -130,7 +130,7 @@ public class GossamerWormEntity extends WaterAnimal implements Bucketable {
         this.yBodyRot = Mth.approachDegrees(this.yBodyRotO, yBodyRot, getHeadRotSpeed());
         fakeYRot = Mth.approachDegrees(fakeYRot, this.yBodyRot, 10);
         this.tickMultipart();
-        float targetPitch = isInWaterOrBubble() ? Mth.clamp((float) this.getDeltaMovement().y * 25, -1.4F, 1.4F) * -(float) (180F / (float) Math.PI) : 0;
+        float targetPitch = isInWaterOrBubble() ? Math.clamp((float) this.getDeltaMovement().y * 25, -1.4F, 1.4F) * -(float) (180F / (float) Math.PI) : 0;
         fishPitch = Mth.approachDegrees(fishPitch, targetPitch, 1);
         if (fleeFor > 0) {
             fleeFor--;

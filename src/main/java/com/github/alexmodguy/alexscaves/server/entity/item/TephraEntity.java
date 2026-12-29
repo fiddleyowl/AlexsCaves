@@ -73,7 +73,7 @@ public class TephraEntity extends Projectile {
         prevScale = this.getScale();
         if(!playedSpawnSound){
             playedSpawnSound = true;
-            this.playSound(ACSoundRegistry.TEPHRA_WHISTLE.get(), 8.0F, Mth.clamp(2.0F - this.getMaxScale() * 0.5F, 0.5F, 2.0F));
+            this.playSound(ACSoundRegistry.TEPHRA_WHISTLE.get(), 8.0F, Math.clamp(2.0F - this.getMaxScale() * 0.5F, 0.5F, 2.0F));
         }
         if (!level().isClientSide()) {
             Entity arcTowards = getArcingTowards();

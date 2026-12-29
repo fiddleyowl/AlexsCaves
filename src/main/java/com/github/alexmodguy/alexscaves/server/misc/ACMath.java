@@ -54,7 +54,7 @@ public class ACMath {
     }
 
     public static float cullAnimationTick(int tick, float amplitude, Animation animation, float partialTick, int startOffset, int endAt) {
-        float i = Mth.clamp(tick + partialTick - startOffset, 0, endAt);
+        float i = tick + partialTick - startOffset < 0 ? 0 : Math.min(tick + partialTick - startOffset, endAt);
         float f = (float) Math.sin((i / (float) (endAt)) * Math.PI) * amplitude;
         return ACMath.smin(f, 1.0F, 0.1F);
     }
@@ -127,7 +127,7 @@ public class ACMath {
     }
     public static float canyonStep(float heightScale, int scaleTo) {
         int clampTo100 = (int) ((heightScale) * scaleTo * scaleTo);
-        return Mth.clamp((float) (Math.round(clampTo100 / (float) scaleTo)) / (float) scaleTo, 0F, 1F);
+        return Math.clamp((float) (Math.round(clampTo100 / (float) scaleTo)) / (float) scaleTo, 0F, 1F);
     }
 
     public static Set<Holder<Biome>> getBiomesWithinAtY(BiomeSource biomeSource, int x, int y, int z, int xzDist, Climate.Sampler sampler) {

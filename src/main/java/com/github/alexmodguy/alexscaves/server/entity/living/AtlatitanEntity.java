@@ -243,7 +243,7 @@ public class AtlatitanEntity extends SauropodBaseEntity implements KeybindUsingM
         if (this.getAnimation() == ANIMATION_EAT_LEAVES && this.getAnimationTick() <= 35) {
             BlockPos eatingPos = getEatingPos();
             if (eatingPos != null) {
-                float peckDist = (float) Mth.clamp(eatingPos.getY() + 0.5F - this.getY(), -6.0F, 12.0F) - 6.0F;
+                float peckDist = (float) Math.clamp(eatingPos.getY() + 0.5F - this.getY(), -6.0F, 12.0F) - 6.0F;
                 return peckDist * 1.2F / 6.0F * -90F;
             }
         }

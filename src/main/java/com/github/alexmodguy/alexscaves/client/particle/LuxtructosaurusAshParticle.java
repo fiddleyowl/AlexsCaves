@@ -85,7 +85,7 @@ public class LuxtructosaurusAshParticle extends TextureSheetParticle {
     }
 
     public float getQuadSize(float partialTicks) {
-        return this.quadSize * Mth.clamp(1F - ((float) this.age + partialTicks) / (float) this.lifetime, 0.0F, 1.0F);
+        return this.quadSize * Math.clamp(1F - ((float) this.age + partialTicks) / (float) this.lifetime, 0.0F, 1.0F);
     }
 
     public void setInitialPos() {

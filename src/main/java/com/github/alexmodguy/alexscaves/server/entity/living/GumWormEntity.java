@@ -1074,7 +1074,7 @@ public class GumWormEntity extends Monster implements ICustomCollisions, KaijuMo
                 double width = mob.getBoundingBox().getSize();
                 float digSpeed = 0.25F;
                 Vec3 vector3d1 = vector3d.scale(this.speedModifier * digSpeed / d0);
-                boolean safeDig = isSafeDig(level(), BlockPos.containing(wantedX, Mth.clamp(this.wantedY, this.mob.getY() - 1.0, this.mob.getY() + 1.0), wantedZ));
+                boolean safeDig = isSafeDig(level(), BlockPos.containing(wantedX, Math.clamp(this.wantedY, this.mob.getY() - 1.0, this.mob.getY() + 1.0), wantedZ));
                 // In riding mode, allow movement even if destination is not safe to dig (surface travel)
                 if (isSafeDig(level(), BlockPos.containing(wantedX, wantedY, wantedZ)) || GumWormEntity.this.isRidingMode()) {
                     mob.setDeltaMovement(mob.getDeltaMovement().add(vector3d1).scale(0.9F));

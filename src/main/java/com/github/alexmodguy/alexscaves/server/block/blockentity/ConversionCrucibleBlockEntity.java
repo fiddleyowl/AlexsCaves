@@ -24,7 +24,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BiomeTags;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -623,7 +622,7 @@ public class ConversionCrucibleBlockEntity extends BlockEntity {
                 float[] hsb = Color.RGBtoHSB(fogColor >> 16 & 0xFF, fogColor >> 8 & 0xFF, fogColor & 0xFF, null);
                 float saturationModifier = 1.0F;
                 float brightnessModifier = 3.0F;
-                color = Color.HSBtoRGB(hsb[0], Mth.clamp(hsb[1] * saturationModifier, 0, 1), Mth.clamp(hsb[2] * brightnessModifier, 0, 1));
+                color = Color.HSBtoRGB(hsb[0], Math.clamp(hsb[1] * saturationModifier, 0, 1), Math.clamp(hsb[2] * brightnessModifier, 0, 1));
             }
             BIOME_COLORS.put(holder, color);
             return color;

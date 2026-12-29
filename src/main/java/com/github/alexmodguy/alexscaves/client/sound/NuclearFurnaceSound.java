@@ -3,7 +3,6 @@ package com.github.alexmodguy.alexscaves.client.sound;
 import com.github.alexmodguy.alexscaves.server.block.blockentity.NuclearFurnaceBlockEntity;
 import com.github.alexmodguy.alexscaves.server.misc.ACSoundRegistry;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.util.Mth;
 
 public class NuclearFurnaceSound extends BlockEntityTickableSound<NuclearFurnaceBlockEntity> {
 
@@ -43,7 +42,7 @@ public class NuclearFurnaceSound extends BlockEntityTickableSound<NuclearFurnace
         } else {
             fade++;
         }
-        this.volume = Mth.clamp(1F - fade / 40F, 0F, 1F);
+        this.volume = Math.clamp(1F - fade / 40F, 0F, 1F);
         if(fade > 40){
             this.stop();
         }

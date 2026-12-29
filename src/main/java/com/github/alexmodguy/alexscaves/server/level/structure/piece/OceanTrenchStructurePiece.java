@@ -9,7 +9,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
-import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.StructureManager;
@@ -61,7 +60,7 @@ public class OceanTrenchStructurePiece extends AbstractCaveGenerationStructurePi
                 float seaFloorExtra = (1.0F + ACMath.sampleNoise2D(carveX - 800, carveZ - 212, 20)) * 5;
                 int minY = (int) (level.getMinY() + 2 + seaFloorExtra);
                 for (int y = priorHeight + 3; y >= minY; y--) {
-                    carve.set(carveX, Mth.clamp(y, minY, level.getMaxY() + 1), carveZ);
+                    carve.set(carveX, Math.min(Math.max(y, minY), level.getMaxY() + 1), carveZ);
                     if (carve.getY() > seaLevel - 2) {
                         continue;
                     }

@@ -7,7 +7,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.random.WeightedRandomList;
 import net.minecraft.world.entity.*;
@@ -62,8 +61,8 @@ public class NaturalSpawnerMixin {
                                 BlockPos blockpos = getCaveCreatureSpawnPos(level, randomSource, caveBiome, mobspawnsettings$spawnerdata.type, l, i1);
                                 if (mobspawnsettings$spawnerdata.type.canSummon() && SpawnPlacements.getPlacementType(mobspawnsettings$spawnerdata.type).isSpawnPositionOk(level, blockpos, mobspawnsettings$spawnerdata.type)) {
                                     float f = mobspawnsettings$spawnerdata.type.getWidth();
-                                    double d0 = Mth.clamp((double) l, (double) i + (double) f, (double) i + 16.0D - (double) f);
-                                    double d1 = Mth.clamp((double) i1, (double) j + (double) f, (double) j + 16.0D - (double) f);
+                                    double d0 = (double) l < (double) i + (double) f ? (double) i + (double) f : Math.min((double) l, (double) i + 16.0D - (double) f);
+                                    double d1 = (double) i1 < (double) j + (double) f ? (double) j + (double) f : Math.min((double) i1, (double) j + 16.0D - (double) f);
                                     if (!level.noCollision(mobspawnsettings$spawnerdata.type.getDimensions().makeBoundingBox(d0, (double) blockpos.getY(), d1)) || !SpawnPlacements.checkSpawnRules(mobspawnsettings$spawnerdata.type, level, EntitySpawnReason.CHUNK_GENERATION, BlockPos.containing(d0, (double) blockpos.getY(), d1), level.getRandom())) {
                                         continue;
                                     }

@@ -32,6 +32,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.common.world.chunk.TicketController;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.phys.Vec3;
 
 import javax.annotation.Nullable;
 import java.util.List;
@@ -85,7 +86,7 @@ public class RemoteDetonatorItem extends Item {
                     BlockState blockState = dimensionLevel.getBlockState(globalPos.pos());
                     if(blockState.is(ACTagRegistry.REMOTE_DETONATOR_ACTIVATES)){
                         blockState.onCaughtFire(dimensionLevel, globalPos.pos(), Direction.UP, player);
-                        if(player.distanceToSqr(globalPos.pos().getCenter()) > 1000){
+                        if(player.distanceToSqr(Vec3.atCenterOf(globalPos.pos())) > 1000){
                             ACAdvancementTriggerRegistry.REMOTE_DETONATION.get().triggerForEntity(player);
                         }
                         tag.remove("BombDimension");

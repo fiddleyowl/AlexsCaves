@@ -19,7 +19,6 @@ import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.entity.PartEntity;
 import org.joml.Vector4f;
@@ -87,7 +86,7 @@ public class QuarrySmasherRenderer extends EntityRenderer<QuarrySmasherEntity> {
             Vec3 corner3 = new Vec3(entity.lastMiningArea.minX + 0.5F, entity.lastMiningArea.minY + 0.5F, entity.lastMiningArea.maxZ + 0.5F);
             Vec3 corner4 = new Vec3(entity.lastMiningArea.maxX + 0.5F, entity.lastMiningArea.minY + 0.5F, entity.lastMiningArea.maxZ + 0.5F);
 
-            int segCount = Mth.clamp((int) Math.ceil(0.3F * corner1.horizontalDistance()), 3, 30);
+            int segCount = Math.clamp((int) Math.ceil(0.3F * corner1.horizontalDistance()), 3, 30);
             LightningBoltData bolt1 = new LightningBoltData(LIGHTNING_BOLT_INFO, corner1, position.add(-0.7F, armStickyOuty, -0.7F), segCount)
                     .size(0.3F)
                     .lifespan(1)

@@ -9,7 +9,6 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -88,7 +87,7 @@ public class ACWorldData extends SavedData {
     }
 
     public void setDeepOneReputation(UUID uuid, int reputation) {
-        deepOneReputations.put(uuid, Mth.clamp(reputation, -100, 100));
+        deepOneReputations.put(uuid, Math.clamp(reputation, -100, 100));
     }
 
     public boolean isPrimordialBossActive(Level level){

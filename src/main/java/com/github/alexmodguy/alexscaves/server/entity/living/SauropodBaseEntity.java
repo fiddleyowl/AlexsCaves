@@ -235,7 +235,7 @@ public abstract class SauropodBaseEntity extends DinosaurEntity implements Shake
         if (this.getAnimation() == ANIMATION_SPEAK && this.getAnimationTick() == 2) {
             actuallyPlayAmbientSound();
         }
-        this.legBackAmount = Mth.clamp(Mth.approach(this.legBackAmount, stompDist, speed), -1, 1);
+        this.legBackAmount = Math.clamp(Mth.approach(this.legBackAmount, stompDist, speed), -1, 1);
     }
 
     protected abstract void onStep();

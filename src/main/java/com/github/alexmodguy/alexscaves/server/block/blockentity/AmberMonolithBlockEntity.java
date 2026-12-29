@@ -136,7 +136,7 @@ public class AmberMonolithBlockEntity extends BlockEntity {
                             ((ServerLevel) level).addFreshEntityWithPassengers(mob);
                             spawned = true;
                             flag = true;
-                            Vec3 center = this.getBlockPos().getCenter();
+                            Vec3 center = Vec3.atCenterOf(this.getBlockPos());
                             Vec3 target = entity.getEyePosition();
                             Vec3 distance = target.subtract(center);
                             int maxDist = (int) (distance.length() * 1.5);

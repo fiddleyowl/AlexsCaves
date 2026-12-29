@@ -36,8 +36,8 @@ public class IceCreamScoopFeature extends Feature<IceCreamScoopFeatureConfigurat
             return false;
         }
         long xzSeed = Mth.getSeed(genAt.getX(), 0, genAt.getZ());
-        int xOffset = (int) Mth.clamp(((double)((float)(xzSeed & 15L) / 15.0F) - 0.5D) * 6, (double)(-3), (double)3);
-        int zOffset = (int) Mth.clamp(((double)((float)(xzSeed >> 8 & 15L) / 15.0F) - 0.5D) * 6, (double)(-3), (double)3);
+        int xOffset = (int) Math.clamp(((double)((float)(xzSeed & 15L) / 15.0F) - 0.5D) * 6, (double)(-3), (double)3);
+        int zOffset = (int) Math.clamp(((double)((float)(xzSeed >> 8 & 15L) / 15.0F) - 0.5D) * 6, (double)(-3), (double)3);
         genAt = genAt.offset(xOffset, 2, zOffset);
         double circleFat = Math.pow(pileWidth, 2.5D);
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();

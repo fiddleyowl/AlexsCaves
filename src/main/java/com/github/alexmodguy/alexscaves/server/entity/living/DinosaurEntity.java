@@ -213,7 +213,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements IDancesToJ
     protected void clampRotation(LivingEntity livingEntity, float clampRange) {
         livingEntity.setYBodyRot(this.getYRot());
         float f = Mth.wrapDegrees(livingEntity.getYRot() - this.getYRot());
-        float f1 = Mth.clamp(f, -clampRange, clampRange);
+        float f1 = Math.clamp(f, -clampRange, clampRange);
         livingEntity.yRotO += f1 - f;
         livingEntity.yBodyRotO += f1 - f;
         livingEntity.setYRot(livingEntity.getYRot() + f1 - f);

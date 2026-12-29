@@ -5,7 +5,6 @@ import com.github.alexmodguy.alexscaves.server.misc.ACMath;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.StructureManager;
@@ -41,7 +40,7 @@ public class FerrocaveStructurePiece extends AbstractCaveGenerationStructurePiec
         for (int x = 0; x < 16; x++) {
             for (int z = 0; z < 16; z++) {
                 for (int y = 15; y >= 0; y--) {
-                    carve.set(cornerX + x, Mth.clamp(cornerY + y, level.getMinY(), level.getMaxY() + 1), cornerZ + z);
+                    carve.set(cornerX + x, Math.clamp(cornerY + y, level.getMinY(), level.getMaxY() + 1), cornerZ + z);
                     carveAbove.set(carve.getX(), carve.getY() + 1, carve.getZ());
                     if (inCircle(carve) && !checkedGetBlock(level, carve).is(Blocks.BEDROCK)) {
                         checkedSetBlock(level, carve, Blocks.CAVE_AIR.defaultBlockState());

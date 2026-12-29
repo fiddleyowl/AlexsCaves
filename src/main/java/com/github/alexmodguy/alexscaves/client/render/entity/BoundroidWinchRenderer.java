@@ -77,7 +77,7 @@ public class BoundroidWinchRenderer extends MobRenderer<BoundroidWinchEntity, Bo
 
     private double modifyVecAngle(double dimension) {
         float abs = (float) Math.abs(dimension);
-        return Math.signum(dimension) * Mth.clamp(Math.pow(abs, 0.1), 0.01 * abs, abs);
+        return Math.signum(dimension) * Math.clamp(Math.pow(abs, 0.1), 0.01 * abs, abs);
     }
 
     public Identifier getTextureLocation(BoundroidWinchEntity entity) {

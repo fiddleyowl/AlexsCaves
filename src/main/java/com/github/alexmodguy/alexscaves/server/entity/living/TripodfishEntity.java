@@ -186,7 +186,7 @@ public class TripodfishEntity extends WaterAnimal implements Bucketable {
                 navigateTypeLength = 400 + random.nextInt(400);
             }
         }
-        fishPitch = Mth.approachDegrees(fishPitch, Mth.clamp(pitchTarget, -1.4F, 1.4F) * -(float) (180F / (float) Math.PI), 5);
+        fishPitch = Mth.approachDegrees(fishPitch, Math.clamp(pitchTarget, -1.4F, 1.4F) * -(float) (180F / (float) Math.PI), 5);
         boolean grounded = !isInWaterOrBubble();
         if (grounded && landProgress < 5F) {
             landProgress++;

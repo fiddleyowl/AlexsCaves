@@ -8,7 +8,6 @@ import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleProvider;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
 public class TremorzillaProtonParticle extends ProtonParticle {
@@ -44,8 +43,8 @@ public class TremorzillaProtonParticle extends ProtonParticle {
     public void tick() {
         this.setInMouthPos(1.0F);
         super.tick();
-        float fadeIn = 0.8F * Mth.clamp(age / (float) this.lifetime * 32.0F, 0.0F, 1.0F);
-        float fadeOut = Mth.clamp( 1F - age / (float) this.lifetime * 0.5F, 0.0F, 1.0F);
+        float fadeIn = 0.8F * Math.clamp(age / (float) this.lifetime * 32.0F, 0.0F, 1.0F);
+        float fadeOut = Math.clamp( 1F - age / (float) this.lifetime * 0.5F, 0.0F, 1.0F);
         this.trailA = fadeIn * fadeOut;
     }
 

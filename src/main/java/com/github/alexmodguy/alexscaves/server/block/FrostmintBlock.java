@@ -25,6 +25,7 @@ import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 
 public class FrostmintBlock extends SlabBlock implements Fallable {
     public FrostmintBlock() {
@@ -73,7 +74,7 @@ public class FrostmintBlock extends SlabBlock implements Fallable {
             FrostmintExplosion explosion = new FrostmintExplosion(level, fallingBlockEntity, blockPos.getX() + 0.5F, blockPos.getY() + 0.5F, blockPos.getZ() + 0.5F, 4.0F, Explosion.BlockInteraction.DESTROY_WITH_DECAY, false);
             explosion.explode();
             explosion.finalizeExplosion(true);
-            for (Player player : level.getEntitiesOfClass(Player.class, new AABB(blockPos.getCenter().add(-32, -16, -32), blockPos.getCenter().add(32, 16, 32)))) {
+            for (Player player : level.getEntitiesOfClass(Player.class, new AABB(Vec3.atCenterOf(blockPos).add(-32, -16, -32), Vec3.atCenterOf(blockPos).add(32, 16, 32)))) {
                 ACAdvancementTriggerRegistry.FROSTMINT_EXPLOSION.get().triggerForEntity(player);
             }
         }

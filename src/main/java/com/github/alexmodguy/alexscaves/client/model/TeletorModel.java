@@ -7,7 +7,6 @@ import com.github.alexthe666.citadel.client.model.basic.BasicModelPart;
 import com.google.common.collect.ImmutableList;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector4f;
@@ -142,7 +141,7 @@ public class TeletorModel extends AdvancedEntityModel<TeletorEntity> {
         if (look != null) {
             Vec3 vector3d = look.getEyePosition(partialTick);
             Vec3 vector3d1 = entity.getEyePosition(partialTick);
-            double d0 = Mth.clamp((vector3d.y - vector3d1.y) * 0.5F, -1F, 1F) * Math.PI / 2F;
+            double d0 = Math.clamp((vector3d.y - vector3d1.y) * 0.5F, -1F, 1F) * Math.PI / 2F;
             Vec3 vector3d2 = entity.getViewVector(0.0F);
             vector3d2 = new Vec3(vector3d2.x, 0.0D, vector3d2.z);
             Vec3 vector3d3 = (new Vec3(vector3d.x - vector3d1.x, 0.0D, vector3d.z - vector3d1.z)).normalize().yRot(((float) Math.PI / 2F));

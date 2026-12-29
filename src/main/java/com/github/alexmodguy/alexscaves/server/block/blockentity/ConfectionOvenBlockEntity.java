@@ -98,7 +98,7 @@ public class ConfectionOvenBlockEntity extends BlockEntity {
             GingerbreadManEntity gingerbreadMan = ACEntityRegistry.GINGERBREAD_MAN.get().create(level);
             Direction facing = getBlockState().getValue(ConfectionOvenBlock.FACING);
             Vec3 spawnVec = rotateCenteredVec(new Vec3(0, -0.25F, -0.7F), facing);
-            gingerbreadMan.setPos(spawnVec.add(this.getBlockPos().getCenter()));
+            gingerbreadMan.setPos(spawnVec.add(Vec3.atCenterOf(this.getBlockPos())));
             gingerbreadMan.setDeltaMovement(spawnVec.scale(0.25F).add(0, 0.3, 0));
             gingerbreadMan.setYRot(facing.toYRot());
             gingerbreadMan.setVariant(level.getRandom().nextInt(GingerbreadManEntity.MAX_VARIANTS + 1));

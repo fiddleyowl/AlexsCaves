@@ -5,7 +5,6 @@ import com.github.alexmodguy.alexscaves.server.entity.living.GumWormEntity;
 import com.github.alexmodguy.alexscaves.server.misc.ACSoundRegistry;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.phys.Vec3;
@@ -81,7 +80,7 @@ public class GumWormDestroyGobthumperGoal extends Goal {
                 entity.setBiting(true);
             }
             if(distance < 200.0F){
-                Vec3 wiggleExtraVec = gobthumperPos.getCenter().subtract(entity.position()).normalize().scale(0.1F);
+                Vec3 wiggleExtraVec = Vec3.atCenterOf(gobthumperPos).subtract(entity.position()).normalize().scale(0.1F);
                 entity.setDeltaMovement(entity.getDeltaMovement().add(wiggleExtraVec));
             }
         }else if(continueLeapFor > 0 && entity.isLeaping()){

@@ -4,7 +4,6 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.*;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.util.FastColor;
-import net.minecraft.util.Mth;
 
 public class IceCreamDripParticle extends TextureSheetParticle {
     private final SpriteSet sprites;
@@ -45,7 +44,7 @@ public class IceCreamDripParticle extends TextureSheetParticle {
     }
 
     public float getQuadSize(float f) {
-        return this.quadSize * Mth.clamp(((float) this.age + f) / (float) this.lifetime * 32.0F, 0.0F, 1.0F);
+        return this.quadSize * Math.clamp(((float) this.age + f) / (float) this.lifetime * 32.0F, 0.0F, 1.0F);
     }
 
     public void tick() {

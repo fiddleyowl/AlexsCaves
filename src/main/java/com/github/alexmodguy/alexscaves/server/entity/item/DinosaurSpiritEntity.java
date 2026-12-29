@@ -10,7 +10,6 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MoverType;
@@ -275,7 +274,7 @@ public class DinosaurSpiritEntity extends Entity {
         this.entityData.set(ROTATE_OFFSET, rotateOffset);
     }
     public DinosaurType getDinosaurType() {
-        return DinosaurType.values()[Mth.clamp(getDinosaurTypeInt(), 0, DinosaurType.values().length)];
+        return DinosaurType.values()[Math.clamp(getDinosaurTypeInt(), 0, DinosaurType.values().length)];
     }
 
     public void setDinosaurType(DinosaurType type) {

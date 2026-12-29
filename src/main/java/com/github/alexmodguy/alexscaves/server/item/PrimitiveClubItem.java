@@ -8,7 +8,6 @@ import com.github.alexmodguy.alexscaves.server.misc.ACSoundRegistry;
 import com.github.alexmodguy.alexscaves.server.potion.ACEffectRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -117,7 +116,7 @@ public class PrimitiveClubItem extends Item {
     public ItemAttributeModifiers getDefaultAttributeModifiers(ItemStack stack) {
         int swift = ACEnchantmentHelper.getEnchantmentLevelFromStack(ACEnchantmentRegistry.SWIFTWOOD, stack);
         if (swift > 0) {
-            return createAttributesForSwiftwoodLevel(Mth.clamp(swift, 0, 3));
+            return createAttributesForSwiftwoodLevel(Math.clamp(swift, 0, 3));
         }
         return createDefaultAttributes();
     }

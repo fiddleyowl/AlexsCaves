@@ -5,7 +5,6 @@ import com.github.alexmodguy.alexscaves.server.misc.ACSoundRegistry;
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Mth;
 
 public class FerrouslimeSound extends AbstractTickableSoundInstance {
     private final FerrouslimeEntity ferrouslime;
@@ -38,7 +37,7 @@ public class FerrouslimeSound extends AbstractTickableSoundInstance {
             }else{
                 this.moveFade = Math.max(0F, this.moveFade - 0.25F);
             }
-            float f1 = (3.0F - Mth.clamp(this.ferrouslime.getSlimeSize(1.0F), 1.0F, 3.0F)) / 3.0F;
+            float f1 = (3.0F - Math.clamp(this.ferrouslime.getSlimeSize(1.0F), 1.0F, 3.0F)) / 3.0F;
             this.volume = 1F - moveFade;
             this.pitch = 1F - f1;
         } else {

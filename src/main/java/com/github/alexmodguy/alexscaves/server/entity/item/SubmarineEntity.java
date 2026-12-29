@@ -190,7 +190,7 @@ public class SubmarineEntity extends Entity implements KeybindUsingMount {
                 this.setAcceleration(Math.max(0F, acceleration - 0.01F));
             }
             if (Math.abs(acceleration) > 0) {
-                Vec3 vec3 = new Vec3(0, 0, Mth.clamp(acceleration, -0.25F, TOP_SPEED) * 0.2F).xRot(-this.getXRot() * ((float) Math.PI / 180F)).yRot(-this.getYRot() * ((float) Math.PI / 180F));
+                Vec3 vec3 = new Vec3(0, 0, Math.clamp(acceleration, -0.25F, TOP_SPEED) * 0.2F).xRot(-this.getXRot() * ((float) Math.PI / 180F)).yRot(-this.getYRot() * ((float) Math.PI / 180F));
                 this.setDeltaMovement(this.getDeltaMovement().add(vec3));
             }
             if (this.isInWaterOrBubble()) {
@@ -219,7 +219,7 @@ public class SubmarineEntity extends Entity implements KeybindUsingMount {
                 this.setDangerAlertTicks(this.getDangerAlertTicks() - 1);
             }
         }
-        float xRotSet = Mth.clamp(-(float) this.getDeltaMovement().y * 2F, -1.0F, 1.0F) * -(float) (180F / (float) Math.PI) * (float) Math.signum(getAcceleration() + 0.01);
+        float xRotSet = Math.clamp(-(float) this.getDeltaMovement().y * 2F, -1.0F, 1.0F) * -(float) (180F / (float) Math.PI) * (float) Math.signum(getAcceleration() + 0.01);
         float rot = acceleration * 30 + Math.signum(acceleration) * 15;
 
         this.setBackPropellerRot(backPropellerRot + rot);
@@ -258,7 +258,7 @@ public class SubmarineEntity extends Entity implements KeybindUsingMount {
             this.playSound(wereLightsOn ? ACSoundRegistry.SUBMARINE_LIGHT_OFF.get() :  ACSoundRegistry.SUBMARINE_LIGHT_ON.get());
             wereLightsOn = this.areLightsOn();
         }
-        this.setXRot(ACMath.approachRotation(this.getXRot(), Mth.clamp(getDamageLevel() >= 4 ? 0 : xRotSet, -50, 50), 2));
+        this.setXRot(ACMath.approachRotation(this.getXRot(), Math.clamp(getDamageLevel() >= 4 ? 0 : xRotSet, -50, 50), 2));
         prevLeftPropellerRot = leftPropellerRot;
         prevRightPropellerRot = rightPropellerRot;
         prevBackPropellerRot = backPropellerRot;
@@ -506,7 +506,7 @@ public class SubmarineEntity extends Entity implements KeybindUsingMount {
     protected void clampRotation(LivingEntity livingEntity) {
         livingEntity.setYBodyRot(this.getYRot());
         float f = Mth.wrapDegrees(livingEntity.getYRot() - this.getYRot());
-        float f1 = Mth.clamp(f, -105.0F, 105.0F);
+        float f1 = Math.clamp(f, -105.0F, 105.0F);
         livingEntity.yRotO += f1 - f;
         livingEntity.yBodyRotO += f1 - f;
         livingEntity.setYRot(livingEntity.getYRot() + f1 - f);

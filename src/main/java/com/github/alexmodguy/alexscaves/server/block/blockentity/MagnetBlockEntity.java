@@ -15,7 +15,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.LivingEntity;
@@ -246,7 +245,7 @@ public class MagnetBlockEntity extends BlockEntity {
 
     public int getEffectiveRange() {
         int rangeModifier = extenderIngots - retracterIngots;
-        int total = Mth.clamp(5 + rangeModifier, 1, 64);
+        int total = Math.clamp(5 + rangeModifier, 1, 64);
         return this.isAzure() ? total : total + 1;
     }
 

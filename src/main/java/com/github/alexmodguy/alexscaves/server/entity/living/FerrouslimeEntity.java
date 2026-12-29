@@ -115,8 +115,8 @@ public class FerrouslimeEntity extends Monster {
             if (this.mergeProgress < 5.0F) {
                 this.mergeProgress++;
             } else {
-                this.getAttribute(Attributes.MAX_HEALTH).setBaseValue(Mth.clamp(getHeadCount() * 10, 10, 100));
-                this.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(Mth.clamp(getHeadCount() * 2, 2, 10));
+                this.getAttribute(Attributes.MAX_HEALTH).setBaseValue(Math.clamp(getHeadCount() * 10, 10, 100));
+                this.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(Math.clamp(getHeadCount() * 2, 2, 10));
                 double d = this.getAttribute(Attributes.MAX_HEALTH).getValue();
                 if(this.getHealth() < d && getHeadCount() > 0){
                     this.heal((float) Math.ceil(d - this.getHealth()));

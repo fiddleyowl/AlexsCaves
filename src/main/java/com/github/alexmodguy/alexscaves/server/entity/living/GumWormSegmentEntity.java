@@ -207,7 +207,7 @@ public class GumWormSegmentEntity extends Entity implements ICustomCollisions, K
             float backStretch = -2.5F;
             float sideSwing = 0;
             if (head != null) {
-                float headDelta = Mth.clamp((float) head.getDeltaMovement().length(), 0F, 1F);
+                float headDelta = Math.clamp((float) head.getDeltaMovement().length(), 0F, 1F);
                 if (front == head) {
                     boolean flag = head instanceof GumWormEntity gumWorm && gumWorm.isLeaping();
                     backStretch -= flag ? 0.7F : 1.2F;
@@ -527,7 +527,7 @@ public class GumWormSegmentEntity extends Entity implements ICustomCollisions, K
     protected void clampRotation(LivingEntity livingEntity) {
         livingEntity.setYBodyRot(this.getYRot());
         float f = Mth.wrapDegrees(livingEntity.getYRot() - this.getYRot());
-        float f1 = Mth.clamp(f, -105.0F, 105.0F);
+        float f1 = Math.clamp(f, -105.0F, 105.0F);
         livingEntity.yRotO += f1 - f;
         livingEntity.yBodyRotO += f1 - f;
         livingEntity.setYRot(livingEntity.getYRot() + f1 - f);

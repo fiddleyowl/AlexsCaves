@@ -648,7 +648,7 @@ public class TremorzillaModel extends AdvancedEntityModel<TremorzillaEntity> {
             Vec3 vector3d = burnPos;
             Vec3 vector3d1 = entity.getBeamShootFrom(partialTicks);
             Vec3 normalized = burnPos.subtract(vector3d1).normalize();
-            double d0 = Mth.clamp(normalized.y, -1F, 1F) * Math.PI / 2F;
+            double d0 = Math.clamp(normalized.y, -1F, 1F) * Math.PI / 2F;
             Vec3 vector3d2 = entity.getBodyRotViewVector(0.0F);
             vector3d2 = new Vec3(vector3d2.x, 0.0D, vector3d2.z);
             Vec3 vector3d3 = (new Vec3(vector3d.x - vector3d1.x, 0.0D, vector3d.z - vector3d1.z)).normalize().yRot(((float) Math.PI / 2F));

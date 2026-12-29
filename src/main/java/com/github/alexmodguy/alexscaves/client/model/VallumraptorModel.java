@@ -577,7 +577,7 @@ public class VallumraptorModel extends AdvancedEntityModel<VallumraptorEntity> {
         this.swing(neck, sprintSpeed * 1.5F, sprintDegree * 0.2F, false, 2F, 0, limbSwing, sprintAmount);
         this.swing(head, sprintSpeed * 1.5F, sprintDegree * -0.2F, false, 2F, 0F, limbSwing, sprintAmount);
         this.swing(body, sprintSpeed * 1, sprintDegree * 0.2F, false, 0, 0, limbSwing, sprintAmount);
-        this.head.rotationPointX += Mth.clamp(puzzleRotPoint, -1.5F, 1.5F);
+        this.head.rotationPointX += Math.clamp(puzzleRotPoint, -1.5F, 1.5F);
         this.head.rotateAngleZ += puzzleRotRad;
         this.neck.rotateAngleZ += puzzleRotRad * -0.3F;
         this.head.rotateAngleX += Math.abs(puzzleRotRad * 0.3F);

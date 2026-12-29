@@ -59,7 +59,7 @@ public class NuclearSirenBlockEntity extends BlockEntity {
             int j = entity.age % 18;
             if (level.isClientSide() && j >= 9 && j % 3 == 0) {
                 level.gameEvent(GameEvent.SHRIEK, blockPos, GameEvent.Context.of(state));
-                Vec3 particlesFrom = blockPos.getCenter().add(0, 0.2, 0);
+                Vec3 particlesFrom = Vec3.atCenterOf(blockPos).add(0, 0.2, 0);
                 for (Direction direction : ACMath.HORIZONTAL_DIRECTIONS) {
                     Vec3 vec3 = particlesFrom.add(direction.getStepX() * 0.5F, 0, direction.getStepZ() * 0.5F);
                     float yRot = direction.toYRot();
@@ -111,7 +111,7 @@ public class NuclearSirenBlockEntity extends BlockEntity {
     }
 
     public void setNearestNuclearBomb(Entity bomb) {
-        Vec3 center = getBlockPos().getCenter();
+        Vec3 center = Vec3.atCenterOf(getBlockPos());
         if (nearestNuclearBomb == null || nearestNuclearBomb.distanceToSqr(center) > bomb.distanceToSqr(center)) {
             nearestNuclearBomb = bomb;
         }

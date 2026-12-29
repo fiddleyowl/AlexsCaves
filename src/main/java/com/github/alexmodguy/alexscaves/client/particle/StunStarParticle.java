@@ -114,7 +114,7 @@ public class StunStarParticle extends AbstractTrailParticle {
         this.oRoll = this.roll;
         this.roll = (float) ((float) Math.PI * Math.sin(age * 0.6F) * 0.3F);
         super.tick();
-        this.trailA = 0.2F * Mth.clamp(age / (float) this.lifetime * 32.0F, 0.0F, 1.0F);
+        this.trailA = 0.2F * Math.clamp(age / (float) this.lifetime * 32.0F, 0.0F, 1.0F);
         if (entityId != -1) {
             Vec3 orbit = getOrbitPos();
             this.setPos(orbit.x, orbit.y, orbit.z);

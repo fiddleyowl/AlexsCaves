@@ -22,7 +22,6 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.util.FastColor;
-import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
@@ -133,8 +132,8 @@ public class CaveMapRenderer {
             labels.add(centerLabel);
             for (int i = 0; i < extraBiomes; i++) {
                 Vec3 randomOffsetFromCenterVec = new Vec3(0, 0, random.nextInt(20) + 40).yRot((float) Math.toRadians((360 / (float) extraBiomes) * i + random.nextFloat() * 40));
-                int offsetX = Mth.clamp(centerLabel.x() + (int) randomOffsetFromCenterVec.x, 10, 118);
-                int offsetY = Mth.clamp(centerLabel.y() + (int) randomOffsetFromCenterVec.z, 10, 118);
+                int offsetX = Math.clamp(centerLabel.x() + (int) randomOffsetFromCenterVec.x, 10, 118);
+                int offsetY = Math.clamp(centerLabel.y() + (int) randomOffsetFromCenterVec.z, 10, 118);
 
                 Pair<Integer, Integer> extraBiomeLoc = centerBiomeCoordinates(offsetX, offsetY);
                 BiomeLabel builtLabel = buildLabelFrom(extraBiomeLoc, registry, (extraBiomeLoc.getFirst() - 64) / 2, false);
@@ -281,7 +280,7 @@ public class CaveMapRenderer {
             Component component = Component.translatable(getBiomeString(label.biome.identifier().toString()));
             int textWidth = font.width(component.getVisualOrderText());
             float distFromCenter = (float) Math.sqrt((label.x() - 64) * (label.x() - 64) + (label.y() - 64) * (label.y() - 64));
-            float textScale = (float) Mth.clamp((128 - distFromCenter) / 128, 0.5F, 1F) * Math.min(100F / (float) textWidth, 1F);
+            float textScale = (float) Math.clamp((128 - distFromCenter) / 128, 0.5F, 1F) * Math.min(100F / (float) textWidth, 1F);
             if (label.x() - textWidth * 0.5F < 0) {
                 poseStack.translate(textWidth * 0.25F, 0, 0);
             }
@@ -318,8 +317,8 @@ public class CaveMapRenderer {
             double dimensionScale = Minecraft.getInstance().player.level().dimensionType().coordinateScale();
             double playerX = (Minecraft.getInstance().player.getX() * dimensionScale - (double) this.target.getX()) / (double) CaveMapItem.MAP_SCALE;
             double playerZ = (Minecraft.getInstance().player.getZ() * dimensionScale - (double) this.target.getZ()) / (double) CaveMapItem.MAP_SCALE;
-            double renderPlayerX = Mth.clamp(playerX + 64.0F, 0, 128);
-            double renderPlayerZ = Mth.clamp( playerZ + 64.0F, 0, 128);
+            double renderPlayerX = Math.clamp(playerX + 64.0F, 0, 128);
+            double renderPlayerZ = Math.clamp( playerZ + 64.0F, 0, 128);
             poseStack.translate(renderPlayerX, renderPlayerZ, -0.05F);
             poseStack.pushPose();
             poseStack.mulPose(Axis.ZP.rotationDegrees((float) Minecraft.getInstance().player.getYRot() + 180));

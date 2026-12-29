@@ -18,7 +18,6 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.FastColor;
-import net.minecraft.util.Mth;
 
 public class WatcherAppearanceParticle extends Particle {
     private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "textures/entity/watcher_appearance.png");
@@ -43,7 +42,7 @@ public class WatcherAppearanceParticle extends Particle {
         float f = (age - 5) / (float) (this.lifetime - 5);
         float initalFlip = Math.min(f, 0.1F) / 0.1F;
         float scale = 1;
-        float alpha = Mth.clamp(1 - f * f, 0F, 1F);
+        float alpha = Math.clamp(1 - f * f, 0F, 1F);
         int color = FastColor.ARGB32.colorFromFloat(alpha, 1.0F, 1.0F, 1.0F);
         
         PoseStack posestack = new PoseStack();

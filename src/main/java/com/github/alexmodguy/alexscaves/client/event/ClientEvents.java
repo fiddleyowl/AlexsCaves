@@ -1311,7 +1311,7 @@ public class ClientEvents {
             mapdecoration.name().ifPresent(component -> {
                 Font font = Minecraft.getInstance().font;
                 float f6 = (float) font.width(component);
-                float f7 = Mth.clamp(25.0F / f6, 0.0F, 6.0F / 9.0F);
+                float f7 = Math.clamp(25.0F / f6, 0.0F, 6.0F / 9.0F);
                 poseStack.pushPose();
                 poseStack.translate(0.0F + (float) mapdecoration.x() / 2.0F + 64.0F - f6 * f7 / 2.0F,
                         0.0F + (float) mapdecoration.y() / 2.0F + 64.0F + 4.0F, -0.025F);

@@ -72,7 +72,7 @@ public class CakeCaveStructurePiece extends AbstractCaveGenerationStructurePiece
             for (int z = 0; z < 16; z++) {
                 MutableBoolean doFloor = new MutableBoolean(false);
                 for (int y = 15; y >= 0; y--) {
-                    carve.set(cornerX + x, Mth.clamp(cornerY + y, level.getMinY(), level.getMaxY() + 1), cornerZ + z);
+                    carve.set(cornerX + x, Math.clamp(cornerY + y, level.getMinY(), level.getMaxY() + 1), cornerZ + z);
                     carveAbove.set(carve.getX(), carve.getY() + 1, carve.getZ());
                     if (inCircle(carve) && !checkedGetBlock(level, carve).is(Blocks.BEDROCK)) {
                         checkedSetBlock(level, carve, Blocks.CAVE_AIR.defaultBlockState());
@@ -170,7 +170,7 @@ public class CakeCaveStructurePiece extends AbstractCaveGenerationStructurePiece
                 topBlock = ACBlockRegistry.WHITE_ROCK_CANDY.get().defaultBlockState();
                 underDownFor = 0;
             } else {
-                int index = (int) Mth.clamp(Math.round(normalizedDistance), 0, ROAD_BLOCKS.length - 1);
+                int index = (int) Math.clamp(Math.round(normalizedDistance), 0, ROAD_BLOCKS.length - 1);
                 topBlock = ROAD_BLOCKS[index].defaultBlockState();
                 underDownFor = 1;
             }

@@ -215,7 +215,7 @@ public class LuxtructosaurusEntity extends SauropodBaseEntity implements Enemy {
                 }
                 tephraSpawnAt = tephraSpawnAt.below();
                 TephraEntity tephra = new TephraEntity(level(), this);
-                tephra.setPos(tephraSpawnAt.getCenter());
+                tephra.setPos(Vec3.atCenterOf(tephraSpawnAt));
                 tephra.setMaxScale(1F + 2F * level().getRandom().nextFloat());
                 Vec3 targetVec = new Vec3(level().getRandom().nextFloat() - 0.5F, -1, level().getRandom().nextFloat() - 0.5F).normalize().scale(level().getRandom().nextInt(20) + 20);
                 tephra.shoot(targetVec.x, targetVec.y, targetVec.z, 5 + level().getRandom().nextFloat() * 2F, 1 + level().getRandom().nextFloat() * 0.5F);
@@ -617,7 +617,7 @@ public class LuxtructosaurusEntity extends SauropodBaseEntity implements Enemy {
                         if (i < depth && !state.is(ACTagRegistry.REGENERATES_AFTER_PRIMORDIAL_BOSS_FIGHT)) {
                             level().destroyBlock(blockPos, random.nextFloat() < AlexsCaves.COMMON_CONFIG.luxtructosaurusBlockDropChance.get());
                         } else {
-                            level().setBlockAndUpdate(blockPos, i == depth ? ACBlockRegistry.FISSURE_PRIMAL_MAGMA.get().defaultBlockState().setValue(FissurePrimalMagmaBlock.REGEN_HEIGHT, Mth.clamp(i - 1, 0, 4)) : Blocks.AIR.defaultBlockState());
+                            level().setBlockAndUpdate(blockPos, i == depth ? ACBlockRegistry.FISSURE_PRIMAL_MAGMA.get().defaultBlockState().setValue(FissurePrimalMagmaBlock.REGEN_HEIGHT, Math.clamp(i - 1, 0, 4)) : Blocks.AIR.defaultBlockState());
                         }
                         flag = true;
                     }

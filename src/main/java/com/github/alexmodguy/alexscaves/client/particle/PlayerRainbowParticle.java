@@ -6,7 +6,6 @@ import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleProvider;
 import net.minecraft.core.particles.ParticleGroup;
 import net.minecraft.core.particles.SimpleParticleType;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
@@ -50,7 +49,7 @@ public class PlayerRainbowParticle extends RainbowParticle {
     public void tick() {
         super.tick();
         this.alpha = Math.min(alpha, 0.75F);
-        float ageClamp = Mth.clamp(age / ((float) lifetime - fillSpeed), 0, 1F);
+        float ageClamp = Math.clamp(age / ((float) lifetime - fillSpeed), 0, 1F);
         this.alphaProgression = ageClamp * Math.max(0, bakeRainbowIndex - 1);
         if(bakeRainbowIndex < rainbowVecCount && !stopFlag){
             this.target = calculatePlayerPos(1.0F);

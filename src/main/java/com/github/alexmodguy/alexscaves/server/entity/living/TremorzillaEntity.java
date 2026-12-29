@@ -287,7 +287,7 @@ public class TremorzillaEntity extends DinosaurEntity implements KeybindUsingMou
                 target = f * -10;
             } else {
                 float f = (this.getAnimationTick() - 10) / 15F;
-                target = Mth.clamp(f, 0F, 1F) * 170;
+                target = Math.clamp(f, 0F, 1F) * 170;
             }
             if (this.getAnimationTick() > 25F) {
                 this.yBodyRot = Mth.approachDegrees(this.yBodyRotO, lastYawBeforeWhip, 15);
@@ -1084,7 +1084,7 @@ public class TremorzillaEntity extends DinosaurEntity implements KeybindUsingMou
     }
 
     public static float calculateSpikesDownAmountAtIndex(float progress, float spikeCount, float spikeIndex) {
-        return Mth.clamp(calculateSpikesDownAmount(progress, spikeCount) - spikeIndex, 0F, 1F);
+        return Math.clamp(calculateSpikesDownAmount(progress, spikeCount) - spikeIndex, 0F, 1F);
     }
 
     @Override
