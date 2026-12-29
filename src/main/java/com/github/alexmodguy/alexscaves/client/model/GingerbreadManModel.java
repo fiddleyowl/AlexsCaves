@@ -12,9 +12,10 @@ import com.github.alexthe666.citadel.client.model.basic.BasicModelPart;
 import com.google.common.collect.ImmutableList;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.model.ArmedModel;
+import net.minecraft.client.renderer.entity.state.ArmedEntityRenderState;
 import net.minecraft.world.entity.HumanoidArm;
 
-public class GingerbreadManModel extends AdvancedEntityModel<GingerbreadManEntity> implements ArmedModel {
+public class GingerbreadManModel extends AdvancedEntityModel<GingerbreadManEntity> implements ArmedModel<ArmedEntityRenderState> {
 
     private final AdvancedModelBox main;
     private final AdvancedModelBox body;
@@ -266,7 +267,7 @@ public class GingerbreadManModel extends AdvancedEntityModel<GingerbreadManEntit
     }
 
     @Override
-    public void translateToHand(HumanoidArm humanoidArm, PoseStack poseStack) {
+    public void translateToHand(ArmedEntityRenderState state, HumanoidArm humanoidArm, PoseStack poseStack) {
         main.translateAndRotate(poseStack);
         body.translateAndRotate(poseStack);
         if(humanoidArm == HumanoidArm.LEFT){

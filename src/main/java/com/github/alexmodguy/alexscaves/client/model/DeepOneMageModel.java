@@ -12,12 +12,13 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.ArmedModel;
+import net.minecraft.client.renderer.entity.state.ArmedEntityRenderState;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.phys.Vec3;
 
-public class DeepOneMageModel extends AdvancedEntityModel<DeepOneMageEntity> implements ArmedModel {
+public class DeepOneMageModel extends AdvancedEntityModel<DeepOneMageEntity> implements ArmedModel<ArmedEntityRenderState> {
     private final AdvancedModelBox body;
     private final AdvancedModelBox eye;
     private final AdvancedModelBox smTentaclefront;
@@ -349,7 +350,7 @@ public class DeepOneMageModel extends AdvancedEntityModel<DeepOneMageEntity> imp
     }
 
     @Override
-    public void translateToHand(HumanoidArm humanoidArm, PoseStack poseStack) {
+    public void translateToHand(ArmedEntityRenderState state, HumanoidArm humanoidArm, PoseStack poseStack) {
         body.translateAndRotate(poseStack);
         if (humanoidArm == HumanoidArm.RIGHT) {
             bigTentaclerightArm.translateAndRotate(poseStack);

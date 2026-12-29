@@ -11,11 +11,12 @@ import com.github.alexthe666.citadel.client.model.basic.BasicModelPart;
 import com.google.common.collect.ImmutableList;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.model.ArmedModel;
+import net.minecraft.client.renderer.entity.state.ArmedEntityRenderState;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.neoforged.neoforge.client.IArmPoseTransformer;
 
-public class LicowitchModel extends AdvancedEntityModel<LicowitchEntity> implements ArmedModel {
+public class LicowitchModel extends AdvancedEntityModel<LicowitchEntity> implements ArmedModel<ArmedEntityRenderState> {
     
     private final AdvancedModelBox main;
     private final AdvancedModelBox body;
@@ -318,7 +319,7 @@ public class LicowitchModel extends AdvancedEntityModel<LicowitchEntity> impleme
 
 
     @Override
-    public void translateToHand(HumanoidArm humanoidArm, PoseStack poseStack) {
+    public void translateToHand(ArmedEntityRenderState state, HumanoidArm humanoidArm, PoseStack poseStack) {
         this.main.translateAndRotate(poseStack);
         this.body.translateAndRotate(poseStack);
         this.arms.translateAndRotate(poseStack);

@@ -12,9 +12,10 @@ import com.google.common.collect.ImmutableList;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.model.ArmedModel;
+import net.minecraft.client.renderer.entity.state.ArmedEntityRenderState;
 import net.minecraft.world.entity.HumanoidArm;
 
-public class GummyBearModel extends AdvancedEntityModel<GummyBearEntity> implements ArmedModel {
+public class GummyBearModel extends AdvancedEntityModel<GummyBearEntity> implements ArmedModel<ArmedEntityRenderState> {
     private final AdvancedModelBox main;
     private final AdvancedModelBox body;
     private final AdvancedModelBox head;
@@ -362,7 +363,7 @@ public class GummyBearModel extends AdvancedEntityModel<GummyBearEntity> impleme
     }
 
     @Override
-    public void translateToHand(HumanoidArm humanoidArm, PoseStack matrixStackIn) {
+    public void translateToHand(ArmedEntityRenderState state, HumanoidArm humanoidArm, PoseStack matrixStackIn) {
         main.translateAndRotate(matrixStackIn);
         body.translateAndRotate(matrixStackIn);
         if(humanoidArm == HumanoidArm.RIGHT){

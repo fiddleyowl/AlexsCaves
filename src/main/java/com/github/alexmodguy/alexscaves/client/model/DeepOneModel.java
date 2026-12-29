@@ -10,9 +10,10 @@ import com.github.alexthe666.citadel.client.model.basic.BasicModelPart;
 import com.google.common.collect.ImmutableList;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.model.ArmedModel;
+import net.minecraft.client.renderer.entity.state.ArmedEntityRenderState;
 import net.minecraft.world.entity.HumanoidArm;
 
-public class DeepOneModel extends AdvancedEntityModel<DeepOneEntity> implements ArmedModel {
+public class DeepOneModel extends AdvancedEntityModel<DeepOneEntity> implements ArmedModel<ArmedEntityRenderState> {
     private final AdvancedModelBox body;
     private final AdvancedModelBox tail;
     private final AdvancedModelBox head;
@@ -245,7 +246,7 @@ public class DeepOneModel extends AdvancedEntityModel<DeepOneEntity> implements 
     }
 
     @Override
-    public void translateToHand(HumanoidArm arm, PoseStack poseStack) {
+    public void translateToHand(ArmedEntityRenderState state, HumanoidArm arm, PoseStack poseStack) {
         body.translateAndRotate(poseStack);
         if (arm == HumanoidArm.RIGHT) {
             rarm.translateAndRotate(poseStack);
