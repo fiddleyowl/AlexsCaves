@@ -1261,10 +1261,6 @@ public class TremorzillaEntity extends DinosaurEntity implements KeybindUsingMou
         return Math.sqrt(distance) < 1024.0D;
     }
 
-    public AABB getBoundingBoxForCulling() {
-        return this.getBoundingBox().inflate(6);
-    }
-
     @Override
     public int getAnimationTick() {
         return animationTick;

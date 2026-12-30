@@ -651,10 +651,6 @@ public abstract class SauropodBaseEntity extends DinosaurEntity implements Shake
         return Math.sqrt(distance) < 1024.0D;
     }
 
-    public AABB getBoundingBoxForCulling() {
-        return this.getBoundingBox().inflate(2);
-    }
-
     public float getProjectileDamageReduction() {
         return 0.75F;
     }

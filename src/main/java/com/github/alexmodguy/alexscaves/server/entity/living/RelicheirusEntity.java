@@ -192,10 +192,6 @@ public class RelicheirusEntity extends DinosaurEntity implements IAnimatedEntity
         }
     }
 
-    public AABB getBoundingBoxForCulling() {
-        return this.getBoundingBox().inflate(3, 3, 3);
-    }
-
     @Nullable
     @Override
     public AgeableMob getBreedOffspring(ServerLevel level, AgeableMob mob) {

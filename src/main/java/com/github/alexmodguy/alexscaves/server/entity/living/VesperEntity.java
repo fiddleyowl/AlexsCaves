@@ -348,10 +348,6 @@ public class VesperEntity extends Monster implements IAnimatedEntity, Underzealo
     }
 
 
-    public AABB getBoundingBoxForCulling() {
-        return this.getBoundingBox().inflate(3, 3, 3);
-    }
-
     public boolean shouldRenderAtSqrDistance(double distance) {
         return Math.sqrt(distance) < 1024.0D;
     }

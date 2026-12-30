@@ -514,10 +514,6 @@ public class MagnetronEntity extends Monster implements IMultipartEntity {
         return (prevAttackPoseProgress + (this.attackPoseProgress - prevAttackPoseProgress) * partialTick) / 10F;
     }
 
-    public AABB getBoundingBoxForCulling() {
-        return isFormed() ? this.getBoundingBox().inflate(3.5F, 5, 3.5F) : this.getBoundingBox();
-    }
-
     private void startForming() {
         if (!level().isClientSide()) {
             List<BlockPos> poses = this.findBlocksForTransformation();

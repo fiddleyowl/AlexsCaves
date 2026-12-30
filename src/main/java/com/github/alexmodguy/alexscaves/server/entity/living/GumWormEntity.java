@@ -925,10 +925,6 @@ public class GumWormEntity extends Monster implements ICustomCollisions, KaijuMo
         return (prevDigPitch + (digPitch - prevDigPitch) * partialTick);
     }
 
-    public AABB getBoundingBoxForCulling() {
-        return this.getBoundingBox().inflate(6);
-    }
-
     public boolean canReach(BlockPos target) {
         Path path = this.getNavigation().createPath(target, 0);
         if (path == null) {

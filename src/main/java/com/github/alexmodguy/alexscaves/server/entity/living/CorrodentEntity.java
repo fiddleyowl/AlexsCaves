@@ -122,10 +122,6 @@ public class CorrodentEntity extends Monster implements ICustomCollisions, IAnim
     }
 
 
-    public AABB getBoundingBoxForCulling() {
-        return this.getBoundingBox().inflate(1.0D, 1.0D, 1.0D);
-    }
-
     public void tick() {
         super.tick();
         prevDigPitch = this.getDigPitch();

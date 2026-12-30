@@ -336,10 +336,6 @@ public class TremorsaurusEntity extends DinosaurEntity implements KeybindUsingMo
         return this.entityData.get(TAME_ATTEMPTS);
     }
 
-    public AABB getBoundingBoxForCulling() {
-        return this.getBoundingBox().inflate(3, 3, 3);
-    }
-
     public Entity getHeldMob() {
         int id = getHeldMobId();
         return id == -1 ? null : level().getEntity(id);

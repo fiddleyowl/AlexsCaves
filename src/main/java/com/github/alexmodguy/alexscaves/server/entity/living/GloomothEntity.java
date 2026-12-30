@@ -242,10 +242,6 @@ public class GloomothEntity extends PathfinderMob implements UnderzealotSacrific
     protected void playStepSound(BlockPos pos, BlockState state) {
     }
 
-    public AABB getBoundingBoxForCulling() {
-        return this.getBoundingBox().inflate(2, 2, 2);
-    }
-
     public boolean shouldRenderAtSqrDistance(double distance) {
         return Math.sqrt(distance) < 1024.0D;
     }
