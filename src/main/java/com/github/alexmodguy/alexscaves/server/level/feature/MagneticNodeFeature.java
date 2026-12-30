@@ -104,7 +104,9 @@ public class MagneticNodeFeature implements Feature {
         } else if (state.getBlock() instanceof NeodymiumPillarBlock) {
             state = state.setValue(NeodymiumPillarBlock.FACING, facing).setValue(NeodymiumPillarBlock.TOP, flag);
         }
-        level.setBlock(pos, state, 3);
+        if (!level.isOutsideBuildHeight(pos)) {
+            level.setBlock(pos, state, 3);
+        }
 
     }
 

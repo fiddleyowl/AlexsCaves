@@ -1,6 +1,7 @@
 package com.github.alexmodguy.alexscaves.server.level.structure.piece;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.SectionPos;
 import net.minecraft.core.Vec3i;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
@@ -38,6 +39,12 @@ public abstract class UndergroundTemplateStructurePiece extends TemplateStructur
 
     public UndergroundTemplateStructurePiece(StructurePieceType structurePieceType, int i, StructureTemplateManager structureTemplateManager, Identifier resourceLocation, String id, StructurePlaceSettings settings, BlockPos blockPos) {
         super(structurePieceType, i, structureTemplateManager, resourceLocation, id, settings, blockPos);
+        // A rotated bottle or tower can reach a third chunk by one block. Keep its floor scan within the neighboring chunks.
+        int dx = SectionPos.blockToSectionCoord(boundingBox.maxX()) - SectionPos.blockToSectionCoord(boundingBox.minX()) > 1 ? -1 : 0;
+        int dz = SectionPos.blockToSectionCoord(boundingBox.maxZ()) - SectionPos.blockToSectionCoord(boundingBox.minZ()) > 1 ? -1 : 0;
+        if (dx != 0 || dz != 0) {
+            this.move(dx, 0, dz);
+        }
     }
 
     public UndergroundTemplateStructurePiece(StructurePieceType structurePieceType, CompoundTag compoundTag, StructureTemplateManager structureTemplateManager, Function<Identifier, StructurePlaceSettings> function) {
