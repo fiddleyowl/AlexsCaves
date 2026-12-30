@@ -187,6 +187,9 @@ public class MagnetronEntity extends Monster implements IMultipartEntity {
 
     public void tick() {
         super.tick();
+        if (!this.level().isClientSide()) {
+            this.calculateEntityAnimation(false);
+        }
         prevWheelRot = wheelRot;
         prevWheelYaw = wheelYaw;
         prevRollLeanProgress = rollLeanProgress;

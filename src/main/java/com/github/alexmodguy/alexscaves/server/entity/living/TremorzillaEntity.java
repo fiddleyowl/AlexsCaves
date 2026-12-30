@@ -614,7 +614,6 @@ public class TremorzillaEntity extends DinosaurEntity implements KeybindUsingMou
                 delta = delta.add(0, 0.05, 0);
             }
             this.setDeltaMovement(delta.scale(0.8D));
-            this.calculateEntityAnimation(false);
         } else {
             super.travel(vec3d);
         }
@@ -639,6 +638,7 @@ public class TremorzillaEntity extends DinosaurEntity implements KeybindUsingMou
     public void aiStep() {
         super.aiStep();
         if (!this.level().isClientSide()) {
+            this.calculateEntityAnimation(false);
             if ((this.level() instanceof ServerLevel griefLevel && net.neoforged.neoforge.event.EventHooks.canEntityGrief(griefLevel, this)) && blockBreakCounter <= 0) {
                 this.breakBlocksInBoundingBox(0.1F);
                 blockBreakCounter = 10;

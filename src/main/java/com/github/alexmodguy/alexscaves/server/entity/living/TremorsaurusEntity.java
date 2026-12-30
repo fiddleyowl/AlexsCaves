@@ -134,6 +134,9 @@ public class TremorsaurusEntity extends DinosaurEntity implements KeybindUsingMo
 
     public void tick() {
         super.tick();
+        if (!this.level().isClientSide()) {
+            this.calculateEntityAnimation(false);
+        }
         prevScreenShakeAmount = screenShakeAmount;
         this.yBodyRot = Mth.approachDegrees(this.yBodyRotO, yBodyRot, getHeadRotSpeed());
         this.legSolver.update(this, this.yBodyRot, this.getScale());
