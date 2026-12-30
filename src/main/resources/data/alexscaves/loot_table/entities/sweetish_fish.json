@@ -6,29 +6,27 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "functions": [
+          "modifier": [
             {
-              "function": "alexscaves:gummy_colors"
+              "type": "alexscaves:gummy_colors"
             },
             {
-              "conditions": [
-                {
-                  "condition": "minecraft:entity_properties",
-                  "entity": "this",
-                  "predicate": {
-                    "flags": {
-                      "is_on_fire": true
-                    }
+              "condition": {
+                "type": "minecraft:entity_properties",
+                "entity": "this",
+                "predicate": {
+                  "minecraft:flags": {
+                    "is_on_fire": true
                   }
                 }
-              ],
-              "function": "minecraft:furnace_smelt"
+              },
+              "type": "minecraft:furnace_smelt"
             }
           ],
           "name": "alexscaves:sweetish_fish_red"
         }
       ],
-      "rolls": 1.0
+      "rolls": 1
     }
   ]
 }

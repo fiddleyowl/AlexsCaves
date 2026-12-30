@@ -18,17 +18,15 @@
   "criteria": {
     "discover": {
       "conditions": {
-        "player": [
-          {
-            "condition": "minecraft:entity_properties",
-            "entity": "this",
-            "predicate": {
-              "location": {
-                "biomes": "alexscaves:magnetic_caves"
-              }
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": "alexscaves:magnetic_caves"
             }
           }
-        ]
+        }
       },
       "trigger": "minecraft:location"
     }

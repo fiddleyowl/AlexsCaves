@@ -12,14 +12,12 @@
       "spawns": [
         {
           "type": "alexscaves:licowitch",
-          "maxCount": 1,
-          "minCount": 1,
+          "count": 1,
           "weight": 70
         },
         {
           "type": "minecraft:witch",
-          "maxCount": 1,
-          "minCount": 1,
+          "count": 1,
           "weight": 30
         }
       ]

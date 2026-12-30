@@ -9,23 +9,21 @@
           "children": [
             {
               "type": "minecraft:item",
-              "conditions": [
-                {
-                  "condition": "minecraft:match_tool",
-                  "predicate": {
-                    "predicates": {
-                      "minecraft:enchantments": [
-                        {
-                          "enchantments": "minecraft:silk_touch",
-                          "levels": {
-                            "min": 1
-                          }
+              "condition": {
+                "type": "minecraft:match_tool",
+                "predicate": {
+                  "predicates": {
+                    "minecraft:enchantments": [
+                      {
+                        "enchantments": "minecraft:silk_touch",
+                        "levels": {
+                          "min": 1
                         }
-                      ]
-                    }
+                      }
+                    ]
                   }
                 }
-              ],
+              },
               "name": "alexscaves:amber"
             },
             {
@@ -33,18 +31,16 @@
               "children": [
                 {
                   "type": "minecraft:item",
-                  "conditions": [
-                    {
-                      "chances": [
-                        0.015,
-                        0.025,
-                        0.035,
-                        0.05
-                      ],
-                      "condition": "minecraft:table_bonus",
-                      "enchantment": "minecraft:fortune"
-                    }
-                  ],
+                  "condition": {
+                    "type": "minecraft:table_bonus",
+                    "chances": [
+                      0.015,
+                      0.025,
+                      0.035,
+                      0.05
+                    ],
+                    "enchantment": "minecraft:fortune"
+                  },
                   "name": "alexscaves:amber_curiosity"
                 },
                 {
@@ -52,16 +48,14 @@
                   "name": "alexscaves:amber"
                 }
               ],
-              "conditions": [
-                {
-                  "condition": "minecraft:survives_explosion"
-                }
-              ]
+              "condition": {
+                "type": "minecraft:survives_explosion"
+              }
             }
           ]
         }
       ],
-      "rolls": 1.0
+      "rolls": 1
     }
   ]
 }

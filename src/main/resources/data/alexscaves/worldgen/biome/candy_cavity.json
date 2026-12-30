@@ -1,37 +1,137 @@
 {
-  "carvers": {},
-  "downfall": 0.0,
-  "has_precipitation": false,
-  "effects": {
-    "ambient_sound": "alexscaves:candy_cavity_ambience",
-    "additions_sound": {
-      "sound": "alexscaves:candy_cavity_ambience_additions",
-      "tick_chance": 0.0111
-    },
-    "mood_sound": {
-      "block_search_extent": 8,
-      "offset": 2.0,
-      "sound": "alexscaves:candy_cavity_ambience_mood",
-      "tick_delay": 6000
-    },
-    "music": {
-      "max_delay": 24000,
-      "min_delay": 12000,
-      "replace_current_music": false,
-      "sound": "alexscaves:candy_cavity_music"
-    },
-    "particle": {
-      "options": {
-        "type": "alexscaves:sugar_flake"
+  "attributes": {
+    "minecraft:audio/ambient_sounds": {
+      "loop": "alexscaves:candy_cavity_ambience",
+      "mood": {
+        "block_search_extent": 8,
+        "offset": 2.0,
+        "sound": "alexscaves:candy_cavity_ambience_mood",
+        "tick_delay": 6000
       },
-      "probability": 0.0015
+      "additions": {
+        "sound": "alexscaves:candy_cavity_ambience_additions",
+        "tick_chance": 0.0111
+      }
     },
-    "sky_color": 15696819,
-    "fog_color": 16171727,
-    "water_color": 16402936,
-    "water_fog_color": 16402936,
-    "grass_color": 16748219,
-    "foliage_color": 15877048
+    "minecraft:audio/background_music": {
+      "default": {
+        "max_delay": 24000,
+        "min_delay": 12000,
+        "replace_current_music": false,
+        "sound": "alexscaves:candy_cavity_music"
+      }
+    },
+    "minecraft:gameplay/creature_world_gen_spawn_probability": 0.04,
+    "minecraft:gameplay/natural_mob_spawns": {
+      "argument": {
+        "spawn_costs": {
+          "alexscaves:caniac": {
+            "charge": 1.1,
+            "energy_budget": 0.3
+          },
+          "alexscaves:gumbeeper": {
+            "charge": 1.0,
+            "energy_budget": 0.3
+          },
+          "alexscaves:gum_worm": {
+            "charge": 1.2,
+            "energy_budget": 0.2
+          },
+          "alexscaves:caramel_cube": {
+            "charge": 0.9,
+            "energy_budget": 0.15
+          }
+        },
+        "spawns_by_category": {
+          "ambient": [],
+          "axolotls": [],
+          "creature": [],
+          "misc": [],
+          "monster": [
+            {
+              "type": "alexscaves:caniac",
+              "count": 1,
+              "weight": 100
+            },
+            {
+              "type": "alexscaves:gumbeeper",
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              },
+              "weight": 100
+            },
+            {
+              "type": "alexscaves:gum_worm",
+              "count": 1,
+              "weight": 80
+            },
+            {
+              "type": "alexscaves:caramel_cube",
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 2,
+                "max_inclusive": 3
+              },
+              "weight": 40
+            }
+          ],
+          "underground_water_creature": [],
+          "water_ambient": [
+            {
+              "type": "alexscaves:sweetish_fish",
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 3
+              },
+              "weight": 10
+            }
+          ],
+          "water_creature": [],
+          "alexscaves:cave_creature": [
+            {
+              "type": "alexscaves:candicorn",
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 4,
+                "max_inclusive": 6
+              },
+              "weight": 100
+            },
+            {
+              "type": "alexscaves:gummy_bear",
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 3
+              },
+              "weight": 100
+            }
+          ]
+        }
+      },
+      "modifier": "overlay"
+    },
+    "minecraft:visual/ambient_particles": [
+      {
+        "particle": {
+          "type": "alexscaves:sugar_flake"
+        },
+        "probability": 0.0015
+      }
+    ],
+    "minecraft:visual/fog_color": "#f6c2cf",
+    "minecraft:visual/sky_color": "#ef83b3",
+    "minecraft:visual/water_fog_color": "#fa49f8"
+  },
+  "carvers": [],
+  "downfall": 0.0,
+  "effects": {
+    "water_color": "#fa49f8",
+    "grass_color": "#ff8ebb",
+    "foliage_color": "#f243b8"
   },
   "features": [
     [],
@@ -90,10 +190,8 @@
       "alexscaves:sweet_puff",
       "alexscaves:sundrop_patch"
     ],
-    [
-    ],
-    [
-    ],
+    [],
+    [],
     [
       "alexscaves:candy_cane",
       "alexscaves:encrusted_peppermint",
@@ -104,89 +202,14 @@
       "minecraft:patch_grass_plain",
       "minecraft:brown_mushroom_normal",
       "minecraft:red_mushroom_normal",
-      "minecraft:patch_sugar_cane",
-      "minecraft:patch_pumpkin"
+      "minecraft:patch_pumpkin",
+      "minecraft:patch_sugar_cane"
     ],
     [
       "alexscaves:ceiling_frostmint",
       "minecraft:freeze_top_layer"
     ]
   ],
-  "precipitation": "rain",
-  "spawn_costs": {
-    "alexscaves:caniac": {
-      "charge": 1.1,
-      "energy_budget": 0.3
-    },
-    "alexscaves:gumbeeper": {
-      "charge": 1.0,
-      "energy_budget": 0.3
-    },
-    "alexscaves:gum_worm": {
-      "charge": 1.2,
-      "energy_budget": 0.2
-    },
-    "alexscaves:caramel_cube": {
-      "charge": 0.9,
-      "energy_budget": 0.15
-    }
-  },
-  "creature_spawn_probability": 0.04,
-  "spawners": {
-    "ambient": [],
-    "axolotls": [],
-    "creature": [],
-    "misc": [],
-    "monster": [
-      {
-        "type": "alexscaves:caniac",
-        "maxCount": 1,
-        "minCount": 1,
-        "weight": 100
-      },
-      {
-        "type": "alexscaves:gumbeeper",
-        "maxCount": 2,
-        "minCount": 1,
-        "weight": 100
-      },
-      {
-        "type": "alexscaves:gum_worm",
-        "maxCount": 1,
-        "minCount": 1,
-        "weight": 80
-      },
-      {
-        "type": "alexscaves:caramel_cube",
-        "maxCount": 3,
-        "minCount": 2,
-        "weight": 40
-      }
-    ],
-    "underground_water_creature": [],
-    "water_ambient": [
-      {
-        "type": "alexscaves:sweetish_fish",
-        "maxCount": 3,
-        "minCount": 1,
-        "weight": 10
-      }
-    ],
-    "water_creature": [],
-    "alexscaves:cave_creature": [
-      {
-        "type": "alexscaves:candicorn",
-        "maxCount": 6,
-        "minCount": 4,
-        "weight": 100
-      },
-      {
-        "type": "alexscaves:gummy_bear",
-        "maxCount": 3,
-        "minCount": 1,
-        "weight": 100
-      }
-    ]
-  },
+  "has_precipitation": false,
   "temperature": 0.7
 }

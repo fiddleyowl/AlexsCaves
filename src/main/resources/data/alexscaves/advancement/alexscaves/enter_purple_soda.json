@@ -14,7 +14,7 @@
   "criteria": {
     "in_purple_soda": {
       "conditions": {
-        "block": "alexscaves:purple_soda"
+        "blocks": "alexscaves:purple_soda"
       },
       "trigger": "minecraft:enter_block"
     }

@@ -9,7 +9,7 @@
     "description": {
       "translate": "advancements.alexscaves.root.desc"
     },
-    "background": "minecraft:textures/block/stone.png",
+    "background": "minecraft:block/stone",
     "show_toast": true,
     "announce_to_chat": true,
     "hidden": false
@@ -17,17 +17,15 @@
   "criteria": {
     "underground_cabin": {
       "conditions": {
-        "player": [
-          {
-            "condition": "minecraft:entity_properties",
-            "entity": "this",
-            "predicate": {
-              "location": {
-                "structures": "alexscaves:underground_cabin"
-              }
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "alexscaves:underground_cabin"
             }
           }
-        ]
+        }
       },
       "trigger": "minecraft:location"
     }

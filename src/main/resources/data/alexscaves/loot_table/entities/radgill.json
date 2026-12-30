@@ -6,26 +6,22 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "conditions": [
-                {
-                  "condition": "minecraft:entity_properties",
-                  "entity": "this",
-                  "predicate": {
-                    "flags": {
-                      "is_on_fire": true
-                    }
-                  }
+          "modifier": {
+            "condition": {
+              "type": "minecraft:entity_properties",
+              "entity": "this",
+              "predicate": {
+                "minecraft:flags": {
+                  "is_on_fire": true
                 }
-              ],
-              "function": "minecraft:furnace_smelt"
-            }
-          ],
+              }
+            },
+            "type": "minecraft:furnace_smelt"
+          },
           "name": "alexscaves:radgill"
         }
       ],
-      "rolls": 1.0
+      "rolls": 1
     }
   ]
 }

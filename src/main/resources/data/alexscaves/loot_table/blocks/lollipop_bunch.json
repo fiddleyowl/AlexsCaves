@@ -3,23 +3,21 @@
   "pools": [
     {
       "bonus_rolls": 0.0,
-      "conditions": [
-        {
-          "condition": "minecraft:match_tool",
-          "predicate": {
-            "items": [
-              "minecraft:shears"
-            ]
-          }
+      "condition": {
+        "type": "minecraft:match_tool",
+        "predicate": {
+          "items": [
+            "minecraft:shears"
+          ]
         }
-      ],
+      },
       "entries": [
         {
           "type": "minecraft:item",
           "name": "alexscaves:lollipop_bunch"
         }
       ],
-      "rolls": 1.0
+      "rolls": 1
     }
   ]
 }

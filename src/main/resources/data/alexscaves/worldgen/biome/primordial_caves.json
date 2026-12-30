@@ -1,39 +1,137 @@
 {
-  "carvers": {},
+  "attributes": {
+    "minecraft:audio/ambient_sounds": {
+      "loop": "alexscaves:primordial_caves_ambience",
+      "mood": {
+        "block_search_extent": 8,
+        "offset": 2.0,
+        "sound": "alexscaves:primordial_caves_ambience_mood",
+        "tick_delay": 6000
+      },
+      "additions": {
+        "sound": "alexscaves:primordial_caves_ambience_additions",
+        "tick_chance": 0.0111
+      }
+    },
+    "minecraft:audio/background_music": {
+      "default": {
+        "max_delay": 24000,
+        "min_delay": 12000,
+        "replace_current_music": false,
+        "sound": "alexscaves:primordial_caves_music"
+      }
+    },
+    "minecraft:gameplay/creature_world_gen_spawn_probability": 0.2,
+    "minecraft:gameplay/natural_mob_spawns": {
+      "argument": {
+        "spawn_costs": {},
+        "spawns_by_category": {
+          "ambient": [],
+          "axolotls": [],
+          "creature": [
+            {
+              "type": "minecraft:frog",
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              },
+              "weight": 7
+            }
+          ],
+          "misc": [],
+          "monster": [],
+          "underground_water_creature": [],
+          "water_ambient": [
+            {
+              "type": "alexscaves:trilocaris",
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              },
+              "weight": 15
+            }
+          ],
+          "water_creature": [],
+          "alexscaves:cave_creature": [
+            {
+              "type": "alexscaves:subterranodon",
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 3,
+                "max_inclusive": 5
+              },
+              "weight": 6
+            },
+            {
+              "type": "alexscaves:vallumraptor",
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 6,
+                "max_inclusive": 7
+              },
+              "weight": 6
+            },
+            {
+              "type": "alexscaves:grottoceratops",
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 2,
+                "max_inclusive": 4
+              },
+              "weight": 27
+            },
+            {
+              "type": "alexscaves:tremorsaurus",
+              "count": 1,
+              "weight": 5
+            },
+            {
+              "type": "alexscaves:relicheirus",
+              "count": 1,
+              "weight": 13
+            },
+            {
+              "type": "alexscaves:atlatitan",
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 2,
+                "max_inclusive": 3
+              },
+              "weight": 10
+            }
+          ]
+        }
+      },
+      "modifier": "overlay"
+    },
+    "minecraft:visual/fog_color": "#f2d860",
+    "minecraft:visual/sky_color": "#f1c973",
+    "minecraft:visual/water_fog_color": "#05a599"
+  },
+  "carvers": [],
   "downfall": 0.4,
-  "has_precipitation": true,
   "effects": {
-    "ambient_sound": "alexscaves:primordial_caves_ambience",
-    "additions_sound": {
-      "sound": "alexscaves:primordial_caves_ambience_additions",
-      "tick_chance": 0.0111
-    },
-    "mood_sound": {
-      "block_search_extent": 8,
-      "offset": 2.0,
-      "sound": "alexscaves:primordial_caves_ambience_mood",
-      "tick_delay": 6000
-    },
-    "music": {
-      "max_delay": 24000,
-      "min_delay": 12000,
-      "replace_current_music": false,
-      "sound": "alexscaves:primordial_caves_music"
-    },
-    "sky_color": 15845747,
-    "fog_color": 15915104,
-    "water_color": 370073,
-    "water_fog_color": 370073,
-    "grass_color": 11785728,
-    "foliage_color": 10601538
+    "water_color": "#05a599",
+    "grass_color": "#b3d600",
+    "foliage_color": "#a1c442"
   },
   "features": [
     [],
     [],
     [],
-    ["minecraft:monster_room", "minecraft:monster_room_deep"],
-    ["alexscaves:subterranodon_roost"],
-    ["alexscaves:primordial_caves_lake", "alexscaves:caveman_house"],
+    [
+      "minecraft:monster_room",
+      "minecraft:monster_room_deep"
+    ],
+    [
+      "alexscaves:subterranodon_roost"
+    ],
+    [
+      "alexscaves:primordial_caves_lake",
+      "alexscaves:caveman_house"
+    ],
     [
       "alexscaves:ambersol",
       "alexscaves:primordial_forest_rock",
@@ -73,7 +171,9 @@
       "alexscaves:flytrap"
     ],
     [],
-    ["alexscaves:amber_monolith"],
+    [
+      "alexscaves:amber_monolith"
+    ],
     [
       "alexscaves:pewen_tree",
       "alexscaves:ancient_tree",
@@ -86,75 +186,13 @@
       "minecraft:patch_grass_plain",
       "minecraft:brown_mushroom_normal",
       "minecraft:red_mushroom_normal",
-      "minecraft:patch_sugar_cane",
-      "minecraft:patch_pumpkin"
+      "minecraft:patch_pumpkin",
+      "minecraft:patch_sugar_cane"
     ],
-    ["minecraft:freeze_top_layer"]
-  ],
-  "precipitation": "rain",
-  "spawn_costs": {},
-  "creature_spawn_probability": 0.2,
-  "spawners": {
-    "ambient": [],
-    "axolotls": [],
-    "creature": [
-      {
-        "type": "minecraft:frog",
-        "maxCount": 2,
-        "minCount": 1,
-        "weight": 7
-      }
-    ],
-    "misc": [],
-    "monster": [],
-    "underground_water_creature": [],
-    "water_ambient": [
-      {
-        "type": "alexscaves:trilocaris",
-        "maxCount": 2,
-        "minCount": 1,
-        "weight": 15
-      }
-    ],
-    "water_creature": [],
-    "alexscaves:cave_creature": [
-      {
-        "type": "alexscaves:subterranodon",
-        "maxCount": 5,
-        "minCount": 3,
-        "weight": 6
-      },
-      {
-        "type": "alexscaves:vallumraptor",
-        "maxCount": 7,
-        "minCount": 6,
-        "weight": 6
-      },
-      {
-        "type": "alexscaves:grottoceratops",
-        "maxCount": 4,
-        "minCount": 2,
-        "weight": 27
-      },
-      {
-        "type": "alexscaves:tremorsaurus",
-        "maxCount": 1,
-        "minCount": 1,
-        "weight": 5
-      },
-      {
-        "type": "alexscaves:relicheirus",
-        "maxCount": 1,
-        "minCount": 1,
-        "weight": 13
-      },
-      {
-        "type": "alexscaves:atlatitan",
-        "maxCount": 3,
-        "minCount": 2,
-        "weight": 10
-      }
+    [
+      "minecraft:freeze_top_layer"
     ]
-  },
+  ],
+  "has_precipitation": true,
   "temperature": 0.95
 }

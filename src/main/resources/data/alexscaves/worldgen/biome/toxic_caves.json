@@ -1,51 +1,168 @@
 {
-  "carvers": {
-    "air": [
-      "minecraft:cave",
-      "minecraft:cave_extra_underground",
-      "minecraft:canyon"
-    ]
-  },
-  "downfall": 0.4,
-  "has_precipitation": true,
-  "effects": {
-    "ambient_sound": "alexscaves:toxic_caves_ambience",
-    "additions_sound": {
-      "sound": "alexscaves:toxic_caves_ambience_additions",
-      "tick_chance": 0.0111
-    },
-    "mood_sound": {
-      "block_search_extent": 8,
-      "offset": 2.0,
-      "sound": "alexscaves:toxic_caves_ambience_mood",
-      "tick_delay": 6000
-    },
-    "music": {
-      "max_delay": 24000,
-      "min_delay": 12000,
-      "replace_current_music": false,
-      "sound": "alexscaves:toxic_caves_music"
-    },
-    "music": {
-      "max_delay": 24000,
-      "min_delay": 12000,
-      "replace_current_music": false,
-      "sound": "alexscaves:toxic_caves_music"
-    },
-    "particle": {
-      "options": {
-        "type": "alexscaves:fallout"
+  "attributes": {
+    "minecraft:audio/ambient_sounds": {
+      "loop": "alexscaves:toxic_caves_ambience",
+      "mood": {
+        "block_search_extent": 8,
+        "offset": 2.0,
+        "sound": "alexscaves:toxic_caves_ambience_mood",
+        "tick_delay": 6000
       },
-      "probability": 0.001
+      "additions": {
+        "sound": "alexscaves:toxic_caves_ambience_additions",
+        "tick_chance": 0.0111
+      }
     },
-    "fog_color": 8781312,
-    "sky_color": 582913,
-    "water_color": 4944498,
-    "water_fog_color": 4944498
+    "minecraft:audio/background_music": {
+      "default": {
+        "max_delay": 24000,
+        "min_delay": 12000,
+        "replace_current_music": false,
+        "sound": "alexscaves:toxic_caves_music"
+      }
+    },
+    "minecraft:gameplay/creature_world_gen_spawn_probability": 0.01,
+    "minecraft:gameplay/natural_mob_spawns": {
+      "argument": {
+        "spawn_costs": {},
+        "spawns_by_category": {
+          "ambient": [
+            {
+              "type": "alexscaves:gammaroach",
+              "count": 8,
+              "weight": 55
+            },
+            {
+              "type": "minecraft:bat",
+              "count": 8,
+              "weight": 10
+            }
+          ],
+          "axolotls": [],
+          "alexscaves:cave_creature": [
+            {
+              "type": "alexscaves:raycat",
+              "count": 1,
+              "weight": 10
+            }
+          ],
+          "creature": [],
+          "misc": [],
+          "monster": [
+            {
+              "type": "alexscaves:brainiac",
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              },
+              "weight": 160
+            },
+            {
+              "type": "alexscaves:nucleeper",
+              "count": 1,
+              "weight": 45
+            },
+            {
+              "type": "minecraft:spider",
+              "count": 4,
+              "weight": 100
+            },
+            {
+              "type": "minecraft:zombie",
+              "count": 4,
+              "weight": 95
+            },
+            {
+              "type": "minecraft:zombie_villager",
+              "count": 1,
+              "weight": 5
+            },
+            {
+              "type": "minecraft:skeleton",
+              "count": 4,
+              "weight": 100
+            },
+            {
+              "type": "minecraft:creeper",
+              "count": 4,
+              "weight": 100
+            },
+            {
+              "type": "minecraft:slime",
+              "count": 4,
+              "weight": 100
+            },
+            {
+              "type": "minecraft:enderman",
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 4
+              },
+              "weight": 10
+            },
+            {
+              "type": "minecraft:witch",
+              "count": 1,
+              "weight": 5
+            },
+            {
+              "type": "minecraft:drowned",
+              "count": 4,
+              "weight": 95
+            }
+          ],
+          "underground_water_creature": [
+            {
+              "type": "minecraft:glow_squid",
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 4,
+                "max_inclusive": 6
+              },
+              "weight": 10
+            }
+          ],
+          "water_ambient": [
+            {
+              "type": "alexscaves:radgill",
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 3
+              },
+              "weight": 10
+            }
+          ],
+          "water_creature": []
+        }
+      },
+      "modifier": "overlay"
+    },
+    "minecraft:visual/ambient_particles": [
+      {
+        "particle": {
+          "type": "alexscaves:fallout"
+        },
+        "probability": 0.001
+      }
+    ],
+    "minecraft:visual/fog_color": "#85fe00",
+    "minecraft:visual/sky_color": "#08e501",
+    "minecraft:visual/water_fog_color": "#4b7272"
+  },
+  "carvers": [
+    "minecraft:cave",
+    "minecraft:cave_extra_underground",
+    "minecraft:canyon"
+  ],
+  "downfall": 0.4,
+  "effects": {
+    "water_color": "#4b7272"
   },
   "features": [
-    [
-    ],
+    [],
     [
       "alexscaves:acid_lake",
       "alexscaves:toxic_ruins"
@@ -92,8 +209,7 @@
       "minecraft:disk_gravel",
       "alexscaves:radrock_uranium_ore"
     ],
-    [
-    ],
+    [],
     [
       "minecraft:spring_water",
       "minecraft:spring_lava",
@@ -109,8 +225,8 @@
       "minecraft:patch_grass_plain",
       "minecraft:brown_mushroom_normal",
       "minecraft:red_mushroom_normal",
-      "minecraft:patch_sugar_cane",
-      "minecraft:patch_pumpkin"
+      "minecraft:patch_pumpkin",
+      "minecraft:patch_sugar_cane"
     ],
     [
       "alexscaves:sulfur_stack",
@@ -118,121 +234,6 @@
       "minecraft:freeze_top_layer"
     ]
   ],
-  "precipitation": "rain",
-  "spawn_costs": {
-  },
-  "creature_spawn_probability": 0.01,
-  "spawners": {
-    "ambient": [
-      {
-        "type": "alexscaves:gammaroach",
-        "maxCount": 8,
-        "minCount": 8,
-        "weight": 55
-      },
-      {
-        "type": "minecraft:bat",
-        "maxCount": 8,
-        "minCount": 8,
-        "weight": 10
-      }
-    ],
-    "axolotls": [],
-    "alexscaves:cave_creature": [
-      {
-        "type": "alexscaves:raycat",
-        "maxCount": 1,
-        "minCount": 1,
-        "weight": 10
-      }
-    ],
-    "creature": [],
-    "misc": [],
-    "monster": [
-      {
-        "type": "alexscaves:brainiac",
-        "maxCount": 2,
-        "minCount": 1,
-        "weight": 160
-      },
-      {
-        "type": "alexscaves:nucleeper",
-        "maxCount": 1,
-        "minCount": 1,
-        "weight": 45
-      },
-      {
-        "type": "minecraft:spider",
-        "maxCount": 4,
-        "minCount": 4,
-        "weight": 100
-      },
-      {
-        "type": "minecraft:zombie",
-        "maxCount": 4,
-        "minCount": 4,
-        "weight": 95
-      },
-      {
-        "type": "minecraft:zombie_villager",
-        "maxCount": 1,
-        "minCount": 1,
-        "weight": 5
-      },
-      {
-        "type": "minecraft:skeleton",
-        "maxCount": 4,
-        "minCount": 4,
-        "weight": 100
-      },
-      {
-        "type": "minecraft:creeper",
-        "maxCount": 4,
-        "minCount": 4,
-        "weight": 100
-      },
-      {
-        "type": "minecraft:slime",
-        "maxCount": 4,
-        "minCount": 4,
-        "weight": 100
-      },
-      {
-        "type": "minecraft:enderman",
-        "maxCount": 4,
-        "minCount": 1,
-        "weight": 10
-      },
-      {
-        "type": "minecraft:witch",
-        "maxCount": 1,
-        "minCount": 1,
-        "weight": 5
-      },
-      {
-        "type": "minecraft:drowned",
-        "maxCount": 4,
-        "minCount": 4,
-        "weight": 95
-      }
-    ],
-    "underground_water_creature": [
-      {
-        "type": "minecraft:glow_squid",
-        "maxCount": 6,
-        "minCount": 4,
-        "weight": 10
-      }
-    ],
-    "water_ambient": [
-      {
-        "type": "alexscaves:radgill",
-        "maxCount": 3,
-        "minCount": 1,
-        "weight": 10
-      }
-    ],
-    "water_creature": []
-  },
+  "has_precipitation": true,
   "temperature": 0.5
 }

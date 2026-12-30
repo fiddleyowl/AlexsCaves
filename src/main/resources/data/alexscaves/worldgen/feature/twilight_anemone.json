@@ -1,0 +1,8 @@
+{
+  "type": "alexscaves:abyssal_flora",
+  "config": {
+    "flora": {
+      "id": "alexscaves:twilight_anemone"
+    }
+  }
+}

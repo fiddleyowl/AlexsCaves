@@ -1,0 +1,8 @@
+{
+  "type": "alexscaves:ice_cream_scoop",
+  "config": {
+    "ice_cream": {
+      "id": "alexscaves:sweetberry_ice_cream"
+    }
+  }
+}

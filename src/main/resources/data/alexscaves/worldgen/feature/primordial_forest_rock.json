@@ -1,0 +1,11 @@
+{
+  "type": "alexscaves:covered_block_blob",
+  "config": {
+    "block": {
+      "id": "alexscaves:limestone"
+    },
+    "cover": {
+      "id": "minecraft:moss_carpet"
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "type": "alexscaves:magnetic_node",
+  "config": {
+    "pillar": {
+      "id": "alexscaves:scarlet_neodymium_pillar"
+    },
+    "node": {
+      "id": "alexscaves:scarlet_neodymium_node"
+    }
+  }
+}

@@ -15,17 +15,15 @@
     "licowitch_tower": {
       "trigger": "minecraft:location",
       "conditions": {
-        "player": [
-          {
-            "condition": "minecraft:entity_properties",
-            "entity": "this",
-            "predicate": {
-              "location": {
-                "structures": "alexscaves:licowitch_tower"
-              }
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "alexscaves:licowitch_tower"
             }
           }
-        ]
+        }
       }
     }
   }

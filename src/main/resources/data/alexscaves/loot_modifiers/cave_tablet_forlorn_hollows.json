@@ -2,10 +2,9 @@
   "type": "alexscaves:cave_tablet",
   "biome": "alexscaves:forlorn_hollows",
   "replace": false,
-  "conditions": [
-    {
-      "condition": "c:loot_table_id",
-      "loot_table_id": "minecraft:chests/woodland_mansion"
-    }
-  ]
+  "condition": {
+    "type": "neoforge:loot_table_id",
+    "loot_table_id": "minecraft:chests/woodland_mansion"
+  },
+  "priority": 1000
 }

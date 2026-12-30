@@ -18,17 +18,15 @@
   "criteria": {
     "discover": {
       "conditions": {
-        "player": [
-          {
-            "condition": "minecraft:entity_properties",
-            "entity": "this",
-            "predicate": {
-              "location": {
-                "biomes": "alexscaves:candy_cavity"
-              }
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": "alexscaves:candy_cavity"
             }
           }
-        ]
+        }
       },
       "trigger": "minecraft:location"
     }

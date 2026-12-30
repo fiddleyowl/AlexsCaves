@@ -1,0 +1,9 @@
+{
+  "type": "alexscaves:galena_hexagon",
+  "config": {
+    "hexagon_made_of": {
+      "id": "alexscaves:galena"
+    },
+    "ceiling": true
+  }
+}

@@ -3,13 +3,11 @@
   "pools": [
     {
       "bonus_rolls": 0.0,
-      "conditions": [
-        {
-          "condition": "minecraft:entity_properties",
-          "entity": "this",
-          "predicate": {}
-        }
-      ],
+      "condition": {
+        "type": "minecraft:entity_properties",
+        "entity": "this",
+        "predicate": {}
+      },
       "entries": [
         {
           "type": "minecraft:alternatives",
@@ -19,327 +17,265 @@
               "children": [
                 {
                   "type": "minecraft:item",
-                  "conditions": [
-                    {
-                      "block": "alexscaves:guano_layer",
-                      "condition": "minecraft:block_state_property",
-                      "properties": {
-                        "layers": "1"
-                      }
+                  "condition": {
+                    "type": "minecraft:match_block",
+                    "blocks": "alexscaves:guano_layer",
+                    "state": {
+                      "layers": "1"
                     }
-                  ],
-                  "functions": [
-                    {
-                      "add": false,
-                      "count": 1.0,
-                      "function": "minecraft:set_count"
-                    }
-                  ],
+                  },
+                  "modifier": {
+                    "add": false,
+                    "count": 1,
+                    "type": "minecraft:set_count"
+                  },
                   "name": "alexscaves:guano"
                 },
                 {
                   "type": "minecraft:item",
-                  "conditions": [
-                    {
-                      "block": "alexscaves:guano_layer",
-                      "condition": "minecraft:block_state_property",
-                      "properties": {
-                        "layers": "2"
-                      }
+                  "condition": {
+                    "type": "minecraft:match_block",
+                    "blocks": "alexscaves:guano_layer",
+                    "state": {
+                      "layers": "2"
                     }
-                  ],
-                  "functions": [
-                    {
-                      "add": false,
-                      "count": 2.0,
-                      "function": "minecraft:set_count"
-                    }
-                  ],
+                  },
+                  "modifier": {
+                    "add": false,
+                    "count": 2,
+                    "type": "minecraft:set_count"
+                  },
                   "name": "alexscaves:guano"
                 },
                 {
                   "type": "minecraft:item",
-                  "conditions": [
-                    {
-                      "block": "alexscaves:guano_layer",
-                      "condition": "minecraft:block_state_property",
-                      "properties": {
-                        "layers": "3"
-                      }
+                  "condition": {
+                    "type": "minecraft:match_block",
+                    "blocks": "alexscaves:guano_layer",
+                    "state": {
+                      "layers": "3"
                     }
-                  ],
-                  "functions": [
-                    {
-                      "add": false,
-                      "count": 3.0,
-                      "function": "minecraft:set_count"
-                    }
-                  ],
+                  },
+                  "modifier": {
+                    "add": false,
+                    "count": 3,
+                    "type": "minecraft:set_count"
+                  },
                   "name": "alexscaves:guano"
                 },
                 {
                   "type": "minecraft:item",
-                  "conditions": [
-                    {
-                      "block": "alexscaves:guano_layer",
-                      "condition": "minecraft:block_state_property",
-                      "properties": {
-                        "layers": "4"
-                      }
+                  "condition": {
+                    "type": "minecraft:match_block",
+                    "blocks": "alexscaves:guano_layer",
+                    "state": {
+                      "layers": "4"
                     }
-                  ],
-                  "functions": [
-                    {
-                      "add": false,
-                      "count": 4.0,
-                      "function": "minecraft:set_count"
-                    }
-                  ],
+                  },
+                  "modifier": {
+                    "add": false,
+                    "count": 4,
+                    "type": "minecraft:set_count"
+                  },
                   "name": "alexscaves:guano"
                 },
                 {
                   "type": "minecraft:item",
-                  "conditions": [
-                    {
-                      "block": "alexscaves:guano_layer",
-                      "condition": "minecraft:block_state_property",
-                      "properties": {
-                        "layers": "5"
-                      }
+                  "condition": {
+                    "type": "minecraft:match_block",
+                    "blocks": "alexscaves:guano_layer",
+                    "state": {
+                      "layers": "5"
                     }
-                  ],
-                  "functions": [
-                    {
-                      "add": false,
-                      "count": 5.0,
-                      "function": "minecraft:set_count"
-                    }
-                  ],
+                  },
+                  "modifier": {
+                    "add": false,
+                    "count": 5,
+                    "type": "minecraft:set_count"
+                  },
                   "name": "alexscaves:guano"
                 },
                 {
                   "type": "minecraft:item",
-                  "conditions": [
-                    {
-                      "block": "alexscaves:guano_layer",
-                      "condition": "minecraft:block_state_property",
-                      "properties": {
-                        "layers": "6"
-                      }
+                  "condition": {
+                    "type": "minecraft:match_block",
+                    "blocks": "alexscaves:guano_layer",
+                    "state": {
+                      "layers": "6"
                     }
-                  ],
-                  "functions": [
-                    {
-                      "add": false,
-                      "count": 6.0,
-                      "function": "minecraft:set_count"
-                    }
-                  ],
+                  },
+                  "modifier": {
+                    "add": false,
+                    "count": 6,
+                    "type": "minecraft:set_count"
+                  },
                   "name": "alexscaves:guano"
                 },
                 {
                   "type": "minecraft:item",
-                  "conditions": [
-                    {
-                      "block": "alexscaves:guano_layer",
-                      "condition": "minecraft:block_state_property",
-                      "properties": {
-                        "layers": "7"
-                      }
+                  "condition": {
+                    "type": "minecraft:match_block",
+                    "blocks": "alexscaves:guano_layer",
+                    "state": {
+                      "layers": "7"
                     }
-                  ],
-                  "functions": [
-                    {
-                      "add": false,
-                      "count": 7.0,
-                      "function": "minecraft:set_count"
-                    }
-                  ],
+                  },
+                  "modifier": {
+                    "add": false,
+                    "count": 7,
+                    "type": "minecraft:set_count"
+                  },
                   "name": "alexscaves:guano"
                 },
                 {
                   "type": "minecraft:item",
-                  "conditions": [
-                    {
-                      "block": "alexscaves:guano_layer",
-                      "condition": "minecraft:block_state_property",
-                      "properties": {
-                        "layers": "8"
-                      }
+                  "condition": {
+                    "type": "minecraft:match_block",
+                    "blocks": "alexscaves:guano_layer",
+                    "state": {
+                      "layers": "8"
                     }
-                  ],
-                  "functions": [
-                    {
-                      "add": false,
-                      "count": 8.0,
-                      "function": "minecraft:set_count"
-                    }
-                  ],
+                  },
+                  "modifier": {
+                    "add": false,
+                    "count": 8,
+                    "type": "minecraft:set_count"
+                  },
                   "name": "alexscaves:guano"
                 }
               ],
-              "conditions": [
-                {
-                  "condition": "minecraft:inverted",
-                  "term": {
-                    "condition": "minecraft:match_tool",
-                    "predicate": {
-                      "predicates": {
-                        "minecraft:enchantments": [
-                          {
-                            "enchantments": "minecraft:silk_touch",
-                            "levels": {
-                              "min": 1
-                            }
+              "condition": {
+                "type": "minecraft:inverted",
+                "term": {
+                  "type": "minecraft:match_tool",
+                  "predicate": {
+                    "predicates": {
+                      "minecraft:enchantments": [
+                        {
+                          "enchantments": "minecraft:silk_touch",
+                          "levels": {
+                            "min": 1
                           }
-                        ]
-                      }
+                        }
+                      ]
                     }
                   }
                 }
-              ]
+              }
             },
             {
               "type": "minecraft:alternatives",
               "children": [
                 {
                   "type": "minecraft:item",
-                  "conditions": [
-                    {
-                      "block": "alexscaves:guano_layer",
-                      "condition": "minecraft:block_state_property",
-                      "properties": {
-                        "layers": "1"
-                      }
+                  "condition": {
+                    "type": "minecraft:match_block",
+                    "blocks": "alexscaves:guano_layer",
+                    "state": {
+                      "layers": "1"
                     }
-                  ],
-                  "functions": [
-                    {
-                      "add": false,
-                      "count": 1.0,
-                      "function": "minecraft:set_count"
-                    }
-                  ],
+                  },
+                  "modifier": {
+                    "add": false,
+                    "count": 1,
+                    "type": "minecraft:set_count"
+                  },
                   "name": "alexscaves:guano_layer"
                 },
                 {
                   "type": "minecraft:item",
-                  "conditions": [
-                    {
-                      "block": "alexscaves:guano_layer",
-                      "condition": "minecraft:block_state_property",
-                      "properties": {
-                        "layers": "2"
-                      }
+                  "condition": {
+                    "type": "minecraft:match_block",
+                    "blocks": "alexscaves:guano_layer",
+                    "state": {
+                      "layers": "2"
                     }
-                  ],
-                  "functions": [
-                    {
-                      "add": false,
-                      "count": 2.0,
-                      "function": "minecraft:set_count"
-                    }
-                  ],
+                  },
+                  "modifier": {
+                    "add": false,
+                    "count": 2,
+                    "type": "minecraft:set_count"
+                  },
                   "name": "alexscaves:guano_layer"
                 },
                 {
                   "type": "minecraft:item",
-                  "conditions": [
-                    {
-                      "block": "alexscaves:guano_layer",
-                      "condition": "minecraft:block_state_property",
-                      "properties": {
-                        "layers": "3"
-                      }
+                  "condition": {
+                    "type": "minecraft:match_block",
+                    "blocks": "alexscaves:guano_layer",
+                    "state": {
+                      "layers": "3"
                     }
-                  ],
-                  "functions": [
-                    {
-                      "add": false,
-                      "count": 3.0,
-                      "function": "minecraft:set_count"
-                    }
-                  ],
+                  },
+                  "modifier": {
+                    "add": false,
+                    "count": 3,
+                    "type": "minecraft:set_count"
+                  },
                   "name": "alexscaves:guano_layer"
                 },
                 {
                   "type": "minecraft:item",
-                  "conditions": [
-                    {
-                      "block": "alexscaves:guano_layer",
-                      "condition": "minecraft:block_state_property",
-                      "properties": {
-                        "layers": "4"
-                      }
+                  "condition": {
+                    "type": "minecraft:match_block",
+                    "blocks": "alexscaves:guano_layer",
+                    "state": {
+                      "layers": "4"
                     }
-                  ],
-                  "functions": [
-                    {
-                      "add": false,
-                      "count": 4.0,
-                      "function": "minecraft:set_count"
-                    }
-                  ],
+                  },
+                  "modifier": {
+                    "add": false,
+                    "count": 4,
+                    "type": "minecraft:set_count"
+                  },
                   "name": "alexscaves:guano_layer"
                 },
                 {
                   "type": "minecraft:item",
-                  "conditions": [
-                    {
-                      "block": "alexscaves:guano_layer",
-                      "condition": "minecraft:block_state_property",
-                      "properties": {
-                        "layers": "5"
-                      }
+                  "condition": {
+                    "type": "minecraft:match_block",
+                    "blocks": "alexscaves:guano_layer",
+                    "state": {
+                      "layers": "5"
                     }
-                  ],
-                  "functions": [
-                    {
-                      "add": false,
-                      "count": 5.0,
-                      "function": "minecraft:set_count"
-                    }
-                  ],
+                  },
+                  "modifier": {
+                    "add": false,
+                    "count": 5,
+                    "type": "minecraft:set_count"
+                  },
                   "name": "alexscaves:guano_layer"
                 },
                 {
                   "type": "minecraft:item",
-                  "conditions": [
-                    {
-                      "block": "alexscaves:guano_layer",
-                      "condition": "minecraft:block_state_property",
-                      "properties": {
-                        "layers": "6"
-                      }
+                  "condition": {
+                    "type": "minecraft:match_block",
+                    "blocks": "alexscaves:guano_layer",
+                    "state": {
+                      "layers": "6"
                     }
-                  ],
-                  "functions": [
-                    {
-                      "add": false,
-                      "count": 6.0,
-                      "function": "minecraft:set_count"
-                    }
-                  ],
+                  },
+                  "modifier": {
+                    "add": false,
+                    "count": 6,
+                    "type": "minecraft:set_count"
+                  },
                   "name": "alexscaves:guano_layer"
                 },
                 {
                   "type": "minecraft:item",
-                  "conditions": [
-                    {
-                      "block": "alexscaves:guano_layer",
-                      "condition": "minecraft:block_state_property",
-                      "properties": {
-                        "layers": "7"
-                      }
+                  "condition": {
+                    "type": "minecraft:match_block",
+                    "blocks": "alexscaves:guano_layer",
+                    "state": {
+                      "layers": "7"
                     }
-                  ],
-                  "functions": [
-                    {
-                      "add": false,
-                      "count": 7.0,
-                      "function": "minecraft:set_count"
-                    }
-                  ],
+                  },
+                  "modifier": {
+                    "add": false,
+                    "count": 7,
+                    "type": "minecraft:set_count"
+                  },
                   "name": "alexscaves:guano_layer"
                 },
                 {
@@ -351,7 +287,7 @@
           ]
         }
       ],
-      "rolls": 1.0
+      "rolls": 1
     }
   ]
 }

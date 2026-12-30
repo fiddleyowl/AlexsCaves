@@ -1,0 +1,65 @@
+{
+  "type": "minecraft:simple_block",
+  "to_place": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": "minecraft:short_grass",
+        "weight": 8
+      },
+      {
+        "data": "minecraft:fern",
+        "weight": 20
+      },
+      {
+        "data": {
+          "id": "minecraft:large_fern",
+          "properties": {
+            "half": "lower"
+          }
+        },
+        "weight": 5
+      },
+      {
+        "data": {
+          "id": "alexscaves:curly_fern",
+          "properties": {
+            "half": "lower",
+            "facing": "north"
+          }
+        },
+        "weight": 1
+      },
+      {
+        "data": {
+          "id": "alexscaves:curly_fern",
+          "properties": {
+            "half": "lower",
+            "facing": "east"
+          }
+        },
+        "weight": 1
+      },
+      {
+        "data": {
+          "id": "alexscaves:curly_fern",
+          "properties": {
+            "half": "lower",
+            "facing": "south"
+          }
+        },
+        "weight": 1
+      },
+      {
+        "data": {
+          "id": "alexscaves:curly_fern",
+          "properties": {
+            "half": "lower",
+            "facing": "west"
+          }
+        },
+        "weight": 1
+      }
+    ]
+  }
+}

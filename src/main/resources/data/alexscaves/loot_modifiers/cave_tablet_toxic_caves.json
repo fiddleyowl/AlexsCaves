@@ -2,10 +2,9 @@
   "type": "alexscaves:cave_tablet",
   "biome": "alexscaves:toxic_caves",
   "replace": false,
-  "conditions": [
-    {
-      "condition": "c:loot_table_id",
-      "loot_table_id": "minecraft:chests/jungle_temple"
-    }
-  ]
+  "condition": {
+    "type": "neoforge:loot_table_id",
+    "loot_table_id": "minecraft:chests/jungle_temple"
+  },
+  "priority": 1000
 }

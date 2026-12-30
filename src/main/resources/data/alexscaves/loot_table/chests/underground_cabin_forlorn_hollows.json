@@ -9,6 +9,7 @@
         }
       ],
       "rolls": {
+        "type": "minecraft:uniform",
         "min": 0,
         "max": 1
       }
@@ -16,6 +17,7 @@
     {
       "name": "underground_cabin_forlorn_hollows",
       "rolls": {
+        "type": "minecraft:uniform",
         "min": 12,
         "max": 22
       },
@@ -29,12 +31,10 @@
           "type": "minecraft:item",
           "name": "alexscaves:cave_tablet",
           "weight": 10,
-          "functions": [
-            {
-              "function": "minecraft:set_custom_data",
-              "tag": "{\"CaveBiome\": \"alexscaves:forlorn_hollows\"}"
-            }
-          ]
+          "modifier": {
+            "type": "minecraft:set_custom_data",
+            "tag": "{\"CaveBiome\": \"alexscaves:forlorn_hollows\"}"
+          }
         }
       ]
     }

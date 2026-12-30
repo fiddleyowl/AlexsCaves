@@ -9,23 +9,21 @@
           "children": [
             {
               "type": "minecraft:item",
-              "conditions": [
-                {
-                  "condition": "minecraft:match_tool",
-                  "predicate": {
-                    "predicates": {
-                      "minecraft:enchantments": [
-                        {
-                          "enchantments": "minecraft:silk_touch",
-                          "levels": {
-                            "min": 1
-                          }
+              "condition": {
+                "type": "minecraft:match_tool",
+                "predicate": {
+                  "predicates": {
+                    "minecraft:enchantments": [
+                      {
+                        "enchantments": "minecraft:silk_touch",
+                        "levels": {
+                          "min": 1
                         }
-                      ]
-                    }
+                      }
+                    ]
                   }
                 }
-              ],
+              },
               "name": "alexscaves:scarlet_neodymium_pillar"
             },
             {
@@ -33,33 +31,31 @@
               "children": [
                 {
                   "type": "minecraft:item",
-                  "conditions": [
-                    {
-                      "chances": [
-                        0.1,
-                        0.14285715,
-                        0.25,
-                        1.0
-                      ],
-                      "condition": "minecraft:table_bonus",
-                      "enchantment": "minecraft:fortune"
-                    }
-                  ],
-                  "functions": [
+                  "condition": {
+                    "type": "minecraft:table_bonus",
+                    "chances": [
+                      0.1,
+                      0.14285715,
+                      0.25,
+                      1.0
+                    ],
+                    "enchantment": "minecraft:fortune"
+                  },
+                  "modifier": [
                     {
                       "add": false,
                       "count": {
                         "type": "minecraft:uniform",
-                        "max": 2.0,
-                        "min": 1.0
+                        "max": 2,
+                        "min": 1
                       },
-                      "function": "minecraft:set_count"
+                      "type": "minecraft:set_count"
                     },
                     {
-                      "function": "minecraft:limit_count",
+                      "type": "minecraft:limit_count",
                       "limit": {
-                        "max": 3.0,
-                        "min": 1.0
+                        "max": 3,
+                        "min": 1
                       }
                     }
                   ],
@@ -70,16 +66,14 @@
                   "name": "alexscaves:scarlet_neodymium_pillar"
                 }
               ],
-              "conditions": [
-                {
-                  "condition": "minecraft:survives_explosion"
-                }
-              ]
+              "condition": {
+                "type": "minecraft:survives_explosion"
+              }
             }
           ]
         }
       ],
-      "rolls": 1.0
+      "rolls": 1
     }
   ]
 }
