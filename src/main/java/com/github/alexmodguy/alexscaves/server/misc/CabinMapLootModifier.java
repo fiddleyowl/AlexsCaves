@@ -5,6 +5,7 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -14,45 +15,27 @@ import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
-import net.neoforged.neoforge.common.loot.IGlobalLootModifier;
-import org.jetbrains.annotations.NotNull;
+import net.neoforged.neoforge.common.loot.LootModifier;
 
 import javax.annotation.Nonnull;
-import java.util.function.Predicate;
+import java.util.Optional;
 
-public class CabinMapLootModifier implements IGlobalLootModifier {
+public class CabinMapLootModifier extends LootModifier {
     public static final MapCodec<CabinMapLootModifier> CODEC =
             RecordCodecBuilder.mapCodec(inst ->
-                    inst.group(
-                                    LOOT_CONDITIONS_CODEC.fieldOf("conditions").forGetter(lm -> lm.conditions)
-                            )
+                    codecStart(inst)
                             .apply(inst, CabinMapLootModifier::new));
 
-    private final LootItemCondition[] conditions;
-
-    private final Predicate<LootContext> orConditions;
-
-    protected CabinMapLootModifier(LootItemCondition[] conditionsIn) {
-        this.conditions = conditionsIn;
-        this.orConditions = (context) -> {
-            for (LootItemCondition condition : conditionsIn) {
-                if (condition.test(context)) return true;
-            }
-            return false;
-        };
-    }
-
-    @NotNull
-    @Override
-    public ObjectArrayList<ItemStack> apply(ObjectArrayList<ItemStack> generatedLoot, LootContext context) {
-        return this.orConditions.test(context) ? this.doApply(generatedLoot, context) : generatedLoot;
+    protected CabinMapLootModifier(Optional<Holder<LootItemCondition>> condition, int priority) {
+        super(condition, priority);
     }
 
     @Nonnull
+    @Override
     protected ObjectArrayList<ItemStack> doApply(ObjectArrayList<ItemStack> generatedLoot, LootContext context) {
-        if (context.getRandom().nextFloat() < getChance() && context.hasParam(LootContextParams.ORIGIN)) {
+        if (context.getRandom().nextFloat() < getChance() && context.hasParameter(LootContextParams.ORIGIN)) {
             ServerLevel serverlevel = context.getLevel();
-            BlockPos chestPos = BlockPos.containing(context.getParam(LootContextParams.ORIGIN));
+            BlockPos chestPos = BlockPos.containing(context.getOptional(LootContextParams.ORIGIN));
             BlockPos blockpos = serverlevel.findNearestMapStructure(ACTagRegistry.ON_UNDERGROUND_CABIN_MAPS, chestPos, 100, true);
             if(blockpos != null){
                 ItemStack itemstack = MapItem.create(serverlevel, blockpos.getX(), blockpos.getZ(), (byte)2, true, true);
@@ -71,7 +54,7 @@ public class CabinMapLootModifier implements IGlobalLootModifier {
     }
 
     @Override
-    public MapCodec<? extends IGlobalLootModifier> codec() {
+    public MapCodec<CabinMapLootModifier> codec() {
         return CODEC;
     }
 }

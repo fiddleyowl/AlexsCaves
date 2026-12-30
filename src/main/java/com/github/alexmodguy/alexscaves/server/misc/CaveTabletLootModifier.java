@@ -8,6 +8,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
@@ -17,51 +18,34 @@ import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
-import net.neoforged.neoforge.common.loot.IGlobalLootModifier;
-import org.jetbrains.annotations.NotNull;
+import net.neoforged.neoforge.common.loot.LootModifier;
 
 import javax.annotation.Nonnull;
-import java.util.function.Predicate;
+import java.util.Optional;
 
-public class CaveTabletLootModifier implements IGlobalLootModifier {
+public class CaveTabletLootModifier extends LootModifier {
 
     private static final MapCodec<ResourceKey<Biome>> ENTRY_CODEC = ResourceKey.codec(Registries.BIOME).fieldOf("biome");
 
     public static final MapCodec<CaveTabletLootModifier> CODEC =
             RecordCodecBuilder.mapCodec(inst ->
-                    inst.group(
+                    codecStart(inst).and(inst.group(
                                     ENTRY_CODEC.forGetter((configuration) -> configuration.biome),
-                                    Codec.BOOL.fieldOf("replace").forGetter((configuration) -> configuration.replace),
-                                    LOOT_CONDITIONS_CODEC.fieldOf("conditions").forGetter(lm -> lm.conditions)
-                            )
+                                    Codec.BOOL.fieldOf("replace").forGetter((configuration) -> configuration.replace)
+                            ))
                             .apply(inst, CaveTabletLootModifier::new));
 
     private final ResourceKey<Biome> biome;
     private final boolean replace;
 
-    private final LootItemCondition[] conditions;
-
-    private final Predicate<LootContext> orConditions;
-
-    protected CaveTabletLootModifier(ResourceKey<Biome> biome, boolean replace, LootItemCondition[] conditionsIn) {
+    protected CaveTabletLootModifier(Optional<Holder<LootItemCondition>> condition, int priority, ResourceKey<Biome> biome, boolean replace) {
+        super(condition, priority);
         this.biome = biome;
         this.replace = replace;
-        this.conditions = conditionsIn;
-        this.orConditions = (context) -> {
-            for (LootItemCondition condition : conditionsIn) {
-                if (condition.test(context)) return true;
-            }
-            return false;
-        };
-    }
-
-    @NotNull
-    @Override
-    public ObjectArrayList<ItemStack> apply(ObjectArrayList<ItemStack> generatedLoot, LootContext context) {
-        return this.orConditions.test(context) ? this.doApply(generatedLoot, context) : generatedLoot;
     }
 
     @Nonnull
+    @Override
     protected ObjectArrayList<ItemStack> doApply(ObjectArrayList<ItemStack> generatedLoot, LootContext context) {
         if (context.getRandom().nextFloat() < getChance()) {
             if (replace) {
@@ -110,7 +94,7 @@ public class CaveTabletLootModifier implements IGlobalLootModifier {
     }
 
     @Override
-    public MapCodec<? extends IGlobalLootModifier> codec() {
+    public MapCodec<CaveTabletLootModifier> codec() {
         return CODEC;
     }
 }

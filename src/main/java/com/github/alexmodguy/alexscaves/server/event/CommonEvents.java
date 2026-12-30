@@ -41,6 +41,8 @@ import net.minecraft.stats.Stats;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
+import net.minecraft.util.Prediction;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
@@ -56,12 +58,11 @@ import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.zombie.Drowned;
-import net.minecraft.world.entity.npc.VillagerProfession;
-import net.minecraft.world.entity.npc.VillagerTrades;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.ClipContext;
@@ -69,6 +70,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.dimension.LevelStem;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -85,8 +87,6 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
-import net.neoforged.neoforge.event.village.VillagerTradesEvent;
-import net.neoforged.neoforge.event.village.WandererTradesEvent;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModList;
@@ -94,7 +94,6 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -192,8 +191,14 @@ public class CommonEvents {
             // In 1.21, use DataComponents API instead of NBT tags
             CompoundTag tag = new CompoundTag();
             tag.store("BoundEntityUUID", UUIDUtil.CODEC, event.getTarget().getUUID());
-            // In 1.21, serializeNBT requires RegistryAccess provider
-            CompoundTag entityTag = event.getTarget() instanceof Player ? new CompoundTag() : event.getTarget().serializeNBT(event.getLevel().registryAccess());
+            CompoundTag entityTag = new CompoundTag();
+            if (!(event.getTarget() instanceof Player)) {
+                try (ProblemReporter.ScopedCollector reporter = new ProblemReporter.ScopedCollector(event.getTarget().problemPath(), AlexsCaves.LOGGER)) {
+                    TagValueOutput output = TagValueOutput.createWithContext(reporter, event.getLevel().registryAccess());
+                    event.getTarget().saveWithoutId(output);
+                    entityTag = output.buildResult();
+                }
+            }
             entityTag.putString("id", BuiltInRegistries.ENTITY_TYPE.getKey(event.getTarget().getType()).toString());
             if (event.getTarget() instanceof Player) {
                 entityTag.store("UUID", UUIDUtil.CODEC, event.getTarget().getUUID());
@@ -203,9 +208,9 @@ public class CommonEvents {
             stack.shrink(1);
             // In 1.21, use DataComponents.CUSTOM_DATA instead of setTag
             stackReplacement.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
-            event.getEntity().swing(event.getHand());
+            event.getEntity().swing(event.getHand(), SwingAnimation.DEFAULT, false);
             if (!event.getEntity().addItem(stackReplacement)) {
-                ItemEntity itementity = event.getEntity().drop(stackReplacement, false);
+                ItemEntity itementity = event.getEntity().drop(stackReplacement, false, Prediction.PREDICTED);
                 if (itementity != null) {
                     itementity.setNoPickUpDelay();
                     // In 1.21, setThrower takes Entity, not UUID
@@ -392,21 +397,21 @@ public class CommonEvents {
         ACBiomeRarity.init();
         //moved from citadel
         RegistryAccess registryAccess = event.getServer().registryAccess();
-        Registry<Biome> allBiomes = registryAccess.registryOrThrow(Registries.BIOME);
-        Registry<LevelStem> levelStems = registryAccess.registryOrThrow(Registries.LEVEL_STEM);
+        Registry<Biome> allBiomes = registryAccess.lookupOrThrow(Registries.BIOME);
+        Registry<LevelStem> levelStems = registryAccess.lookupOrThrow(Registries.LEVEL_STEM);
         Map<ResourceKey<Biome>, Holder<Biome>> biomeMap = new HashMap<>();
         for (ResourceKey<Biome> biomeResourceKey : allBiomes.registryKeySet()) {
-            Optional<Holder.Reference<Biome>> holderOptional = allBiomes.getHolder(biomeResourceKey);
+            Optional<Holder.Reference<Biome>> holderOptional = allBiomes.get(biomeResourceKey);
             holderOptional.ifPresent(biomeHolder -> biomeMap.put(biomeResourceKey, biomeHolder));
         }
         for (ResourceKey<LevelStem> levelStemResourceKey : levelStems.registryKeySet()) {
-            Optional<Holder.Reference<LevelStem>> holderOptional = levelStems.getHolder(levelStemResourceKey);
+            Optional<Holder.Reference<LevelStem>> holderOptional = levelStems.get(levelStemResourceKey);
             if (holderOptional.isPresent() && holderOptional.get().value().generator().getBiomeSource() instanceof BiomeSourceAccessor expandedBiomeSource) {
                 expandedBiomeSource.setResourceKeyMap(biomeMap);
                 if (levelStemResourceKey.equals(LevelStem.OVERWORLD)) {
                     ImmutableSet.Builder<Holder<Biome>> biomeHolders = ImmutableSet.builder();
                     for (ResourceKey<Biome> biomeResourceKey : ACBiomeRegistry.ALEXS_CAVES_BIOMES) {
-                        allBiomes.getHolder(biomeResourceKey).ifPresent(biomeHolders::add);
+                        allBiomes.get(biomeResourceKey).ifPresent(biomeHolders::add);
                     }
                     expandedBiomeSource.expandBiomesWith(biomeHolders.build());
                 }
@@ -424,23 +429,6 @@ public class CommonEvents {
             if (player.getItemInHand(InteractionHand.OFF_HAND).is(ACTagRegistry.RESTRICTED_BIOME_LOCATORS)) {
                 checkAndDestroyExploitItem(player, EquipmentSlot.OFFHAND);
             }
-        }
-    }
-
-    @SubscribeEvent
-    public void onVillagerTradeSetup(VillagerTradesEvent event) {
-        if (event.getType() == VillagerProfession.CARTOGRAPHER && AlexsCaves.COMMON_CONFIG.cartographersSellCabinMaps.get()) {
-            int level = 2;
-            List<VillagerTrades.ItemListing> list = event.getTrades().get(level);
-            list.add(new VillagerUndergroundCabinMapTrade(5, 10, 6));
-            event.getTrades().put(level, list);
-        }
-    }
-
-    @SubscribeEvent
-    public void onWanderingTradeSetup(WandererTradesEvent event) {
-        if (AlexsCaves.COMMON_CONFIG.wanderingTradersSellCabinMaps.get()) {
-            event.getGenericTrades().add(new VillagerUndergroundCabinMapTrade(8, 1, 10));
         }
     }
 
@@ -464,8 +452,7 @@ public class CommonEvents {
             if (!tag.isEmpty()) {
                 if (itemTagContainsAC(tag, "BiomeKey", false) || itemTagContainsAC(tag, "Structure", true) || itemTagContainsAC(tag, "structurecompass:structureName", true) || itemTagContainsAC(tag, "StructureKey", true)) {
                     itemInHand.shrink(1);
-                    // In 1.21, broadcastBreakEvent is replaced with onEquippedItemBroken
-                    player.onEquippedItemBroken(itemInHand.getItem(), slot);
+                    player.onEquippedItemBroken(itemInHand, slot);
                     player.playSound(ACSoundRegistry.DISAPPOINTMENT.get());
                     if (!player.level().isClientSide()) {
                         player.sendOverlayMessage(Component.translatable("item.alexscaves.natures_compass_warning"));
@@ -492,7 +479,7 @@ public class CommonEvents {
                                 player.spawnAtLocation(dropLevel, new ItemStack(ACItemRegistry.PURPLE_SODA_BOTTLE.get()));
                             }
                         }
-                        player.swing(event.getHand());
+                        player.swing(event.getHand(), SwingAnimation.DEFAULT, false);
                         if (!player.isCreative()) {
                             event.getItemStack().shrink(1);
                         }
@@ -555,7 +542,7 @@ public class CommonEvents {
                 }
             }
             
-            event.setCost(cost);
+            event.setXpCost(cost);
             ItemStack copy = event.getLeft().copy();
             copy.set(DataComponents.ENCHANTMENTS, mutableEnchants.toImmutable());
             event.setOutput(copy);

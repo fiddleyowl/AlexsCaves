@@ -135,6 +135,7 @@ public class AlexsCaves {
         ACFluidRegistry.FLUID_DEF_REG.register(modEventBus);
         ACLootTableRegistry.GLOBAL_LOOT_MODIFIER_DEF_REG.register(modEventBus);
         ACLootTableRegistry.LOOT_FUNCTION_DEF_REG.register(modEventBus);
+        ACLootTableRegistry.LOOT_CONDITION_DEF_REG.register(modEventBus);
         ACCreativeTabRegistry.DEF_REG.register(modEventBus);
         ACDataComponentRegistry.init(modEventBus);
         ACPotPatternRegistry.init(); // Pot patterns are now data-driven in 1.21
