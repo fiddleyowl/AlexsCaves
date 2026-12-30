@@ -98,11 +98,7 @@ public abstract class AbstractMinecartMixin extends VehicleEntity implements Min
                 this.checkBelowWorld();
                 this.handlePortal();
                 if (this.level().isClientSide()) {
-                    if (!this.getInterpolation().hasActiveInterpolation()) {
-                        this.reapplyPosition();
-                        this.setXRot(this.getXRot() % 360.0F);
-                        this.setYRot(this.getYRot() % 360.0F);
-                    }
+                    ((AbstractMinecart) (Entity) this).getBehavior().tick();
                 } else {
                     if (!this.isNoGravity()) {
                         double d0 = this.isInWater() ? -0.005D : -0.04D;
