@@ -12,8 +12,6 @@ import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import org.joml.Vector4f;
 
 public class QuarryBorderLightningParticle extends CitadelParticle {
@@ -72,7 +70,6 @@ public class QuarryBorderLightningParticle extends CitadelParticle {
         frame.add((collector, cameraState) -> lightningRender.render(partialTick, posestack, collector));
     }
 
-    @OnlyIn(Dist.CLIENT)
     public static class Factory implements ParticleProvider<SimpleParticleType> {
 
         public Factory() {
