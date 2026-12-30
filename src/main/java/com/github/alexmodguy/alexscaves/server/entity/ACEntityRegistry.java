@@ -10,6 +10,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.entity.SpawnPlacementTypes;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
 import net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent;
@@ -119,20 +120,20 @@ public class ACEntityRegistry {
         event.put(BOUNDROID_WINCH.get(), BoundroidEntity.createAttributes().build());
         event.put(FERROUSLIME.get(), FerrouslimeEntity.createAttributes().build());
         event.put(NOTOR.get(), NotorEntity.createAttributes().build());
-        event.put(SUBTERRANODON.get(), SubterranodonEntity.createAttributes().build());
-        event.put(VALLUMRAPTOR.get(), VallumraptorEntity.createAttributes().build());
-        event.put(GROTTOCERATOPS.get(), GrottoceratopsEntity.createAttributes().build());
+        event.put(SUBTERRANODON.get(), SubterranodonEntity.createAttributes().add(Attributes.TEMPT_RANGE).build());
+        event.put(VALLUMRAPTOR.get(), VallumraptorEntity.createAttributes().add(Attributes.TEMPT_RANGE).build());
+        event.put(GROTTOCERATOPS.get(), GrottoceratopsEntity.createAttributes().add(Attributes.TEMPT_RANGE).build());
         event.put(TRILOCARIS.get(), TrilocarisEntity.createAttributes().build());
-        event.put(TREMORSAURUS.get(), TremorsaurusEntity.createAttributes().build());
-        event.put(RELICHEIRUS.get(), RelicheirusEntity.createAttributes().build());
+        event.put(TREMORSAURUS.get(), TremorsaurusEntity.createAttributes().add(Attributes.TEMPT_RANGE).build());
+        event.put(RELICHEIRUS.get(), RelicheirusEntity.createAttributes().add(Attributes.TEMPT_RANGE).build());
         event.put(LUXTRUCTOSAURUS.get(), LuxtructosaurusEntity.createAttributes().build());
-        event.put(ATLATITAN.get(), AtlatitanEntity.createAttributes().build());
+        event.put(ATLATITAN.get(), AtlatitanEntity.createAttributes().add(Attributes.TEMPT_RANGE).build());
         event.put(NUCLEEPER.get(), NucleeperEntity.createAttributes().build());
         event.put(RADGILL.get(), RadgillEntity.createAttributes().build());
         event.put(BRAINIAC.get(), BrainiacEntity.createAttributes().build());
         event.put(GAMMAROACH.get(), GammaroachEntity.createAttributes().build());
-        event.put(RAYCAT.get(), RaycatEntity.createAttributes().build());
-        event.put(TREMORZILLA.get(), TremorzillaEntity.createAttributes().build());
+        event.put(RAYCAT.get(), RaycatEntity.createAttributes().add(Attributes.TEMPT_RANGE).build());
+        event.put(TREMORZILLA.get(), TremorzillaEntity.createAttributes().add(Attributes.TEMPT_RANGE).build());
         event.put(LANTERNFISH.get(), LanternfishEntity.createAttributes().build());
         event.put(SEA_PIG.get(), SeaPigEntity.createAttributes().build());
         event.put(HULLBREAKER.get(), HullbreakerEntity.createAttributes().build());
@@ -151,12 +152,12 @@ public class ACEntityRegistry {
         event.put(SWEETISH_FISH.get(), SweetishFishEntity.createAttributes().build());
         event.put(CANIAC.get(), CaniacEntity.createAttributes().build());
         event.put(GUMBEEPER.get(), GumbeeperEntity.createAttributes().build());
-        event.put(CANDICORN.get(), CandicornEntity.createAttributes().build());
+        event.put(CANDICORN.get(), CandicornEntity.createAttributes().add(Attributes.TEMPT_RANGE).build());
         event.put(GUM_WORM.get(), GumWormEntity.createAttributes().build());
         event.put(CARAMEL_CUBE.get(), CaramelCubeEntity.createAttributes().build());
-        event.put(GUMMY_BEAR.get(), GummyBearEntity.createAttributes().build());
+        event.put(GUMMY_BEAR.get(), GummyBearEntity.createAttributes().add(Attributes.TEMPT_RANGE).build());
         event.put(LICOWITCH.get(), LicowitchEntity.createAttributes().build());
-        event.put(GINGERBREAD_MAN.get(), GingerbreadManEntity.createAttributes().build());
+        event.put(GINGERBREAD_MAN.get(), GingerbreadManEntity.createAttributes().add(Attributes.TEMPT_RANGE).build());
     }
 
     @SubscribeEvent
