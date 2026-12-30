@@ -1,19 +1,18 @@
 package com.github.alexmodguy.alexscaves.server.potion;
 
+import com.google.common.collect.MapMaker;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeMap;
 import net.minecraft.world.entity.player.Player;
 
 import java.util.Map;
-import java.util.WeakHashMap;
 
 public class DeepsightEffect extends MobEffect {
 
-    private final Map<LivingEntity, Integer> entityStartDurations = new WeakHashMap<>();
+    private final Map<LivingEntity, Integer> entityStartDurations = new MapMaker().weakKeys().makeMap();
 
     protected DeepsightEffect() {
         super(MobEffectCategory.BENEFICIAL, 0X002972);
@@ -21,26 +20,6 @@ public class DeepsightEffect extends MobEffect {
 
     public int getActiveTime() {
         return 0;
-    }
-
-    @Override
-    public boolean shouldApplyEffectTickThisTick(int duration, int amplifier) {
-        return true;
-    }
-
-    @Override
-    public boolean applyEffectTick(ServerLevel serverLevel, LivingEntity entity, int amplifier) {
-        if (!entity.level().isClientSide()) {
-            return true;
-        }
-        MobEffectInstance instance = entity.getEffect(ACEffectRegistry.DEEPSIGHT);
-        if (instance != null) {
-            int duration = instance.getDuration();
-            if (!entityStartDurations.containsKey(entity) || duration > entityStartDurations.get(entity)) {
-                entityStartDurations.put(entity, duration);
-            }
-        }
-        return true;
     }
 
     @Override

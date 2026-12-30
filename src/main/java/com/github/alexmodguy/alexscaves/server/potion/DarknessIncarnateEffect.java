@@ -2,6 +2,7 @@ package com.github.alexmodguy.alexscaves.server.potion;
 
 import com.github.alexmodguy.alexscaves.server.entity.util.DarknessIncarnateUserAccessor;
 import com.github.alexmodguy.alexscaves.server.misc.ACSoundRegistry;
+import com.google.common.collect.MapMaker;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -17,13 +18,12 @@ import net.minecraft.world.level.LightLayer;
 
 import java.util.List;
 import java.util.Map;
-import java.util.WeakHashMap;
 
 public class DarknessIncarnateEffect extends MobEffect {
 
     private int lastDuration = -1;
     private int firstDuration = -1;
-    private final Map<LivingEntity, Integer> entityStartDurations = new WeakHashMap<>();
+    private final Map<LivingEntity, Integer> entityStartDurations = new MapMaker().weakKeys().makeMap();
 
     protected DarknessIncarnateEffect() {
         super(MobEffectCategory.BENEFICIAL, 0X510E0E);
@@ -42,7 +42,12 @@ public class DarknessIncarnateEffect extends MobEffect {
         return true;
     }
 
+    @Override
     public void onEffectStarted(LivingEntity entity, int i) {
+        MobEffectInstance instance = entity.getEffect(ACEffectRegistry.DARKNESS_INCARNATE);
+        if (instance != null) {
+            entityStartDurations.put(entity, instance.getDuration());
+        }
         lastDuration = -1;
         firstDuration = -1;
     }

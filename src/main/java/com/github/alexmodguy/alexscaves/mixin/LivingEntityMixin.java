@@ -61,6 +61,15 @@ public abstract class LivingEntityMixin extends Entity implements HeadRotationEn
         super(entityType, level);
     }
 
+    // Network updates bypass onEffectStarted. Only initialize a new fade, not a periodic duration sync.
+    @Inject(method = "forceAddEffect", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/world/entity/LivingEntity;onEffectAdded(Lnet/minecraft/world/effect/MobEffectInstance;Lnet/minecraft/world/entity/Entity;)V"))
+    private void ac_startEffectFade(MobEffectInstance effect, Entity source, CallbackInfo ci) {
+        if (effect.is(ACEffectRegistry.DARKNESS_INCARNATE) || effect.is(ACEffectRegistry.DEEPSIGHT)) {
+            effect.onEffectStarted((LivingEntity) (Object) this);
+        }
+    }
+
     // Magnetic data is now handled via NeoForge Attachment API in EntityMixin
     // No longer need to define synched data here
 
