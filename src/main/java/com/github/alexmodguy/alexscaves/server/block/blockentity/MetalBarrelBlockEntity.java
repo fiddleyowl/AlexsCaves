@@ -12,6 +12,7 @@ import net.minecraft.world.Container;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.ContainerUser;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.item.ItemStack;
@@ -40,7 +41,7 @@ public class MetalBarrelBlockEntity extends RandomizableContainerBlockEntity {
         protected void openerCountChanged(Level p_155066_, BlockPos p_155067_, BlockState p_155068_, int p_155069_, int p_155070_) {
         }
 
-        protected boolean isOwnContainer(Player p_155060_) {
+        public boolean isOwnContainer(Player p_155060_) {
             if (p_155060_.containerMenu instanceof ChestMenu) {
                 Container container = ((ChestMenu) p_155060_.containerMenu).getContainer();
                 return container == MetalBarrelBlockEntity.this;
@@ -109,16 +110,16 @@ public class MetalBarrelBlockEntity extends RandomizableContainerBlockEntity {
         return ChestMenu.threeRows(p_58598_, p_58599_, this);
     }
 
-    public void startOpen(Player p_58616_) {
-        if (!this.remove && !p_58616_.isSpectator()) {
-            this.openersCounter.incrementOpeners(p_58616_, this.getLevel(), this.getBlockPos(), this.getBlockState());
+    public void startOpen(ContainerUser p_58616_) {
+        if (!this.remove && !p_58616_.getLivingEntity().isSpectator()) {
+            this.openersCounter.incrementOpeners(p_58616_.getLivingEntity(), this.getLevel(), this.getBlockPos(), this.getBlockState(), p_58616_.getContainerInteractionRange());
         }
 
     }
 
-    public void stopOpen(Player p_58614_) {
-        if (!this.remove && !p_58614_.isSpectator()) {
-            this.openersCounter.decrementOpeners(p_58614_, this.getLevel(), this.getBlockPos(), this.getBlockState());
+    public void stopOpen(ContainerUser p_58614_) {
+        if (!this.remove && !p_58614_.getLivingEntity().isSpectator()) {
+            this.openersCounter.decrementOpeners(p_58614_.getLivingEntity(), this.getLevel(), this.getBlockPos(), this.getBlockState());
         }
 
     }
