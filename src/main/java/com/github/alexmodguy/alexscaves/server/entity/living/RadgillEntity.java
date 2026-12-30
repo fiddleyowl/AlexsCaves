@@ -16,6 +16,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -184,7 +185,8 @@ public class RadgillEntity extends WaterAnimal implements Bucketable {
         return EntityFluidHelper.isInWaterOrBubble(this) || this.isInAcid();
     }
 
-    protected void handleAirSupply(int prevAir) {
+    @Override
+    protected void handleAirSupply(ServerLevel level, int prevAir) {
         if (this.isAlive() && !checkInLiquid()) {
             this.setAirSupply(prevAir - 1);
             if (this.getAirSupply() == -20) {

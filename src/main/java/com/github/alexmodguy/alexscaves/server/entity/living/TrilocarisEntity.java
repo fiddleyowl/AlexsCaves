@@ -104,7 +104,8 @@ public class TrilocarisEntity extends WaterAnimal implements Bucketable {
         return worldIn.getFluidState(pos.below()).isEmpty() && worldIn.getFluidState(pos).is(FluidTags.WATER) ? 10.0F : super.getWalkTargetValue(pos, worldIn);
     }
 
-    protected void handleAirSupply(int air) {
+    @Override
+    protected void handleAirSupply(ServerLevel level, int air) {
 
     }
 
