@@ -107,6 +107,9 @@ public class NuclearFurnaceMenu extends AbstractContainerMenu {
     }
 
     private boolean canSmelt(ItemStack stack) {
+        if (this.container instanceof NuclearFurnaceBlockEntity furnace) {
+            return furnace.canPlaceItem(0, stack);
+        }
         return this.level.recipeAccess().propertySet(getInputPropertySet()).test(stack);
     }
 

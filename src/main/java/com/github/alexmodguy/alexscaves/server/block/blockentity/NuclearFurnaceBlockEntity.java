@@ -454,6 +454,9 @@ public class NuclearFurnaceBlockEntity extends BaseContainerBlockEntity implemen
     }
 
     private boolean isValidRecipeInput(ItemStack stack) {
+        if (this.level instanceof ServerLevel serverLevel) {
+            return getRecipeFor(stack, serverLevel).isPresent();
+        }
         if (this.level == null) {
             return false;
         }
