@@ -1,0 +1,172 @@
+{
+  "values": {
+    "alexscaves:pewen_log": {
+      "transformer": "minecraft:axe",
+      "transform_data": {
+        "block_state_provider": {
+          "type": "minecraft:rule_based",
+          "rules": [
+            {
+              "if_true": {
+                "type": "minecraft:matching_blocks",
+                "blocks": "alexscaves:pewen_log"
+              },
+              "then": {
+                "type": "minecraft:copy_properties",
+                "source": {
+                  "id": "alexscaves:stripped_pewen_log"
+                }
+              }
+            }
+          ]
+        },
+        "sound": "minecraft:item.axe.strip",
+        "item_damage_per_use": 1
+      }
+    },
+    "alexscaves:pewen_wood": {
+      "transformer": "minecraft:axe",
+      "transform_data": {
+        "block_state_provider": {
+          "type": "minecraft:rule_based",
+          "rules": [
+            {
+              "if_true": {
+                "type": "minecraft:matching_blocks",
+                "blocks": "alexscaves:pewen_wood"
+              },
+              "then": {
+                "type": "minecraft:copy_properties",
+                "source": {
+                  "id": "alexscaves:stripped_pewen_wood"
+                }
+              }
+            }
+          ]
+        },
+        "sound": "minecraft:item.axe.strip",
+        "item_damage_per_use": 1
+      }
+    },
+    "alexscaves:thornwood_log": {
+      "transformer": "minecraft:axe",
+      "transform_data": {
+        "block_state_provider": {
+          "type": "minecraft:rule_based",
+          "rules": [
+            {
+              "if_true": {
+                "type": "minecraft:matching_blocks",
+                "blocks": "alexscaves:thornwood_log"
+              },
+              "then": {
+                "type": "minecraft:copy_properties",
+                "source": {
+                  "id": "alexscaves:stripped_thornwood_log"
+                }
+              }
+            }
+          ]
+        },
+        "sound": "minecraft:item.axe.strip",
+        "item_damage_per_use": 1
+      }
+    },
+    "alexscaves:thornwood_wood": {
+      "transformer": "minecraft:axe",
+      "transform_data": {
+        "block_state_provider": {
+          "type": "minecraft:rule_based",
+          "rules": [
+            {
+              "if_true": {
+                "type": "minecraft:matching_blocks",
+                "blocks": "alexscaves:thornwood_wood"
+              },
+              "then": {
+                "type": "minecraft:copy_properties",
+                "source": {
+                  "id": "alexscaves:stripped_thornwood_wood"
+                }
+              }
+            }
+          ]
+        },
+        "sound": "minecraft:item.axe.strip",
+        "item_damage_per_use": 1
+      }
+    },
+    "alexscaves:candy_cane_block": {
+      "transformer": "minecraft:axe",
+      "transform_data": {
+        "block_state_provider": {
+          "type": "minecraft:rule_based",
+          "rules": [
+            {
+              "if_true": {
+                "type": "minecraft:matching_blocks",
+                "blocks": "alexscaves:candy_cane_block"
+              },
+              "then": {
+                "type": "minecraft:copy_properties",
+                "source": {
+                  "id": "alexscaves:stripped_candy_cane_block"
+                }
+              }
+            }
+          ]
+        },
+        "sound": "minecraft:item.axe.strip",
+        "item_damage_per_use": 1
+      }
+    },
+    "alexscaves:chiseled_candy_cane_block": {
+      "transformer": "minecraft:axe",
+      "transform_data": {
+        "block_state_provider": {
+          "type": "minecraft:rule_based",
+          "rules": [
+            {
+              "if_true": {
+                "type": "minecraft:matching_blocks",
+                "blocks": "alexscaves:chiseled_candy_cane_block"
+              },
+              "then": {
+                "type": "minecraft:copy_properties",
+                "source": {
+                  "id": "alexscaves:stripped_candy_cane_block"
+                }
+              }
+            }
+          ]
+        },
+        "sound": "minecraft:item.axe.strip",
+        "item_damage_per_use": 1
+      }
+    },
+    "alexscaves:candy_cane_pole": {
+      "transformer": "minecraft:axe",
+      "transform_data": {
+        "block_state_provider": {
+          "type": "minecraft:rule_based",
+          "rules": [
+            {
+              "if_true": {
+                "type": "minecraft:matching_blocks",
+                "blocks": "alexscaves:candy_cane_pole"
+              },
+              "then": {
+                "type": "minecraft:copy_properties",
+                "source": {
+                  "id": "alexscaves:stripped_candy_cane_pole"
+                }
+              }
+            }
+          ]
+        },
+        "sound": "minecraft:item.axe.strip",
+        "item_damage_per_use": 1
+      }
+    }
+  }
+}
