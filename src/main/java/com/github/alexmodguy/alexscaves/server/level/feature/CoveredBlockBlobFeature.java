@@ -30,7 +30,7 @@ public class CoveredBlockBlobFeature implements Feature {
         for (blockstateconfiguration = this.config; blockpos.getY() > worldgenlevel.getMinY() + 3; blockpos = blockpos.below()) {
             if (!worldgenlevel.isEmptyBlock(blockpos.below())) {
                 BlockState blockstate = worldgenlevel.getBlockState(blockpos.below());
-                if (blockstate.is(BlockTags.DIRT) || blockstate.is(BlockTags.BASE_STONE_OVERWORLD)) {
+                if (blockstate.is(BlockTags.SUBSTRATE_OVERWORLD) || blockstate.is(BlockTags.BASE_STONE_OVERWORLD)) {
                     break;
                 }
             }

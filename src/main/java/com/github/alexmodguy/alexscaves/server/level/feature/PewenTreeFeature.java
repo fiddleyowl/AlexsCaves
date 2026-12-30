@@ -65,7 +65,7 @@ public class PewenTreeFeature implements Feature {
 
     private boolean checkCanTreePlace(WorldGenLevel level, BlockPos treeBottom, int height, int penumbraLvls) {
         BlockState below = level.getBlockState(treeBottom.below());
-        if (!below.is(BlockTags.DIRT)) {
+        if (!below.is(BlockTags.SUBSTRATE_OVERWORLD)) {
             return false;
         }
         for (int i = 0; i < height; i++) {

@@ -22,7 +22,7 @@ public class CycadFeature implements Feature {
     @Override
     public boolean place(WorldGenLevel level, ChunkGenerator chunkGenerator, RandomSource randomsource, BlockPos origin) {
         BlockPos treeBottom = origin;
-        if (!level.getBlockState(treeBottom.below()).is(BlockTags.DIRT)) {
+        if (!level.getBlockState(treeBottom.below()).is(BlockTags.SUBSTRATE_OVERWORLD)) {
             return false;
         }
         int height = 1 + (int) Math.ceil(randomsource.nextFloat() * 2.5F);

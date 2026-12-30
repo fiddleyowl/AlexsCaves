@@ -89,7 +89,7 @@ public class ThornwoodTreeFeature implements Feature {
 
     private boolean checkCanTreePlace(WorldGenLevel level, BlockPos treeBottom, int height) {
         BlockState below = level.getBlockState(treeBottom.below());
-        if (!below.is(BlockTags.DIRT) && !below.is(ACBlockRegistry.GUANOSTONE.get()) && !below.is(ACBlockRegistry.COPROLITH.get()) && !below.is(Blocks.PACKED_MUD)) {
+        if (!below.is(BlockTags.SUBSTRATE_OVERWORLD) && !below.is(ACBlockRegistry.GUANOSTONE.get()) && !below.is(ACBlockRegistry.COPROLITH.get()) && !below.is(Blocks.PACKED_MUD)) {
             return false;
         }
         for (int i = 0; i < height; i++) {
@@ -153,6 +153,6 @@ public class ThornwoodTreeFeature implements Feature {
     }
 
     private static boolean canReplace(BlockState state) {
-        return (state.isAir() || state.canBeReplaced() || state.is(ACBlockRegistry.THORNWOOD_BRANCH.get()) || state.is(BlockTags.DIRT) || state.is(Blocks.PACKED_MUD)) && !state.is(ACTagRegistry.UNMOVEABLE);
+        return (state.isAir() || state.canBeReplaced() || state.is(ACBlockRegistry.THORNWOOD_BRANCH.get()) || state.is(BlockTags.SUBSTRATE_OVERWORLD) || state.is(Blocks.PACKED_MUD)) && !state.is(ACTagRegistry.UNMOVEABLE);
     }
 }
