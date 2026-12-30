@@ -4,6 +4,7 @@ import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.server.level.feature.config.*;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.world.level.levelgen.feature.Feature;
+import net.minecraft.world.level.levelgen.placement.PlacementModifier;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -13,6 +14,8 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 
 public class ACFeatureRegistry {
     public static final DeferredRegister<MapCodec<? extends Feature>> DEF_REG = DeferredRegister.create(Registries.FEATURE_TYPE, AlexsCaves.MODID);
+    public static final DeferredRegister<MapCodec<? extends PlacementModifier>> PLACEMENT_MODIFIERS = DeferredRegister.create(Registries.PLACEMENT_MODIFIER_TYPE, AlexsCaves.MODID);
+    public static final DeferredHolder<MapCodec<? extends PlacementModifier>, MapCodec<MagneticRuinsBiomeFilter>> MAGNETIC_RUINS_BIOME = PLACEMENT_MODIFIERS.register("magnetic_ruins_biome", () -> MapCodec.unit(MagneticRuinsBiomeFilter::new));
 
     public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<GalenaHexagonFeature>> GALENA_HEXAGON = DEF_REG.register("galena_hexagon", () -> GalenaHexagonFeatureConfiguration.CODEC.fieldOf("config").xmap(GalenaHexagonFeature::new, feature -> feature.config));
     public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<MagneticNodeFeature>> MAGNETIC_NODE = DEF_REG.register("magnetic_node", () -> MagneticNodeFeatureConfiguration.CODEC.fieldOf("config").xmap(MagneticNodeFeature::new, feature -> feature.config));

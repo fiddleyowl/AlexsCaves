@@ -1,11 +1,15 @@
 package com.github.alexmodguy.alexscaves.server.level.feature;
 
+import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.server.block.fluid.ACFluidRegistry;
+import com.github.alexmodguy.alexscaves.server.level.biome.ACBiomeRegistry;
 import com.github.alexmodguy.alexscaves.server.level.feature.config.UndergroundRuinsFeatureConfiguration;
 import com.google.common.collect.Lists;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldGenLevel;
@@ -28,6 +32,7 @@ import java.util.List;
 
 public class UndergroundRuinsFeature implements Feature {
 
+    private static final Identifier MAGNETIC_RUINS = Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "magnetic_ruins");
     final UndergroundRuinsFeatureConfiguration config;
 
     public UndergroundRuinsFeature(UndergroundRuinsFeatureConfiguration config) {
@@ -56,6 +61,10 @@ public class UndergroundRuinsFeature implements Feature {
             chunkCenter = next;
         }
 
+        if (MagneticRuinsBiomeFilter.usesWarpedDepth(chunkGenerator) && level.registryAccess().lookupOrThrow(Registries.FEATURE).getValue(MAGNETIC_RUINS) == this) {
+            // Other cave biomes can occupy the same column below the magnetic caves.
+            genPos.removeIf(pos -> !level.getBiome(pos.above()).is(ACBiomeRegistry.MAGNETIC_CAVES));
+        }
         if (genPos.isEmpty()) {
             return false;
         }

@@ -12,7 +12,7 @@
       "z": 8
     },
     {
-      "type": "minecraft:biome"
+      "type": "alexscaves:magnetic_ruins_biome"
     }
   ]
 }
