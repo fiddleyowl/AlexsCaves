@@ -15,15 +15,11 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.LevelChunkSection;
-import net.minecraft.world.level.chunk.PalettedContainer;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePiecesBuilder;
-import net.neoforged.fml.util.ObfuscationReflectionHelper;
-
-import java.lang.reflect.Field;
 
 public abstract class AbstractCaveGenerationStructurePiece extends StructurePiece {
     protected final BlockPos chunkCorner;
@@ -76,31 +72,13 @@ public abstract class AbstractCaveGenerationStructurePiece extends StructurePiec
             Holder<Biome> biomeHolder = level.registryAccess().lookupOrThrow(Registries.BIOME).getOrThrow(with);
             ChunkAccess chunkAccess = level.getChunk(this.chunkCorner);
             int stopY = level.getSeaLevel() - belowLevel;
-            BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
-            pos.set(this.chunkCorner.getX(), stopY, this.chunkCorner.getZ());
             if (chunkAccess != null && !biomeHolder.is(Biomes.PLAINS)) {
-                while (pos.getY() > level.getMinY()) {
-                    pos.move(0, -8, 0);
-                    int sectionIndex = chunkAccess.getSectionIndex(pos.getY());
-                    if (sectionIndex >= 0 && sectionIndex < chunkAccess.getSections().length) {
-                        LevelChunkSection section = chunkAccess.getSection(sectionIndex);
-                        PalettedContainer<Holder<Biome>> container = section.getBiomes().recreate();
-                        if(container != null){
-                            for (int biomeX = 0; biomeX < 4; ++biomeX) {
-                                for (int biomeY = 0; biomeY < 4; ++biomeY) {
-                                    for (int biomeZ = 0; biomeZ < 4; ++biomeZ) {
-                                        container.getAndSetUnchecked(biomeX, biomeY, biomeZ, biomeHolder);
-                                    }
-                                }
-                            }
-                            try {
-                                Field biomesField = ObfuscationReflectionHelper.findField(LevelChunkSection.class, "biomes");
-                                biomesField.setAccessible(true);
-                                biomesField.set(section, container);
-                            } catch (Exception e) {
-                                throw new RuntimeException(e);
-                            }
-                        }
+                // Start eight blocks below the cutoff, as before. Biomes now occupy the full 16x16x16 section.
+                int topSection = Math.min(chunkAccess.getSectionIndex(stopY - 8), chunkAccess.getSections().length - 1);
+                for (int sectionIndex = topSection; sectionIndex >= 0; sectionIndex--) {
+                    LevelChunkSection section = chunkAccess.getSection(sectionIndex);
+                    if (section.getBiomes().maybeHas(biome -> !biome.is(with))) {
+                        section.biomes = section.getBiomes().recreate(biomeHolder, 0);
                     }
                 }
             }
