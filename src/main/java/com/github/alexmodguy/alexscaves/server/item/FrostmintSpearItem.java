@@ -45,6 +45,9 @@ public class FrostmintSpearItem extends SpearItem {
     }
 
     public void hurtEnemy(ItemStack stack, LivingEntity hurtEntity, LivingEntity player) {
+        if (!(player instanceof Player)) {
+            return;
+        }
         hurtEntity.setTicksFrozen(hurtEntity.getTicksRequiredToFreeze() + 200);
         ((FrostmintFreezableAccessor)hurtEntity).setFrostmintFreezing(true);
         super.hurtEnemy(stack, hurtEntity, player);

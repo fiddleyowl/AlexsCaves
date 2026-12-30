@@ -1,9 +1,11 @@
 package com.github.alexmodguy.alexscaves.server.item;
 
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.stats.Stats;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -12,13 +14,14 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
+import net.minecraft.world.item.component.Weapon;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.phys.Vec3;
 
 public class SharpenedCandyCaneItem extends Item {
 
     public SharpenedCandyCaneItem(Properties properties) {
-        super(properties.attributes(createCandyCaneAttributes()));
+        super(properties.component(DataComponents.WEAPON, new Weapon(0)).attributes(createCandyCaneAttributes()));
     }
 
     private static ItemAttributeModifiers createCandyCaneAttributes() {
@@ -31,11 +34,17 @@ public class SharpenedCandyCaneItem extends Item {
     }
 
     public void hurtEnemy(ItemStack stack, LivingEntity hurtEntity, LivingEntity player) {
-        if (player instanceof Player player1 && !player1.isCreative()) {
-            stack.shrink(1);
-            player1.playSound(SoundEvents.ITEM_BREAK);
+        if (!(player instanceof Player attacker)) {
+            return;
         }
-        hurtEntity.knockback(0.15F, hurtEntity.getX() - player.getX(), hurtEntity.getZ() - player.getZ(), player instanceof Player attacker ? player.damageSources().playerAttack(attacker) : player.damageSources().mobAttack(player), (float) player.getAttributeValue(Attributes.ATTACK_DAMAGE));
+        if (!attacker.isCreative()) {
+            stack.shrink(1);
+            attacker.playSound(SoundEvents.ITEM_BREAK);
+            if (stack.isEmpty()) {
+                attacker.awardStat(Stats.ITEM_USED.get(this));
+            }
+        }
+        hurtEntity.knockback(0.15F, hurtEntity.getX() - player.getX(), hurtEntity.getZ() - player.getZ(), player.damageSources().playerAttack(attacker), (float) player.getAttributeValue(Attributes.ATTACK_DAMAGE));
         if(!hurtEntity.level().isClientSide() && hurtEntity.level() instanceof ServerLevel serverLevel){
             ItemParticleOption itemParticleOption = new ItemParticleOption(ParticleTypes.ITEM, ItemStackTemplate.fromStack(new ItemStack(ACItemRegistry.SHARPENED_CANDY_CANE.get())));
             Vec3 hurtCenter = hurtEntity.position().add(0, hurtEntity.getBbHeight() * 0.5F, 0);

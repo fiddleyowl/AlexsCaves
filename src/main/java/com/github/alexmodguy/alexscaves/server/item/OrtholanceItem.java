@@ -5,7 +5,9 @@ import com.github.alexmodguy.alexscaves.server.enchantment.ACEnchantmentRegistry
 import com.github.alexmodguy.alexscaves.server.entity.item.WaveEntity;
 import com.github.alexmodguy.alexscaves.server.misc.ACSoundRegistry;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.stats.Stats;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -20,6 +22,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
+import net.minecraft.world.item.component.Weapon;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -28,7 +31,7 @@ import net.minecraft.world.phys.Vec3;
 public class OrtholanceItem extends Item {
 
     public OrtholanceItem(Item.Properties properties) {
-        super(properties.attributes(createOrtholanceAttributes()));
+        super(properties.component(DataComponents.WEAPON, new Weapon(0)).attributes(createOrtholanceAttributes()));
     }
 
     private static ItemAttributeModifiers createOrtholanceAttributes() {
@@ -138,7 +141,13 @@ public class OrtholanceItem extends Item {
     }
 
     public void hurtEnemy(ItemStack stack, LivingEntity hurt, LivingEntity player) {
+        if (!(player instanceof Player attacker)) {
+            return;
+        }
         stack.hurtAndBreak(1, player, EquipmentSlot.MAINHAND);
+        if (stack.isEmpty()) {
+            attacker.awardStat(Stats.ITEM_USED.get(this));
+        }
         Vec3 vec3 = player.getViewVector(1.0F);
         if(ACEnchantmentHelper.getEnchantmentLevel(player.level(), ACEnchantmentRegistry.SEA_SWING, stack) > 0){
             WaveEntity waveEntity = new WaveEntity(hurt.level(), player);

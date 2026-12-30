@@ -26,6 +26,7 @@ import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
+import net.minecraft.world.item.component.Weapon;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.player.Player;
@@ -49,7 +50,7 @@ import java.util.function.Consumer;
 public class TotemOfPossessionItem extends Item implements UpdatesStackTags {
 
     public TotemOfPossessionItem(Item.Properties properties) {
-        super(properties.durability(1000).rarity(Rarity.UNCOMMON).attributes(createAttributes()).enchantable(1));
+        super(properties.component(DataComponents.WEAPON, new Weapon(0)).durability(1000).rarity(Rarity.UNCOMMON).attributes(createAttributes()).enchantable(1));
     }
 
     public static ItemAttributeModifiers createAttributes() {
@@ -289,10 +290,11 @@ public class TotemOfPossessionItem extends Item implements UpdatesStackTags {
     }
 
     public void hurtEnemy(ItemStack stack, LivingEntity hurtMob, LivingEntity livingEntity1) {
+        if (!(livingEntity1 instanceof Player player)) {
+            return;
+        }
         if (hurtMob.is(ACTagRegistry.RESISTS_TOTEM_OF_POSSESSION) || hurtMob instanceof Player && !AlexsCaves.COMMON_CONFIG.totemOfPossessionPlayers.get()) {
-            if (livingEntity1 instanceof Player player) {
-                player.sendOverlayMessage(Component.translatable("item.alexscaves.totem_of_possession.invalid"));
-            }
+            player.sendOverlayMessage(Component.translatable("item.alexscaves.totem_of_possession.invalid"));
         } else {
             setPossessed(hurtMob, true);
             CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();

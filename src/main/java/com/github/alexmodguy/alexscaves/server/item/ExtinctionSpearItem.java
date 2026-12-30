@@ -84,6 +84,9 @@ public class ExtinctionSpearItem extends SpearItem {
     }
 
     public void hurtEnemy(ItemStack stack, LivingEntity hurtEntity, LivingEntity player) {
+        if (!(player instanceof Player)) {
+            return;
+        }
         hurtEntity.igniteForSeconds(5);
         DinosaurSpiritEntity dinosaurSpirit = ACEntityRegistry.DINOSAUR_SPIRIT.get().create(player.level(), EntitySpawnReason.TRIGGERED);
         Vec3 between = player.position().add(hurtEntity.position()).scale(0.5F);

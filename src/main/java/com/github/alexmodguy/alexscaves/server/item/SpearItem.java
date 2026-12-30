@@ -1,6 +1,8 @@
 package com.github.alexmodguy.alexscaves.server.item;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -13,6 +15,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
+import net.minecraft.world.item.component.Weapon;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -21,7 +24,7 @@ public class SpearItem extends Item {
     private final double attackDamage;
 
     public SpearItem(Properties properties, double damage) {
-        super(properties.attributes(createSpearAttributes(damage)));
+        super(properties.component(DataComponents.WEAPON, new Weapon(0)).attributes(createSpearAttributes(damage)));
         this.attackDamage = damage;
     }
 
@@ -35,7 +38,13 @@ public class SpearItem extends Item {
     }
 
     public void hurtEnemy(ItemStack stack, LivingEntity hurtEntity, LivingEntity player) {
+        if (!(player instanceof Player attacker)) {
+            return;
+        }
         stack.hurtAndBreak(1, player, EquipmentSlot.MAINHAND);
+        if (stack.isEmpty()) {
+            attacker.awardStat(Stats.ITEM_USED.get(this));
+        }
     }
 
     public boolean mineBlock(ItemStack itemStack, Level level, BlockState state, BlockPos blockPos, LivingEntity livingEntity) {
