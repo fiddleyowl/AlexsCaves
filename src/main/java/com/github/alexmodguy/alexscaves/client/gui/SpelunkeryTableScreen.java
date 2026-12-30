@@ -350,7 +350,7 @@ public class SpelunkeryTableScreen extends AbstractContainerScreen<SpelunkeryTab
             level = 0;
             ClientPacketDistributor.sendToServer(new SpelunkeryTableChangeMessage(false));
             fullResetWords();
-            Minecraft.getInstance().gui.setScreen(null);
+            super.onClose();
         }
         if (!hasTablet() && !wordButtons.isEmpty()) {
             clearWordWidgets();
