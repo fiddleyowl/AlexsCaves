@@ -18,6 +18,7 @@ import com.github.alexthe666.citadel.animation.AnimationHandler;
 import com.github.alexthe666.citadel.animation.IAnimatedEntity;
 import com.github.alexthe666.citadel.server.entity.IMultipartEntity;
 import com.github.alexthe666.citadel.server.entity.pathfinding.raycoms.ITallWalker;
+import com.github.alexthe666.citadel.server.entity.RiderInput;
 import com.google.common.base.Predicates;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
@@ -1175,7 +1176,7 @@ public class TremorzillaEntity extends DinosaurEntity implements KeybindUsingMou
     protected void tickRidden(Player player, Vec3 vec3) {
         super.tickRidden(player, vec3);
         this.setTarget(null);
-        if (player.zza != 0 || player.xxa != 0) {
+        if (RiderInput.isMoving(player)) {
             if (this.getAnimation() != ANIMATION_LEFT_TAIL && this.getAnimation() != ANIMATION_RIGHT_TAIL) {
                 this.setRot(player.getYRot(), player.getXRot() * 0.25F);
                 this.setYHeadRot(player.getYHeadRot());

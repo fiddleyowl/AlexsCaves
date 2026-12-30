@@ -49,6 +49,7 @@ import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import com.github.alexthe666.citadel.server.entity.collision.ICustomCollisions;
+import com.github.alexthe666.citadel.server.entity.RiderInput;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -338,8 +339,8 @@ public class SubterranodonEntity extends DinosaurEntity implements PackAnimal, K
 
     protected void tickRidden(Player player, Vec3 vec3) {
         super.tickRidden(player, vec3);
-        slowRidden = player.zza < 0.3F || timeVehicle < 10 || this.onGround();
-        if (player.zza != 0 || player.xxa != 0) {
+        slowRidden = RiderInput.forward(player) < 0.3F || timeVehicle < 10 || this.onGround();
+        if (RiderInput.isMoving(player)) {
             this.setRot(player.getYRot(), player.getXRot() * 0.25F);
             this.setTarget(null);
         }

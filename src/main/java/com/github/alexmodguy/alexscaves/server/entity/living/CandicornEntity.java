@@ -15,6 +15,7 @@ import com.github.alexmodguy.alexscaves.server.misc.ACSoundRegistry;
 import com.github.alexthe666.citadel.animation.Animation;
 import com.github.alexthe666.citadel.animation.AnimationHandler;
 import com.github.alexthe666.citadel.animation.IAnimatedEntity;
+import com.github.alexthe666.citadel.server.entity.RiderInput;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
@@ -636,8 +637,9 @@ public class CandicornEntity extends TamableAnimal implements KeybindUsingMount,
     }
 
     protected Vec3 getRiddenInput(Player player, Vec3 deltaIn) {
-        float f = player.zza < 0.0F ? 0.5F : 1.0F;
-        return new Vec3(player.xxa * 0.35F, 0.0D, player.zza * 0.8F * f);
+        float forward = RiderInput.forward(player);
+        float f = forward < 0.0F ? 0.5F : 1.0F;
+        return new Vec3(RiderInput.sideways(player) * 0.35F, 0.0D, forward * 0.8F * f);
     }
 
     protected int calculateFallDamage(double f1, float f2) {
@@ -681,7 +683,7 @@ public class CandicornEntity extends TamableAnimal implements KeybindUsingMount,
 
     protected void tickRidden(Player player, Vec3 vec3) {
         super.tickRidden(player, vec3);
-        if (player.zza != 0 || player.xxa != 0) {
+        if (vec3.z != 0 || vec3.x != 0) {
             this.setRot(player.getYRot(), player.getXRot() * 0.25F);
             this.setYHeadRot(player.getYHeadRot());
             this.setTarget(null);
@@ -689,7 +691,7 @@ public class CandicornEntity extends TamableAnimal implements KeybindUsingMount,
         if (vec3.z <= 0.0D) {
             this.gallopSoundCounter = 0;
         }
-        if(player.zza > 0){
+        if(vec3.z > 0){
             controllerForwardsTicks++;
         }else{
             controllerForwardsTicks = 0;

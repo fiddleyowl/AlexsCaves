@@ -12,6 +12,7 @@ import com.github.alexmodguy.alexscaves.server.message.MountedEntityKeyMessage;
 import com.github.alexmodguy.alexscaves.server.misc.ACAdvancementTriggerRegistry;
 import com.github.alexmodguy.alexscaves.server.misc.ACMath;
 import com.github.alexmodguy.alexscaves.server.misc.ACSoundRegistry;
+import com.github.alexthe666.citadel.server.entity.RiderInput;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -295,7 +296,7 @@ public class AtlatitanEntity extends SauropodBaseEntity implements KeybindUsingM
 
     protected void tickRidden(Player player, Vec3 vec3) {
         super.tickRidden(player, vec3);
-        if (player.zza != 0 || player.xxa != 0) {
+        if (RiderInput.isMoving(player)) {
             this.setRot(player.getYRot(), player.getXRot() * 0.25F);
             this.setTarget(null);
             this.entityData.set(WALKING, true);

@@ -549,7 +549,12 @@ public class GumWormSegmentEntity extends Entity implements ICustomCollisions, K
 
     @Override
     protected boolean isLocalClientAuthoritative() {
-        return this.isEffectiveAi();
+        return false;
+    }
+
+    @Override
+    public boolean isClientAuthoritative() {
+        return false;
     }
 
     @Override

@@ -1,6 +1,7 @@
 package com.github.alexmodguy.alexscaves.server.entity.ai;
 
 import com.github.alexmodguy.alexscaves.server.entity.living.GumWormEntity;
+import com.github.alexthe666.citadel.server.entity.RiderInput;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.Goal;
@@ -45,7 +46,7 @@ public class GumWormRidingGoal extends Goal {
                 entity.setRidingLeapTime(entity.getRidingLeapTime() - 1);
             } else {
                 entity.setLeaping(false);
-                Vec3 forwardsVec = new Vec3(entity.isValidRider() ? ridingPlayer.xxa * 2.5F : 0.0F, 0, 10F).yRot((float) -Math.toRadians(entity.yBodyRot)).add(entity.position());
+                Vec3 forwardsVec = new Vec3(entity.isValidRider() ? RiderInput.sideways(ridingPlayer) * 2.5F : 0.0F, 0, 10F).yRot((float) -Math.toRadians(entity.yBodyRot)).add(entity.position());
                 this.entity.getMoveControl().setWantedPosition(forwardsVec.x, forwardsVec.y, forwardsVec.z, 4.5F);
                 this.entity.setTargetDigPitch(this.entity.horizontalCollision ? -45.0F : 0.0F);
                 leapRot = entity.getYRot();
