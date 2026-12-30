@@ -133,7 +133,7 @@ public class CopperValveBlock extends BaseEntityBlock implements SimpleWaterlogg
     }
 
     public RenderShape getRenderShape(BlockState state) {
-        return RenderShape.ENTITYBLOCK_ANIMATED;
+        return RenderShape.INVISIBLE;
     }
 
     @javax.annotation.Nullable

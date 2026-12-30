@@ -53,7 +53,7 @@ public class GobthumperBlock extends BaseEntityBlock implements SimpleWaterlogge
     }
 
     public RenderShape getRenderShape(BlockState state) {
-        return RenderShape.ENTITYBLOCK_ANIMATED;
+        return RenderShape.INVISIBLE;
     }
 
     public boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
