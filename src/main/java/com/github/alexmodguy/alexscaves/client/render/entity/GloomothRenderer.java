@@ -14,6 +14,7 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.phys.AABB;
 
 public class GloomothRenderer extends CitadelMobRenderer<GloomothEntity, GloomothModel> {
     private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(AlexsCaves.MODID,  "textures/entity/gloomoth.png");
@@ -25,6 +26,11 @@ public class GloomothRenderer extends CitadelMobRenderer<GloomothEntity, Gloomot
     }
 
     protected void scale(GloomothEntity mob, PoseStack matrixStackIn, float partialTicks) {
+    }
+
+    @Override
+    protected AABB getBoundingBoxForCulling(GloomothEntity entity, float partialTicks) {
+        return entity.getBoundingBox().inflate(2, 2, 2);
     }
 
     public Identifier getTextureLocation(GloomothEntity entity) {

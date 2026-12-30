@@ -54,9 +54,10 @@ public class BoundroidWinchRenderer extends CitadelMobRenderer<BoundroidWinchEnt
         }
     }
 
-    protected void setupRotations(BoundroidWinchEntity entity, PoseStack poseStack, float ptich, float yaw, float partialTicks) {
-        if (isEntityUpsideDown(entity)) {
-            poseStack.translate(0.0F, entity.getBbHeight() + 0.1F, 0.0F);
+    @Override
+    protected void setupRotations(CitadelMobRenderer.State<BoundroidWinchEntity> state, PoseStack poseStack, float bodyRot, float entityScale) {
+        if (state.isUpsideDown) {
+            poseStack.translate(0.0F, (state.boundingBoxHeight + 0.1F) / entityScale, 0.0F);
             poseStack.rotate(Axis.ZP.rotationDegrees(180.0F));
         }
     }

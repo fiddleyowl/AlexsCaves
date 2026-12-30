@@ -32,6 +32,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector4f;
 
@@ -213,6 +214,11 @@ public class MagnetronRenderer extends CitadelMobRenderer<MagnetronEntity, Magne
             lightningRenderMap.put(uuid, new LightningRender());
         }
         return lightningRenderMap.get(uuid);
+    }
+
+    @Override
+    protected AABB getBoundingBoxForCulling(MagnetronEntity entity, float partialTicks) {
+        return entity.isFormed() ? entity.getBoundingBox().inflate(3.5F, 5, 3.5F) : entity.getBoundingBox();
     }
 
     @Override

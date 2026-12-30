@@ -27,6 +27,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.HashMap;
@@ -40,6 +41,11 @@ public class CorrodentRenderer extends CitadelMobRenderer<CorrodentEntity, Corro
     public CorrodentRenderer(EntityRendererProvider.Context renderManagerIn) {
         super(renderManagerIn, new CorrodentModel(), 0.5F);
         this.addLayer(new LayerGlow());
+    }
+
+    @Override
+    protected AABB getBoundingBoxForCulling(CorrodentEntity entity, float partialTicks) {
+        return entity.getBoundingBox().inflate(1.0D, 1.0D, 1.0D);
     }
 
     public Identifier getTextureLocation(CorrodentEntity entity) {

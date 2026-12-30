@@ -19,6 +19,7 @@ import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.entity.PartEntity;
 
@@ -69,6 +70,11 @@ public class LuxtructosaurusRenderer extends CitadelMobRenderer<LuxtructosaurusE
 
     public static Vec3 getMouthPositionFor(int entityId) {
         return mouthParticlePositions.get(entityId);
+    }
+
+    @Override
+    protected AABB getBoundingBoxForCulling(LuxtructosaurusEntity entity, float partialTicks) {
+        return entity.getBoundingBox().inflate(2);
     }
 
     public boolean shouldRender(LuxtructosaurusEntity entity, Frustum camera, double x, double y, double z, float partialTicks) {

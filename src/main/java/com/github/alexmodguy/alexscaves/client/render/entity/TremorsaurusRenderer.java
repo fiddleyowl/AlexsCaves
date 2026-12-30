@@ -9,6 +9,7 @@ import com.github.alexthe666.citadel.client.render.CitadelMobRenderer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.phys.AABB;
 
 public class TremorsaurusRenderer extends CitadelMobRenderer<TremorsaurusEntity, TremorsaurusModel> {
     private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "textures/entity/tremorsaurus.png");
@@ -23,6 +24,11 @@ public class TremorsaurusRenderer extends CitadelMobRenderer<TremorsaurusEntity,
     }
 
     protected void scale(TremorsaurusEntity mob, PoseStack matrixStackIn, float partialTicks) {
+    }
+
+    @Override
+    protected AABB getBoundingBoxForCulling(TremorsaurusEntity entity, float partialTicks) {
+        return entity.getBoundingBox().inflate(3, 3, 3);
     }
 
     public Identifier getTextureLocation(TremorsaurusEntity entity) {

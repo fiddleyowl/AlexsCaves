@@ -215,6 +215,11 @@ public class TremorzillaRenderer extends CitadelMobRenderer<TremorzillaEntity, T
         return entity.getAltSkin() == 2 ? TEXTURE_TECTONIC_BEAM_END_0 : entity.getAltSkin() == 1 ? TEXTURE_RETRO_BEAM_END_0 : TEXTURE_BEAM_END_0;
     }
 
+    @Override
+    protected AABB getBoundingBoxForCulling(TremorzillaEntity entity, float partialTicks) {
+        return entity.getBoundingBox().inflate(6);
+    }
+
     public boolean shouldRender(TremorzillaEntity entity, Frustum camera, double x, double y, double z, float partialTicks) {
         if (super.shouldRender(entity, camera, x, y, z, partialTicks)) {
             return true;

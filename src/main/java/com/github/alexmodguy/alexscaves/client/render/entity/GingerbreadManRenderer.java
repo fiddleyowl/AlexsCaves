@@ -83,31 +83,32 @@ public class GingerbreadManRenderer extends CitadelMobRenderer<GingerbreadManEnt
     }
 
 
-    protected void setupRotations(GingerbreadManEntity entity, PoseStack poseStack, float bob, float yawIn, float partialTicks) {
-        if (entity.isFullyFrozen()) {
-            yawIn += (float) (Math.cos((double) entity.tickCount * 3.25D) * Math.PI * (double) 0.4F);
+    @Override
+    protected void setupRotations(CitadelMobRenderer.State<GingerbreadManEntity> state, PoseStack poseStack, float bodyRot, float entityScale) {
+        if (this.isShaking(state)) {
+            bodyRot += (float) (Math.cos((double) Mth.floor(state.ageInTicks) * 3.25D) * Math.PI * (double) 0.4F);
         }
-        if (!entity.hasPose(Pose.SLEEPING)) {
-            poseStack.rotate(Axis.YP.rotationDegrees(180.0F - yawIn));
+        if (!state.hasPose(Pose.SLEEPING)) {
+            poseStack.rotate(Axis.YP.rotationDegrees(180.0F - bodyRot));
         }
-        if (entity.deathTime > 0) {
-            float f = ((float) entity.deathTime + partialTicks - 1.0F) / 20.0F * 1.6F;
+        if (state.deathTime > 0) {
+            float f = (state.deathTime - 1.0F) / 20.0F * 1.6F;
             f = Mth.sqrt(f);
             if (f > 1.0F) {
                 f = 1.0F;
             }
             poseStack.rotate(Axis.XP.rotationDegrees(f * this.getFlipDegrees()));
-        } else if (entity.isAutoSpinAttack()) {
-            poseStack.rotate(Axis.XP.rotationDegrees(-90.0F - entity.getXRot()));
-            poseStack.rotate(Axis.YP.rotationDegrees(((float) entity.tickCount + partialTicks) * -75.0F));
-        } else if (entity.hasPose(Pose.SLEEPING)) {
-            Direction direction = entity.getBedOrientation();
-            float f1 = direction != null ? sleepDirectionToRotation(direction) : yawIn;
+        } else if (state.isAutoSpinAttack) {
+            poseStack.rotate(Axis.XP.rotationDegrees(-90.0F - state.xRot));
+            poseStack.rotate(Axis.YP.rotationDegrees(state.ageInTicks * -75.0F));
+        } else if (state.hasPose(Pose.SLEEPING)) {
+            Direction direction = state.bedOrientation;
+            float f1 = direction != null ? sleepDirectionToRotation(direction) : bodyRot;
             poseStack.rotate(Axis.YP.rotationDegrees(f1));
             poseStack.rotate(Axis.ZP.rotationDegrees(this.getFlipDegrees()));
             poseStack.rotate(Axis.YP.rotationDegrees(270.0F));
-        } else if (isEntityUpsideDown(entity)) {
-            poseStack.translate(0.0F, entity.getBbHeight() + 0.1F, 0.0F);
+        } else if (state.isUpsideDown) {
+            poseStack.translate(0.0F, (state.boundingBoxHeight + 0.1F) / entityScale, 0.0F);
             poseStack.rotate(Axis.ZP.rotationDegrees(180.0F));
         }
     }

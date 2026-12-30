@@ -4,6 +4,7 @@ import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.client.model.GumWormSegmentModel;
 import com.github.alexmodguy.alexscaves.server.entity.living.GumWormEntity;
 import com.github.alexmodguy.alexscaves.server.entity.living.GumWormSegmentEntity;
+import com.github.alexmodguy.alexscaves.server.misc.ACLoadedMods;
 import com.github.alexthe666.citadel.client.render.CitadelEntityRenderer;
 import com.github.alexthe666.citadel.client.render.GeometryBuffer;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -32,6 +33,16 @@ public class GumWormSegmentRenderer extends CitadelEntityRenderer<GumWormSegment
 
     public GumWormSegmentRenderer(EntityRendererProvider.Context renderManagerIn) {
         super(renderManagerIn);
+    }
+
+    @Override
+    protected AABB getBoundingBoxForCulling(GumWormSegmentEntity entity, float partialTicks) {
+        return entity.getBoundingBox().inflate(8.0F);
+    }
+
+    @Override
+    protected boolean affectedByCulling(GumWormSegmentEntity entity) {
+        return !ACLoadedMods.isEntityCullingLoaded();
     }
 
     public boolean shouldRender(GumWormSegmentEntity entity, Frustum camera, double x, double y, double z, float partialTicks) {

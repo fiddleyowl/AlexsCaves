@@ -316,6 +316,7 @@ public class ClientEvents {
         }
         if (player != null && player instanceof LivingEntity livingEntity
                 && livingEntity.hasEffect(ACEffectRegistry.STUNNED)) {
+            event.setPitch(30.0F);
             event.setRoll((float) (Math.sin((player.tickCount + partialTick) * 0.2F) * 10F));
         }
         Direction dir = MagnetUtil.getEntityMagneticDirection(player);
@@ -350,6 +351,9 @@ public class ClientEvents {
         } else if (ClientProxy.darknessTrailPosMap.containsKey(entity)) {
             ClientProxy.darknessTrailPosMap.remove(entity);
             ClientProxy.darknessTrailPointerMap.remove(entity);
+        }
+        if (entity.hasEffect(ACEffectRegistry.SUGAR_RUSH) && entity.isAlive()) {
+            AlexsCaves.PROXY.playWorldSound(entity, (byte) 18);
         }
     }
 

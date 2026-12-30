@@ -15,6 +15,7 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.entity.PartEntity;
 
 import javax.annotation.Nullable;
@@ -60,6 +61,11 @@ public class AtlatitanRenderer extends CitadelMobRenderer<AtlatitanEntity, Atlat
     @Override
     public void setSepiaFlag(boolean sepiaFlag) {
         this.sepia = sepiaFlag;
+    }
+
+    @Override
+    protected AABB getBoundingBoxForCulling(AtlatitanEntity entity, float partialTicks) {
+        return entity.getBoundingBox().inflate(2);
     }
 
     public boolean shouldRender(AtlatitanEntity entity, Frustum camera, double x, double y, double z, float partialTicks) {

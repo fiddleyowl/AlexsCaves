@@ -8,6 +8,7 @@ import com.github.alexthe666.citadel.client.render.CitadelMobRenderer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.phys.AABB;
 
 public class RelicheirusRenderer extends CitadelMobRenderer<RelicheirusEntity, RelicheirusModel> {
     private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "textures/entity/relicheirus.png");
@@ -20,6 +21,11 @@ public class RelicheirusRenderer extends CitadelMobRenderer<RelicheirusEntity, R
     }
 
     protected void scale(RelicheirusEntity mob, PoseStack matrixStackIn, float partialTicks) {
+    }
+
+    @Override
+    protected AABB getBoundingBoxForCulling(RelicheirusEntity entity, float partialTicks) {
+        return entity.getBoundingBox().inflate(3, 3, 3);
     }
 
     public Identifier getTextureLocation(RelicheirusEntity entity) {
