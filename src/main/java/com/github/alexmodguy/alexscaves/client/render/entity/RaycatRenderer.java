@@ -119,7 +119,7 @@ public class RaycatRenderer extends CitadelMobRenderer<RaycatEntity, RaycatModel
 
         public void submit(PoseStack matrixStackIn, SubmitNodeCollector bufferIn, int packedLightIn, CitadelMobRenderer.State<RaycatEntity> state, float netHeadYaw, float headPitch) {
             if (!sepia && !state.isInvisible && AlexsCaves.CLIENT_CONFIG.radiationGlowEffect.get()) {
-                VertexConsumer glow = GeometryBuffer.submit(PostEffectRegistry.getSubmitNodeCollector(ClientProxy.IRRADIATED_SHADER), ACRenderTypes.getRadiationGlow(TEXTURE));
+                VertexConsumer glow = GeometryBuffer.submit(PostEffectRegistry.getSubmitNodeCollector(ClientProxy.IRRADIATED_SHADER), ACRenderTypes.getRadiationGlow(TEXTURE_BODY));
                 this.getParentModel().renderToBuffer(matrixStackIn, glow, packedLightIn, LivingEntityRenderer.getOverlayCoords(state, 0), -1);
             }
             VertexConsumer ivertexbuilder1 = GeometryBuffer.submit(bufferIn, RaycatRenderer.this.sepia ? ACRenderTypes.getBookWidget(TEXTURE, true) : RenderTypes.entityCutout(TEXTURE));
