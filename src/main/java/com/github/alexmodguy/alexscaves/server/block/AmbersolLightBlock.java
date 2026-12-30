@@ -69,7 +69,7 @@ public class AmbersolLightBlock extends Block {
     }
 
     public static boolean testSkylight(LevelReader levelReader, BlockState blockState, BlockPos current) {
-        return blockState.propagatesSkylightDown(levelReader, current);
+        return blockState.propagatesSkylightDown();
     }
 
     public boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {

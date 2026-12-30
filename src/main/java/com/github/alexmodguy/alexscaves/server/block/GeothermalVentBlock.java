@@ -21,6 +21,7 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
@@ -33,6 +34,7 @@ import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.Nullable;
+import net.minecraft.util.Prediction;
 
 public class GeothermalVentBlock extends BaseEntityBlock {
 
@@ -75,7 +77,7 @@ public class GeothermalVentBlock extends BaseEntityBlock {
 
     public boolean isSpawningParticles(BlockPos pos, LevelReader level) {
         BlockState above = level.getBlockState(pos.above());
-        return (above.isAir() || !above.blocksMotion());
+        return (above.isAir() || !(above.isSolid() && !above.is(Blocks.COBWEB) && !above.is(Blocks.BAMBOO_SAPLING)));
     }
 
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource randomSource) {
@@ -87,7 +89,7 @@ public class GeothermalVentBlock extends BaseEntityBlock {
         if (heldItem.is(Items.GLASS_BOTTLE) && blockState.getValue(SMOKE_TYPE) == 3 && blockState.getValue(SPAWNING_PARTICLES)) {
             ItemStack bottle = new ItemStack(ACItemRegistry.RADON_BOTTLE.get());
             if (!player.addItem(bottle)) {
-                player.drop(bottle, false);
+                player.drop(bottle, false, Prediction.PREDICTED);
             }
             if (!player.isCreative()) {
                 heldItem.shrink(1);

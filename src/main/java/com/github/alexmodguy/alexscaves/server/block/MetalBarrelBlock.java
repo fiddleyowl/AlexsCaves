@@ -35,7 +35,7 @@ public class MetalBarrelBlock extends BarrelBlock {
             if (blockentity instanceof MetalBarrelBlockEntity) {
                 player.openMenu((MetalBarrelBlockEntity) blockentity);
                 player.awardStat(Stats.OPEN_BARREL);
-                PiglinAi.angerNearbyPiglins(player, true);
+                PiglinAi.angerNearbyPiglins((ServerLevel) level, player, true);
             }
             return InteractionResult.CONSUME;
         }
