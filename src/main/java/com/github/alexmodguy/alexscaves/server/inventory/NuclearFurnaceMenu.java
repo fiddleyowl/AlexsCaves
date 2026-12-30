@@ -2,6 +2,8 @@ package com.github.alexmodguy.alexscaves.server.inventory;
 
 import com.github.alexmodguy.alexscaves.server.block.blockentity.NuclearFurnaceBlockEntity;
 import com.github.alexmodguy.alexscaves.server.misc.ACTagRegistry;
+import com.github.alexmodguy.alexscaves.server.recipe.ACRecipeRegistry;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
@@ -11,7 +13,8 @@ import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.SingleRecipeInput;
+import net.minecraft.world.item.crafting.RecipePropertySet;
+import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 
 public class NuclearFurnaceMenu extends AbstractContainerMenu {
@@ -29,7 +32,7 @@ public class NuclearFurnaceMenu extends AbstractContainerMenu {
         this.container = furnaceContainer;
         this.data = dataAccess;
         this.level = inventory.player.level();
-        this.addSlot(new Slot(furnaceContainer, 0, 67, 17));
+        this.addSlot(new Slot(furnaceContainer, 0, 67, 17, Slot.Section.INPUT));
         this.addSlot(new FuelSlot(this, furnaceContainer, 1, 67, 53, false));
         this.addSlot(new FuelSlot(this, furnaceContainer, 2, 37, 53, true));
         this.addSlot(new NuclearFurnaceResultSlot(inventory.player, furnaceContainer, 3, 127, 35));
@@ -37,12 +40,12 @@ public class NuclearFurnaceMenu extends AbstractContainerMenu {
 
         for(int i = 0; i < 3; ++i) {
             for(int j = 0; j < 9; ++j) {
-                this.addSlot(new Slot(inventory, j + i * 9 + 9, 8 + j * 18, 84 + i * 18));
+                this.addSlot(new Slot(inventory, j + i * 9 + 9, 8 + j * 18, 84 + i * 18, Slot.Section.INVENTORY));
             }
         }
 
         for(int k = 0; k < 9; ++k) {
-            this.addSlot(new Slot(inventory, k, 8 + k * 18, 142));
+            this.addSlot(new Slot(inventory, k, 8 + k * 18, 142, Slot.Section.HOTBAR));
         }
         this.addDataSlots(dataAccess);
     }
@@ -104,7 +107,15 @@ public class NuclearFurnaceMenu extends AbstractContainerMenu {
     }
 
     private boolean canSmelt(ItemStack stack) {
-        return this.level.getRecipeManager().getRecipeFor(NuclearFurnaceBlockEntity.getRecipeType(), new SingleRecipeInput(stack), this.level).isPresent();
+        return this.level.recipeAccess().propertySet(getInputPropertySet()).test(stack);
+    }
+
+    private static ResourceKey<RecipePropertySet> getInputPropertySet() {
+        RecipeType<?> recipeType = NuclearFurnaceBlockEntity.getRecipeType();
+        if (recipeType == ACRecipeRegistry.NUCLEAR_FURNACE_TYPE.get()) {
+            return ACRecipeRegistry.NUCLEAR_FURNACE_INPUT;
+        }
+        return recipeType == RecipeType.BLASTING ? RecipePropertySet.BLAST_FURNACE_INPUT : RecipePropertySet.FURNACE_INPUT;
     }
 
     private boolean isFuel(ItemStack stack) {
@@ -141,7 +152,7 @@ public class NuclearFurnaceMenu extends AbstractContainerMenu {
         private final boolean barrel;
 
         public FuelSlot(NuclearFurnaceMenu nuclearFurnaceMenu, Container container, int slot, int x, int y, boolean barrel) {
-            super(container, slot, x, y);
+            super(container, slot, x, y, Slot.Section.FUEL);
             this.menu = nuclearFurnaceMenu;
             this.barrel = barrel;
         }

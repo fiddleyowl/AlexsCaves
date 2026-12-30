@@ -10,6 +10,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
@@ -49,7 +50,7 @@ public class SpelunkeryTableMenu extends AbstractContainerMenu {
         super(ACMenuRegistry.SPELUNKERY_TABLE_MENU.get(), id);
         this.access = access;
 
-        this.addSlot(new Slot(this.container, 0, 50, 143) {
+        this.addSlot(new Slot(this.container, 0, 50, 143, Slot.Section.INPUT) {
             public boolean mayPlace(ItemStack stack) {
                 return stack.is(ACItemRegistry.CAVE_TABLET.get());
             }
@@ -74,7 +75,7 @@ public class SpelunkeryTableMenu extends AbstractContainerMenu {
                 }
             }
         });
-        this.addSlot(new Slot(this.container, 1, 70, 143) {
+        this.addSlot(new Slot(this.container, 1, 70, 143, Slot.Section.SECOND_INPUT) {
             public boolean mayPlace(ItemStack stack) {
                 return stack.is(Items.PAPER);
             }
@@ -99,26 +100,26 @@ public class SpelunkeryTableMenu extends AbstractContainerMenu {
                 }
             }
         });
-        this.addSlot(new Slot(this.resultContainer, 2, 142, 143) {
+        this.addSlot(new Slot(this.resultContainer, 2, 142, 143, Slot.Section.RESULT) {
             public boolean mayPlace(ItemStack stack) {
                 return false;
             }
 
             public void onTake(Player player, ItemStack stack) {
                 access.execute((level, blockPos) -> level.playSound((Player) null, blockPos, ACSoundRegistry.SPELUNKERY_TABLE_CODEX_REMOVE.get(), SoundSource.BLOCKS, 1.0F, 1.0F));
-                stack.getItem().onCraftedBy(stack, player.level(), player);
+                stack.getItem().onCraftedBy(stack, player);
                 super.onTake(player, stack);
             }
         });
 
         for (int i = 0; i < 3; ++i) {
             for (int j = 0; j < 9; ++j) {
-                this.addSlot(new Slot(inventory, j + i * 9 + 9, 24 + j * 18, 174 + i * 18));
+                this.addSlot(new Slot(inventory, j + i * 9 + 9, 24 + j * 18, 174 + i * 18, Slot.Section.INVENTORY));
             }
         }
 
         for (int k = 0; k < 9; ++k) {
-            this.addSlot(new Slot(inventory, k, 24 + k * 18, 232));
+            this.addSlot(new Slot(inventory, k, 24 + k * 18, 232, Slot.Section.HOTBAR));
         }
 
     }
@@ -140,7 +141,7 @@ public class SpelunkeryTableMenu extends AbstractContainerMenu {
                 itemInFinalSlot.setCount(itemInFinalSlot.getCount() + itemstack.getCount());
                 this.resultContainer.setItem(2, itemInFinalSlot);
             } else {
-                player.drop(itemstack, true);
+                player.drop(itemstack, true, Prediction.SERVER_ONLY);
             }
             this.broadcastChanges();
         });
@@ -157,7 +158,7 @@ public class SpelunkeryTableMenu extends AbstractContainerMenu {
             ItemStack itemstack1 = slot.getItem();
             itemstack = itemstack1.copy();
             if (slotIndex == 2) {
-                itemstack1.getItem().onCraftedBy(itemstack1, player.level(), player);
+                itemstack1.getItem().onCraftedBy(itemstack1, player);
                 if (!this.moveItemStackTo(itemstack1, 3, 39, true)) {
                     return ItemStack.EMPTY;
                 }

@@ -3,7 +3,8 @@ package com.github.alexmodguy.alexscaves.compat.jei;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import mezz.jei.api.gui.drawable.IDrawable;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 
 public class SpelunkeryTableDrawable implements IDrawable {
@@ -22,13 +23,13 @@ public class SpelunkeryTableDrawable implements IDrawable {
     }
 
     @Override
-    public void draw(GuiGraphics guiGraphics, int xOffset, int yOffset) {
+    public void draw(GuiGraphicsExtractor guiGraphics, int xOffset, int yOffset) {
         int i = xOffset;
         int j = yOffset;
-        guiGraphics.blit(TEXTURE, i, j, 0, 0, getWidth(), getHeight(), 256, 256);
+        guiGraphics.blit(GuiPipeline.TEXTURED, TEXTURE, i, j, 0, 0, getWidth(), getHeight(), 256, 256);
         int bulbs = Minecraft.getInstance().player.tickCount % 40 / 10;
         for (int bulb = 0; bulb < bulbs; bulb++) {
-            guiGraphics.blit(TEXTURE_WIDGETS, i + 56 + bulb * 15, j + 7, 0, 0, 13, 14);
+            guiGraphics.blit(GuiPipeline.TEXTURED, TEXTURE_WIDGETS, i + 56 + bulb * 15, j + 7, 0, 0, 13, 14, 256, 256);
         }
     }
 }

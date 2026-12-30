@@ -4,12 +4,14 @@ import com.github.alexmodguy.alexscaves.server.item.ACItemRegistry;
 import com.github.alexmodguy.alexscaves.server.item.CaveInfoItem;
 import com.github.alexmodguy.alexscaves.server.item.CaveMapItem;
 import com.github.alexthe666.citadel.recipe.SpecialRecipeInGuideBook;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.crafting.CraftingBookCategory;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CustomRecipe;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -18,15 +20,15 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 
 public class RecipeCaveMap extends CustomRecipe implements SpecialRecipeInGuideBook {
+    public static final RecipeCaveMap INSTANCE = new RecipeCaveMap();
+    public static final MapCodec<RecipeCaveMap> MAP_CODEC = MapCodec.unit(INSTANCE);
+    public static final StreamCodec<RegistryFriendlyByteBuf, RecipeCaveMap> STREAM_CODEC = StreamCodec.unit(INSTANCE);
+    public static final RecipeSerializer<RecipeCaveMap> SERIALIZER = new RecipeSerializer<>(MAP_CODEC, STREAM_CODEC);
     
-    private static final NonNullList<Ingredient> DISPLAY_INGREDIENTS = NonNullList.of(Ingredient.EMPTY, 
+    private static final NonNullList<Ingredient> DISPLAY_INGREDIENTS = NonNullList.of(Ingredient.of(Items.PAPER),
         Ingredient.of(Items.PAPER), Ingredient.of(Items.PAPER), Ingredient.of(Items.PAPER), 
         Ingredient.of(Items.PAPER), Ingredient.of(ACItemRegistry.CAVE_CODEX.get()), Ingredient.of(Items.PAPER), 
         Ingredient.of(Items.PAPER), Ingredient.of(Items.PAPER), Ingredient.of(Items.PAPER));
-    
-    public RecipeCaveMap(CraftingBookCategory category) {
-        super(category);
-    }
 
     @Override
     public boolean matches(CraftingInput input, Level level) {
@@ -54,7 +56,7 @@ public class RecipeCaveMap extends CustomRecipe implements SpecialRecipeInGuideB
     }
 
     @Override
-    public ItemStack assemble(CraftingInput input, HolderLookup.Provider registries) {
+    public ItemStack assemble(CraftingInput input) {
         ItemStack scroll = ItemStack.EMPTY;
         for (int i = 0; i < input.size(); ++i) {
             if (!input.getItem(i).isEmpty() && input.getItem(i).is(ACItemRegistry.CAVE_CODEX.get())) {
@@ -71,16 +73,10 @@ public class RecipeCaveMap extends CustomRecipe implements SpecialRecipeInGuideB
     }
 
     @Override
-    public RecipeSerializer<?> getSerializer() {
+    public RecipeSerializer<RecipeCaveMap> getSerializer() {
         return ACRecipeRegistry.CAVE_MAP.get();
     }
 
-    @Override
-    public boolean canCraftInDimensions(int width, int height) {
-        return width >= 3 && height >= 3;
-    }
-
-    @Override
     public ItemStack getResultItem(HolderLookup.Provider registries) {
         return new ItemStack(ACItemRegistry.CAVE_MAP.get());
     }

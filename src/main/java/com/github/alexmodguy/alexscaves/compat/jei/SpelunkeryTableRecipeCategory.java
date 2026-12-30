@@ -5,15 +5,16 @@ import com.github.alexmodguy.alexscaves.server.item.ACItemRegistry;
 import com.github.alexmodguy.alexscaves.server.item.CaveInfoItem;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
+import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
-import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.recipe.category.IRecipeCategory;
+import mezz.jei.api.recipe.types.IRecipeType;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.crafting.Ingredient;
 
 public class SpelunkeryTableRecipeCategory implements IRecipeCategory<SpelunkeryTableRecipe> {
     private final IDrawable background;
@@ -25,7 +26,7 @@ public class SpelunkeryTableRecipeCategory implements IRecipeCategory<Spelunkery
     }
 
     @Override
-    public RecipeType<SpelunkeryTableRecipe> getRecipeType() {
+    public IRecipeType<SpelunkeryTableRecipe> getRecipeType() {
         return AlexsCavesPlugin.SPELUNKERY_TABLE_RECIPE_TYPE;
     }
 
@@ -35,8 +36,13 @@ public class SpelunkeryTableRecipeCategory implements IRecipeCategory<Spelunkery
     }
 
     @Override
-    public IDrawable getBackground() {
-        return background;
+    public int getWidth() {
+        return background.getWidth();
+    }
+
+    @Override
+    public int getHeight() {
+        return background.getHeight();
     }
 
     @Override
@@ -46,9 +52,14 @@ public class SpelunkeryTableRecipeCategory implements IRecipeCategory<Spelunkery
 
     @Override
     public void setRecipe(IRecipeLayoutBuilder builder, SpelunkeryTableRecipe recipe, IFocusGroup focuses) {
-        builder.addSlot(RecipeIngredientRole.INPUT, 14, 6).addIngredients(Ingredient.of(CaveInfoItem.create(ACItemRegistry.CAVE_TABLET.get(), recipe.getBiomeResourceKey())));
-        builder.addSlot(RecipeIngredientRole.INPUT, 34, 6).addIngredients(Ingredient.of(Items.PAPER));
-        builder.addSlot(RecipeIngredientRole.OUTPUT, 106, 6).addItemStack(CaveInfoItem.create(ACItemRegistry.CAVE_CODEX.get(), recipe.getBiomeResourceKey()));
+        builder.addSlot(RecipeIngredientRole.INPUT, 14, 6).add(CaveInfoItem.create(ACItemRegistry.CAVE_TABLET.get(), recipe.getBiomeResourceKey()));
+        builder.addSlot(RecipeIngredientRole.INPUT, 34, 6).add(Items.PAPER);
+        builder.addSlot(RecipeIngredientRole.OUTPUT, 106, 6).add(CaveInfoItem.create(ACItemRegistry.CAVE_CODEX.get(), recipe.getBiomeResourceKey()));
+    }
+
+    @Override
+    public void draw(SpelunkeryTableRecipe recipe, IRecipeSlotsView recipeSlotsView, GuiGraphicsExtractor guiGraphics, double mouseX, double mouseY) {
+        background.draw(guiGraphics, 0, 0);
     }
 
     @Override

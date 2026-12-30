@@ -5,32 +5,34 @@ import com.github.alexmodguy.alexscaves.client.gui.SpelunkeryTableScreen;
 import com.github.alexmodguy.alexscaves.server.block.ACBlockRegistry;
 import com.github.alexmodguy.alexscaves.server.block.blockentity.NuclearFurnaceBlockEntity;
 import com.github.alexmodguy.alexscaves.server.item.ACItemRegistry;
+import com.github.alexthe666.citadel.ClientProxy;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.constants.RecipeTypes;
 import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.helpers.IJeiHelpers;
-import mezz.jei.api.recipe.RecipeType;
+import mezz.jei.api.recipe.types.IRecipeType;
 import mezz.jei.api.registration.*;
 import net.minecraft.client.Minecraft;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.crafting.AbstractCookingRecipe;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.RecipeType;
 
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
-import java.util.Optional;
 import java.util.stream.Collectors;
 
 @JeiPlugin
 public class AlexsCavesPlugin implements IModPlugin {
     public static final Identifier MOD = Identifier.fromNamespaceAndPath(AlexsCaves.MODID, AlexsCaves.MODID);
-    public static final RecipeType<SpelunkeryTableRecipe> SPELUNKERY_TABLE_RECIPE_TYPE = RecipeType.create(AlexsCaves.MODID, "spelunkery_table", SpelunkeryTableRecipe.class);
-    public static final RecipeType<AbstractCookingRecipe> NUCLEAR_FURNACE_RECIPE_TYPE = RecipeType.create(AlexsCaves.MODID, "nuclear_furnace", AbstractCookingRecipe.class);
+    public static final IRecipeType<SpelunkeryTableRecipe> SPELUNKERY_TABLE_RECIPE_TYPE = IRecipeType.create(AlexsCaves.MODID, "spelunkery_table", SpelunkeryTableRecipe.class);
+    public static final IRecipeType<AbstractCookingRecipe> NUCLEAR_FURNACE_RECIPE_TYPE = IRecipeType.create(AlexsCaves.MODID, "nuclear_furnace", AbstractCookingRecipe.class);
 
     @Override
     public Identifier getPluginUid() {
@@ -50,10 +52,13 @@ public class AlexsCavesPlugin implements IModPlugin {
         registration.addRecipes(SPELUNKERY_TABLE_RECIPE_TYPE, ACRecipeMaker.createSpelunkeryTableRecipes());
         registration.addRecipes(RecipeTypes.CRAFTING, ACRecipeMaker.createCaveMapRecipes());
         if(Minecraft.getInstance().level != null){
-            // getAllRecipesFor returns List<RecipeHolder<T>> in 1.21, extract the actual recipes
+            // 26.4.1 clients no longer keep a full RecipeManager; read the recipes synced by the server via RecipesReceivedEvent (cached by Citadel)
             List<AbstractCookingRecipe> abstractCookingRecipeList = new ArrayList<>();
-            for (RecipeHolder<? extends AbstractCookingRecipe> holder : Minecraft.getInstance().level.getRecipeManager().getAllRecipesFor(NuclearFurnaceBlockEntity.getRecipeType())) {
-                abstractCookingRecipeList.add(holder.value());
+            RecipeType<? extends AbstractCookingRecipe> recipeType = NuclearFurnaceBlockEntity.getRecipeType();
+            for (RecipeHolder<?> holder : ClientProxy.bookRecipes.values()) {
+                if (holder.value().getType() == recipeType && holder.value() instanceof AbstractCookingRecipe abstractCookingRecipe) {
+                    abstractCookingRecipeList.add(abstractCookingRecipe);
+                }
             }
             registration.addRecipes(NUCLEAR_FURNACE_RECIPE_TYPE, abstractCookingRecipeList);
         }
@@ -62,11 +67,10 @@ public class AlexsCavesPlugin implements IModPlugin {
     @Override
     public void registerRuntime(IRuntimeRegistration registration) {
         if(Minecraft.getInstance().level != null){
-            // byKey returns Optional<RecipeHolder<?>> in 1.21
-            Optional<RecipeHolder<?>> alexMealRecipeHolder = Minecraft.getInstance().level.getRecipeManager().byKey(Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "alex_meal"));
-            if(alexMealRecipeHolder.isPresent() && alexMealRecipeHolder.get().value() instanceof CraftingRecipe){
+            RecipeHolder<?> alexMealRecipeHolder = ClientProxy.bookRecipes.byKey(ResourceKey.create(Registries.RECIPE, Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "alex_meal")));
+            if(alexMealRecipeHolder != null && alexMealRecipeHolder.value() instanceof CraftingRecipe){
                 @SuppressWarnings("unchecked")
-                RecipeHolder<CraftingRecipe> craftingHolder = (RecipeHolder<CraftingRecipe>) (RecipeHolder<?>) alexMealRecipeHolder.get();
+                RecipeHolder<CraftingRecipe> craftingHolder = (RecipeHolder<CraftingRecipe>) (RecipeHolder<?>) alexMealRecipeHolder;
                 registration.getRecipeManager().hideRecipes(RecipeTypes.CRAFTING, List.of(craftingHolder));
             }
         }
@@ -79,8 +83,8 @@ public class AlexsCavesPlugin implements IModPlugin {
 
     @Override
     public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
-        registration.addRecipeCatalyst(new ItemStack(ACBlockRegistry.SPELUNKERY_TABLE.get()), SPELUNKERY_TABLE_RECIPE_TYPE);
-        registration.addRecipeCatalyst(new ItemStack(ACBlockRegistry.NUCLEAR_FURNACE_COMPONENT.get()), NUCLEAR_FURNACE_RECIPE_TYPE);
+        registration.addCraftingStation(SPELUNKERY_TABLE_RECIPE_TYPE, ACBlockRegistry.SPELUNKERY_TABLE.get());
+        registration.addCraftingStation(NUCLEAR_FURNACE_RECIPE_TYPE, ACBlockRegistry.NUCLEAR_FURNACE_COMPONENT.get());
     }
 
     @Override

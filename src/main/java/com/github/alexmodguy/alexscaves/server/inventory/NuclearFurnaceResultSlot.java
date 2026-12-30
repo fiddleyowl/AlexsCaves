@@ -32,7 +32,7 @@ public class NuclearFurnaceResultSlot extends FurnaceResultSlot {
 
     @Override
     protected void checkTakeAchievements(ItemStack itemStack) {
-        itemStack.onCraftedBy(this.player.level(), this.player, this.removeCountNuclear);
+        itemStack.onCraftedBy(this.player, this.removeCountNuclear);
         Player player = this.player;
         if (player instanceof ServerPlayer serverplayer) {
             Container container = this.container;
@@ -41,8 +41,10 @@ public class NuclearFurnaceResultSlot extends FurnaceResultSlot {
             }
         }
 
+        if (this.removeCountNuclear != 0) {
+            net.neoforged.neoforge.event.EventHooks.firePlayerSmeltedEvent(this.player, itemStack, this.removeCountNuclear);
+        }
         this.removeCountNuclear = 0;
-        net.neoforged.neoforge.event.EventHooks.firePlayerSmeltedEvent(this.player, itemStack);
     }
 
 }
