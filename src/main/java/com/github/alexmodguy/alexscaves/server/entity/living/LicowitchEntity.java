@@ -98,7 +98,14 @@ public class LicowitchEntity extends Monster implements IAnimatedEntity {
 
     private int eatCooldown = 0;
     private int teleportCooldown = 0;
-    public static ItemStack hungerPotion = ACEffectRegistry.createSplashPotion(ACEffectRegistry.STRONG_HUNGER_POTION.get());
+    private static ItemStack hungerPotion;
+
+    public static ItemStack getHungerPotion() {
+        if (hungerPotion == null) {
+            hungerPotion = ACEffectRegistry.createSplashPotion(ACEffectRegistry.STRONG_HUNGER_POTION.get());
+        }
+        return hungerPotion;
+    }
 
     public LicowitchEntity(EntityType<? extends Monster> entityType, Level level) {
         super(entityType, level);
