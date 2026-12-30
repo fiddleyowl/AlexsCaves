@@ -16,13 +16,15 @@ import net.minecraft.world.level.material.MapColor;
 import net.minecraft.core.registries.Registries;
 
 import javax.annotation.Nullable;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 
 public class AcidicRadrockBlock extends Block {
     public AcidicRadrockBlock(Properties properties) {
         super(properties.mapColor(MapColor.COLOR_LIGHT_GREEN).requiresCorrectToolForDrops().strength(2.5F, 7.0F).sound(ACSoundTypes.RADROCK));
     }
 
-    public void playerDestroy(Level level, Player player, BlockPos blockPos, BlockState state, @Nullable BlockEntity entity, ItemStack itemStack) {
+    public void playerDestroy(ServerLevel level, ServerPlayer player, BlockPos blockPos, BlockState state, @Nullable BlockEntity entity, ItemStack itemStack) {
         super.playerDestroy(level, player, blockPos, state, entity, itemStack);
         var silkTouchEnchantment = level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.SILK_TOUCH);
         if (EnchantmentHelper.getItemEnchantmentLevel(silkTouchEnchantment, itemStack) == 0 && level.getRandom().nextInt(3) == 0) {

@@ -35,6 +35,8 @@ import javax.annotation.Nullable;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 
 public class RebarBlock extends Block implements BucketPickup, LiquidBlockContainer {
 
@@ -187,7 +189,7 @@ public class RebarBlock extends Block implements BucketPickup, LiquidBlockContai
         return this.defaultBlockState().setValue(CONNECT_X, xAxis).setValue(CONNECT_Y, yAxis).setValue(CONNECT_Z, zAxis);
     }
 
-    public void playerDestroy(Level level, Player player, BlockPos blockPos, BlockState blockState, @Nullable BlockEntity blockEntity, ItemStack stack) {
+    public void playerDestroy(ServerLevel level, ServerPlayer player, BlockPos blockPos, BlockState blockState, @Nullable BlockEntity blockEntity, ItemStack stack) {
         super.playerDestroy(level, player, blockPos, blockState, blockEntity, stack);
         Vec3 findDirOf = player.getEyePosition().subtract(Vec3.atCenterOf(blockPos));
         BlockState set = blockState;

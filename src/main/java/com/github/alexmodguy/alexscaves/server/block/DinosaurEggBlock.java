@@ -31,6 +31,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 
 import javax.annotation.Nullable;
 import java.util.List;
+import net.minecraft.server.level.ServerPlayer;
 
 public class DinosaurEggBlock extends Block {
     public static final IntegerProperty HATCH = BlockStateProperties.HATCH;
@@ -179,7 +180,7 @@ public class DinosaurEggBlock extends Block {
         builder.add(HATCH, NEEDS_PLAYER);
     }
 
-    public void playerDestroy(Level worldIn, Player player, BlockPos pos, BlockState state, @Nullable BlockEntity te, ItemStack stack) {
+    public void playerDestroy(ServerLevel worldIn, ServerPlayer player, BlockPos pos, BlockState state, @Nullable BlockEntity te, ItemStack stack) {
         super.playerDestroy(worldIn, player, pos, state, te, stack);
         this.removeOneEgg(worldIn, pos, state);
     }
