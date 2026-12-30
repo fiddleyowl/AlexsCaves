@@ -8,6 +8,7 @@ import com.google.common.collect.Sets;
 import com.mojang.datafixers.util.Pair;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import net.minecraft.util.Util;
+import net.minecraft.util.profiling.Profiler;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
@@ -224,7 +225,7 @@ public class MineExplosion {
                 BlockState blockstate = this.level.getBlockState(blockpos);
                 if (!blockstate.isAir()) {
                     BlockPos blockpos1 = blockpos.immutable();
-                    this.level.getProfiler().push("explosion_blocks");
+                    Profiler.get().push("explosion_blocks");
                     Level level1 = this.level;
                     if (level1 instanceof ServerLevel) {
                         ServerLevel serverlevel = (ServerLevel) level1;
@@ -243,7 +244,7 @@ public class MineExplosion {
                         dummyExplosion = new Explosion(level, null, this.x, this.y, this.z, this.radius, false, Explosion.BlockInteraction.KEEP);
                     }
                     blockstate.onBlockExploded(level, blockpos, dummyExplosion);
-                    this.level.getProfiler().pop();
+                    Profiler.get().pop();
                 }
             }
 
