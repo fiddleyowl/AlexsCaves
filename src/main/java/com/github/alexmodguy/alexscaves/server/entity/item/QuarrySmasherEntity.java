@@ -17,7 +17,6 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -57,16 +56,6 @@ public class QuarrySmasherEntity extends Entity implements IMultipartEntity {
     private int quarryActivityTime = 0;
 
     private int blockBreakCooldown = 0;
-
-    private int lSteps;
-    private double lx;
-    private double ly;
-    private double lz;
-    private double lyr;
-    private double lxr;
-    private double lxd;
-    private double lyd;
-    private double lzd;
 
     public int shakeTime = 0;
 
@@ -111,17 +100,6 @@ public class QuarrySmasherEntity extends Entity implements IMultipartEntity {
             damageSustained--;
         }
         if (this.level().isClientSide()) {
-            if (this.lSteps > 0) {
-                double d5 = this.getX() + (this.lx - this.getX()) / (double) this.lSteps;
-                double d6 = this.getY() + (this.ly - this.getY()) / (double) this.lSteps;
-                double d7 = this.getZ() + (this.lz - this.getZ()) / (double) this.lSteps;
-                this.setYRot(Mth.wrapDegrees((float) this.lyr));
-                this.setXRot(this.getXRot() + (float) (this.lxr - (double) this.getXRot()) / (float) this.lSteps);
-                --this.lSteps;
-                this.setPos(d5, d6, d7);
-            } else {
-                this.reapplyPosition();
-            }
             if(isAlive()){
                 AlexsCaves.PROXY.playWorldSound(this, (byte) 14);
             }
@@ -217,6 +195,7 @@ public class QuarrySmasherEntity extends Entity implements IMultipartEntity {
             shakeTime--;
         }
         this.move(MoverType.SELF, this.getDeltaMovement());
+        this.applyEffectsFromBlocks();
         this.setDeltaMovement(this.getDeltaMovement().scale(0.7F));
 
     }
@@ -224,28 +203,6 @@ public class QuarrySmasherEntity extends Entity implements IMultipartEntity {
     @Override
     protected void addPassenger(Entity passenger) {
         super.addPassenger(passenger);
-        if (this.isControlledByLocalInstance() && this.lSteps > 0) {
-            this.lSteps = 0;
-            this.absSnapTo(this.lx, this.ly, this.lz, (float) this.lyr, (float) this.lxr);
-        }
-    }
-
-    public void lerpTo(double x, double y, double z, float yr, float xr, int steps, boolean b) {
-        this.lx = x;
-        this.ly = y;
-        this.lz = z;
-        this.lyr = yr;
-        this.lxr = xr;
-        this.lSteps = steps;
-        this.setDeltaMovement(this.lxd, this.lyd, this.lzd);
-    }
-
-    @Override
-    public void lerpMotion(double lerpX, double lerpY, double lerpZ) {
-        this.lxd = lerpX;
-        this.lyd = lerpY;
-        this.lzd = lerpZ;
-        this.setDeltaMovement(this.lxd, this.lyd, this.lzd);
     }
 
     public BlockPos findTarget() {

@@ -13,6 +13,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrowableItemProjectile;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.gamerules.GameRules;
@@ -30,11 +31,11 @@ public class DepthChargeEntity extends ThrowableItemProjectile {
     }
 
     public DepthChargeEntity(Level level, LivingEntity thrower) {
-        super(ACEntityRegistry.DEPTH_CHARGE.get(), thrower, level);
+        super(ACEntityRegistry.DEPTH_CHARGE.get(), thrower, level, new ItemStack(ACItemRegistry.DEPTH_CHARGE.get()));
     }
 
     public DepthChargeEntity(Level level, double x, double y, double z) {
-        super(ACEntityRegistry.DEPTH_CHARGE.get(), x, y, z, level);
+        super(ACEntityRegistry.DEPTH_CHARGE.get(), x, y, z, level, new ItemStack(ACItemRegistry.DEPTH_CHARGE.get()));
     }
 
     public void handleEntityEvent(byte message) {
@@ -58,11 +59,11 @@ public class DepthChargeEntity extends ThrowableItemProjectile {
 
     public void tick(){
         this.baseTick();
-        this.checkInsideBlocks();
         if(!this.isNoGravity()){
             this.setDeltaMovement(this.getDeltaMovement().add(0, -0.05F, 0));
         }
         this.move(MoverType.SELF, this.getDeltaMovement());
+        this.applyEffectsFromBlocks();
         this.updateRotation();
         this.setDeltaMovement(this.getDeltaMovement().scale(0.99F));
         if(this.onGround() || this.horizontalCollision || this.verticalCollision){

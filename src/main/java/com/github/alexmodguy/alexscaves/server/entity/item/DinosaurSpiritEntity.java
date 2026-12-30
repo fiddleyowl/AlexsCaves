@@ -40,14 +40,6 @@ public class DinosaurSpiritEntity extends Entity {
     private int duration = 0;
     private float abilityProgress = 0;
     private float prevAbilityProgress = 0;
-    private int lSteps;
-    private double lx;
-    private double ly;
-    private double lz;
-    private double lxr;
-    private double lxd;
-    private double lyd;
-    private double lzd;
     private boolean dealtDamage = false;
 
     public DinosaurSpiritEntity(EntityType entityType, Level level) {
@@ -106,6 +98,7 @@ public class DinosaurSpiritEntity extends Entity {
             this.level().addParticle(ParticleTypes.FLAME, this.getRandomX(1.0F), this.getRandomY(), this.getRandomZ(1.0F), 0, 0, 0);
         }
         this.move(MoverType.SELF, this.getDeltaMovement());
+        this.applyEffectsFromBlocks();
         this.setDeltaMovement(this.getDeltaMovement().scale(0.9F));
         if (player == null) {
             this.setFading(true);
@@ -122,35 +115,6 @@ public class DinosaurSpiritEntity extends Entity {
                     break;
             }
         }
-        if (this.level().isClientSide()) {
-            if (this.lSteps > 0) {
-                double d5 = this.getX() + (this.lx - this.getX()) / (double) this.lSteps;
-                double d6 = this.getY() + (this.ly - this.getY()) / (double) this.lSteps;
-                double d7 = this.getZ() + (this.lz - this.getZ()) / (double) this.lSteps;
-                this.setXRot(this.getXRot() + (float) (this.lxr - (double) this.getXRot()) / (float) this.lSteps);
-                --this.lSteps;
-                this.setPos(d5, d6, d7);
-            } else {
-                this.reapplyPosition();
-            }
-        }
-    }
-
-    public void lerpTo(double x, double y, double z, float yr, float xr, int steps, boolean b) {
-        this.lx = x;
-        this.ly = y;
-        this.lz = z;
-        this.lxr = xr;
-        this.lSteps = steps;
-        this.setDeltaMovement(this.lxd, this.lyd, this.lzd);
-    }
-
-    @Override
-    public void lerpMotion(double lerpX, double lerpY, double lerpZ) {
-        this.lxd = lerpX;
-        this.lyd = lerpY;
-        this.lzd = lerpZ;
-        this.setDeltaMovement(this.lxd, this.lyd, this.lzd);
     }
 
     private void tickSubterranodon(Player player) {

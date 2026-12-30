@@ -38,6 +38,7 @@ public class ThrownWasteDrumEntity extends Entity {
             this.setDeltaMovement(this.getDeltaMovement().add(0.0D, -0.08D, 0.0D));
         }
         this.move(MoverType.SELF, this.getDeltaMovement());
+        this.applyEffectsFromBlocks();
         this.setDeltaMovement(this.getDeltaMovement().scale(0.9D));
         if (this.onGround()) {
             this.setOnGroundFor(this.getOnGroundFor() + 1);

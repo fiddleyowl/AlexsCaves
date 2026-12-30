@@ -8,12 +8,13 @@ import com.github.alexmodguy.alexscaves.server.potion.ACEffectRegistry;
 import com.github.alexthe666.citadel.server.entity.CitadelEntityData;
 import com.github.alexthe666.citadel.server.entity.EntityFluidHelper;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.BubbleColumnUpParticleOptions;
+import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
@@ -35,15 +36,6 @@ public class WaterBoltEntity extends Projectile {
 
     private static final EntityDataAccessor<Optional<UUID>> ARC_TOWARDS_ENTITY_UUID = SynchedEntityData.defineId(WaterBoltEntity.class, CitadelEntityData.OPTIONAL_UUID);
     private static final EntityDataAccessor<Boolean> BUBBLING = SynchedEntityData.defineId(WaterBoltEntity.class, EntityDataSerializers.BOOLEAN);
-    private int lSteps;
-    private double lx;
-    private double ly;
-    private double lz;
-    private double lyr;
-    private double lxr;
-    private double lxd;
-    private double lyd;
-    private double lzd;
     private Vec3[] trailPositions = new Vec3[64];
     private int trailPointer = -1;
 
@@ -83,7 +75,8 @@ public class WaterBoltEntity extends Projectile {
             }
         } else {
             for (int j = 0; j < 3 + random.nextInt(2); ++j) {
-                this.level().addParticle(EntityFluidHelper.isInWaterOrBubble(this) || isBubbling() ? ParticleTypes.BUBBLE_COLUMN_UP : ParticleTypes.FALLING_WATER, this.getRandomX(0.5D), this.getRandomY(), this.getRandomZ(0.5D), 0, -0.1F, 0);
+                ParticleOptions particle = EntityFluidHelper.isInWaterOrBubble(this) || isBubbling() ? new BubbleColumnUpParticleOptions(0.0F) : ParticleTypes.FALLING_WATER;
+                this.level().addParticle(particle, this.getRandomX(0.5D), this.getRandomY(), this.getRandomZ(0.5D), 0, -0.1F, 0);
             }
         }
         if(wooshSoundTime <= 0){
@@ -104,19 +97,7 @@ public class WaterBoltEntity extends Projectile {
             if (!this.isNoGravity()) {
                 this.setDeltaMovement(this.getDeltaMovement().add(0.0D, (double) -0.07F, 0.0D));
             }
-            if (this.level().isClientSide()) {
-                if (this.lSteps > 0) {
-                    double d5 = this.getX() + (this.lx - this.getX()) / (double) this.lSteps;
-                    double d6 = this.getY() + (this.ly - this.getY()) / (double) this.lSteps;
-                    double d7 = this.getZ() + (this.lz - this.getZ()) / (double) this.lSteps;
-                    this.setYRot(Mth.wrapDegrees((float) this.lyr));
-                    this.setXRot(this.getXRot() + (float) (this.lxr - (double) this.getXRot()) / (float) this.lSteps);
-                    --this.lSteps;
-                    this.setPos(d5, d6, d7);
-                } else {
-                    this.reapplyPosition();
-                }
-            } else {
+            if (!this.level().isClientSide()) {
                 this.setPos(d0, d1, d2);
             }
         }
@@ -166,25 +147,6 @@ public class WaterBoltEntity extends Projectile {
         Vec3 d1 = this.trailPositions[i].subtract(d0);
         return d0.add(d1.scale(partialTick));
     }
-
-    public void lerpTo(double x, double y, double z, float yr, float xr, int steps, boolean b) {
-        this.lx = x;
-        this.ly = y;
-        this.lz = z;
-        this.lyr = yr;
-        this.lxr = xr;
-        this.lSteps = steps;
-        this.setDeltaMovement(this.lxd, this.lyd, this.lzd);
-    }
-
-    @Override
-    public void lerpMotion(double lerpX, double lerpY, double lerpZ) {
-        this.lxd = lerpX;
-        this.lyd = lerpY;
-        this.lzd = lerpZ;
-        this.setDeltaMovement(this.lxd, this.lyd, this.lzd);
-    }
-
 
     protected void onHitEntity(EntityHitResult hitResult) {
         super.onHitEntity(hitResult);

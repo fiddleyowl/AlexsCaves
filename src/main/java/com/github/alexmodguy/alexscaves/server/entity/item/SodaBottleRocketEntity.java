@@ -15,6 +15,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.InsideBlockEffectApplier;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.player.Player;
@@ -148,6 +149,7 @@ public class SodaBottleRocketEntity extends FireworkRocketEntity {
 
             Vec3 vec33 = this.getDeltaMovement();
             this.move(MoverType.SELF, vec33);
+            this.applyEffectsFromBlocks();
             this.setDeltaMovement(vec33);
         }
 
@@ -195,7 +197,7 @@ public class SodaBottleRocketEntity extends FireworkRocketEntity {
     @Override
     protected void onHitBlock(BlockHitResult result) {
         BlockPos blockpos = result.getBlockPos().immutable();
-        this.level().getBlockState(blockpos).entityInside(this.level(), blockpos, this);
+        this.level().getBlockState(blockpos).entityInside(this.level(), blockpos, this, InsideBlockEffectApplier.NOOP, true);
         if (!this.level().isClientSide() && this.hasExplosion()) {
             this.explode();
         }

@@ -36,15 +36,6 @@ public class TephraEntity extends Projectile {
     private static final EntityDataAccessor<Optional<UUID>> ARC_TOWARDS_ENTITY_UUID = SynchedEntityData.defineId(TephraEntity.class, CitadelEntityData.OPTIONAL_UUID);
     private static final EntityDataAccessor<Float> MAX_SCALE = SynchedEntityData.defineId(TephraEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> SCALE = SynchedEntityData.defineId(TephraEntity.class, EntityDataSerializers.FLOAT);
-    private int lSteps;
-    private double lx;
-    private double ly;
-    private double lz;
-    private double lyr;
-    private double lxr;
-    private double lxd;
-    private double lyd;
-    private double lzd;
     private float prevScale;
     private boolean playedSpawnSound = false;
 
@@ -102,19 +93,7 @@ public class TephraEntity extends Projectile {
             if (!this.isNoGravity()) {
                 this.setDeltaMovement(this.getDeltaMovement().add(0.0D, (double) -0.1F, 0.0D));
             }
-            if (this.level().isClientSide()) {
-                if (this.lSteps > 0) {
-                    double d5 = this.getX() + (this.lx - this.getX()) / (double) this.lSteps;
-                    double d6 = this.getY() + (this.ly - this.getY()) / (double) this.lSteps;
-                    double d7 = this.getZ() + (this.lz - this.getZ()) / (double) this.lSteps;
-                    this.setYRot(Mth.wrapDegrees((float) this.lyr));
-                    this.setXRot(this.getXRot() + (float) (this.lxr - (double) this.getXRot()) / (float) this.lSteps);
-                    --this.lSteps;
-                    this.setPos(d5, d6, d7);
-                } else {
-                    this.reapplyPosition();
-                }
-            } else {
+            if (!this.level().isClientSide()) {
                 this.setPos(d0, d1, d2);
             }
         }
@@ -136,25 +115,6 @@ public class TephraEntity extends Projectile {
             this.noPhysics = false;
         }
     }
-
-    public void lerpTo(double x, double y, double z, float yr, float xr, int steps, boolean b) {
-        this.lx = x;
-        this.ly = y;
-        this.lz = z;
-        this.lyr = yr;
-        this.lxr = xr;
-        this.lSteps = steps;
-        this.setDeltaMovement(this.lxd, this.lyd, this.lzd);
-    }
-
-    @Override
-    public void lerpMotion(double lerpX, double lerpY, double lerpZ) {
-        this.lxd = lerpX;
-        this.lyd = lerpY;
-        this.lzd = lerpZ;
-        this.setDeltaMovement(this.lxd, this.lyd, this.lzd);
-    }
-
 
     protected void onHitEntity(EntityHitResult hitResult) {
         super.onHitEntity(hitResult);

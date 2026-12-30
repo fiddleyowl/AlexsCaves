@@ -51,15 +51,6 @@ public class CandyCaneHookEntity extends ThrowableProjectile {
     private static final EntityDataAccessor<Float> DAMAGE = SynchedEntityData.defineId(CandyCaneHookEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Boolean> RESISTS_GRAVITY = SynchedEntityData.defineId(CandyCaneHookEntity.class, EntityDataSerializers.BOOLEAN);
 
-    private int lSteps;
-    private double lx;
-    private double ly;
-    private double lz;
-    private double lyr;
-    private double lxr;
-    private double lxd;
-    private double lyd;
-    private double lzd;
     private boolean wasReeling = false;
 
     public CandyCaneHookEntity(EntityType type, Level level) {
@@ -100,24 +91,6 @@ public class CandyCaneHookEntity extends ThrowableProjectile {
         if(ACEnchantmentRegistry.getEnchantmentLevel(level, itemstack, ACEnchantmentRegistry.STRAIGHT_HOOK) > 0){
             this.entityData.set(RESISTS_GRAVITY, true);
         }
-    }
-
-    public void lerpTo(double x, double y, double z, float yr, float xr, int steps, boolean b) {
-        this.lx = x;
-        this.ly = y;
-        this.lz = z;
-        this.lyr = yr;
-        this.lxr = xr;
-        this.lSteps = steps;
-        this.setDeltaMovement(this.lxd, this.lyd, this.lzd);
-    }
-
-    @Override
-    public void lerpMotion(double lerpX, double lerpY, double lerpZ) {
-        this.lxd = lerpX;
-        this.lyd = lerpY;
-        this.lzd = lerpZ;
-        this.setDeltaMovement(this.lxd, this.lyd, this.lzd);
     }
 
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
@@ -201,19 +174,7 @@ public class CandyCaneHookEntity extends ThrowableProjectile {
                 this.setHookedPosition(this.position());
             }
         }
-        if (this.level().isClientSide()) {
-            if (this.lSteps > 0) {
-                double d5 = this.getX() + (this.lx - this.getX()) / (double) this.lSteps;
-                double d6 = this.getY() + (this.ly - this.getY()) / (double) this.lSteps;
-                double d7 = this.getZ() + (this.lz - this.getZ()) / (double) this.lSteps;
-                this.setYRot(Mth.wrapDegrees((float) this.lyr));
-                this.setXRot(this.getXRot() + (float) (this.lxr - (double) this.getXRot()) / (float) this.lSteps);
-                --this.lSteps;
-                this.setPos(d5, d6, d7);
-            } else {
-                this.reapplyPosition();
-            }
-        } else {
+        if (!this.level().isClientSide()) {
             this.reapplyPosition();
             this.setRot(this.getYRot(), this.getXRot());
         }
@@ -243,6 +204,7 @@ public class CandyCaneHookEntity extends ThrowableProjectile {
         }
         if (getHookedPosition() == null || this.isReeling()) {
             this.move(MoverType.SELF, this.getDeltaMovement());
+            this.applyEffectsFromBlocks();
             this.setDeltaMovement(this.getDeltaMovement().scale(onGround() ? 0.5F : 0.9F));
         } else {
             this.setDeltaMovement(Vec3.ZERO);

@@ -9,6 +9,7 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
@@ -17,6 +18,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.loot.LootParams;
@@ -69,6 +71,7 @@ public abstract class AbstractMovingBlockEntity extends Entity {
             moveEntitiesOnTop();
         }
         this.move(MoverType.SELF, this.getDeltaMovement());
+        this.applyEffectsFromBlocks();
         if (!level().isClientSide() && canBePlaced()) {
             if (placementCooldown > 0) {
                 placementCooldown--;
@@ -98,7 +101,7 @@ public abstract class AbstractMovingBlockEntity extends Entity {
                                     compoundtag.put(s, dataBlock.blockData.get(s).copy());
                                 }
                                 try {
-                                    blockentity.loadWithComponents(compoundtag, level().registryAccess());
+                                    blockentity.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, level().registryAccess(), compoundtag));
                                 } catch (Exception exception) {
                                 }
                                 blockentity.setChanged();
@@ -150,7 +153,7 @@ public abstract class AbstractMovingBlockEntity extends Entity {
                 for(ItemStack drop : drops){
                     Block.popResource(serverLevel, crushPos, drop);
                 }
-                state.spawnAfterBreak(serverLevel, crushPos, ItemStack.EMPTY, true);
+                state.spawnAfterBreak(serverLevel, crushPos, ItemStack.EMPTY, true, null);
             }catch (Exception e){
                 if(!destroyErrorMessage){
                     destroyErrorMessage = true;
@@ -221,7 +224,11 @@ public abstract class AbstractMovingBlockEntity extends Entity {
     }
 
     public VoxelShape getShape() {
-        Vec3 leftMostCorner = new Vec3(this.getX() - 0.5F, this.getY() - 0.5F, this.getZ() - 0.5F);
+        return getShape(this.position());
+    }
+
+    private VoxelShape getShape(Vec3 position) {
+        Vec3 leftMostCorner = new Vec3(position.x - 0.5F, position.y - 0.5F, position.z - 0.5F);
         if (data == null || data.isEmpty()) {
             VoxelShape building = Shapes.create(leftMostCorner.x, leftMostCorner.y, leftMostCorner.z, leftMostCorner.x + 1F, leftMostCorner.y + 1F, leftMostCorner.z + 1F);
             return building;
@@ -234,9 +241,9 @@ public abstract class AbstractMovingBlockEntity extends Entity {
     }
 
     @Override
-    protected AABB makeBoundingBox() {
-        List<AABB> aabbs = getShape().toAabbs();
-        AABB minMax = new AABB(this.getX() - 0.5F, this.getY() - 0.5F, this.getZ() - 0.5F, this.getX() + 0.5F, this.getY() + 0.5F, this.getZ() + 0.5F);
+    protected AABB makeBoundingBox(Vec3 position) {
+        List<AABB> aabbs = getShape(position).toAabbs();
+        AABB minMax = new AABB(position.x - 0.5F, position.y - 0.5F, position.z - 0.5F, position.x + 0.5F, position.y + 0.5F, position.z + 0.5F);
         for (AABB aabb : aabbs) {
             minMax = minMax.minmax(aabb);
         }
@@ -260,7 +267,7 @@ public abstract class AbstractMovingBlockEntity extends Entity {
     }
 
     @Override
-    public boolean canBeCollidedWith() {
+    public boolean canBeCollidedWith(Entity other) {
         return false;
     }
 }

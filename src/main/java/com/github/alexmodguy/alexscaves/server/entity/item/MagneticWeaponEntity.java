@@ -14,6 +14,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.stats.Stats;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
@@ -224,7 +225,9 @@ public class MagneticWeaponEntity extends Entity {
                             }
                             else {
                                 flag = level().destroyBlock(miningBlock, false);
-                                miningState.getBlock().playerDestroy(level(), player, miningBlock, miningState, level().getBlockEntity(miningBlock), itemStack);
+                                if (level() instanceof ServerLevel serverLevel && player instanceof ServerPlayer serverPlayer) {
+                                    miningState.getBlock().playerDestroy(serverLevel, serverPlayer, miningBlock, miningState, level().getBlockEntity(miningBlock), itemStack);
+                                }
                             }
                             if (flag && exp > 0 && level() instanceof ServerLevel serverLevel) {
                                 miningState.getBlock().popExperience(serverLevel, miningBlock, exp);
@@ -261,6 +264,7 @@ public class MagneticWeaponEntity extends Entity {
             playerUseCooldown--;
         }
         this.move(MoverType.SELF, this.getDeltaMovement());
+        this.applyEffectsFromBlocks();
         this.setDeltaMovement(this.getDeltaMovement().scale(0.9F));
     }
 
@@ -327,7 +331,7 @@ public class MagneticWeaponEntity extends Entity {
             // Check for aqua affinity on player's helmet
             var enchRegistry = level().registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
             Holder<Enchantment> aquaAffinity = enchRegistry.getOrThrow(Enchantments.AQUA_AFFINITY);
-            ItemStack helmet = player.getInventory().armor.get(3);
+            ItemStack helmet = player.getItemBySlot(EquipmentSlot.HEAD);
             if (EnchantmentHelper.getItemEnchantmentLevel(aquaAffinity, helmet) <= 0) {
                 f /= 5.0F;
             }
@@ -371,7 +375,7 @@ public class MagneticWeaponEntity extends Entity {
         }
         if (holder instanceof Player player && target instanceof LivingEntity living) {
             itemStack.hurtEnemy(living, player);
-            living.setLastHurtByPlayer(player);
+            living.setLastHurtByPlayer(player, 100);
             if(living.getHealth() <= 0.0F && player.distanceTo(target) >= 19.5F){
                 ACAdvancementTriggerRegistry.KILL_MOB_WITH_GALENA_GAUNTLET.get().triggerForEntity(player);
             }

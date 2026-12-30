@@ -9,7 +9,6 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.player.Player;
@@ -42,20 +41,15 @@ public class SpinningPeppermintEntity extends Entity {
     private UUID ownerUUID;
 
     private float startAngle;
-    private int lSteps;
-    private double lx;
-    private double ly;
-    private double lz;
-    private double lyr;
-    private double lxr;
-    private double lxd;
-    private double lyd;
-    private double lzd;
-
     private float spinAngle;
 
     public SpinningPeppermintEntity(EntityType entityType, Level level) {
         super(entityType, level);
+    }
+
+    @Override
+    protected InterpolationHandler createInterpolationHandler() {
+        return LinearInterpolationHandler.create(this);
     }
 
     @Override
@@ -108,19 +102,7 @@ public class SpinningPeppermintEntity extends Entity {
         this.setSpinRadius(3F);
         this.setSpinSpeed(7F);
         Vec3 encirclePos = this.getSpinAroundPosition();
-        if (this.level().isClientSide()) {
-            if (this.lSteps > 0) {
-                double d5 = this.getX() + (this.lx - this.getX()) / (double) this.lSteps;
-                double d6 = this.getY() + (this.ly - this.getY()) / (double) this.lSteps;
-                double d7 = this.getZ() + (this.lz - this.getZ()) / (double) this.lSteps;
-                this.setYRot(Mth.wrapDegrees((float) this.lyr));
-                this.setXRot(this.getXRot() + (float) (this.lxr - (double) this.getXRot()) / (float) this.lSteps);
-                --this.lSteps;
-                this.setPos(d5, d6, d7);
-            } else {
-                this.reapplyPosition();
-            }
-        } else {
+        if (!this.level().isClientSide()) {
             this.reapplyPosition();
             this.setRot(this.getYRot(), this.getXRot());
             Entity owner = getOwner();
@@ -159,12 +141,14 @@ public class SpinningPeppermintEntity extends Entity {
                     this.setDeltaMovement(this.getDeltaMovement().add(0, 0.9F, 0).multiply(0.4D, 1.0D, 0.4D));
                 }
                 this.move(MoverType.SELF, getDeltaMovement());
+                this.applyEffectsFromBlocks();
             }
         } else {
             if (encirclePos == null) {
                 this.setSpinAroundPosition(this.position());
             } else if (!level().isClientSide()) {
                 this.move(MoverType.SELF, getDeltaMovement());
+                this.applyEffectsFromBlocks();
                 float f = Math.min(1.0F, tickCount / 30F);
                 Vec3 angle = new Vec3(0, 0, f * this.getSpinRadius()).yRot((float) -Math.toRadians(this.getStartAngle() + spinAngle));
                 Vec3 encircle = encirclePos.add(angle);
@@ -296,22 +280,4 @@ public class SpinningPeppermintEntity extends Entity {
         }
     }
 
-    @Override
-    public void lerpTo(double x, double y, double z, float yr, float xr, int steps) {
-        this.lx = x;
-        this.ly = y;
-        this.lz = z;
-        this.lyr = yr;
-        this.lxr = xr;
-        this.lSteps = steps;
-        this.setDeltaMovement(this.lxd, this.lyd, this.lzd);
-    }
-
-    @Override
-    public void lerpMotion(double lerpX, double lerpY, double lerpZ) {
-        this.lxd = lerpX;
-        this.lyd = lerpY;
-        this.lzd = lerpZ;
-        this.setDeltaMovement(this.lxd, this.lyd, this.lzd);
-    }
 }

@@ -65,6 +65,7 @@ public class FallingGuanoEntity extends FallingBlockEntity {
                 this.setDeltaMovement(this.getDeltaMovement().add(0.0D, -0.04D, 0.0D));
             }
             this.move(MoverType.SELF, this.getDeltaMovement());
+            this.applyEffectsFromBlocks();
             if (this.level() instanceof ServerLevel dropLevel) {
                 BlockPos blockpos = this.blockPosition();
                 if (!this.onGround()) {

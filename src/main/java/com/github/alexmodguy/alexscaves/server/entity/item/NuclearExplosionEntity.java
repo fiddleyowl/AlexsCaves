@@ -25,6 +25,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.ServerExplosion;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
@@ -163,6 +164,9 @@ public class NuclearExplosionEntity extends Entity {
     }
 
     private void removeChunk(int radius) {
+        if (!(level() instanceof ServerLevel serverLevel)) {
+            return;
+        }
         BlockPos chunkCorner = destroyingChunks.pop();
         BlockPos.MutableBlockPos carve = new BlockPos.MutableBlockPos();
         BlockPos.MutableBlockPos carveBelow = new BlockPos.MutableBlockPos();
@@ -173,7 +177,7 @@ public class NuclearExplosionEntity extends Entity {
             return;
         }
         if (dummyExplosion == null) {
-            dummyExplosion = new Explosion(level(), null, this.getX(), this.getY(), this.getZ(), 10.0F, false, Explosion.BlockInteraction.KEEP);
+            dummyExplosion = new ServerExplosion(serverLevel, null, null, null, new Vec3(this.getX(), this.getY(), this.getZ()), 10.0F, false, Explosion.BlockInteraction.KEEP);
         }
         for (int x = 0; x < 16; x++) {
             for (int z = 0; z < 16; z++) {
@@ -194,7 +198,7 @@ public class NuclearExplosionEntity extends Entity {
                             }else if (AlexsCaves.COMMON_CONFIG.nukesSpawnItemDrops.get() && random.nextFloat() < itemDropModifier && state.getFluidState().isEmpty()) {
                                 level().destroyBlock(carve, true);
                             } else {
-                                state.onBlockExploded(level(), carve, dummyExplosion);
+                                state.onBlockExploded(serverLevel, carve, dummyExplosion);
                             }
                         }
                     }

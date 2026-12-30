@@ -4,7 +4,9 @@ import com.github.alexmodguy.alexscaves.server.entity.ACEntityRegistry;
 import com.github.alexmodguy.alexscaves.server.item.ACItemRegistry;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.particles.WaterCurrentDownParticleOptions;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
@@ -34,17 +36,18 @@ public class FloaterEntity extends Entity {
         if (!this.isNoGravity()) {
             this.setDeltaMovement(this.getDeltaMovement().add(0.0D, -0.04D, 0.0D));
         }
-        if (this.wasEyeInWater) {
+        if (this.isEyeInFluid(FluidTags.WATER)) {
             this.setDeltaMovement(this.getDeltaMovement().add(0.0D, 0.2D, 0.0D));
             if (this.level().isClientSide()) {
                 Vec3 center = this.position();
-                this.level().addParticle(ParticleTypes.CURRENT_DOWN, center.x, center.y, center.z, 0, 0, 0);
+                this.level().addParticle(new WaterCurrentDownParticleOptions(0.6F), center.x, center.y, center.z, 0, 0, 0);
             }
         } else if (!level().isClientSide() && timeOutOfWater++ > 5) {
             this.level().broadcastEntityEvent(this, (byte) 3);
             this.discard();
         }
         this.move(MoverType.SELF, this.getDeltaMovement());
+        this.applyEffectsFromBlocks();
         this.setDeltaMovement(this.getDeltaMovement().scale(0.9D));
 
     }
@@ -99,7 +102,7 @@ public class FloaterEntity extends Entity {
     }
 
     @Override
-    public InteractionResult interact(Player player, InteractionHand hand) {
+    public InteractionResult interact(Player player, InteractionHand hand, Vec3 location) {
         if (!this.level().isClientSide()) {
             return player.startRiding(this) ? InteractionResult.CONSUME : InteractionResult.PASS;
         } else {
@@ -117,7 +120,7 @@ public class FloaterEntity extends Entity {
         }
     }
 
-    public boolean causeFallDamage(float f, float f1, DamageSource damageSource) {
+    public boolean causeFallDamage(double f, float f1, DamageSource damageSource) {
         return false;
     }
 }

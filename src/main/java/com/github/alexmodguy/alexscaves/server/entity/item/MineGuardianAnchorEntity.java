@@ -62,6 +62,7 @@ public class MineGuardianAnchorEntity extends Entity {
             this.setDeltaMovement(this.getDeltaMovement().add(0, -0.08, 0));
         }
         this.move(MoverType.SELF, this.getDeltaMovement().scale(0.9F));
+        this.applyEffectsFromBlocks();
         this.setDeltaMovement(this.getDeltaMovement().multiply(0.9F, 0.9F, 0.9F));
         if (!level().isClientSide()) {
             if (guardian == null && this.tickCount > 20) {
@@ -148,7 +149,7 @@ public class MineGuardianAnchorEntity extends Entity {
         return MovementEmission.EVENTS;
     }
 
-    public boolean canBeCollidedWith() {
+    public boolean canBeCollidedWith(@Nullable Entity other) {
         return !this.isRemoved();
     }
 

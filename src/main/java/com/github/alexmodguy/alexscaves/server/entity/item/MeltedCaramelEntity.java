@@ -58,6 +58,7 @@ public class MeltedCaramelEntity extends Entity {
         slowEntities();
         Vec3 vec3 = this.getDeltaMovement();
         this.move(MoverType.SELF, vec3);
+        this.applyEffectsFromBlocks();
         this.setDeltaMovement(vec3.multiply((double) 0.2F, (double) 0.2F, (double) 0.2F));
     }
 

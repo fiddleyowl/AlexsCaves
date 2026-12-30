@@ -39,15 +39,6 @@ public class WaveEntity extends Entity {
 
     private float slamProgress;
     private float prevSlamProgress;
-    private int lSteps;
-    private double lx;
-    private double ly;
-    private double lz;
-    private double lyr;
-    private double lxr;
-    private double lxd;
-    private double lyd;
-    private double lzd;
     public int activeWaveTicks;
 
     public WaveEntity(EntityType entityType, Level level) {
@@ -192,17 +183,6 @@ public class WaveEntity extends Entity {
         float f = Math.min(this.activeWaveTicks / 10F, 1F);
         Vec3 directionVec = new Vec3(0, 0, f * f * 0.2F).yRot((float) Math.toRadians(-this.getYRot()));
         if (this.level().isClientSide()) {
-            if (this.lSteps > 0) {
-                double d5 = this.getX() + (this.lx - this.getX()) / (double) this.lSteps;
-                double d6 = this.getY() + (this.ly - this.getY()) / (double) this.lSteps;
-                double d7 = this.getZ() + (this.lz - this.getZ()) / (double) this.lSteps;
-                this.setYRot(Mth.wrapDegrees((float) this.lyr));
-                this.setXRot(this.getXRot() + (float) (this.lxr - (double) this.getXRot()) / (float) this.lSteps);
-                --this.lSteps;
-                this.setPos(d5, d6, d7);
-            } else {
-                this.reapplyPosition();
-            }
             for(int particleCount = 0; particleCount < getWaveScale(); particleCount++){
                 for (int i = 0; i <= 4; i++) {
                     float xOffset = (float) i / 4F - 0.5F + (random.nextFloat() - 0.5F) * 0.2F;
@@ -219,6 +199,7 @@ public class WaveEntity extends Entity {
         }
         Vec3 vec3 = this.getDeltaMovement().scale(0.9F).add(directionVec);
         this.move(MoverType.SELF, vec3);
+        this.applyEffectsFromBlocks();
         this.setDeltaMovement(vec3.multiply((double) 0.99F, (double) 0.98F, (double) 0.99F));
         if (this.activeWaveTicks > getLifespan() || this.activeWaveTicks > 10 && this.getDeltaMovement().horizontalDistance() < 0.04) {
             this.setSlamming(true);
@@ -250,21 +231,4 @@ public class WaveEntity extends Entity {
         return super.getDimensions(pose).scale(this.getWaveScale());
     }
 
-    public void lerpTo(double x, double y, double z, float yr, float xr, int steps, boolean b) {
-        this.lx = x;
-        this.ly = y;
-        this.lz = z;
-        this.lyr = yr;
-        this.lxr = xr;
-        this.lSteps = steps;
-        this.setDeltaMovement(this.lxd, this.lyd, this.lzd);
-    }
-
-    @Override
-    public void lerpMotion(double lerpX, double lerpY, double lerpZ) {
-        this.lxd = lerpX;
-        this.lyd = lerpY;
-        this.lzd = lerpZ;
-        this.setDeltaMovement(this.lxd, this.lyd, this.lzd);
-    }
 }

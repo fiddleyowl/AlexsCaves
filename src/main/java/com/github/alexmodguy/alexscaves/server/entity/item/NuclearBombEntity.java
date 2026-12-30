@@ -26,6 +26,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -58,6 +59,7 @@ public class NuclearBombEntity extends Entity {
             this.setDeltaMovement(this.getDeltaMovement().add(0.0D, -0.04D, 0.0D));
         }
         this.move(MoverType.SELF, this.getDeltaMovement());
+        this.applyEffectsFromBlocks();
         this.setDeltaMovement(this.getDeltaMovement().scale(0.98D));
         if (this.onGround()) {
             this.setDeltaMovement(this.getDeltaMovement().multiply(0.7D, -0.7, 0.7D));
@@ -74,7 +76,7 @@ public class NuclearBombEntity extends Entity {
             }
         } else {
             this.setTime(i);
-            this.updateInWaterStateAndDoFluidPushing();
+            this.updateFluidInteraction();
             if (this.level().isClientSide() && MAX_TIME - i > 10 && random.nextFloat() < 0.3F && this.onGround()) {
                 Vec3 center = this.getEyePosition();
                 level().addParticle(ACParticleRegistry.PROTON.get(), center.x, center.y, center.z, center.x, center.y, center.z);
@@ -96,14 +98,14 @@ public class NuclearBombEntity extends Entity {
     }
 
     @Override
-    protected void checkFallDamage(double y, boolean onGround, net.minecraft.world.level.block.state.BlockState state, BlockPos pos) {
+    protected void checkFallDamage(boolean onGround, net.minecraft.world.level.block.state.BlockState state, BlockPos pos) {
         if (onGround && this.fallDistance > 20.0F) {
             this.discard();
             if (!this.level().isClientSide()) {
                 this.explode();
             }
         }
-        super.checkFallDamage(y, onGround, state, pos);
+        super.checkFallDamage(onGround, state, pos);
     }
 
     private Stream<BlockPos> getNearbySirens(ServerLevel world, int range) {
@@ -161,10 +163,10 @@ public class NuclearBombEntity extends Entity {
     }
 
     @Override
-    public InteractionResult interact(Player player, InteractionHand hand) {
+    public InteractionResult interact(Player player, InteractionHand hand, Vec3 location) {
         ItemStack itemStack = player.getItemInHand(hand);
         if (itemStack.is(Items.SHEARS)) {
-            player.swing(hand);
+            player.swing(hand, SwingAnimation.DEFAULT, false);
             this.playSound(ACSoundRegistry.NUCLEAR_BOMB_DEFUSE.get());
             this.remove(RemovalReason.KILLED);
             if (this.level() instanceof ServerLevel dropLevel) {
@@ -198,7 +200,7 @@ public class NuclearBombEntity extends Entity {
         }
     }
 
-    public boolean causeFallDamage(float f, float f1, DamageSource damageSource) {
+    public boolean causeFallDamage(double f, float f1, DamageSource damageSource) {
         return false;
     }
 }
