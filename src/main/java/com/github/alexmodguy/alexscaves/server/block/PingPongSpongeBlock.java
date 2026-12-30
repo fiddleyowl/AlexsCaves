@@ -28,7 +28,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 import javax.annotation.Nullable;
 
-public class PingPongSpongeBlock extends BushBlock implements LiquidBlockContainer {
+public class PingPongSpongeBlock extends VegetationBlock implements LiquidBlockContainer {
     public static final BooleanProperty TOP = BooleanProperty.create("top");
     public static final VoxelShape SHAPE = Block.box(6, 0, 6, 10, 16, 10);
 

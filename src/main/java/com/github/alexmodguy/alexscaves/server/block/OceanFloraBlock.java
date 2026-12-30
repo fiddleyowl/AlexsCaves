@@ -25,7 +25,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 import javax.annotation.Nullable;
 
-public class OceanFloraBlock extends BushBlock implements LiquidBlockContainer {
+public class OceanFloraBlock extends VegetationBlock implements LiquidBlockContainer {
     public static final VoxelShape SHAPE = Block.box(1, 0, 1, 15, 12, 15);
 
     public OceanFloraBlock(Properties properties) {

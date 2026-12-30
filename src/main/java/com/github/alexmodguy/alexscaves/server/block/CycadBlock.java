@@ -14,7 +14,7 @@ import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.BonemealableBlock;
 import net.minecraft.world.level.block.BonemealSource;
-import net.minecraft.world.level.block.BushBlock;
+import net.minecraft.world.level.block.VegetationBlock;
 import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -30,7 +30,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import javax.annotation.Nullable;
 import java.util.stream.Stream;
 
-public class CycadBlock extends BushBlock implements BonemealableBlock {
+public class CycadBlock extends VegetationBlock implements BonemealableBlock {
     public static final BooleanProperty TOP = BooleanProperty.create("top");
 
     public static final VoxelShape SHAPE = Block.box(4, 0, 4, 12, 16, 12);
