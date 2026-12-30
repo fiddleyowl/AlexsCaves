@@ -10,6 +10,7 @@ import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.templatesystem.LiquidSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 
 import java.util.Set;
@@ -62,6 +63,6 @@ public class DeepOnesRuinsFeature extends UndergroundRuinsFeature {
 
     @Override
     public StructurePlaceSettings modifyPlacementSettings(StructurePlaceSettings structureplacesettings) {
-        return structureplacesettings;
+        return structureplacesettings.setLiquidSettings(LiquidSettings.IGNORE_WATERLOGGING);
     }
 }
