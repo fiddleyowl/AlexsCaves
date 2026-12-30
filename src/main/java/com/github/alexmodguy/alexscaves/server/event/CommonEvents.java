@@ -166,6 +166,8 @@ public class CommonEvents {
                     }
                     if (mob.level() instanceof ServerLevel serverLevel2) {
                         dropChanceAccessor.ac_dropCustomDeathLoot(serverLevel2, fakeCreeperDamage, false);
+                        // Charged creeper heads are now rolled by the killer, separately from the victim's custom drops.
+                        fakeCreeperForSkullDrop.killedEntity(serverLevel2, mob, fakeCreeperDamage);
                     }
                     for (EquipmentSlot slot : EquipmentSlot.values()) {
                         dropChanceAccessor.ac_setDropChance(slot, prevLootDropChances.get(slot));
