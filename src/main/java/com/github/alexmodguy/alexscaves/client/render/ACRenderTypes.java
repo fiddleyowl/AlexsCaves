@@ -202,7 +202,6 @@ public class ACRenderTypes {
                     .useLightmap()
                     .useOverlay()
                     .affectsCrumbling()
-                    .sortOnUpload()
                     .createRenderSetup()));
 
     public static RenderType getGelTriangles(Identifier locationIn) {
@@ -377,7 +376,6 @@ public class ACRenderTypes {
             RenderType.create("raygun_ray", RenderSetup.nonOitBuilder(RAYGUN_RAY_PIPELINE)
                     .withTexture("Sampler0", texture)
                     .affectsCrumbling()
-                    .sortOnUpload()
                     .createRenderSetup()));
 
     public static RenderType getRaygunRay(Identifier locationIn) {
