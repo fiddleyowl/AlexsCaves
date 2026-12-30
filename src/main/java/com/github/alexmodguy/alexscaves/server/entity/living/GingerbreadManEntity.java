@@ -41,6 +41,7 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ServerLevelAccessor;
@@ -576,7 +577,7 @@ public class GingerbreadManEntity extends Monster implements IAnimatedEntity, ID
     private void onLoseArm(boolean left, boolean arm) {
         Vec3 vec3 = arm ? new Vec3(left ? 0.3F : -0.3F, this.getBbHeight() * 0.8F, 0) : new Vec3(left ? 0.2F : -0.2F, this.getBbHeight() * 0.3F, 0);
         Vec3 vec31 = vec3.yRot((float) -Math.toRadians(this.yBodyRot)).add(this.position());
-        ItemParticleOption itemParticleOption = new ItemParticleOption(ParticleTypes.ITEM, new ItemStack(ACItemRegistry.GINGERBREAD_CRUMBS.get()));
+        ItemParticleOption itemParticleOption = new ItemParticleOption(ParticleTypes.ITEM, ItemStackTemplate.fromStack(new ItemStack(ACItemRegistry.GINGERBREAD_CRUMBS.get())));
         for(int i = 0; i < 5; i++){
             this.level().addParticle(itemParticleOption, vec31.x, vec31.y, vec31.z, ((double) this.random.nextFloat() - 0.5D) * 0.2D, ((double) this.random.nextFloat() - 0.5D) * 0.2D, ((double) this.random.nextFloat() - 0.5D) * 0.2D);
         }
