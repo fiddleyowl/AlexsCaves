@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "#minecraft:planks",
+    "alexscaves:scarlet_neodymium_ingot",
+    "alexscaves:azure_neodymium_ingot"
+  ]
+}
