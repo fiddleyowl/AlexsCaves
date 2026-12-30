@@ -102,7 +102,7 @@ public class ACCreativeTabRegistry {
             .title(Component.translatable("itemGroup.alexscaves.primordial_caves"))
             .icon(() -> new ItemStack(ACBlockRegistry.FLYTRAP.get()))
             .withTabsBefore(CreativeModeTabs.SPAWN_EGGS)
-            .withTabsBefore(MAGNETIC_CAVES.getKey())
+            .withTabsBefore(MAGNETIC_CAVES.key())
             .displayItems((enabledFeatures, output) -> {
                 output.accept(CaveInfoItem.create(ACItemRegistry.CAVE_TABLET.get(), ACBiomeRegistry.PRIMORDIAL_CAVES));
                 output.accept(CaveInfoItem.create(ACItemRegistry.CAVE_CODEX.get(), ACBiomeRegistry.PRIMORDIAL_CAVES));
@@ -223,7 +223,7 @@ public class ACCreativeTabRegistry {
             .title(Component.translatable("itemGroup.alexscaves.toxic_caves"))
             .icon(() -> new ItemStack(ACBlockRegistry.WASTE_DRUM.get()))
             .withTabsBefore(CreativeModeTabs.SPAWN_EGGS)
-            .withTabsBefore(PRIMORDIAL_CAVES.getKey())
+            .withTabsBefore(PRIMORDIAL_CAVES.key())
             .displayItems((enabledFeatures, output) -> {
                 output.accept(CaveInfoItem.create(ACItemRegistry.CAVE_TABLET.get(), ACBiomeRegistry.TOXIC_CAVES));
                 output.accept(CaveInfoItem.create(ACItemRegistry.CAVE_CODEX.get(), ACBiomeRegistry.TOXIC_CAVES));
@@ -326,7 +326,7 @@ public class ACCreativeTabRegistry {
             .title(Component.translatable("itemGroup.alexscaves.abyssal_chasm"))
             .icon(() -> new ItemStack(ACItemRegistry.SUBMARINE.get()))
             .withTabsBefore(CreativeModeTabs.SPAWN_EGGS)
-            .withTabsBefore(TOXIC_CAVES.getKey())
+            .withTabsBefore(TOXIC_CAVES.key())
             .displayItems((enabledFeatures, output) -> {
                 output.accept(CaveInfoItem.create(ACItemRegistry.CAVE_TABLET.get(), ACBiomeRegistry.ABYSSAL_CHASM));
                 output.accept(CaveInfoItem.create(ACItemRegistry.CAVE_CODEX.get(), ACBiomeRegistry.ABYSSAL_CHASM));
@@ -422,7 +422,7 @@ public class ACCreativeTabRegistry {
             .title(Component.translatable("itemGroup.alexscaves.forlorn_hollows"))
             .icon(() -> new ItemStack(ACBlockRegistry.PEERING_COPROLITH.get()))
             .withTabsBefore(CreativeModeTabs.SPAWN_EGGS)
-            .withTabsBefore(ABYSSAL_CHASM.getKey())
+            .withTabsBefore(ABYSSAL_CHASM.key())
             .displayItems((enabledFeatures, output) -> {
                 output.accept(CaveInfoItem.create(ACItemRegistry.CAVE_TABLET.get(), ACBiomeRegistry.FORLORN_HOLLOWS));
                 output.accept(CaveInfoItem.create(ACItemRegistry.CAVE_CODEX.get(), ACBiomeRegistry.FORLORN_HOLLOWS));
@@ -511,7 +511,7 @@ public class ACCreativeTabRegistry {
             .title(Component.translatable("itemGroup.alexscaves.candy_cavity"))
             .icon(() -> new ItemStack(ACBlockRegistry.LARGE_PEPPERMINT.get()))
             .withTabsBefore(CreativeModeTabs.SPAWN_EGGS)
-            .withTabsBefore(FORLORN_HOLLOWS.getKey())
+            .withTabsBefore(FORLORN_HOLLOWS.key())
             .displayItems((enabledFeatures, output) -> {
                 output.accept(CaveInfoItem.create(ACItemRegistry.CAVE_TABLET.get(), ACBiomeRegistry.CANDY_CAVITY));
                 output.accept(CaveInfoItem.create(ACItemRegistry.CAVE_CODEX.get(), ACBiomeRegistry.CANDY_CAVITY));

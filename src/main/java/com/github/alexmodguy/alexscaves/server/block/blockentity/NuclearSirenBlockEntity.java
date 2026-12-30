@@ -129,7 +129,7 @@ public class NuclearSirenBlockEntity extends BlockEntity {
 
     private Stream<BlockPos> getNearbyCriticalFurnaces(ServerLevel world, int range) {
         PoiManager pointofinterestmanager = world.getPoiManager();
-        return pointofinterestmanager.findAll(poiTypeHolder -> poiTypeHolder.is(ACPOIRegistry.NUCLEAR_FURNACE.getKey()), this::isCriticalFurnace, this.getBlockPos(), range, PoiManager.Occupancy.ANY);
+        return pointofinterestmanager.findAll(poiTypeHolder -> poiTypeHolder.is(ACPOIRegistry.NUCLEAR_FURNACE.key()), this::isCriticalFurnace, this.getBlockPos(), range, PoiManager.Occupancy.ANY);
     }
 
     private boolean isCriticalFurnace(BlockPos pos) {
