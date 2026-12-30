@@ -28,6 +28,7 @@ import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.UseEffects;
 import net.minecraft.world.item.enchantment.Repairable;
+import net.minecraft.world.item.equipment.Equippable;
 import net.minecraft.world.level.Level;
 
 public class GalenaGauntletItem extends Item {
@@ -36,6 +37,7 @@ public class GalenaGauntletItem extends Item {
         super(properties.stacksTo(1).durability(400).rarity(Rarity.UNCOMMON)
                 .enchantable(1)
                 .dispensed(DispenseBehaviorIds.EQUIPMENT)
+                .component(DataComponents.EQUIPPABLE, Equippable.builder(EquipmentSlot.MAINHAND).noEquidSound().setSwappable(false).setDamageOnHurt(false).build())
                 .component(DataComponents.USE_EFFECTS, new UseEffects(false, true, 1.0F))
                 .delayedComponent(DataComponents.REPAIRABLE, context -> new Repairable(HolderSet.direct(context.getOrThrow(ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "packed_galena")))))));
     }
