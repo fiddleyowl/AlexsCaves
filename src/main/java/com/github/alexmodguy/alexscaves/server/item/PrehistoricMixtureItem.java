@@ -40,7 +40,7 @@ public class PrehistoricMixtureItem extends ACBowlFoodItem {
                     for (ConsumeEffect consumeEffect : consumable.onConsumeEffects()) {
                         if (consumeEffect instanceof ApplyStatusEffectsConsumeEffect statusEffects) {
                             for (MobEffectInstance possibleEffect : statusEffects.effects()) {
-                                livingEntity.addEffect(possibleEffect);
+                                livingEntity.addEffect(new MobEffectInstance(possibleEffect));
                             }
                         }
                     }
