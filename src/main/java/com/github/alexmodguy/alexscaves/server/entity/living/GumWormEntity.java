@@ -626,11 +626,11 @@ public class GumWormEntity extends Monster implements ICustomCollisions, KaijuMo
         Entity target = this.getTarget();
         DamageSource damageSource = this.damageSources().mobAttack(this);
         for (LivingEntity living : level().getEntitiesOfClass(LivingEntity.class, hurtBox, EntitySelector.NO_CREATIVE_OR_SPECTATOR)) {
-            if (!living.is(this) && !living.isAlliedTo(this) && !isRidingPlayer(living) && living.getType() != this.getType()) {
+            if (living != this && !living.isAlliedTo(this) && !isRidingPlayer(living) && living.getType() != this.getType()) {
                 if (living.hurtOrSimulate(damageSource, damageAmount)) {
                     living.knockback(knockbackAmount, this.getX() - living.getX(), this.getZ() - living.getZ(), damageSource, damageAmount);
                 }
-                if (target != null && living.is(target)) {
+                if (target != null && living == target) {
                     attackedMainTarget = true;
                 }
             }
@@ -641,7 +641,7 @@ public class GumWormEntity extends Monster implements ICustomCollisions, KaijuMo
     public boolean isRidingPlayer(Entity player){
         Entity owner1 = getHook(true) instanceof CandyCaneHookEntity hookEntity ? hookEntity.getOwner() : null;
         Entity owner2 = getHook(false) instanceof CandyCaneHookEntity hookEntity ? hookEntity.getOwner() : null;
-        return owner1 != null && owner2 != null && player.is(owner1);
+        return owner1 != null && owner2 != null && player == owner1;
     }
 
     public boolean hasARidingHook(){

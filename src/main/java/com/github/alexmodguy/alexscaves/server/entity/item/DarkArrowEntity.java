@@ -84,7 +84,7 @@ public class DarkArrowEntity extends AbstractArrow {
             damage *= 2;
         }
         DamageSource damageSource = ACDamageTypes.causeDarkArrowDamage(entity.level().registryAccess(), owner);
-        if ((owner == null || !entity.is(owner) && !entity.isAlliedTo(owner) && !owner.isAlliedTo(entity)) && !this.startFading) {
+        if ((owner == null || entity != owner && !entity.isAlliedTo(owner) && !owner.isAlliedTo(entity)) && !this.startFading) {
             if (entity.hurtOrSimulate(damageSource, damage)) {
                 this.startFading = true;
             }

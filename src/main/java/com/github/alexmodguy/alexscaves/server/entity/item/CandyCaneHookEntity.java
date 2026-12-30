@@ -181,7 +181,7 @@ public class CandyCaneHookEntity extends ThrowableProjectile {
                 Entity favoredToHookTo = null;
                 for (Entity entity : level().getEntities(this, scanForHookTo, Entity::isAlive)) {
                     Entity entity1 = entity instanceof GumWormSegmentEntity gumWormSegment ? gumWormSegment.getHeadEntity() : entity;
-                    if (entity1 != null && !(entity1 instanceof CandyCaneHookEntity)  && !(entity1 instanceof Projectile) && (owner == null || (!entity1.is(owner)) && (favoredToHookTo == null || entity1.distanceTo(this) < favoredToHookTo.distanceTo(this) || entity1 instanceof GumWormEntity && !(favoredToHookTo instanceof GumWormEntity)))) {
+                    if (entity1 != null && !(entity1 instanceof CandyCaneHookEntity)  && !(entity1 instanceof Projectile) && (owner == null || (entity1 != owner) && (favoredToHookTo == null || entity1.distanceTo(this) < favoredToHookTo.distanceTo(this) || entity1 instanceof GumWormEntity && !(favoredToHookTo instanceof GumWormEntity)))) {
                         favoredToHookTo = entity1;
                     }
                 }

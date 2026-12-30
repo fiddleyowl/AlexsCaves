@@ -96,7 +96,7 @@ public class GalenaGauntletItem extends Item {
         if (otherStack.is(crystallization ? ACTagRegistry.GALENA_GAUNTLET_CRYSTALLIZATION_ITEMS : ACTagRegistry.MAGNETIC_ITEMS)) {
             for(MagneticWeaponEntity magneticWeapon : level.getEntitiesOfClass(MagneticWeaponEntity.class, living.getBoundingBox().inflate(64, 64, 64))){
                 Entity controller = magneticWeapon.getController();
-                if(controller != null && controller.is(living)){
+                if(controller != null && controller == living){
                     otherMagneticWeaponsInUse = true;
                     break;
                 }

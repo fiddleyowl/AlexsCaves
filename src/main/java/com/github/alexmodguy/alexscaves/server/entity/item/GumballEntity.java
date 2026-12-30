@@ -140,7 +140,7 @@ public class GumballEntity extends ThrowableProjectile {
             Vec3 position = this.getEyePosition();
             Entity nearestBounceTarget = null;
             for (LivingEntity entity : level().getEntitiesOfClass(LivingEntity.class, new AABB(position.add(-10, -10, -10), position.add(10, 10, 10)))) {
-                if((shooter == null || !entity.is(shooter) && !entity.isAlliedTo(shooter)) && !hitEntityIds.contains(entity.getId())){
+                if((shooter == null || entity != shooter && !entity.isAlliedTo(shooter)) && !hitEntityIds.contains(entity.getId())){
                     if(nearestBounceTarget == null || entity.distanceTo(this) < nearestBounceTarget.distanceTo(this)){
                         nearestBounceTarget = entity;
                     }
@@ -274,7 +274,7 @@ public class GumballEntity extends ThrowableProjectile {
             }
         }
         DamageSource damageSource = ACDamageTypes.causeGumballDamage(entity.level().registryAccess(), owner);
-        if ((owner == null || !entity.is(owner) && !entity.isAlliedTo(owner) && !owner.isAlliedTo(entity))) {
+        if ((owner == null || entity != owner && !entity.isAlliedTo(owner) && !owner.isAlliedTo(entity))) {
             this.playSound(ACSoundRegistry.GUMBALL_HIT.get());
             entity.hurt(damageSource, damage);
         }

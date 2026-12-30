@@ -76,7 +76,7 @@ public class PrimitiveClubItem extends Item {
                         float f = dazingEdgeLevel + 1.2F;
                         AABB aabb = AABB.ofSize(hurtEntity.position(), f, f, f);
                         for (Entity entity : hurtEntity.level().getEntities(player, aabb, Entity::canBeHitByProjectile)) {
-                            if (!entity.is(hurtEntity) && !entity.isAlliedTo(player) && entity.distanceTo(hurtEntity) <= f && entity instanceof LivingEntity inflict) {
+                            if (entity != hurtEntity && !entity.isAlliedTo(player) && entity.distanceTo(hurtEntity) <= f && entity instanceof LivingEntity inflict) {
                                 int aoeStunDuration = 80 + hurtEntity.getRandom().nextInt(80);
                                 MobEffectInstance existingAoeStun = inflict.getEffect(ACEffectRegistry.STUNNED);
                                 if (existingAoeStun != null) {

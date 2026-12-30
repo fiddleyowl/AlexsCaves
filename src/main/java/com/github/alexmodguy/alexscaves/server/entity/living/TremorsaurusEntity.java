@@ -591,7 +591,7 @@ public class TremorsaurusEntity extends DinosaurEntity implements KeybindUsingMo
             }
             if (type == 3) {
                 if (this.getAnimation() == NO_ANIMATION || this.getAnimation() == null) {
-                    HitResult hitresult = ProjectileUtil.getHitResultOnViewVector(keyPresser, entity -> !entity.is(this) && !this.isAlliedTo(entity), 10.0F);
+                    HitResult hitresult = ProjectileUtil.getHitResultOnViewVector(keyPresser, entity -> entity != this && !this.isAlliedTo(entity), 10.0F);
                     this.setYHeadRot(keyPresser.getYHeadRot());
                     this.setXRot(keyPresser.getXRot());
                     boolean flag = false;

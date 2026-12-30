@@ -176,7 +176,7 @@ public class TotemOfPossessionItem extends Item implements UpdatesStackTags {
             AABB hitBox = controlledEntity.getBoundingBox().inflate(3F);
             if (controlledEntity instanceof Player || controlledEntity instanceof Mob) {
                 for (Entity entity : level.getEntities(controlledEntity, hitBox, Entity::canBeHitByProjectile)) {
-                    if (!controlledEntity.is(entity) && !controlledEntity.isAlliedTo(entity) && !entity.is(user) && !entity.isAlliedTo(controlledEntity) && !entity.isPassengerOfSameVehicle(controlledEntity)) {
+                    if (controlledEntity != entity && !controlledEntity.isAlliedTo(entity) && entity != user && !entity.isAlliedTo(controlledEntity) && !entity.isPassengerOfSameVehicle(controlledEntity)) {
                         if (entity instanceof LivingEntity target) {
                             if (controlledEntity instanceof Mob mob) {
                                 mob.setTarget(target);

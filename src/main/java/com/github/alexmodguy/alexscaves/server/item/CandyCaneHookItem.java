@@ -149,7 +149,7 @@ public class CandyCaneHookItem extends Item {
         if (level instanceof ServerLevel serverLevel && compoundtag.contains("LastLaunchedHookUUID")) {
             Entity entity = compoundtag.read("LastLaunchedHookUUID", UUIDUtil.CODEC).map(serverLevel::getEntity).orElse(null);
             if (entity instanceof CandyCaneHookEntity candyCaneHook) {
-                return !(candyCaneHook.isAlive() && candyCaneHook.getOwner() != null && candyCaneHook.getOwner().is(player) && (!checkHands || hand == candyCaneHook.getHandLaunchedFrom()));
+                return !(candyCaneHook.isAlive() && candyCaneHook.getOwner() != null && candyCaneHook.getOwner() == player && (!checkHands || hand == candyCaneHook.getHandLaunchedFrom()));
             }
             return true;
         } else {

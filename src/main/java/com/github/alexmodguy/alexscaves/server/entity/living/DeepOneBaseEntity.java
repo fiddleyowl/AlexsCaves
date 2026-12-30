@@ -653,7 +653,7 @@ public abstract class DeepOneBaseEntity extends PathfinderMob implements IAnimat
             } else if (player.getLastHurtByMob() != null) {
                 target = player.getLastHurtByMob();
             }
-            if (target != null && target.isAlive() && !target.isAlliedTo(player) && !target.is(player) && !target.isAlliedTo(this) && !(target instanceof DeepOneBaseEntity)) {
+            if (target != null && target.isAlive() && !target.isAlliedTo(player) && target != player && !target.isAlliedTo(this) && !(target instanceof DeepOneBaseEntity)) {
                 this.setTarget(target);
             }
         }

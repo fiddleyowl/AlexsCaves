@@ -67,6 +67,6 @@ public class PrehistoricMixtureItem extends ACBowlFoodItem {
             return false;
         }
         LivingEntity target = mob.getTarget();
-        return target == null || !target.is(player);
+        return target == null || target != player;
     }
 }

@@ -227,7 +227,7 @@ public class CaniacEntity extends Monster implements IAnimatedEntity, PossessedB
         AABB hurtBox = new AABB(armHurtPosition.x - 1.0F, armHurtPosition.y - 1.0F, armHurtPosition.z - 1.0F, armHurtPosition.x + 1.0F, armHurtPosition.y + 1.0F, armHurtPosition.z + 1.0F);
         DamageSource damageSource = this.damageSources().mobAttack(this);
         for(LivingEntity living : level().getEntitiesOfClass(LivingEntity.class, hurtBox, EntitySelector.NO_CREATIVE_OR_SPECTATOR)){
-            if(!living.is(this) && !living.isAlliedTo(this) && living.getType() != this.getType()){
+            if(living != this && !living.isAlliedTo(this) && living.getType() != this.getType()){
                 if(this.getPossessedByLicowitchId() != -1){
                     LicowitchEntity witch = this.getPossessingLicowitch(level());
                     if(witch != null && witch.isFriendlyFire(living)){

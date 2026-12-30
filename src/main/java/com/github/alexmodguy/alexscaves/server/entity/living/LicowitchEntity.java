@@ -406,7 +406,7 @@ public class LicowitchEntity extends Monster implements IAnimatedEntity {
             int id = possessed.getPossessedByLicowitchId();
             return id == this.getId();
         }
-        return entity instanceof Witch || entity.is(this);
+        return entity instanceof Witch || entity == this;
     }
 
     public Vec3 getStaffPosition() {
