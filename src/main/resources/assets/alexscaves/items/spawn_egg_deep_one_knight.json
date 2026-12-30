@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "alexscaves:item/spawn_egg_deep_one_knight",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": 4664379
+      },
+      {
+        "type": "minecraft:constant",
+        "value": 13946051
+      }
+    ]
+  }
+}

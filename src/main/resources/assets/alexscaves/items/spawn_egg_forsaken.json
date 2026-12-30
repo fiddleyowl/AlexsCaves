@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "alexscaves:item/spawn_egg_forsaken",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": 0
+      },
+      {
+        "type": "minecraft:constant",
+        "value": 1116425
+      }
+    ]
+  }
+}

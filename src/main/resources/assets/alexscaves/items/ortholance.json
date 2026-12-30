@@ -1,0 +1,14 @@
+{
+  "model": {
+    "type": "minecraft:condition",
+    "property": "minecraft:using_item",
+    "on_true": {
+      "type": "alexscaves:custom_render",
+      "base": "alexscaves:item/ortholance_charging"
+    },
+    "on_false": {
+      "type": "alexscaves:custom_render",
+      "base": "alexscaves:item/ortholance"
+    }
+  }
+}

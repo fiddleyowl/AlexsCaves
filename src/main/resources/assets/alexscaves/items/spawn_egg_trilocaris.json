@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "alexscaves:item/spawn_egg_trilocaris",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": 7421453
+      },
+      {
+        "type": "minecraft:constant",
+        "value": 9117712
+      }
+    ]
+  }
+}

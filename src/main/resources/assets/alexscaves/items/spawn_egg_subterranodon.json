@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "alexscaves:item/spawn_egg_subterranodon",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": 45490
+      },
+      {
+        "type": "minecraft:constant",
+        "value": 16773404
+      }
+    ]
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "alexscaves:item/spawn_egg_magnetron",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": 16711722
+      },
+      {
+        "type": "minecraft:constant",
+        "value": 2109552
+      }
+    ]
+  }
+}

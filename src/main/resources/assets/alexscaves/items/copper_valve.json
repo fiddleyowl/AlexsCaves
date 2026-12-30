@@ -1,0 +1,6 @@
+{
+  "model": {
+    "type": "alexscaves:custom_render",
+    "base": "alexscaves:item/copper_valve"
+  }
+}

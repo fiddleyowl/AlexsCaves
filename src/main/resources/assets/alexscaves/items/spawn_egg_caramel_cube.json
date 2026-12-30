@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "alexscaves:item/spawn_egg_caramel_cube",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": 13402133
+      },
+      {
+        "type": "minecraft:constant",
+        "value": 12085773
+      }
+    ]
+  }
+}

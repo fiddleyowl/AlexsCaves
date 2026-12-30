@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "alexscaves:item/spawn_egg_luxtructosaurus",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": 2035221
+      },
+      {
+        "type": "minecraft:constant",
+        "value": 11734019
+      }
+    ]
+  }
+}

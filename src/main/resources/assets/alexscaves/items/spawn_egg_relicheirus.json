@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "alexscaves:item/spawn_egg_relicheirus",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": 7005433
+      },
+      {
+        "type": "minecraft:constant",
+        "value": 5972306
+      }
+    ]
+  }
+}

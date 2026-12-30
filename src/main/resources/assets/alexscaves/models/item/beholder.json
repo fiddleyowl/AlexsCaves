@@ -1,5 +1,4 @@
 {
-  "parent": "builtin/entity",
   "textures": {
     "particle": "alexscaves:block/thornwood/thornwood_branch_top"
   },

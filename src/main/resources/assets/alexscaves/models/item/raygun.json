@@ -1,5 +1,7 @@
 {
-  "parent": "builtin/entity",
+  "textures": {
+    "particle": "alexscaves:item/fissile_core"
+  },
   "gui_light": "front",
   "ambientocclusion": true,
   "display": {

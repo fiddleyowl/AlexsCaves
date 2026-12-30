@@ -1,0 +1,19 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "alexscaves:primordial_armor_0"
+      }
+    ],
+    "humanoid_baby": [
+      {
+        "texture": "alexscaves:primordial_armor_0"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "alexscaves:primordial_armor_1"
+      }
+    ]
+  }
+}

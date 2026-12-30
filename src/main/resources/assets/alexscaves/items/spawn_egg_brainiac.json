@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "alexscaves:item/spawn_egg_brainiac",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": 4084022
+      },
+      {
+        "type": "minecraft:constant",
+        "value": 15236254
+      }
+    ]
+  }
+}

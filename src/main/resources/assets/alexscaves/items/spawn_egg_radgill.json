@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "alexscaves:item/spawn_egg_radgill",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": 4403244
+      },
+      {
+        "type": "minecraft:constant",
+        "value": 15262720
+      }
+    ]
+  }
+}

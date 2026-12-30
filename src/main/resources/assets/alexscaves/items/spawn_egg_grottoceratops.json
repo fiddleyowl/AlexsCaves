@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "alexscaves:item/spawn_egg_grottoceratops",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": 11287299
+      },
+      {
+        "type": "minecraft:constant",
+        "value": 13867854
+      }
+    ]
+  }
+}

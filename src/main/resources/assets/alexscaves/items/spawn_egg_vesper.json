@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "alexscaves:item/spawn_egg_vesper",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": 8932906
+      },
+      {
+        "type": "minecraft:constant",
+        "value": 10832491
+      }
+    ]
+  }
+}

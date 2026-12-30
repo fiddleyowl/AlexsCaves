@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "alexscaves:item/spawn_egg_mine_guardian",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": 4211283
+      },
+      {
+        "type": "minecraft:constant",
+        "value": 15081480
+      }
+    ]
+  }
+}

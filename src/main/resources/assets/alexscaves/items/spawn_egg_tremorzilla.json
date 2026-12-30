@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "alexscaves:item/spawn_egg_tremorzilla",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": 5721391
+      },
+      {
+        "type": "minecraft:constant",
+        "value": 9240328
+      }
+    ]
+  }
+}

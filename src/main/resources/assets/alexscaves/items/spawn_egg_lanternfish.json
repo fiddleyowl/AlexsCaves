@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "alexscaves:item/spawn_egg_lanternfish",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": 1582392
+      },
+      {
+        "type": "minecraft:constant",
+        "value": 15508736
+      }
+    ]
+  }
+}

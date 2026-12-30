@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "alexscaves:item/spawn_egg_gum_worm",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": 9633753
+      },
+      {
+        "type": "minecraft:constant",
+        "value": 16753116
+      }
+    ]
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "alexscaves:item/spawn_egg_candicorn",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": 15231744
+      },
+      {
+        "type": "minecraft:constant",
+        "value": 16772951
+      }
+    ]
+  }
+}

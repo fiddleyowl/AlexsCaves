@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "alexscaves:item/spawn_egg_ferrouslime",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": 2500397
+      },
+      {
+        "type": "minecraft:constant",
+        "value": 5461356
+      }
+    ]
+  }
+}

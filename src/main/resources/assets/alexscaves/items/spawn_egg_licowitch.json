@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "alexscaves:item/spawn_egg_licowitch",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": 6820226
+      },
+      {
+        "type": "minecraft:constant",
+        "value": 16739543
+      }
+    ]
+  }
+}

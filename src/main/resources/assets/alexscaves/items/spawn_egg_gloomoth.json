@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "alexscaves:item/spawn_egg_gloomoth",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": 6178365
+      },
+      {
+        "type": "minecraft:constant",
+        "value": 15455166
+      }
+    ]
+  }
+}

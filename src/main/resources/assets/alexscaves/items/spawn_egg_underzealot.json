@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "alexscaves:item/spawn_egg_underzealot",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": 2694167
+      },
+      {
+        "type": "minecraft:constant",
+        "value": 15891560
+      }
+    ]
+  }
+}

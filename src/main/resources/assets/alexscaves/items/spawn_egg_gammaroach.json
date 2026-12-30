@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "alexscaves:item/spawn_egg_gammaroach",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": 5662762
+      },
+      {
+        "type": "minecraft:constant",
+        "value": 2763545
+      }
+    ]
+  }
+}

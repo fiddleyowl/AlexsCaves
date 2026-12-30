@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "alexscaves:item/spawn_egg_notor",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": 6247273
+      },
+      {
+        "type": "minecraft:constant",
+        "value": 13027014
+      }
+    ]
+  }
+}

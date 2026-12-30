@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "alexscaves:item/spawn_egg_tremorsaurus",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": 5470222
+      },
+      {
+        "type": "minecraft:constant",
+        "value": 14656017
+      }
+    ]
+  }
+}

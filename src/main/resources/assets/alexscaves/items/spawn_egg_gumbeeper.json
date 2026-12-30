@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "alexscaves:item/spawn_egg_gumbeeper",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": 16722756
+      },
+      {
+        "type": "minecraft:constant",
+        "value": 15186687
+      }
+    ]
+  }
+}
