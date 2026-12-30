@@ -242,6 +242,28 @@ public class CandicornEntity extends TamableAnimal implements KeybindUsingMount,
         return this.isAlive() && !this.isBaby() && this.isTame() ;
     }
 
+    @Override
+    public boolean canUseSlot(EquipmentSlot slot) {
+        return slot == EquipmentSlot.SADDLE ? this.isSaddleable() && !this.isSaddled() : super.canUseSlot(slot);
+    }
+
+    @Override
+    protected boolean canDispenserEquipIntoSlot(EquipmentSlot slot) {
+        return slot == EquipmentSlot.SADDLE || super.canDispenserEquipIntoSlot(slot);
+    }
+
+    @Override
+    public void setItemSlot(EquipmentSlot slot, ItemStack stack) {
+        // Dispensers now equip a slot. Keep a single saddle in the existing synced flag for shearing and drops.
+        if (slot == EquipmentSlot.SADDLE && stack.is(Items.SADDLE)) {
+            if (this.canUseSlot(slot)) {
+                this.equipSaddle(stack, SoundSource.BLOCKS);
+            }
+            return;
+        }
+        super.setItemSlot(slot, stack);
+    }
+
     public void equipSaddle(ItemStack saddle, @Nullable SoundSource soundSource) {
         this.setSaddled(true);
         if (soundSource != null) {
