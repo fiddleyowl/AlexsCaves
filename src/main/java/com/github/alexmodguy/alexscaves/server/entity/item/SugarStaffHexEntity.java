@@ -68,6 +68,11 @@ public class SugarStaffHexEntity extends Entity {
         return this.owner;
     }
 
+    @Override
+    public MoveSimulationType getMoveSimulationType() {
+        return MoveSimulationType.SERVER_AND_CLIENT;
+    }
+
     public void tick() {
         super.tick();
         if(despawnsIn == -1){

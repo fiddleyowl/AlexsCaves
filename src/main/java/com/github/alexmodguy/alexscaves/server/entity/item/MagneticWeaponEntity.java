@@ -91,6 +91,11 @@ public class MagneticWeaponEntity extends Entity {
     }
 
 
+    @Override
+    public MoveSimulationType getMoveSimulationType() {
+        return MoveSimulationType.SERVER_AND_CLIENT;
+    }
+
     public void tick() {
         super.tick();
         prevStrikeProgress = strikeProgress;

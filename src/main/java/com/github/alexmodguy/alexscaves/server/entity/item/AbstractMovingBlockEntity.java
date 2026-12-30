@@ -65,6 +65,11 @@ public abstract class AbstractMovingBlockEntity extends Entity {
         builder.define(BLOCK_DATA_TAG, new CompoundTag());
     }
 
+    @Override
+    public MoveSimulationType getMoveSimulationType() {
+        return MoveSimulationType.SERVER_AND_CLIENT;
+    }
+
     public void tick() {
         super.tick();
         if (this.movesEntities() && this.getDeltaMovement().length() > 0) {

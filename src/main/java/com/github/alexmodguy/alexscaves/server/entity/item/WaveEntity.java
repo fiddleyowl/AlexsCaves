@@ -157,6 +157,11 @@ public class WaveEntity extends Entity {
 
     }
 
+    @Override
+    public MoveSimulationType getMoveSimulationType() {
+        return MoveSimulationType.SERVER_AND_CLIENT;
+    }
+
     public void tick() {
         super.tick();
         prevSlamProgress = slamProgress;
