@@ -1,7 +1,9 @@
 package com.github.alexmodguy.alexscaves.server.potion;
 
 import com.github.alexmodguy.alexscaves.client.particle.ACParticleRegistry;
+import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.entity.LivingEntity;
@@ -18,12 +20,12 @@ public class StunnedEffect extends MobEffect {
     }
 
     @Override
-    public boolean applyEffectTick(LivingEntity entity, int amplifier) {
+    public boolean applyEffectTick(ServerLevel serverLevel, LivingEntity entity, int amplifier) {
         if (entity.getDeltaMovement().y > 0) {
             entity.setDeltaMovement(entity.getDeltaMovement().multiply(1, 0.1D, 1));
         }
         if (entity.level().getRandom().nextFloat() < entity.getBbWidth() * 0.12F) {
-            entity.level().addParticle(ACParticleRegistry.STUN_STAR.get(), entity.getX(), entity.getEyeY(), entity.getZ(), entity.getId(), entity.level().getRandom().nextFloat() * 360, 0);
+            serverLevel.sendParticles(ACParticleRegistry.STUN_STAR.get(), false, false, entity.getX(), entity.getEyeY(), entity.getZ(), 0, 1.0D, 1.0D, 0.0D, (double) entity.getId(), (double) (serverLevel.getRandom().nextFloat() * 360), 0.0D, ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
         }
         if (entity instanceof Mob mob) {
             entity.setXRot(30.0F);

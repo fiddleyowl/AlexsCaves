@@ -7,9 +7,15 @@ import com.github.alexmodguy.alexscaves.server.enchantment.ACEnchantmentRegistry
 import com.github.alexmodguy.alexscaves.server.misc.ACSoundRegistry;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.dispenser.DispenseBehaviorIds;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.component.BlocksAttacks;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -23,11 +29,21 @@ import net.minecraft.world.phys.Vec3;
 
 import javax.annotation.Nullable;
 import java.util.List;
+import java.util.Optional;
+import java.util.function.Consumer;
 
 public class ResistorShieldItem extends ShieldItem {
 
-    public ResistorShieldItem() {
-        super(new Item.Properties().stacksTo(1).durability(1000).rarity(Rarity.UNCOMMON));
+    public ResistorShieldItem(Item.Properties properties) {
+        super(properties.stacksTo(1).durability(1000).rarity(Rarity.UNCOMMON).enchantable(1)
+                .repairable(ACItemRegistry.RESISTOR_SHIELD_REPAIR_MATERIALS)
+                .equippableUnswappable(EquipmentSlot.OFFHAND)
+                .dispensed(DispenseBehaviorIds.EQUIPMENT)
+                .delayedComponent(DataComponents.BLOCKS_ATTACKS, context -> new BlocksAttacks(0.25F, 1.0F,
+                        List.of(new BlocksAttacks.DamageReduction(90.0F, Optional.empty(), 0.0F, 1.0F)),
+                        new BlocksAttacks.ItemDamageFunction(3.0F, 1.0F, 1.0F),
+                        Optional.of(context.getOrThrow(DamageTypeTags.BYPASSES_SHIELD)),
+                        Optional.of(SoundEvents.SHIELD_BLOCK), Optional.of(SoundEvents.SHIELD_BREAK))));
     }
 
     public InteractionResult use(Level level, Player player, InteractionHand interactionHand) {
@@ -41,18 +57,8 @@ public class ResistorShieldItem extends ShieldItem {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flagIn) {
-        tooltip.add(Component.translatable("item.alexscaves.resistor_shield.desc").withStyle(ChatFormatting.GRAY));
-    }
-
-    @Override
-    public int getEnchantmentValue() {
-        return 1;
-    }
-
-    @Override
-    public boolean isEnchantable(ItemStack stack) {
-        return stack.getCount() == 1;
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flagIn) {
+        tooltip.accept(Component.translatable("item.alexscaves.resistor_shield.desc").withStyle(ChatFormatting.GRAY));
     }
 
     public void onUseTick(Level level, LivingEntity living, ItemStack stack, int timeUsing) {
@@ -99,37 +105,41 @@ public class ResistorShieldItem extends ShieldItem {
         }
     }
 
-    public boolean isValidRepairItem(ItemStack item, ItemStack repairItem) {
-        return repairItem.is(ACItemRegistry.SCARLET_NEODYMIUM_INGOT.get()) || repairItem.is(ACItemRegistry.AZURE_NEODYMIUM_INGOT.get()) || super.isValidRepairItem(item, repairItem);
-    }
-
-    public void releaseUsing(ItemStack stack, Level level, LivingEntity player, int useTimeLeft) {
+    public boolean releaseUsing(ItemStack stack, Level level, LivingEntity player, int useTimeLeft) {
         super.releaseUsing(stack, level, player, useTimeLeft);
         AlexsCaves.PROXY.clearSoundCacheFor(player);
+        return false;
     }
 
-    public void inventoryTick(ItemStack stack, Level level, Entity entity, int i, boolean held) {
-        super.inventoryTick(stack, level, entity, i, held);
+    public void inventoryTick(ItemStack stack, ServerLevel level, Entity entity, EquipmentSlot slot) {
+        super.inventoryTick(stack, level, entity, slot);
+        resetUseTimeIfNotUsing(stack, entity);
+    }
+
+    @Override
+    public void clientInventoryTick(ItemStack stack, Level level, Entity entity, EquipmentSlot slot) {
+        resetUseTimeIfNotUsing(stack, entity);
+        boolean scarlet = isScarlet(stack);
+        int switchTime = getSwitchTime(stack);
+        CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
+        if (tag.getIntOr("PrevSwitchTime", 0) != tag.getIntOr("SwitchTime", 0)) {
+            tag.putInt("PrevSwitchTime", getSwitchTime(stack));
+            stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
+        }
+        if (scarlet && switchTime < 5.0F) {
+            setSwitchTime(stack, switchTime + 1);
+        }
+        if (!scarlet && switchTime > 0.0F) {
+            setSwitchTime(stack, switchTime - 1);
+        }
+    }
+
+    private static void resetUseTimeIfNotUsing(ItemStack stack, Entity entity) {
         if (getUseTime(stack) != 0 && entity instanceof LivingEntity living && !living.getUseItem().equals(stack)) {
             setUseTime(stack, 0);
             CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
             tag.putInt("PrevUseTime", 0);
             stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
-        }
-        if (level.isClientSide()) {
-            boolean scarlet = isScarlet(stack);
-            int switchTime = getSwitchTime(stack);
-            CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
-            if (tag.getIntOr("PrevSwitchTime", 0) != tag.getIntOr("SwitchTime", 0)) {
-                tag.putInt("PrevSwitchTime", getSwitchTime(stack));
-                stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
-            }
-            if (scarlet && switchTime < 5.0F) {
-                setSwitchTime(stack, switchTime + 1);
-            }
-            if (!scarlet && switchTime > 0.0F) {
-                setSwitchTime(stack, switchTime - 1);
-            }
         }
     }
 

@@ -18,6 +18,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
@@ -31,7 +32,7 @@ public class SugarStaffItem extends Item {
         ItemStack itemstack = player.getItemInHand(hand);
         if(!level.isClientSide()){
             boolean hex = player.isShiftKeyDown();
-            player.swing(hand);
+            player.swing(hand, SwingAnimation.DEFAULT, false);
             Entity lookingAtEntity = SeaStaffItem.getClosestLookingAtEntityFor(level, player, 32);
             if(hex){
                 Vec3 ground = ACMath.getGroundBelowPosition(player.level(), player.getEyePosition());
@@ -42,7 +43,7 @@ public class SugarStaffItem extends Item {
                 level.addFreshEntity(sugarStaffHexEntity);
                 level.playSound((Player)null, player.blockPosition(), ACSoundRegistry.SUGAR_STAFF_CAST_HEX.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
                 sugarStaffHexEntity.setLifespan(100 + 60 * ACEnchantmentHelper.getEnchantmentLevel(level, ACEnchantmentRegistry.SPELL_LASTING, itemstack));
-                player.getCooldowns().addCooldown(this, 100);
+                player.getCooldowns().addCooldown(itemstack, 100);
             }else{
                 int spawnIn = 3 + ACEnchantmentHelper.getEnchantmentLevel(level, ACEnchantmentRegistry.MULTIPLE_MINT, itemstack);
                 boolean flag = false;
@@ -72,21 +73,11 @@ public class SugarStaffItem extends Item {
                     level.addFreshEntity(spinningPeppermintEntity);
                 }
                 level.playSound((Player)null, player.blockPosition(), ACSoundRegistry.SUGAR_STAFF_CAST_PEPPERMINT.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
-                player.getCooldowns().addCooldown(this, despawnTime);
+                player.getCooldowns().addCooldown(itemstack, despawnTime);
             }
             itemstack.hurtAndBreak(1, player, EquipmentSlot.MAINHAND);
         }
         return InteractionResult.SUCCESS;
-    }
-
-    @Override
-    public int getEnchantmentValue() {
-        return 1;
-    }
-
-    @Override
-    public boolean isEnchantable(ItemStack stack) {
-        return stack.getCount() == 1;
     }
 
 }

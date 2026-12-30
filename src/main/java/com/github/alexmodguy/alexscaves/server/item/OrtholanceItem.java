@@ -44,15 +44,11 @@ public class OrtholanceItem extends Item {
         return ItemUseAnimation.BOW;
     }
 
-    public int getEnchantmentValue() {
-        return 1;
-    }
-
     public int getUseDuration(ItemStack itemStack, LivingEntity entity) {
         return 72000;
     }
 
-    public void releaseUsing(ItemStack stack, Level level, LivingEntity livingEntity, int useTime) {
+    public boolean releaseUsing(ItemStack stack, Level level, LivingEntity livingEntity, int useTime) {
         int i = Math.clamp(this.getUseDuration(stack, livingEntity) - useTime, 0, 60);
         int flinging = ACEnchantmentHelper.getEnchantmentLevel(level, ACEnchantmentRegistry.FLINGING, stack);
         boolean tsunami = ACEnchantmentHelper.getEnchantmentLevel(level, ACEnchantmentRegistry.TSUNAMI, stack) > 0;
@@ -128,6 +124,7 @@ public class OrtholanceItem extends Item {
             }
             livingEntity.setDeltaMovement(vec3.add(0, (livingEntity.onGround() ? 0.2F : 0) + (flinging * 0.1F), 0));
         }
+        return i > 0;
     }
 
     public InteractionResult use(Level level, Player player, InteractionHand interactionHand) {
@@ -140,7 +137,7 @@ public class OrtholanceItem extends Item {
         }
     }
 
-    public boolean hurtEnemy(ItemStack stack, LivingEntity hurt, LivingEntity player) {
+    public void hurtEnemy(ItemStack stack, LivingEntity hurt, LivingEntity player) {
         stack.hurtAndBreak(1, player, EquipmentSlot.MAINHAND);
         Vec3 vec3 = player.getViewVector(1.0F);
         if(ACEnchantmentHelper.getEnchantmentLevel(player.level(), ACEnchantmentRegistry.SEA_SWING, stack) > 0){
@@ -150,7 +147,6 @@ public class OrtholanceItem extends Item {
             waveEntity.setYRot(-(float) (Mth.atan2(vec3.x, vec3.z) * (double) (180F / (float) Math.PI)));
             player.level().addFreshEntity(waveEntity);
         }
-        return true;
     }
 
     public boolean mineBlock(ItemStack itemStack, Level level, BlockState state, BlockPos blockPos, LivingEntity livingEntity) {

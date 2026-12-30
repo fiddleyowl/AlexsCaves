@@ -3,18 +3,21 @@ package com.github.alexmodguy.alexscaves.server.item;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.component.TooltipDisplay;
 
-import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Consumer;
 
 public class HolocoderItem extends Item {
     public HolocoderItem(Item.Properties properties) {
@@ -22,19 +25,20 @@ public class HolocoderItem extends Item {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flagIn) {
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flagIn) {
         CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
         if (!tag.isEmpty()) {
             Tag entity = tag.get("BoundEntityTag");
             if (entity instanceof CompoundTag) {
-                Optional<EntityType<?>> optional = EntityType.by((CompoundTag) entity);
+                String id = ((CompoundTag) entity).getStringOr("id", "");
+                Optional<EntityType<?>> optional = BuiltInRegistries.ENTITY_TYPE.getOptional(Identifier.tryParse(id));
                 if (optional.isPresent()) {
                     Component untranslated = optional.get().getDescription().copy().withStyle(ChatFormatting.GRAY);
-                    tooltip.add(untranslated);
+                    tooltip.accept(untranslated);
                 }
             }
         }
-        super.appendHoverText(stack, context, tooltip, flagIn);
+        super.appendHoverText(stack, context, display, tooltip, flagIn);
     }
 
     public static UUID getBoundEntityUUID(ItemStack stack) {

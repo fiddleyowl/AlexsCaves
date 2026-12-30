@@ -2,9 +2,8 @@ package com.github.alexmodguy.alexscaves.server.item;
 
 import net.minecraft.advancements.triggers.CriteriaTriggers;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.stats.Stats;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
@@ -32,7 +31,7 @@ public class DrinkableBottledItem extends Item {
             if (livingEntity instanceof Player player && !((Player) livingEntity).getAbilities().instabuild) {
                 ItemStack itemstack = new ItemStack(Items.GLASS_BOTTLE);
                 if (!player.getInventory().add(itemstack)) {
-                    player.drop(itemstack, false);
+                    player.drop(itemstack, false, Prediction.PREDICTED);
                 }
             }
 
@@ -47,14 +46,6 @@ public class DrinkableBottledItem extends Item {
 
     public ItemUseAnimation getUseAnimation(ItemStack itemStack) {
         return ItemUseAnimation.DRINK;
-    }
-
-    public SoundEvent getDrinkingSound() {
-        return SoundEvents.GENERIC_DRINK;
-    }
-
-    public SoundEvent getEatingSound() {
-        return SoundEvents.GENERIC_DRINK;
     }
 
     public InteractionResult use(Level level, Player player, InteractionHand hand) {

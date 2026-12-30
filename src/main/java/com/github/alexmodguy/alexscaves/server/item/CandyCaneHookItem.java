@@ -17,7 +17,9 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemInstance;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.neoforged.neoforge.common.ItemAbilities;
@@ -27,8 +29,8 @@ import java.util.UUID;
 
 public class CandyCaneHookItem extends Item {
 
-    public CandyCaneHookItem() {
-        super(new Item.Properties().durability(200));
+    public CandyCaneHookItem(Item.Properties properties) {
+        super(properties.durability(200).enchantable(1));
     }
 
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
@@ -48,7 +50,7 @@ public class CandyCaneHookItem extends Item {
 
                 player.awardStat(Stats.ITEM_USED.get(this));
                 player.gameEvent(GameEvent.ITEM_INTERACT_START);
-                player.swing(hand);
+                player.swing(hand, SwingAnimation.DEFAULT, false);
                 return InteractionResult.CONSUME;
             } else if(!(player.getRootVehicle() instanceof GumWormSegmentEntity) && !(itemStackOpposite.is(this) && !isActive(itemStackOpposite))){
                 if (isActive(itemstack)) {
@@ -88,10 +90,10 @@ public class CandyCaneHookItem extends Item {
         return false;
     }
 
-    public void inventoryTick(ItemStack stack, Level level, Entity entity, int i, boolean held) {
-        super.inventoryTick(stack, level, entity, i, held);
+    public void inventoryTick(ItemStack stack, ServerLevel level, Entity entity, EquipmentSlot slot) {
+        super.inventoryTick(stack, level, entity, slot);
 
-        if (entity instanceof Player player && !level.isClientSide() && !(stack == player.getItemBySlot(EquipmentSlot.MAINHAND) || stack == player.getItemBySlot(EquipmentSlot.OFFHAND)) && isActive(stack)) {
+        if (entity instanceof Player player && !(stack == player.getItemBySlot(EquipmentSlot.MAINHAND) || stack == player.getItemBySlot(EquipmentSlot.OFFHAND)) && isActive(stack)) {
             if (!isReelingIn(stack)) {
                 setReelingIn(stack, true);
             }
@@ -158,17 +160,7 @@ public class CandyCaneHookItem extends Item {
     }
 
     @Override
-    public int getEnchantmentValue() {
-        return 1;
-    }
-
-    @Override
-    public boolean isEnchantable(ItemStack stack) {
-        return stack.getCount() == 1;
-    }
-
-    @Override
-    public boolean canPerformAction(ItemStack stack, net.neoforged.neoforge.common.ItemAbility toolAction) {
+    public boolean canPerformAction(ItemInstance stack, net.neoforged.neoforge.common.ItemAbility toolAction) {
         return toolAction == ItemAbilities.FISHING_ROD_CAST || super.canPerformAction(stack, toolAction);
     }
 }

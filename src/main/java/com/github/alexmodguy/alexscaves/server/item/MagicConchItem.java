@@ -33,7 +33,7 @@ public class MagicConchItem extends Item {
         return true;
     }
 
-    public void releaseUsing(ItemStack stack, Level level, LivingEntity player, int useTimeLeft) {
+    public boolean releaseUsing(ItemStack stack, Level level, LivingEntity player, int useTimeLeft) {
         level.playSound(null, player, ACSoundRegistry.MAGIC_CONCH_CAST.get(), SoundSource.RECORDS, 16.0F, 1.0F);
         int i = this.getUseDuration(stack, player) - useTimeLeft;
         boolean hurtRelations = false;
@@ -93,26 +93,16 @@ public class MagicConchItem extends Item {
             }
             if (player instanceof Player realPlayer) {
                 realPlayer.awardStat(Stats.ITEM_USED.get(this));
-                realPlayer.getCooldowns().addCooldown(this, time);
+                realPlayer.getCooldowns().addCooldown(stack, time);
             }
         }
-
+        return i > 25;
     }
 
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
         player.startUsingItem(hand);
         level.gameEvent(GameEvent.INSTRUMENT_PLAY, player.position(), GameEvent.Context.of(player));
         return InteractionResult.CONSUME;
-    }
-
-    @Override
-    public int getEnchantmentValue() {
-        return 1;
-    }
-
-    @Override
-    public boolean isEnchantable(ItemStack stack) {
-        return stack.getCount() == 1;
     }
 
     @Override
@@ -142,7 +132,7 @@ public class MagicConchItem extends Item {
             deepOne.yBodyRot = f;
             deepOne.setYHeadRot(f);
             deepOne.setSummonedBy(summoner, time);
-            deepOne.finalizeSpawn((ServerLevel) summoner.level(), summoner.level().getCurrentDifficultyAt(BlockPos.containing(at)), EntitySpawnReason.TRIGGERED, (SpawnGroupData) null);
+            deepOne.finalizeSpawn((ServerLevel) summoner.level(), ((ServerLevel) summoner.level()).getCurrentDifficultyAt(BlockPos.containing(at)), EntitySpawnReason.TRIGGERED, (SpawnGroupData) null);
             if (deepOne.checkSpawnObstruction(summoner.level())) {
                 summoner.level().addFreshEntity(deepOne);
                 deepOne.copyTarget(summoner);

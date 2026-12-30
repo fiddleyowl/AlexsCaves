@@ -22,10 +22,12 @@ import net.minecraft.world.item.component.CustomData;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
@@ -33,12 +35,13 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.ItemUseAnimation;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.*;
 
 import javax.annotation.Nullable;
-import java.util.List;
+import java.util.function.Consumer;
 import java.util.function.Predicate;
 
 public class RaygunItem extends Item implements UpdatesStackTags, AlwaysCombinableOnAnvil {
@@ -49,18 +52,8 @@ public class RaygunItem extends Item implements UpdatesStackTags, AlwaysCombinab
         return stack.getItem() == ACBlockRegistry.URANIUM_ROD.get().asItem();
     };
 
-    public RaygunItem() {
-        super(new Item.Properties().stacksTo(1));
-    }
-
-    @Override
-    public int getEnchantmentValue() {
-        return 1;
-    }
-
-    @Override
-    public boolean isEnchantable(ItemStack stack) {
-        return stack.getCount() == 1;
+    public RaygunItem(Item.Properties properties) {
+        super(properties.stacksTo(1).enchantable(1));
     }
 
     public static boolean hasCharge(ItemStack stack) {
@@ -112,34 +105,36 @@ public class RaygunItem extends Item implements UpdatesStackTags, AlwaysCombinab
         return 72000;
     }
 
-    public void inventoryTick(ItemStack stack, Level level, Entity entity, int i, boolean held) {
-        super.inventoryTick(stack, level, entity, i, held);
+    public void inventoryTick(ItemStack stack, ServerLevel level, Entity entity, EquipmentSlot slot) {
+        super.inventoryTick(stack, level, entity, slot);
         boolean using = entity instanceof LivingEntity living && living.getUseItem().equals(stack);
-        int useTime = getUseTime(stack);
-        if(!level.isClientSide()){
-            if (ACEnchantmentHelper.getEnchantmentLevel(level, ACEnchantmentRegistry.SOLAR, stack) > 0 && !using) {
-                int charge = getCharge(stack);
-                if (charge > 0 && level.getRandom().nextFloat() < 0.02F) {
-                    BlockPos playerPos = entity.blockPosition().above();
-                    float timeOfDay = level.getTimeOfDay(1.0F); //night starts at 0.259 and ends at 0.74
-                    if (level.canSeeSky(playerPos) && level.isDay() && !level.dimensionType().hasFixedTime() && (timeOfDay < 0.259 || timeOfDay > 0.74)) {
-                        setCharge(stack, charge - 1);
-                        setUseTime(stack, 0);
-                    }
+        if (ACEnchantmentHelper.getEnchantmentLevel(level, ACEnchantmentRegistry.SOLAR, stack) > 0 && !using) {
+            int charge = getCharge(stack);
+            if (charge > 0 && level.getRandom().nextFloat() < 0.02F) {
+                BlockPos playerPos = entity.blockPosition().above();
+                float timeOfDay = (float) Mth.frac(level.getOverworldClockTime() / 24000.0D - 0.25D); //night starts at 0.259 and ends at 0.74
+                if (level.canSeeSky(playerPos) && level.isBrightOutside() && !level.dimensionType().hasFixedTime() && (timeOfDay < 0.259 || timeOfDay > 0.74)) {
+                    setCharge(stack, charge - 1);
+                    setUseTime(stack, 0);
                 }
             }
-        }else{
-            CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
-            if (tag.getIntOr("PrevUseTime", 0) != tag.getIntOr("UseTime", 0)) {
-                tag.putInt("PrevUseTime", getUseTime(stack));
-                stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
-            }
-            if (using && useTime < 5.0F) {
-                setUseTime(stack, useTime + 1);
-            }
-            if (!using && useTime > 0.0F) {
-                setUseTime(stack, useTime - 1);
-            }
+        }
+    }
+
+    @Override
+    public void clientInventoryTick(ItemStack stack, Level level, Entity entity, EquipmentSlot slot) {
+        boolean using = entity instanceof LivingEntity living && living.getUseItem().equals(stack);
+        int useTime = getUseTime(stack);
+        CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
+        if (tag.getIntOr("PrevUseTime", 0) != tag.getIntOr("UseTime", 0)) {
+            tag.putInt("PrevUseTime", getUseTime(stack));
+            stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
+        }
+        if (using && useTime < 5.0F) {
+            setUseTime(stack, useTime + 1);
+        }
+        if (!using && useTime > 0.0F) {
+            setUseTime(stack, useTime - 1);
         }
     }
 
@@ -196,7 +191,7 @@ public class RaygunItem extends Item implements UpdatesStackTags, AlwaysCombinab
             while(fakeRayTraceProgress < maxDist){
                 startClip = startClip.add(living.getViewVector(1.0F));
                 Vec3 endClip = startClip.add(living.getViewVector(1.0F));
-                HitResult attemptedHitResult = ProjectileUtil.getEntityHitResult(level, living, startClip, endClip, maxAABB, Entity::canBeHitByProjectile);
+                HitResult attemptedHitResult = ProjectileUtil.getEntityHitResult(level, living, startClip, endClip, maxAABB, Entity::canBeHitByProjectile, ProjectileUtil.DEFAULT_ENTITY_HIT_RESULT_MARGIN);
                 if(attemptedHitResult != null){
                     realHitResult = attemptedHitResult;
                     break;
@@ -306,12 +301,13 @@ public class RaygunItem extends Item implements UpdatesStackTags, AlwaysCombinab
         }
     }
 
-    public void releaseUsing(ItemStack stack, Level level, LivingEntity player, int useTimeLeft) {
+    public boolean releaseUsing(ItemStack stack, Level level, LivingEntity player, int useTimeLeft) {
         super.releaseUsing(stack, level, player, useTimeLeft);
         if (level.isClientSide()) {
             AlexsCaves.sendMSGToServer(new UpdateItemTagMessage(player.getId(), stack));
         }
         AlexsCaves.PROXY.clearSoundCacheFor(player);
+        return false;
     }
 
     public boolean isBarVisible(ItemStack stack) {
@@ -330,10 +326,10 @@ public class RaygunItem extends Item implements UpdatesStackTags, AlwaysCombinab
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flagIn) {
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flagIn) {
         if (getCharge(stack) != 0) {
             String chargeLeft = "" + (int) (MAX_CHARGE - getCharge(stack));
-            tooltip.add(Component.translatable("item.alexscaves.raygun.charge", chargeLeft, MAX_CHARGE).withStyle(ChatFormatting.GREEN));
+            tooltip.accept(Component.translatable("item.alexscaves.raygun.charge", chargeLeft, MAX_CHARGE).withStyle(ChatFormatting.GREEN));
         }
     }
 

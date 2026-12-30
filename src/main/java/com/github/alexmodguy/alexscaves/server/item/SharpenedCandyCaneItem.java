@@ -30,7 +30,7 @@ public class SharpenedCandyCaneItem extends Item {
                 .build();
     }
 
-    public boolean hurtEnemy(ItemStack stack, LivingEntity hurtEntity, LivingEntity player) {
+    public void hurtEnemy(ItemStack stack, LivingEntity hurtEntity, LivingEntity player) {
         if (player instanceof Player player1 && !player1.isCreative()) {
             stack.shrink(1);
             player1.playSound(SoundEvents.ITEM_BREAK);
@@ -43,7 +43,6 @@ public class SharpenedCandyCaneItem extends Item {
             Vec3 particlePos = playerCenter.subtract(hurtCenter).normalize().scale(hurtEntity.getBbWidth() * 0.6F).add(hurtCenter);
             serverLevel.sendParticles(itemParticleOption, particlePos.x, particlePos.y, particlePos.z, 15, 0.3D, hurtEntity.getRandom().nextFloat() * 0.1F - 0.05F, 0.2F, hurtEntity.getRandom().nextFloat() * 0.1F - 0.05F);
         }
-        return true;
     }
 
 }

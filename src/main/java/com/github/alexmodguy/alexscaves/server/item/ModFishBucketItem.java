@@ -9,39 +9,42 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.Bucketable;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.MobBucketItem;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.Fluid;
 
 import javax.annotation.Nullable;
-import java.util.List;
+import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 public class ModFishBucketItem extends MobBucketItem {
 
-    private final Supplier<? extends EntityType<?>> fishTypeSupplier;
+    private final Supplier<? extends EntityType<? extends Mob>> fishTypeSupplier;
 
-    public ModFishBucketItem(Supplier<? extends EntityType<?>> fishTypeIn, Supplier<? extends Fluid> fluid, Item.Properties builder) {
+    public ModFishBucketItem(Supplier<? extends EntityType<? extends Mob>> fishTypeIn, Supplier<? extends Fluid> fluid, Item.Properties builder) {
         super(fishTypeIn.get(), fluid.get(), SoundEvents.BUCKET_EMPTY_FISH, builder.stacksTo(1));
         this.fishTypeSupplier = fishTypeIn;
     }
 
-    public EntityType<?> getFishType() {
+    public EntityType<? extends Mob> getFishType() {
         return this.fishTypeSupplier.get();
     }
 
-    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flagIn) {
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flagIn) {
         EntityType<?> fishType = getFishType();
     }
 
     @Override
-    public void checkExtraContent(@Nullable Player player, Level level, ItemStack stack, BlockPos pos) {
+    public void checkExtraContent(@Nullable LivingEntity player, Level level, ItemStack stack, BlockPos pos) {
         if (level instanceof ServerLevel) {
             this.spawnFish((ServerLevel) level, stack, pos);
             level.gameEvent(player, GameEvent.ENTITY_PLACE, pos);

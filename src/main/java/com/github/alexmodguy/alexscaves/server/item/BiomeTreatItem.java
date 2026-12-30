@@ -16,25 +16,27 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.*;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 import java.awt.*;
-import java.util.List;
+import java.util.function.Consumer;
 
 public class BiomeTreatItem extends CaveInfoItem {
 
-    public BiomeTreatItem() {
-        super(new Item.Properties().stacksTo(1).food(ACFoods.BIOME_TREAT), false);
+    public BiomeTreatItem(Item.Properties properties) {
+        super(properties.stacksTo(1).food(ACFoods.BIOME_TREAT, ACFoods.consumableFor(ACFoods.BIOME_TREAT)), false);
     }
 
     @Override
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
         ItemStack itemstack = player.getItemInHand(hand);
-        if (itemstack.has(DataComponents.FOOD) && getCaveBiome(itemstack) == null) {
-            if (player.canEat(itemstack.getFoodProperties(player).canAlwaysEat())) {
+        FoodProperties foodProperties = itemstack.get(DataComponents.FOOD);
+        if (foodProperties != null && getCaveBiome(itemstack) == null) {
+            if (player.canEat(foodProperties.canAlwaysEat())) {
                 player.startUsingItem(hand);
                 return InteractionResult.CONSUME;
             } else {
@@ -46,12 +48,12 @@ public class BiomeTreatItem extends CaveInfoItem {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flagIn) {
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flagIn) {
         ResourceKey<Biome> biomeResourceKey = getCaveBiome(stack);
         if (biomeResourceKey == null) {
-            tooltip.add(Component.translatable("item.alexscaves.biome_treat.desc").withStyle(ChatFormatting.GRAY));
+            tooltip.accept(Component.translatable("item.alexscaves.biome_treat.desc").withStyle(ChatFormatting.GRAY));
         }
-        super.appendHoverText(stack, context, tooltip, flagIn);
+        super.appendHoverText(stack, context, display, tooltip, flagIn);
     }
 
     public static int getBiomeTreatColorOf(Level level, ItemStack stack) {
@@ -72,16 +74,6 @@ public class BiomeTreatItem extends CaveInfoItem {
             return map;
         }
         return super.finishUsingItem(stack, level, livingEntity);
-    }
-
-    @Override
-    public FoodProperties getFoodProperties(ItemStack stack, @Nullable LivingEntity entity) {
-        return getCaveBiome(stack) == null ? ACFoods.BIOME_TREAT : ACFoods.BIOME_TREAT_DONE;
-    }
-
-    @Override
-    public SoundEvent getDrinkingSound() {
-        return SoundEvents.GENERIC_EAT;
     }
 
     @Override

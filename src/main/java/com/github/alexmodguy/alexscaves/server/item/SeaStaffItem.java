@@ -5,6 +5,7 @@ import com.github.alexmodguy.alexscaves.server.enchantment.ACEnchantmentRegistry
 import com.github.alexmodguy.alexscaves.server.entity.item.WaterBoltEntity;
 import com.github.alexmodguy.alexscaves.server.misc.ACSoundRegistry;
 import com.github.alexthe666.citadel.server.entity.EntityFluidHelper;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.util.Mth;
@@ -17,6 +18,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
@@ -32,7 +34,7 @@ public class SeaStaffItem extends Item {
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
         ItemStack itemstack = player.getItemInHand(hand);
         level.playSound((Player) null, player.getX(), player.getY(), player.getZ(), ACSoundRegistry.SEA_STAFF_CAST.get(), SoundSource.PLAYERS, 0.5F, (level.getRandom().nextFloat() * 0.45F + 0.75F));
-        player.swing(hand);
+        player.swing(hand, SwingAnimation.DEFAULT, false);
         float seekAmount = ACEnchantmentHelper.getEnchantmentLevel(level, ACEnchantmentRegistry.SOAK_SEEKING, itemstack);
         if (!level.isClientSide()) {
             double dist = 128;
@@ -88,25 +90,13 @@ public class SeaStaffItem extends Item {
         return closestValid;
     }
 
-    @Override
-    public int getEnchantmentValue() {
-        return 1;
-    }
-
-    @Override
-    public boolean isEnchantable(ItemStack stack) {
-        return stack.getCount() == 1;
-    }
-
-    public void inventoryTick(ItemStack stack, Level level, Entity entity, int i, boolean held) {
-        super.inventoryTick(stack, level, entity, i, held);
+    public void inventoryTick(ItemStack stack, ServerLevel level, Entity entity, EquipmentSlot slot) {
+        super.inventoryTick(stack, level, entity, slot);
         boolean using = entity instanceof LivingEntity living && living.getUseItem().equals(stack);
-        if (!level.isClientSide()) {
-            if (ACEnchantmentHelper.getEnchantmentLevel(level, ACEnchantmentRegistry.SEAPAIRING, stack) > 0 && !using) {
-                if (level.getRandom().nextFloat() < 0.02F) {
-                    if (EntityFluidHelper.isInWaterRainOrBubble(entity)) {
-                        stack.setDamageValue(Math.min(0, stack.getDamageValue() - 1));
-                    }
+        if (ACEnchantmentHelper.getEnchantmentLevel(level, ACEnchantmentRegistry.SEAPAIRING, stack) > 0 && !using) {
+            if (level.getRandom().nextFloat() < 0.02F) {
+                if (EntityFluidHelper.isInWaterRainOrBubble(entity)) {
+                    stack.setDamageValue(Math.min(0, stack.getDamageValue() - 1));
                 }
             }
         }

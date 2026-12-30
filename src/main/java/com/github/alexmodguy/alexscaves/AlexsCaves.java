@@ -109,11 +109,11 @@ public class AlexsCaves {
         modEventBus.addListener(this::registerTicketControllers);
         modEventBus.addListener(ACSoundTypes::gatherSoundSets);
         NeoForge.EVENT_BUS.register(new CommonEvents());
-        NeoForge.EVENT_BUS.addListener(ACEffectRegistry::registerBrewingRecipes);
         ACBlockRegistry.DEF_REG.register(modEventBus);
         ACBlockEntityRegistry.DEF_REG.register(modEventBus);
         modEventBus.addListener(ACBlockEntityRegistry::expandVanillaDefinitions);
         ACItemRegistry.DEF_REG.register(modEventBus);
+        ACItemRegistry.DISPENSE_BEHAVIOR_TYPE_DEF_REG.register(modEventBus);
         ACParticleRegistry.DEF_REG.register(modEventBus);
         ACEntityRegistry.DEF_REG.register(modEventBus);
         ACEntityDataRegistry.DEF_REG.register(modEventBus);

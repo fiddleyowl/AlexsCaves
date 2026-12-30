@@ -4,12 +4,14 @@ import com.github.alexmodguy.alexscaves.server.enchantment.ACEnchantmentHelper;
 import com.github.alexmodguy.alexscaves.server.enchantment.ACEnchantmentRegistry;
 import com.github.alexmodguy.alexscaves.server.entity.item.GumballEntity;
 import com.github.alexmodguy.alexscaves.server.misc.ACSoundRegistry;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -28,18 +30,8 @@ public class ShotGumItem extends Item implements UpdatesStackTags, AlwaysCombina
     };
     public static final int MAX_AMMO = 4;
 
-    public ShotGumItem() {
-        super(new Item.Properties().stacksTo(1));
-    }
-
-    @Override
-    public int getEnchantmentValue() {
-        return 1;
-    }
-
-    @Override
-    public boolean isEnchantable(ItemStack stack) {
-        return stack.getCount() == 1;
+    public ShotGumItem(Item.Properties properties) {
+        super(properties.stacksTo(1).enchantable(1));
     }
 
     public boolean shouldCauseReequipAnimation(ItemStack oldStack, ItemStack newStack, boolean slotChanged) {
@@ -137,8 +129,17 @@ public class ShotGumItem extends Item implements UpdatesStackTags, AlwaysCombina
         return 72000;
     }
 
-    public void inventoryTick(ItemStack stack, Level level, Entity entity, int i, boolean held) {
-        super.inventoryTick(stack, level, entity, i, held);
+    public void inventoryTick(ItemStack stack, ServerLevel level, Entity entity, EquipmentSlot slot) {
+        super.inventoryTick(stack, level, entity, slot);
+        tickShotGum(stack, level, entity);
+    }
+
+    @Override
+    public void clientInventoryTick(ItemStack stack, Level level, Entity entity, EquipmentSlot slot) {
+        tickShotGum(stack, level, entity);
+    }
+
+    private static void tickShotGum(ItemStack stack, Level level, Entity entity) {
         boolean shooting = isShooting(stack);
         int shootTime = getShootTime(stack);
         CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
@@ -178,7 +179,7 @@ public class ShotGumItem extends Item implements UpdatesStackTags, AlwaysCombina
                     gumballEntity.shootFromRotation(entity, entity.getXRot(), entity.getYRot(), 0.0F, explosiveEnchant ? 0.5F : 1.5F, 5.0F);
                     gumballEntity.setMaximumBounces(maximumBounces);
                     gumballEntity.setDamage(4.0F);
-                    if(!level.isClientSide()){
+                    if(level instanceof ServerLevel){
                         level.addFreshEntity(gumballEntity);
                     }
                 }

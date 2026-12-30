@@ -1,15 +1,19 @@
 package com.github.alexmodguy.alexscaves.server.item;
 
 import com.github.alexmodguy.alexscaves.AlexsCaves;
-import com.github.alexmodguy.alexscaves.server.block.ACBlockRegistry;
 import com.github.alexmodguy.alexscaves.server.enchantment.ACEnchantmentHelper;
 import com.github.alexmodguy.alexscaves.server.enchantment.ACEnchantmentRegistry;
 import com.github.alexmodguy.alexscaves.server.entity.ACEntityRegistry;
 import com.github.alexmodguy.alexscaves.server.entity.item.MagneticWeaponEntity;
 import com.github.alexmodguy.alexscaves.server.misc.ACSoundRegistry;
 import com.github.alexmodguy.alexscaves.server.misc.ACTagRegistry;
+import net.minecraft.core.HolderSet;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.dispenser.DispenseBehaviorIds;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
@@ -23,13 +27,17 @@ import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.UseEffects;
+import net.minecraft.world.item.enchantment.Repairable;
 import net.minecraft.world.level.Level;
 
 public class GalenaGauntletItem extends Item {
-    public GalenaGauntletItem() {
+    public GalenaGauntletItem(Item.Properties properties) {
         // The Galena Gauntlet is a combat item that shouldn't slow the player while being used.
-        super(new Item.Properties().stacksTo(1).durability(400).rarity(Rarity.UNCOMMON)
-                .component(DataComponents.USE_EFFECTS, new UseEffects(false, true, 1.0F)));
+        super(properties.stacksTo(1).durability(400).rarity(Rarity.UNCOMMON)
+                .enchantable(1)
+                .dispensed(DispenseBehaviorIds.EQUIPMENT)
+                .component(DataComponents.USE_EFFECTS, new UseEffects(false, true, 1.0F))
+                .delayedComponent(DataComponents.REPAIRABLE, context -> new Repairable(HolderSet.direct(context.getOrThrow(ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "packed_galena")))))));
     }
 
     public InteractionResult use(Level level, Player player, InteractionHand interactionHand) {
@@ -47,18 +55,15 @@ public class GalenaGauntletItem extends Item {
         }
     }
 
-    public boolean isValidRepairItem(ItemStack item, ItemStack repairItem) {
-        return repairItem.is(ACBlockRegistry.PACKED_GALENA.get().asItem()) || super.isValidRepairItem(item, repairItem);
-    }
-
-    public void releaseUsing(ItemStack stack, Level level, LivingEntity player, int useTimeLeft) {
+    public boolean releaseUsing(ItemStack stack, Level level, LivingEntity player, int useTimeLeft) {
         super.releaseUsing(stack, level, player, useTimeLeft);
         if(player instanceof Player realPlayer){
-            realPlayer.getCooldowns().addCooldown(this, 5);
+            realPlayer.getCooldowns().addCooldown(stack, 5);
 
         }
         AlexsCaves.PROXY.clearSoundCacheFor(player);
         player.playSound(ACSoundRegistry.GALENA_GAUNTLET_STOP.get());
+        return false;
     }
 
     public ItemUseAnimation getUseAnimation(ItemStack stack) {
@@ -68,16 +73,6 @@ public class GalenaGauntletItem extends Item {
     @Override
     public int getUseDuration(ItemStack stack, LivingEntity entity) {
         return 72000;
-    }
-
-    @Override
-    public int getEnchantmentValue() {
-        return 1;
-    }
-
-    @Override
-    public boolean isEnchantable(ItemStack stack) {
-        return stack.getCount() == 1;
     }
 
     public void onUseTick(Level level, LivingEntity living, ItemStack stack, int timeUsing) {
@@ -115,22 +110,20 @@ public class GalenaGauntletItem extends Item {
         }
     }
 
-    public void inventoryTick(ItemStack stack, Level level, Entity entity, int i, boolean held) {
-        super.inventoryTick(stack, level, entity, i, held);
+    @Override
+    public void clientInventoryTick(ItemStack stack, Level level, Entity entity, EquipmentSlot slot) {
         boolean using = entity instanceof LivingEntity living && living.getUseItem().equals(stack);
-        if (level.isClientSide()) {
-            int useTime = getUseTime(stack);
-            CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
-            if (tag.getIntOr("PrevUseTime", 0) != tag.getIntOr("UseTime", 0)) {
-                tag.putInt("PrevUseTime", getUseTime(stack));
-                stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
-            }
-            if (using && useTime < 5.0F) {
-                setUseTime(stack, useTime + 1);
-            }
-            if (!using && useTime > 0.0F) {
-                setUseTime(stack, useTime - 1);
-            }
+        int useTime = getUseTime(stack);
+        CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
+        if (tag.getIntOr("PrevUseTime", 0) != tag.getIntOr("UseTime", 0)) {
+            tag.putInt("PrevUseTime", getUseTime(stack));
+            stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
+        }
+        if (using && useTime < 5.0F) {
+            setUseTime(stack, useTime + 1);
+        }
+        if (!using && useTime > 0.0F) {
+            setUseTime(stack, useTime - 1);
         }
     }
 

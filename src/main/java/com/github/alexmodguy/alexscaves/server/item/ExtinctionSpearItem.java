@@ -24,7 +24,8 @@ public class ExtinctionSpearItem extends SpearItem {
         super(properties, 8.0D);
     }
 
-    public void releaseUsing(ItemStack itemStack, Level level, LivingEntity livingEntity, int i1) {
+    public boolean releaseUsing(ItemStack itemStack, Level level, LivingEntity livingEntity, int i1) {
+        boolean released = false;
         if (livingEntity instanceof Player player) {
             int i = this.getUseDuration(itemStack, livingEntity) - i1;
             float f = getPowerForTime(i);
@@ -41,9 +42,11 @@ public class ExtinctionSpearItem extends SpearItem {
                     itemStack.shrink(1);
                 }
                 player.awardStat(Stats.ITEM_USED.get(this));
+                released = true;
             }
             killGrottoGhostsFor(player, false);
         }
+        return released;
     }
 
     public void onUseTick(Level level, LivingEntity living, ItemStack stack, int timeUsing) {
@@ -80,7 +83,7 @@ public class ExtinctionSpearItem extends SpearItem {
         return !justTheClosest;
     }
 
-    public boolean hurtEnemy(ItemStack stack, LivingEntity hurtEntity, LivingEntity player) {
+    public void hurtEnemy(ItemStack stack, LivingEntity hurtEntity, LivingEntity player) {
         hurtEntity.igniteForSeconds(5);
         DinosaurSpiritEntity dinosaurSpirit = ACEntityRegistry.DINOSAUR_SPIRIT.get().create(player.level(), EntitySpawnReason.TRIGGERED);
         Vec3 between = player.position().add(hurtEntity.position()).scale(0.5F);
@@ -93,20 +96,6 @@ public class ExtinctionSpearItem extends SpearItem {
         dinosaurSpirit.setDelaySpawn(5);
 
         player.level().addFreshEntity(dinosaurSpirit);
-        return super.hurtEnemy(stack, hurtEntity, player);
-    }
-
-    @Override
-    public int getEnchantmentValue() {
-        return 1;
-    }
-
-    @Override
-    public boolean isEnchantable(ItemStack stack) {
-        return stack.getCount() == 1;
-    }
-
-    public boolean isValidRepairItem(ItemStack item, ItemStack repairItem) {
-        return repairItem.is(ACItemRegistry.TECTONIC_SHARD.get()) || super.isValidRepairItem(item, repairItem);
+        super.hurtEnemy(stack, hurtEntity, player);
     }
 }

@@ -9,6 +9,7 @@ import com.github.alexmodguy.alexscaves.server.potion.ACEffectRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.EquipmentSlotGroup;
@@ -46,17 +47,7 @@ public class PrimitiveClubItem extends Item {
                 .build();
     }
 
-    @Override
-    public int getEnchantmentValue() {
-        return 1;
-    }
-
-    @Override
-    public boolean isEnchantable(ItemStack stack) {
-        return stack.getCount() == 1;
-    }
-
-    public boolean hurtEnemy(ItemStack stack, LivingEntity hurtEntity, LivingEntity player) {
+    public void hurtEnemy(ItemStack stack, LivingEntity hurtEntity, LivingEntity player) {
         stack.hurtAndBreak(1, player, EquipmentSlot.MAINHAND);
         if (!hurtEntity.level().isClientSide()) {
             SoundEvent soundEvent = ACSoundRegistry.PRIMITIVE_CLUB_MISS.get();
@@ -95,7 +86,6 @@ public class PrimitiveClubItem extends Item {
             player.level().playSound((Player) null, player.getX(), player.getY(), player.getZ(), soundEvent, player.getSoundSource(), 1.0F, 1.0F);
 
         }
-        return true;
     }
 
     public boolean mineBlock(ItemStack itemStack, Level level, BlockState state, BlockPos blockPos, LivingEntity
@@ -105,10 +95,6 @@ public class PrimitiveClubItem extends Item {
         }
 
         return true;
-    }
-
-    public boolean isValidRepairItem(ItemStack item, ItemStack repairItem) {
-        return repairItem.is(ACItemRegistry.HEAVY_BONE.get()) || super.isValidRepairItem(item, repairItem);
     }
 
     @Override
@@ -122,26 +108,14 @@ public class PrimitiveClubItem extends Item {
 
     @Override
     public boolean onLeftClickEntity(ItemStack stack, Player player, Entity entity) {
-        return player.getAttackStrengthScale(0) < 0.95 || player.attackAnim != 0;
+        return player.getAttackStrengthScale(0) < 0.95 || player.isSwinging();
     }
 
     @Override
-    public boolean onEntitySwing(ItemStack stack, LivingEntity entity) {
+    public boolean onEntitySwing(ItemStack stack, LivingEntity entity, InteractionHand hand) {
         if (entity instanceof Player player) {
-            if (player.getAttackStrengthScale(0) < 1 && player.attackAnim > 0) {
-                return true;
-            } else {
-                player.swingTime = -1;
-            }
+            return player.getAttackStrengthScale(0) < 1 && player.getSwingAnimation(0) > 0;
         }
         return false;
-    }
-
-    public void inventoryTick(ItemStack stack, Level level, Entity entity, int i, boolean held) {
-        if (entity instanceof Player player && held) {
-            if (player.getAttackStrengthScale(0) < 0.95 && player.attackAnim > 0) {
-                player.swingTime--;
-            }
-        }
     }
 }

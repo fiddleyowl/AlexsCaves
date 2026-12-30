@@ -10,12 +10,14 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BonemealableBlock;
+import net.minecraft.world.level.block.BonemealSource;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.event.EventHooks;
 
 public class FertilizerItem extends Item {
 
-    public FertilizerItem() {
-        super(new Item.Properties());
+    public FertilizerItem(Item.Properties properties) {
+        super(properties);
     }
 
     public InteractionResult useOn(UseOnContext context) {
@@ -50,17 +52,16 @@ public class FertilizerItem extends Item {
 
     private static boolean applyFertilizer(ItemStack itemStack, Level level, BlockPos blockPos, Player player) {
         BlockState blockstate = level.getBlockState(blockPos);
-        var event = new net.neoforged.neoforge.event.entity.player.BonemealEvent(player, level, blockPos, blockstate, itemStack);
-        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(event);
+        var event = EventHooks.fireBonemealEvent(player, level, blockPos, blockstate, BonemealSource.INTERACTION, itemStack);
         if (event.isCanceled()) {
             return event.isSuccessful();
         }
         if (blockstate.getBlock() instanceof BonemealableBlock) {
             BonemealableBlock bonemealableblock = (BonemealableBlock) blockstate.getBlock();
-            if (bonemealableblock.isValidBonemealTarget(level, blockPos, blockstate)) {
+            if (bonemealableblock.isValidBonemealTarget(level, blockPos, blockstate, BonemealSource.INTERACTION)) {
                 if (level instanceof ServerLevel) {
                     for (int boneMealAttempts = 0; boneMealAttempts < 4; boneMealAttempts++) {
-                        bonemealableblock.performBonemeal((ServerLevel) level, level.getRandom(), blockPos, blockstate);
+                        bonemealableblock.performBonemeal((ServerLevel) level, level.getRandom(), blockPos, blockstate, BonemealSource.INTERACTION);
                         blockstate = level.getBlockState(blockPos);
                         if (!(blockstate.getBlock() instanceof BonemealableBlock)) {
                             return true;

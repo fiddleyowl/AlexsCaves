@@ -23,11 +23,13 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.component.SwingAnimation;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 
 import java.awt.*;
-import java.util.List;
+import java.util.function.Consumer;
 
 public class CaveInfoItem extends Item {
 
@@ -67,9 +69,9 @@ public class CaveInfoItem extends Item {
         int color = ACBiomeRegistry.getBiomeTabletColor(biomeResourceKey);
         if (color == -1) {
             if (level != null) {
-                Registry<Biome> registry = level.registryAccess().registry(Registries.BIOME).orElse(null);
-                if (registry != null && registry.getHolder(biomeResourceKey).isPresent()) {
-                    return ConversionCrucibleBlockEntity.calculateBiomeColor(registry.getHolder(biomeResourceKey));
+                Registry<Biome> registry = level.registryAccess().lookup(Registries.BIOME).orElse(null);
+                if (registry != null && registry.get(biomeResourceKey).isPresent()) {
+                    return ConversionCrucibleBlockEntity.calculateBiomeColor(registry.get(biomeResourceKey));
                 }
             }
             return 0;
@@ -85,7 +87,7 @@ public class CaveInfoItem extends Item {
             String biomeStr = biomeResourceKey.identifier().toString();
             CaveBookProgress progress = CaveBookProgress.getCaveBookProgress(player);
             if(progress.unlockNextFor(biomeStr)){
-                player.swing(hand);
+                player.swing(hand, SwingAnimation.DEFAULT, false);
                 if(!level.isClientSide()){
                     CaveBookProgress.saveCaveBookProgress(progress, player);
                     CaveBookProgress.Subcategory subcategory = progress.getLastUnlockedCategory(biomeStr);
@@ -122,13 +124,13 @@ public class CaveInfoItem extends Item {
 
 
     @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flagIn) {
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flagIn) {
         ResourceKey<Biome> biomeResourceKey = getCaveBiome(stack);
         if (biomeResourceKey != null && !this.hideCaveId) {
             String biomeName = "biome." + biomeResourceKey.identifier().toString().replace(":", ".");
-            tooltip.add(Component.translatable(biomeName).withStyle(ChatFormatting.GRAY));
+            tooltip.accept(Component.translatable(biomeName).withStyle(ChatFormatting.GRAY));
         }
-        super.appendHoverText(stack, context, tooltip, flagIn);
+        super.appendHoverText(stack, context, display, tooltip, flagIn);
     }
 
     public static ResourceKey<Biome> getCaveBiome(ItemStack stack) {

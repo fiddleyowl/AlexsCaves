@@ -1,8 +1,7 @@
 package com.github.alexmodguy.alexscaves.server.item;
 
 import com.github.alexmodguy.alexscaves.server.potion.ACEffectRegistry;
-import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -23,7 +22,7 @@ public class RadiationRemovingFoodItem extends Item {
 
     public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity livingEntity) {
         MobEffectInstance mobEffectInstance = livingEntity.getEffect(ACEffectRegistry.IRRADIATED);
-        FoodProperties foodProperties = this.getFoodProperties(stack, livingEntity);
+        FoodProperties foodProperties = stack.get(DataComponents.FOOD);
         if (mobEffectInstance != null && foodProperties != null) {
             float f = Math.min(livingEntity.getMaxHealth(), livingEntity.getHealth() + (float) Math.ceil(foodProperties.nutrition() * 1.5F + 1));
             livingEntity.setHealth(f);
@@ -37,13 +36,5 @@ public class RadiationRemovingFoodItem extends Item {
 
     public ItemUseAnimation getUseAnimation(ItemStack stack) {
         return this == ACItemRegistry.GREEN_SOYLENT.get() ? ItemUseAnimation.DRINK : ItemUseAnimation.EAT;
-    }
-
-    public SoundEvent getDrinkingSound() {
-        return this == ACItemRegistry.GREEN_SOYLENT.get() ? SoundEvents.HONEY_DRINK : super.getDrinkingSound();
-    }
-
-    public SoundEvent getEatingSound() {
-        return this == ACItemRegistry.GREEN_SOYLENT.get() ? SoundEvents.HONEY_DRINK : super.getEatingSound();
     }
 }

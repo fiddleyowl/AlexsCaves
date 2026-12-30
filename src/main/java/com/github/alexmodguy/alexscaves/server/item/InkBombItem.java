@@ -1,17 +1,21 @@
 package com.github.alexmodguy.alexscaves.server.item;
 
 import com.github.alexmodguy.alexscaves.server.entity.item.InkBombEntity;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Position;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ProjectileItem;
 import net.minecraft.world.level.Level;
 
-public class InkBombItem extends Item {
+public class InkBombItem extends Item implements ProjectileItem {
 
     private final boolean glowing;
 
@@ -34,5 +38,13 @@ public class InkBombItem extends Item {
         player.awardStat(Stats.ITEM_USED.get(this));
         itemstack.consume(1, player);
         return InteractionResult.SUCCESS;
+    }
+
+    @Override
+    public Projectile asProjectile(Level level, Position position, ItemStack itemStack, Direction direction) {
+        InkBombEntity bomb = new InkBombEntity(level, position.x(), position.y(), position.z());
+        bomb.setItem(itemStack);
+        bomb.setGlowingBomb(this.glowing);
+        return bomb;
     }
 }

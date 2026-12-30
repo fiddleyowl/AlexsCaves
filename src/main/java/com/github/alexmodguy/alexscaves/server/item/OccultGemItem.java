@@ -14,14 +14,17 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
@@ -30,17 +33,17 @@ import net.neoforged.neoforge.common.world.chunk.TicketController;
 import net.minecraft.resources.Identifier;
 
 import javax.annotation.Nullable;
-import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Consumer;
 
 public class OccultGemItem extends Item {
 
     public static final TicketController TICKET_CONTROLLER = new TicketController(
             Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "occult_gem"));
 
-    public OccultGemItem() {
-        super(new Properties());
+    public OccultGemItem(Item.Properties properties) {
+        super(properties);
     }
 
     public static boolean isActive(ItemStack itemStack) {
@@ -102,29 +105,27 @@ public class OccultGemItem extends Item {
     }
 
 
-    public void inventoryTick(ItemStack itemStack, Level level, Entity entity, int i, boolean b) {
-        if (!level.isClientSide()) {
-            if (isActive(itemStack)) {
-                CompoundTag compoundtag = itemStack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
-                if (compoundtag.contains("BeholderTracked") && !compoundtag.getBooleanOr("BeholderTracked", false)) {
-                    return;
-                }
-                Optional<ResourceKey<Level>> optional = getBeholderDimension(compoundtag);
-                if (optional.isPresent() && optional.get() == level.dimension() && compoundtag.contains("BeholderPos")) {
-                    Optional<BlockPos> blockposOpt = compoundtag.read("BeholderPos", BlockPos.CODEC);
-                    if (blockposOpt.isPresent()) {
-                        BlockPos blockpos = blockposOpt.get();
-                        boolean flag = false;
-                        if ((entity.tickCount + entity.getId()) % 20 == 0) {
-                            if (level.isLoaded(blockpos) && !level.getBlockState(blockpos).is(ACBlockRegistry.BEHOLDER.get())) {
-                                flag = true;
-                            }
+    public void inventoryTick(ItemStack itemStack, ServerLevel level, Entity entity, EquipmentSlot slot) {
+        if (isActive(itemStack)) {
+            CompoundTag compoundtag = itemStack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
+            if (compoundtag.contains("BeholderTracked") && !compoundtag.getBooleanOr("BeholderTracked", false)) {
+                return;
+            }
+            Optional<ResourceKey<Level>> optional = getBeholderDimension(compoundtag);
+            if (optional.isPresent() && optional.get() == level.dimension() && compoundtag.contains("BeholderPos")) {
+                Optional<BlockPos> blockposOpt = compoundtag.read("BeholderPos", BlockPos.CODEC);
+                if (blockposOpt.isPresent()) {
+                    BlockPos blockpos = blockposOpt.get();
+                    boolean flag = false;
+                    if ((entity.tickCount + entity.getId()) % 20 == 0) {
+                        if (level.isLoaded(blockpos) && !level.getBlockState(blockpos).is(ACBlockRegistry.BEHOLDER.get())) {
+                            flag = true;
                         }
-                        if (!level.isInWorldBounds(blockpos) || flag) {
-                            compoundtag.remove("BeholderPos");
-                            compoundtag.remove("BeholderDimension");
-                            itemStack.set(DataComponents.CUSTOM_DATA, CustomData.of(compoundtag));
-                        }
+                    }
+                    if (!level.isInWorldBounds(blockpos) || flag) {
+                        compoundtag.remove("BeholderPos");
+                        compoundtag.remove("BeholderDimension");
+                        itemStack.set(DataComponents.CUSTOM_DATA, CustomData.of(compoundtag));
                     }
                 }
             }
@@ -155,7 +156,7 @@ public class OccultGemItem extends Item {
                 }
 
                 if (!player.getInventory().add(itemstack1)) {
-                    player.drop(itemstack1, false);
+                    player.drop(itemstack1, false, Prediction.PREDICTED);
                 }
             }
 
@@ -182,7 +183,7 @@ public class OccultGemItem extends Item {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flagIn) {
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flagIn) {
         CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
         if (!tag.isEmpty() && tag.contains("BeholderPos")) {
             Optional<ResourceKey<Level>> optional = getBeholderDimension(tag);
@@ -190,9 +191,9 @@ public class OccultGemItem extends Item {
             if (optional.isPresent() && blockposOpt.isPresent()) {
                 BlockPos blockpos = blockposOpt.get();
                 Component untranslated = Component.translatable("item.alexscaves.occult_gem.desc", blockpos.getX(), blockpos.getY(), blockpos.getZ()).withStyle(ChatFormatting.GRAY);
-                tooltip.add(untranslated);
+                tooltip.accept(untranslated);
             }
         }
-        super.appendHoverText(stack, context, tooltip, flagIn);
+        super.appendHoverText(stack, context, display, tooltip, flagIn);
     }
 }

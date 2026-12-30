@@ -20,8 +20,8 @@ import net.minecraft.world.phys.Vec3;
 
 public class MothDustItem extends Item {
 
-    public MothDustItem() {
-        super(new Item.Properties());
+    public MothDustItem(Item.Properties properties) {
+        super(properties);
     }
 
     public ItemUseAnimation getUseAnimation(ItemStack stack) {
@@ -33,7 +33,7 @@ public class MothDustItem extends Item {
         return InteractionResult.CONSUME;
     }
 
-    public void releaseUsing(ItemStack itemStack, Level level, LivingEntity living, int time) {
+    public boolean releaseUsing(ItemStack itemStack, Level level, LivingEntity living, int time) {
         if (living instanceof Player player) {
             int i = this.getUseDuration(itemStack, living) - time;
             float strength = getPowerForTime(i);
@@ -63,7 +63,9 @@ public class MothDustItem extends Item {
             if(!player.isCreative()){
                 itemStack.shrink(1);
             }
+            return true;
         }
+        return false;
     }
 
     @Override

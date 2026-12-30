@@ -13,6 +13,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
@@ -28,6 +29,7 @@ import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -40,8 +42,8 @@ import java.util.function.Predicate;
 
 public class DreadbowItem extends ProjectileWeaponItem implements UpdatesStackTags {
 
-    public DreadbowItem() {
-        super(new Item.Properties().rarity(ACItemRegistry.getRarityDemonic()).durability(500));
+    public DreadbowItem(Item.Properties properties) {
+        super(properties.rarity(ACItemRegistry.getRarityDemonic()).durability(500).enchantable(1));
     }
 
     // Helper methods for custom data
@@ -59,7 +61,7 @@ public class DreadbowItem extends ProjectileWeaponItem implements UpdatesStackTa
         CompoundTag tag = getCustomData(itemStackIn);
         if(tag.contains("LastUsedArrowType")) {
             String str = tag.getStringOr("LastUsedArrowType", "");
-            return BuiltInRegistries.ENTITY_TYPE.get(Identifier.parse(str));
+            return BuiltInRegistries.ENTITY_TYPE.getOptional(Identifier.tryParse(str)).orElse(null);
         }
         return null;
     }
@@ -91,50 +93,48 @@ public class DreadbowItem extends ProjectileWeaponItem implements UpdatesStackTa
         return 72000;
     }
 
-    public void inventoryTick(ItemStack stack, Level level, Entity entity, int i, boolean held) {
-        super.inventoryTick(stack, level, entity, i, held);
+    @Override
+    public void clientInventoryTick(ItemStack stack, Level level, Entity entity, EquipmentSlot slot) {
         boolean using = entity instanceof LivingEntity living && living.getUseItem().equals(stack);
         int useTime = getUseTime(stack);
-        if (level.isClientSide()) {
-            CompoundTag tag = getCustomData(stack);
-            if (tag.getIntOr("PrevUseTime", 0) != tag.getIntOr("UseTime", 0)) {
-                tag.putInt("PrevUseTime", getUseTime(stack));
-                setCustomData(stack, tag);
-            }
+        CompoundTag tag = getCustomData(stack);
+        if (tag.getIntOr("PrevUseTime", 0) != tag.getIntOr("UseTime", 0)) {
+            tag.putInt("PrevUseTime", getUseTime(stack));
+            setCustomData(stack, tag);
+        }
 
-            if (using && getPerfectShotTicks(stack) > 0) {
-                setPerfectShotTicks(stack, getPerfectShotTicks(stack) - 1);
-                AlexsCaves.sendMSGToServer(new UpdateItemTagMessage(entity.getId(), stack));
-            }
-            boolean relentless = ACEnchantmentHelper.hasEnchantment(level, ACEnchantmentRegistry.RELENTLESS_DARKNESS, stack);
-            int twilightPerfection = ACEnchantmentHelper.getEnchantmentLevel(level, ACEnchantmentRegistry.TWILIGHT_PERFECTION, stack);
-            int maxLoadTime = getMaxLoadTime(level, stack);
-            if (using && useTime < maxLoadTime) {
-                int set = useTime + (relentless ? 3 : 1);
-                setUseTime(stack, set);
-                if(twilightPerfection > 0){
-                    if(set >= maxLoadTime && useTime <= maxLoadTime){
-                        setPerfectShotTicks(stack, 4 + (twilightPerfection - 1) * 3);
-                        AlexsCaves.sendMSGToServer(new UpdateItemTagMessage(entity.getId(), stack));
-                    }else{
-                        setPerfectShotTicks(stack, 0);
-                        AlexsCaves.sendMSGToServer(new UpdateItemTagMessage(entity.getId(), stack));
-                    }
+        if (using && getPerfectShotTicks(stack) > 0) {
+            setPerfectShotTicks(stack, getPerfectShotTicks(stack) - 1);
+            AlexsCaves.sendMSGToServer(new UpdateItemTagMessage(entity.getId(), stack));
+        }
+        boolean relentless = ACEnchantmentHelper.hasEnchantment(level, ACEnchantmentRegistry.RELENTLESS_DARKNESS, stack);
+        int twilightPerfection = ACEnchantmentHelper.getEnchantmentLevel(level, ACEnchantmentRegistry.TWILIGHT_PERFECTION, stack);
+        int maxLoadTime = getMaxLoadTime(level, stack);
+        if (using && useTime < maxLoadTime) {
+            int set = useTime + (relentless ? 3 : 1);
+            setUseTime(stack, set);
+            if(twilightPerfection > 0){
+                if(set >= maxLoadTime && useTime <= maxLoadTime){
+                    setPerfectShotTicks(stack, 4 + (twilightPerfection - 1) * 3);
+                    AlexsCaves.sendMSGToServer(new UpdateItemTagMessage(entity.getId(), stack));
+                }else{
+                    setPerfectShotTicks(stack, 0);
+                    AlexsCaves.sendMSGToServer(new UpdateItemTagMessage(entity.getId(), stack));
                 }
             }
-            if(relentless){
-                if (using && useTime >= maxLoadTime) {
-                    setUseTime(stack, 0);
-                }
+        }
+        if(relentless){
+            if (using && useTime >= maxLoadTime) {
+                setUseTime(stack, 0);
             }
-            if (!using && useTime > 0.0F) {
-                setUseTime(stack, Math.max(0, useTime - 5));
-                setPerfectShotTicks(stack, 0);
-            }
-            if(using){
-                Vec3 particlePos = entity.position().add((level.getRandom().nextFloat() - 0.5F) * 2.5F, 0F, (level.getRandom().nextFloat() - 0.5F) * 2.5F);
-                level.addParticle(ACParticleRegistry.UNDERZEALOT_MAGIC.get(), particlePos.x, particlePos.y, particlePos.z, entity.getX(), entity.getY(0.5F), entity.getZ());
-            }
+        }
+        if (!using && useTime > 0.0F) {
+            setUseTime(stack, Math.max(0, useTime - 5));
+            setPerfectShotTicks(stack, 0);
+        }
+        if(using){
+            Vec3 particlePos = entity.position().add((level.getRandom().nextFloat() - 0.5F) * 2.5F, 0F, (level.getRandom().nextFloat() - 0.5F) * 2.5F);
+            level.addParticle(ACParticleRegistry.UNDERZEALOT_MAGIC.get(), particlePos.x, particlePos.y, particlePos.z, entity.getX(), entity.getY(0.5F), entity.getZ());
         }
     }
 
@@ -194,17 +194,7 @@ public class DreadbowItem extends ProjectileWeaponItem implements UpdatesStackTa
         return f;
     }
 
-    @Override
-    public int getEnchantmentValue() {
-        return 1;
-    }
-
-    @Override
-    public boolean isEnchantable(ItemStack stack) {
-        return stack.getCount() == 1;
-    }
-
-    public void releaseUsing(ItemStack itemStack, Level level, LivingEntity livingEntity, int i1) {
+    public boolean releaseUsing(ItemStack itemStack, Level level, LivingEntity livingEntity, int i1) {
         if (livingEntity instanceof Player player && !ACEnchantmentHelper.hasEnchantment(level, ACEnchantmentRegistry.RELENTLESS_DARKNESS, itemStack)) {
             int i = this.getUseDuration(itemStack, livingEntity) - i1;
             float f = getPowerForTime(level, i, itemStack);
@@ -241,7 +231,7 @@ public class DreadbowItem extends ProjectileWeaponItem implements UpdatesStackTa
                             darkArrowEntity.setPerfectShot(perfectShot);
                             abstractArrow = darkArrowEntity;
                         }else if(perfectShot){
-                            abstractArrow.setBaseDamage(abstractArrow.getBaseDamage() * 2.0F);
+                            doubleArrowBaseDamage(level, abstractArrow);
                         }
                         Vec3 vec3 = Vec3.atCenterOf(mutableSkyPos).add(level.getRandom().nextFloat() * 16 - 8, level.getRandom().nextFloat() * 4 - 2, level.getRandom().nextFloat() * 16 - 8);
                         int clearTries = 0;
@@ -276,8 +266,16 @@ public class DreadbowItem extends ProjectileWeaponItem implements UpdatesStackTa
                         }
                     }
                 }
+                return true;
             }
         }
+        return false;
+    }
+
+    private static void doubleArrowBaseDamage(Level level, AbstractArrow arrow) {
+        TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, level.registryAccess());
+        arrow.saveWithoutId(output);
+        arrow.setBaseDamage(output.buildResult().getDoubleOr("damage", 2.0D) * 2.0D);
     }
 
 

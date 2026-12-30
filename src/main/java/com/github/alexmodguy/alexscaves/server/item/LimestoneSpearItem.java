@@ -17,7 +17,7 @@ public class LimestoneSpearItem extends SpearItem {
         super(properties, 3.0D);
     }
 
-    public void releaseUsing(ItemStack itemStack, Level level, LivingEntity livingEntity, int i1) {
+    public boolean releaseUsing(ItemStack itemStack, Level level, LivingEntity livingEntity, int i1) {
         if (livingEntity instanceof Player player) {
             int i = this.getUseDuration(itemStack, livingEntity) - i1;
             float f = getPowerForTime(i);
@@ -33,7 +33,9 @@ public class LimestoneSpearItem extends SpearItem {
                     itemStack.shrink(1);
                 }
                 player.awardStat(Stats.ITEM_USED.get(this));
+                return true;
             }
         }
+        return false;
     }
 }

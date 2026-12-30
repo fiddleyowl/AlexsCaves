@@ -4,6 +4,8 @@ import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.server.message.UpdateEffectVisualityEntityMessage;
 import com.github.alexmodguy.alexscaves.server.misc.ACTagRegistry;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -22,7 +24,7 @@ public class BubbledEffect extends MobEffect {
     }
 
     @Override
-    public boolean applyEffectTick(LivingEntity entity, int amplifier) {
+    public boolean applyEffectTick(ServerLevel serverLevel, LivingEntity entity, int amplifier) {
         // Periodically sync effect to clients to ensure visual stays in sync
         if (!entity.level().isClientSide() && entity.tickCount % 40 == 0) {
             MobEffectInstance instance = entity.getEffect(ACEffectRegistry.BUBBLED);
@@ -49,7 +51,7 @@ public class BubbledEffect extends MobEffect {
                     double d2 = entity.getRandom().nextDouble() - entity.getRandom().nextDouble();
                     double d3 = entity.getRandom().nextDouble() - entity.getRandom().nextDouble();
                     double d4 = entity.getRandom().nextDouble() - entity.getRandom().nextDouble();
-                    entity.level().addParticle(ParticleTypes.BUBBLE, entity.getX() + d2, entity.getY() + d3, entity.getZ() + d4, vec3.x, vec3.y, vec3.z);
+                    serverLevel.sendParticles(ParticleTypes.BUBBLE, false, false, entity.getX() + d2, entity.getY() + d3, entity.getZ() + d4, 0, 1.0D, 1.0D, 1.0D, vec3.x, vec3.y, vec3.z, ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
                 }
                 entity.hurt(entity.damageSources().drown(), 2.0F);
             }
@@ -73,7 +75,4 @@ public class BubbledEffect extends MobEffect {
         }
     }
 
-    public List<ItemStack> getCurativeItems() {
-        return List.of();
-    }
 }

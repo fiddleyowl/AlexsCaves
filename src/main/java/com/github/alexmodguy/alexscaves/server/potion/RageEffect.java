@@ -24,7 +24,7 @@ public class RageEffect extends MobEffect {
     }
 
     @Override
-    public boolean applyEffectTick(LivingEntity entity, int level) {
+    public boolean applyEffectTick(ServerLevel serverLevel, LivingEntity entity, int level) {
         AttributeInstance attributeinstance = entity.getAttribute(Attributes.ATTACK_DAMAGE);
         if (attributeinstance != null) {
             float levelScale = (1 + level) * 2.5F;
@@ -68,7 +68,8 @@ public class RageEffect extends MobEffect {
         }
     }
 
-    public void onMobRemoved(LivingEntity entity, int amplifier, Entity.RemovalReason reason) {
+    @Override
+    public void onMobRemoved(ServerLevel serverLevel, LivingEntity entity, int amplifier, Entity.RemovalReason reason) {
         removeRageModifier(entity);
     }
 
