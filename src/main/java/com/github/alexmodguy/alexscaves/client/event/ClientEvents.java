@@ -831,6 +831,12 @@ public class ClientEvents {
         sky.skyColor = ClientProxy.processSkyColor(color, partialTick).toVector3f();
     }
 
+    private static void setFogDistance(ViewportEvent.RenderFog event, float distance) {
+        event.setFarPlaneDistance(distance);
+        event.getFogData().skyEnd = distance;
+        event.getFogData().cloudEnd = distance;
+    }
+
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public void fogRender(ViewportEvent.RenderFog event) {
         float defaultFarPlaneDistance = event.getFarPlaneDistance();
@@ -845,7 +851,7 @@ public class ClientEvents {
                 farness *= 1.0F + 1.5F
                         * DeepsightEffect.getIntensity(Minecraft.getInstance().player, (float) event.getPartialTick());
             }
-            event.setFarPlaneDistance(farness);
+            setFogDistance(event, farness);
             event.setNearPlaneDistance(0.0F);
             return;
         }
@@ -857,7 +863,7 @@ public class ClientEvents {
                 farness *= 1.0F + 1.5F * f;
                 nearness *= 1.0F - f;
             }
-            event.setFarPlaneDistance(farness);
+            setFogDistance(event, farness);
             event.setNearPlaneDistance(nearness);
             return;
         }
@@ -868,7 +874,7 @@ public class ClientEvents {
                 farness *= 1.0F + 1.5F
                         * DeepsightEffect.getIntensity(Minecraft.getInstance().player, (float) event.getPartialTick());
             }
-            event.setFarPlaneDistance(farness);
+            setFogDistance(event, farness);
             event.setNearPlaneDistance(0.0F);
             return;
         }
@@ -880,7 +886,7 @@ public class ClientEvents {
                         * DeepsightEffect.getIntensity(Minecraft.getInstance().player, (float) event.getPartialTick());
             }
             if (farness != 1.0F) {
-                event.setFarPlaneDistance(defaultFarPlaneDistance * farness);
+                setFogDistance(event, defaultFarPlaneDistance * farness);
             }
         } else if (AlexsCaves.CLIENT_CONFIG.biomeSkyFogOverrides.get()) {
             float nearness = lastSampledFogNearness;
