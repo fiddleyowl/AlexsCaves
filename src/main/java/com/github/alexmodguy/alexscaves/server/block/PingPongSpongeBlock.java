@@ -39,7 +39,7 @@ public class PingPongSpongeBlock extends BushBlock implements LiquidBlockContain
         this.registerDefaultState(this.defaultBlockState().setValue(TOP, Boolean.valueOf(true)));
     }
 
-    public boolean propagatesSkylightDown(BlockState state, BlockGetter getter, BlockPos blockPos) {
+    public boolean propagatesSkylightDown(BlockState state) {
         return true;
     }
 
@@ -117,7 +117,7 @@ public class PingPongSpongeBlock extends BushBlock implements LiquidBlockContain
         return false;
     }
 
-    public boolean isPathfindable(BlockState state, BlockGetter getter, BlockPos pos, PathComputationType type) {
+    public boolean isPathfindable(BlockState state, PathComputationType type) {
         return false;
     }
 }

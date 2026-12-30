@@ -16,6 +16,9 @@ import java.util.function.UnaryOperator;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.food.FoodProperties;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
@@ -27,6 +30,8 @@ import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.level.block.state.properties.WoodType;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
+import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProvider;
+import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProviders;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
@@ -61,6 +66,7 @@ public class ACBlockRegistry {
     public static final UnaryOperator<BlockBehaviour.Properties> GINGERBREAD_PROPERTIES = properties -> properties.mapColor(MapColor.DIRT).strength(1.0F, 1.5F).sound(ACSoundTypes.DENSE_CANDY).instrument(NoteBlockInstrument.BASS);
     public static final WoodType PEWEN_WOOD_TYPE = new WoodType("alexscaves:pewen", BlockSetType.DEFAULT_WOOD);
     public static final WoodType THORNWOOD_WOOD_TYPE = new WoodType("alexscaves:thornwood", BlockSetType.DEFAULT_WOOD);
+    private static final ResourceKey<ContextIntProvider> COMPOSTABLE_CHANCE_40 = ResourceKey.create(Registries.CONTEXT_INT_PROVIDER, Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "compostable/chance_40"));
 
     public static final DeferredRegister.Blocks DEF_REG = DeferredRegister.createBlocks(AlexsCaves.MODID);
     public static final DeferredHolder<Block, Block> SPELUNKERY_TABLE = registerBlockAndItem("spelunkery_table", properties -> new SpelunkeryTableBlock(properties));
@@ -168,26 +174,26 @@ public class ACBlockRegistry {
     public static final DeferredHolder<Block, Block> PEWEN_BUTTON = registerBlockAndItem("pewen_button", properties -> new ButtonBlock(BlockSetType.CHERRY, 30, properties.mapColor(MapColor.WOOD).noCollision().strength(0.5F).sound(BlockSoundSets.CHERRY_WOOD)));
     public static final DeferredHolder<Block, Block> PEWEN_FENCE_GATE = registerBlockAndItem("pewen_fence_gate", properties -> new FenceGateBlock(properties.strength(2.0F, 3.0F).sound(BlockSoundSets.CHERRY_WOOD).forceSolidOn(), SoundEvents.CHERRY_WOOD_FENCE_GATE_CLOSE, SoundEvents.CHERRY_WOOD_FENCE_GATE_CLOSE), 0, () -> BlockBehaviour.Properties.ofFullCopy(PEWEN_PLANKS.get()));
     public static final DeferredHolder<Block, Block> PEWEN_DOOR = DEF_REG.registerBlock("pewen_door", properties -> new DoorBlock(BlockSetType.CHERRY, properties.strength(3.0F).sound(BlockSoundSets.CHERRY_WOOD).noOcclusion()), () -> BlockBehaviour.Properties.ofFullCopy(PEWEN_PLANKS.get()));
-    public static final DeferredHolder<Block, Block> PEWEN_BRANCH = registerBlockAndItem("pewen_branch", properties -> new PewenBranchBlock(properties));
-    public static final DeferredHolder<Block, Block> PEWEN_PINES = registerBlockAndItem("pewen_pines", properties -> new PewenPinesBlock(properties));
+    public static final DeferredHolder<Block, Block> PEWEN_BRANCH = registerBlockAndItemCompostable("pewen_branch", properties -> new PewenBranchBlock(properties), ContextIntProviders.COMPOSTABLE_LOW);
+    public static final DeferredHolder<Block, Block> PEWEN_PINES = registerBlockAndItemCompostable("pewen_pines", properties -> new PewenPinesBlock(properties), ContextIntProviders.COMPOSTABLE_LOW);
     public static final DeferredHolder<Block, Block> POTTED_PEWEN_PINES = DEF_REG.registerBlock("potted_pewen_pines", properties -> new FlowerPotBlock(() -> (FlowerPotBlock) Blocks.FLOWER_POT, PEWEN_PINES, properties.instabreak().noOcclusion().pushReaction(PushReaction.POPPED)));
-    public static final DeferredHolder<Block, Block> PEWEN_SAPLING = registerBlockAndItem("pewen_sapling", properties -> new SaplingBlock(PewenGrower.GROWER, properties.mapColor(MapColor.GRASS).noCollision().randomTicks().instabreak().sound(BlockSoundSets.GRASS)));
+    public static final DeferredHolder<Block, Block> PEWEN_SAPLING = registerBlockAndItemCompostable("pewen_sapling", properties -> new SaplingBlock(PewenGrower.GROWER, properties.mapColor(MapColor.GRASS).noCollision().randomTicks().instabreak().sound(BlockSoundSets.GRASS)), ContextIntProviders.COMPOSTABLE_LOW);
     public static final DeferredHolder<Block, Block> POTTED_PEWEN_SAPLING = DEF_REG.registerBlock("potted_pewen_sapling", properties -> new FlowerPotBlock(() -> (FlowerPotBlock) Blocks.FLOWER_POT, PEWEN_SAPLING, properties.instabreak().noOcclusion().pushReaction(PushReaction.POPPED)));
-    public static final DeferredHolder<Block, Block> FIDDLEHEAD = registerBlockAndItem("fiddlehead", properties -> new FiddleheadBlock(properties));
+    public static final DeferredHolder<Block, Block> FIDDLEHEAD = registerBlockAndItemCompostable("fiddlehead", properties -> new FiddleheadBlock(properties), COMPOSTABLE_CHANCE_40);
     public static final DeferredHolder<Block, Block> POTTED_FIDDLEHEAD = DEF_REG.registerBlock("potted_fiddlehead", properties -> new FlowerPotBlock(() -> (FlowerPotBlock) Blocks.FLOWER_POT, FIDDLEHEAD, properties.instabreak().noOcclusion().pushReaction(PushReaction.POPPED)));
-    public static final DeferredHolder<Block, Block> CURLY_FERN = registerBlockAndItem("curly_fern", properties -> new DoublePlantWithRotationBlock(properties.mapColor(MapColor.GRASS).noCollision().instabreak().sound(BlockSoundSets.GRASS).offsetType(BlockBehaviour.OffsetType.XZ)));
+    public static final DeferredHolder<Block, Block> CURLY_FERN = registerBlockAndItemCompostable("curly_fern", properties -> new DoublePlantWithRotationBlock(properties.mapColor(MapColor.GRASS).noCollision().instabreak().sound(BlockSoundSets.GRASS).offsetType(BlockBehaviour.OffsetType.XZ)), ContextIntProviders.COMPOSTABLE_LOW);
     public static final DeferredHolder<Block, Block> POTTED_CURLY_FERN = DEF_REG.registerBlock("potted_curly_fern", properties -> new FlowerPotBlock(() -> (FlowerPotBlock) Blocks.FLOWER_POT, CURLY_FERN, properties.instabreak().noOcclusion().pushReaction(PushReaction.POPPED)));
-    public static final DeferredHolder<Block, Block> FLYTRAP = registerBlockAndItem("flytrap", properties -> new FlytrapBlock(properties));
+    public static final DeferredHolder<Block, Block> FLYTRAP = registerBlockAndItemCompostable("flytrap", properties -> new FlytrapBlock(properties), ContextIntProviders.COMPOSTABLE_MEDIUM);
     public static final DeferredHolder<Block, Block> POTTED_FLYTRAP = DEF_REG.registerBlock("potted_flytrap", properties -> new PottedFlytrapBlock(properties));
-    public static final DeferredHolder<Block, Block> CYCAD = registerBlockAndItem("cycad", properties -> new CycadBlock(properties));
+    public static final DeferredHolder<Block, Block> CYCAD = registerBlockAndItemCompostable("cycad", properties -> new CycadBlock(properties), ContextIntProviders.COMPOSTABLE_MEDIUM);
     public static final DeferredHolder<Block, Block> POTTED_CYCAD = DEF_REG.registerBlock("potted_cycad", properties -> new FlowerPotBlock(() -> (FlowerPotBlock) Blocks.FLOWER_POT, CYCAD, properties.instabreak().noOcclusion().pushReaction(PushReaction.POPPED)));
-    public static final DeferredHolder<Block, Block> ARCHAIC_VINE = registerBlockAndItem("archaic_vine", properties -> new ArchaicVineBlock(properties));
+    public static final DeferredHolder<Block, Block> ARCHAIC_VINE = registerBlockAndItemCompostable("archaic_vine", properties -> new ArchaicVineBlock(properties), ContextIntProviders.COMPOSTABLE_LOW_MEDIUM);
     public static final DeferredHolder<Block, Block> ARCHAIC_VINE_PLANT = DEF_REG.registerBlock("archaic_vine_plant", properties -> new ArchaicVinePlantBlock(properties));
-    public static final DeferredHolder<Block, Block> ANCIENT_LEAVES = registerBlockAndItem("ancient_leaves", properties -> new LeavesBlock(Optional.empty(), properties.mapColor(MapColor.GRASS).strength(0.2F).randomTicks().sound(BlockSoundSets.GRASS).noOcclusion().isSuffocating((blockState, getter, pos) -> false)));
-    public static final DeferredHolder<Block, Block> ANCIENT_SAPLING = registerBlockAndItem("ancient_sapling", properties -> new AncientSaplingBlock(AncientTreeGrower.GROWER, properties.mapColor(MapColor.GRASS).noCollision().randomTicks().instabreak().sound(BlockSoundSets.GRASS)));
+    public static final DeferredHolder<Block, Block> ANCIENT_LEAVES = registerBlockAndItemCompostable("ancient_leaves", properties -> new LeavesBlock(Optional.empty(), properties.mapColor(MapColor.GRASS).strength(0.2F).randomTicks().sound(BlockSoundSets.GRASS).noOcclusion().isSuffocating((blockState, getter, pos) -> false)), ContextIntProviders.COMPOSTABLE_LOW);
+    public static final DeferredHolder<Block, Block> ANCIENT_SAPLING = registerBlockAndItemCompostable("ancient_sapling", properties -> new AncientSaplingBlock(AncientTreeGrower.GROWER, properties.mapColor(MapColor.GRASS).noCollision().randomTicks().instabreak().sound(BlockSoundSets.GRASS)), ContextIntProviders.COMPOSTABLE_LOW);
     public static final DeferredHolder<Block, Block> POTTED_ANCIENT_SAPLING = DEF_REG.registerBlock("potted_ancient_sapling", properties -> new FlowerPotBlock(() -> (FlowerPotBlock) Blocks.FLOWER_POT, ANCIENT_SAPLING, properties.instabreak().noOcclusion().pushReaction(PushReaction.POPPED)));
-    public static final DeferredHolder<Block, Block> TREE_STAR = registerBlockAndItem("tree_star", properties -> new TreeStarBlock(properties));
-    public static final DeferredHolder<Block, Block> FERN_THATCH = registerBlockAndItem("fern_thatch", properties -> new Block(properties.mapColor(MapColor.COLOR_GREEN).strength(0.5F).sound(BlockSoundSets.GRASS).noOcclusion()));
+    public static final DeferredHolder<Block, Block> TREE_STAR = registerBlockAndItemCompostable("tree_star", properties -> new TreeStarBlock(properties), ContextIntProviders.COMPOSTABLE_MEDIUM);
+    public static final DeferredHolder<Block, Block> FERN_THATCH = registerBlockAndItemCompostable("fern_thatch", properties -> new Block(properties.mapColor(MapColor.COLOR_GREEN).strength(0.5F).sound(BlockSoundSets.GRASS).noOcclusion()), ContextIntProviders.COMPOSTABLE_MEDIUM_HIGH);
     public static final DeferredHolder<Block, Block> PRIMAL_MAGMA = registerBlockAndItem("primal_magma", properties -> new PrimalMagmaBlock(properties));
     public static final DeferredHolder<Block, Block> FISSURE_PRIMAL_MAGMA = DEF_REG.registerBlock("fissure_primal_magma", properties -> new FissurePrimalMagmaBlock(properties));
     public static final DeferredHolder<Block, Block> FLOOD_BASALT = registerBlockAndItem("flood_basalt", properties -> new RotatedPillarBlock(properties.mapColor(MapColor.TERRACOTTA_RED).strength(3.0F, 100.0F).sound(ACSoundTypes.FLOOD_BASALT).requiresCorrectToolForDrops()));
@@ -207,7 +213,7 @@ public class ACBlockRegistry {
     public static final DeferredHolder<Block, Block> GEOTHERMAL_VENT_MEDIUM = registerBlockAndItem("geothermal_vent_medium", properties -> new ThinGeothermalVentBlock(properties, 12));
     public static final DeferredHolder<Block, Block> GEOTHERMAL_VENT_THIN = registerBlockAndItem("geothermal_vent_thin", properties -> new ThinGeothermalVentBlock(properties, 8));
     public static final DeferredHolder<Block, Block> ACID = DEF_REG.registerBlock("acid", properties -> new AcidBlock(ACFluidRegistry.ACID_FLUID_SOURCE, properties.mapColor(MapColor.COLOR_LIGHT_GREEN).noCollision().strength(100.0F).lightLevel(state -> 7).emissiveRendering(state -> false).noLootTable().replaceable().liquid().pushReaction(PushReaction.POPPED)));
-    public static final DeferredHolder<Block, Block> UNDERWEED = registerBlockAndItem("underweed", properties -> new CavePlantBlock(properties.mapColor(MapColor.COLOR_BROWN).instabreak().offsetType(BlockBehaviour.OffsetType.XZ).sound(BlockSoundSets.GRASS).noOcclusion().noCollision().replaceable(), false));
+    public static final DeferredHolder<Block, Block> UNDERWEED = registerBlockAndItemCompostable("underweed", properties -> new CavePlantBlock(properties.mapColor(MapColor.COLOR_BROWN).instabreak().offsetType(BlockBehaviour.OffsetType.XZ).sound(BlockSoundSets.GRASS).noOcclusion().noCollision().replaceable(), false), ContextIntProviders.COMPOSTABLE_LOW);
     public static final DeferredHolder<Block, Block> POTTED_UNDERWEED = DEF_REG.registerBlock("potted_underweed", properties -> new FlowerPotBlock(() -> (FlowerPotBlock) Blocks.FLOWER_POT, UNDERWEED, properties.instabreak().noOcclusion().pushReaction(PushReaction.POPPED)));
     public static final DeferredHolder<Block, Block> METAL_BARREL = registerBlockAndItem("metal_barrel", properties -> new MetalBarrelBlock(properties));
     public static final DeferredHolder<Block, Block> WASTE_DRUM = registerBlockAndItem("waste_drum", properties -> new WasteDrumBlock(properties), 5);
@@ -218,7 +224,7 @@ public class ACBlockRegistry {
     public static final DeferredHolder<Block, Block> RUSTY_SCAFFOLDING = registerBlockAndItem("rusty_scaffolding", properties -> new MetalScaffoldingBlock(properties), 2);
     public static final DeferredHolder<Block, Block> URANIUM_ROD = registerBlockAndItem("uranium_rod", properties -> new UraniumRodBlock(properties));
     public static final DeferredHolder<Block, Block> BLOCK_OF_URANIUM = registerBlockAndItem("block_of_uranium", properties -> new UraniumFullBlock(properties), 4);
-    public static final DeferredHolder<Block, Block> NUCLEAR_BOMB = registerBlockAndItem("nuclear_bomb", properties -> new NuclearBombBlock(properties));
+    public static final DeferredHolder<Block, Block> NUCLEAR_BOMB = registerBlockAndItem("nuclear_bomb", properties -> new NuclearBombBlock(properties), 0, props -> props.useBlockDescriptionPrefix().dispensed(ACItemRegistry.NUCLEAR_BOMB_DISPENSE_BEHAVIOR));
     public static final DeferredHolder<Block, Block> UNREFINED_WASTE = registerBlockAndItem("unrefined_waste", properties -> new UnrefinedWasteBlock(properties), 4);
     public static final DeferredHolder<Block, Block> NUCLEAR_FURNACE_COMPONENT = registerBlockAndItem("nuclear_furnace_component", properties -> new NuclearFurnaceComponentBlock(properties));
     public static final DeferredHolder<Block, Block> NUCLEAR_FURNACE = DEF_REG.registerBlock("nuclear_furnace", properties -> new NuclearFurnaceBlock(properties));
@@ -314,7 +320,7 @@ public class ACBlockRegistry {
     public static final DeferredHolder<Block, Block> PEERING_COPROLITH = registerBlockAndItem("peering_coprolith", properties -> new Block(PEERING_COPROLITH_PROPERTIES.apply(properties)));
     public static final DeferredHolder<Block, Block> FORSAKEN_IDOL = registerBlockAndItem("forsaken_idol", properties -> new ForsakenIdolBlock(properties));
     public static final DeferredHolder<Block, Block> THORNWOOD_LOG = registerBlockAndItem("thornwood_log", properties -> new StrippableLogBlock(THORNWOOD_LOG_PROPERTIES.apply(properties)));
-    public static final DeferredHolder<Block, Block> THORNWOOD_BRANCH = registerBlockAndItem("thornwood_branch", properties -> new ThornwoodBranchBlock(properties));
+    public static final DeferredHolder<Block, Block> THORNWOOD_BRANCH = registerBlockAndItemCompostable("thornwood_branch", properties -> new ThornwoodBranchBlock(properties), ContextIntProviders.COMPOSTABLE_LOW);
     public static final DeferredHolder<Block, Block> POTTED_THORNWOOD_BRANCH = DEF_REG.registerBlock("potted_thornwood_branch", properties -> new FlowerPotBlock(() -> (FlowerPotBlock) Blocks.FLOWER_POT, THORNWOOD_BRANCH, properties.instabreak().noOcclusion().pushReaction(PushReaction.POPPED)));
     public static final DeferredHolder<Block, Block> THORNWOOD_WOOD = registerBlockAndItem("thornwood_wood", properties -> new StrippableLogBlock(THORNWOOD_LOG_PROPERTIES.apply(properties)));
     public static final DeferredHolder<Block, Block> STRIPPED_THORNWOOD_LOG = registerBlockAndItem("stripped_thornwood_log", properties -> new RotatedPillarBlock(THORNWOOD_LOG_PROPERTIES.apply(properties)));
@@ -332,7 +338,7 @@ public class ACBlockRegistry {
     public static final DeferredHolder<Block, Block> THORNWOOD_BUTTON = registerBlockAndItem("thornwood_button", properties -> new ButtonBlock(BlockSetType.DEFAULT_WOOD, 30, properties.noCollision().strength(0.5F).sound(BlockSoundSets.WOOD)), 0, () -> BlockBehaviour.Properties.ofFullCopy(THORNWOOD_PLANKS.get()));
     public static final DeferredHolder<Block, Block> THORNWOOD_FENCE_GATE = registerBlockAndItem("thornwood_fence_gate", properties -> new FenceGateBlock(properties.strength(2.0F, 3.0F).sound(BlockSoundSets.WOOD).forceSolidOn(), SoundEvents.FENCE_GATE_CLOSE, SoundEvents.FENCE_GATE_OPEN), 0, () -> BlockBehaviour.Properties.ofFullCopy(THORNWOOD_PLANKS.get()));
     public static final DeferredHolder<Block, Block> THORNWOOD_DOOR = DEF_REG.registerBlock("thornwood_door", properties -> new DoorBlock(BlockSetType.DEFAULT_WOOD, properties.strength(3.0F).sound(BlockSoundSets.WOOD).noOcclusion()), () -> BlockBehaviour.Properties.ofFullCopy(THORNWOOD_PLANKS.get()));
-    public static final DeferredHolder<Block, Block> THORNWOOD_SAPLING = registerBlockAndItem("thornwood_sapling", properties -> new CaveSaplingBlock(ThornwoodGrower.GROWER, properties.mapColor(MapColor.GRASS).noCollision().randomTicks().instabreak().sound(BlockSoundSets.GRASS), true));
+    public static final DeferredHolder<Block, Block> THORNWOOD_SAPLING = registerBlockAndItemCompostable("thornwood_sapling", properties -> new CaveSaplingBlock(ThornwoodGrower.GROWER, properties.mapColor(MapColor.GRASS).noCollision().randomTicks().instabreak().sound(BlockSoundSets.GRASS), true), ContextIntProviders.COMPOSTABLE_LOW);
     public static final DeferredHolder<Block, Block> POTTED_THORNWOOD_SAPLING = DEF_REG.registerBlock("potted_thornwood_sapling", properties -> new FlowerPotBlock(() -> (FlowerPotBlock) Blocks.FLOWER_POT, THORNWOOD_SAPLING, properties.instabreak().noOcclusion().pushReaction(PushReaction.POPPED)));
     public static final DeferredHolder<Block, Block> MOTH_BALL = registerBlockAndItem("moth_ball", properties -> new MothBallBlock(properties));
     public static final DeferredHolder<Block, Block> BEHOLDER = registerBlockAndItem("beholder", properties -> new BeholderBlock(properties), 3);
@@ -430,9 +436,19 @@ public class ACBlockRegistry {
         return blockObj;
     }
 
+    private static DeferredHolder<Block, Block> registerBlockAndItem(String name, Function<BlockBehaviour.Properties, Block> block, int itemType, UnaryOperator<Item.Properties> itemProperties) {
+        DeferredHolder<Block, Block> blockObj = DEF_REG.registerBlock(name, block);
+        ACItemRegistry.DEF_REG.registerItem(name, getBlockSupplier(itemType, blockObj), itemProperties);
+        return blockObj;
+    }
+
+    private static DeferredHolder<Block, Block> registerBlockAndItemCompostable(String name, Function<BlockBehaviour.Properties, Block> block, ResourceKey<ContextIntProvider> layers) {
+        return registerBlockAndItem(name, block, 0, props -> props.useBlockDescriptionPrefix().compostable(layers));
+    }
+
     private static DeferredHolder<Block, Block> registerBlockAndItemEdible(String name, Function<BlockBehaviour.Properties, Block> block, FoodProperties foodProperties) {
         DeferredHolder<Block, Block> blockObj = DEF_REG.registerBlock(name, block);
-        ACItemRegistry.DEF_REG.registerItem(name, props -> new BlockItemWithSupplier(blockObj, props.useBlockDescriptionPrefix().food(foodProperties)));
+        ACItemRegistry.DEF_REG.registerItem(name, props -> new BlockItemWithSupplier(blockObj, props.useBlockDescriptionPrefix().food(foodProperties, ACFoods.consumableFor(foodProperties))));
         return blockObj;
     }
 

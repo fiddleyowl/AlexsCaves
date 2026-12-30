@@ -32,7 +32,7 @@ public class OceanFloraBlock extends BushBlock implements LiquidBlockContainer {
         super(properties.mapColor(MapColor.DYE_TO_DEFAULT_COLOR.pick(DyeColor.WHITE)).dynamicShape().instabreak().sound(BlockSoundSets.WET_GRASS).offsetType(OffsetType.XZ));
     }
 
-    public boolean propagatesSkylightDown(BlockState state, BlockGetter getter, BlockPos blockPos) {
+    public boolean propagatesSkylightDown(BlockState state) {
         return true;
     }
 
@@ -94,7 +94,7 @@ public class OceanFloraBlock extends BushBlock implements LiquidBlockContainer {
         return false;
     }
 
-    public boolean isPathfindable(BlockState state, BlockGetter getter, BlockPos pos, PathComputationType type) {
+    public boolean isPathfindable(BlockState state, PathComputationType type) {
         return false;
     }
 }

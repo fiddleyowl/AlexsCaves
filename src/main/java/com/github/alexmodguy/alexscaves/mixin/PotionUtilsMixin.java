@@ -9,19 +9,21 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
+import java.util.OptionalInt;
+
 @Mixin(PotionContents.class)
 public class PotionUtilsMixin {
 
     @Inject(
-            method = {"Lnet/minecraft/world/item/alchemy/PotionContents;getColor(Ljava/lang/Iterable;)I"},
+            method = {"Lnet/minecraft/world/item/alchemy/PotionContents;getColorOptional(Ljava/lang/Iterable;)Ljava/util/OptionalInt;"},
             remap = true,
             cancellable = true,
             at = @At(value = "HEAD")
     )
-    private static void ac_getColor(Iterable<MobEffectInstance> effects, CallbackInfoReturnable<Integer> cir) {
+    private static void ac_getColor(Iterable<MobEffectInstance> effects, CallbackInfoReturnable<OptionalInt> cir) {
         for (MobEffectInstance mobEffectInstance : effects) {
             if (mobEffectInstance.getEffect().is(ACEffectRegistry.IRRADIATED) && mobEffectInstance.getAmplifier() >= IrradiatedEffect.BLUE_LEVEL) {
-                cir.setReturnValue(0X00FFFF);
+                cir.setReturnValue(OptionalInt.of(0X00FFFF));
                 return;
             }
         }

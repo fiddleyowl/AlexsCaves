@@ -20,9 +20,9 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
-import net.minecraft.world.level.levelgen.structure.StructurePieceAccessor;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
+import net.minecraft.world.level.levelgen.structure.pieces.StructurePiecesBuilder;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 
@@ -116,7 +116,7 @@ public class GingerbreadRoadPiece extends StructurePiece {
 
 
     @Override
-    public void addChildren(StructurePiece startPiece, StructurePieceAccessor piecesBuilder, RandomSource randomSource) {
+    public void addChildren(StructurePiece startPiece, StructurePiecesBuilder piecesBuilder, RandomSource randomSource) {
         if(startPiece instanceof GingerbreadRoadPiece startRoadPiece && branchesLeft > 0){
             for(int childrenIndex = 0; childrenIndex < this.branchesLeft; childrenIndex++){
                 Direction childDir = selectAnyOther(randomSource, true);
@@ -127,7 +127,7 @@ public class GingerbreadRoadPiece extends StructurePiece {
                 boolean isRoad = false;
                 if(randomSource.nextFloat() < 0.5F){
                     Identifier templateResLoc = Util.getRandom(GingerbreadHousePiece.HOUSE_TEMPLATES, randomSource);
-                    StructureTemplate houseTemplate = structureTemplateManager.getOrCreate(templateResLoc);
+                    StructureTemplate houseTemplate = structureTemplateManager.getOrEmpty(templateResLoc);
                     Rotation rotation = getRotationFromDirectionDefaultNorth(childDir);
                     Vec3i centerSize = houseTemplate.getSize(rotation);
                     BlockPos houseCenterPos1 = offsetPos.offset(-centerSize.getX() / 2, 0, -centerSize.getZ() / 2);

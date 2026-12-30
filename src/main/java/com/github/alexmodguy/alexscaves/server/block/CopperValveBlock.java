@@ -5,6 +5,7 @@ import com.github.alexmodguy.alexscaves.server.block.blockentity.CopperValveBloc
 import com.github.alexmodguy.alexscaves.server.misc.ACMath;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -106,11 +107,12 @@ public class CopperValveBlock extends BaseEntityBlock implements SimpleWaterlogg
         return super.updateShape(state, levelAccessor, ticks, blockPos, direction, blockPos1, state1, random);
     }
 
-    public void onRemove(BlockState state, Level level, BlockPos blockPos, BlockState blockState, boolean b) {
-        if (!b && !state.is(blockState.getBlock())) {
+    @Override
+    protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos blockPos, boolean movedByPiston) {
+        if (!movedByPiston && !state.is(level.getBlockState(blockPos).getBlock())) {
             level.updateNeighborsAt(blockPos, state.getBlock());
             level.updateNeighborsAt(blockPos.relative(state.getValue(CopperValveBlock.FACING).getOpposite()), state.getBlock());
-            super.onRemove(state, level, blockPos, blockState, b);
+            super.affectNeighborsAfterRemoval(state, level, blockPos, movedByPiston);
         }
     }
 

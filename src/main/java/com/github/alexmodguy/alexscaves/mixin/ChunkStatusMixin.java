@@ -21,7 +21,7 @@ import java.util.concurrent.CompletableFuture;
 public class ChunkStatusMixin {
 
     @Inject(at = @At("HEAD"),
-            method = "generateBiomes")
+            method = {"generateStructureStarts", "generateNoiseBiomes"})
     private static void ac_setWorldSeed(WorldGenContext worldGenContext, ChunkStep step, StaticCache2D<GenerationChunkHolder> cache, ChunkAccess chunk, CallbackInfoReturnable<CompletableFuture<ChunkAccess>> cir) {
         ServerLevel serverLevel = worldGenContext.level();
         ChunkGenerator chunkGenerator = worldGenContext.generator();

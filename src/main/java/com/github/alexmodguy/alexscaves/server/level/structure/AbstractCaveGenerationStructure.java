@@ -7,7 +7,7 @@ import net.minecraft.core.QuartPos;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.biome.BiomeSource;
+import net.minecraft.world.level.biome.NoiseBiomeResolver;
 import net.minecraft.world.level.levelgen.*;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
@@ -48,13 +48,13 @@ public abstract class AbstractCaveGenerationStructure extends Structure {
         BlockPos center = new BlockPos(i, getGenerateYHeight(context.random(), i, j), j);
         int heightRad = getHeightRadius(context.random(), context.chunkGenerator().getSeaLevel());
         int widthRad = getWidthRadius(context.random());
-        int biomeUp = biomeContinuesInDirectionFor(context.biomeSource(), context.randomState(), Direction.UP, center, heightRad) + getYExpandUp();
-        int biomeDown = biomeContinuesInDirectionFor(context.biomeSource(), context.randomState(), Direction.DOWN, center, heightRad) + getYExpandDown();
+        int biomeUp = biomeContinuesInDirectionFor(context.noiseBiomeResolver(), Direction.UP, center, heightRad) + getYExpandUp();
+        int biomeDown = biomeContinuesInDirectionFor(context.noiseBiomeResolver(), Direction.DOWN, center, heightRad) + getYExpandDown();
         BlockPos ground = center.below(biomeDown - 2);
-        int biomeEast = biomeContinuesInDirectionFor(context.biomeSource(), context.randomState(), Direction.EAST, ground, widthRad);
-        int biomeWest = biomeContinuesInDirectionFor(context.biomeSource(), context.randomState(), Direction.WEST, ground, widthRad);
-        int biomeNorth = biomeContinuesInDirectionFor(context.biomeSource(), context.randomState(), Direction.NORTH, ground, widthRad);
-        int biomeSouth = biomeContinuesInDirectionFor(context.biomeSource(), context.randomState(), Direction.SOUTH, ground, widthRad);
+        int biomeEast = biomeContinuesInDirectionFor(context.noiseBiomeResolver(), Direction.EAST, ground, widthRad);
+        int biomeWest = biomeContinuesInDirectionFor(context.noiseBiomeResolver(), Direction.WEST, ground, widthRad);
+        int biomeNorth = biomeContinuesInDirectionFor(context.noiseBiomeResolver(), Direction.NORTH, ground, widthRad);
+        int biomeSouth = biomeContinuesInDirectionFor(context.noiseBiomeResolver(), Direction.SOUTH, ground, widthRad);
         int widthBlocks = (biomeEast + biomeWest + biomeNorth + biomeSouth) / 4;
         int heightBlocks = (biomeUp + biomeDown) / 2;
         int widthChunks = (int) Math.ceil((widthBlocks + 16) / 16F / 2F) + 2;
@@ -85,15 +85,15 @@ public abstract class AbstractCaveGenerationStructure extends Structure {
 
     protected abstract StructurePiece createPiece(BlockPos offset, BlockPos center, int heightBlocks, int widthBlocks, RandomState randomState);
 
-    private static Holder<Biome> getBiomeHolder(BiomeSource biomeSource, RandomState randomState, BlockPos pos) {
-        return biomeSource.getNoiseBiome(QuartPos.fromBlock(pos.getX()), QuartPos.fromBlock(pos.getY()), QuartPos.fromBlock(pos.getZ()), randomState.sampler());
+    private static Holder<Biome> getBiomeHolder(NoiseBiomeResolver resolver, BlockPos pos) {
+        return resolver.getNoiseBiome(QuartPos.fromBlock(pos.getX()), QuartPos.fromBlock(pos.getY()), QuartPos.fromBlock(pos.getZ()));
     }
 
-    protected int biomeContinuesInDirectionFor(BiomeSource biomeSource, RandomState randomState, Direction direction, BlockPos start, int cutoff) {
+    protected int biomeContinuesInDirectionFor(NoiseBiomeResolver resolver, Direction direction, BlockPos start, int cutoff) {
         int i = 0;
         while (i < cutoff) {
             BlockPos check = start.relative(direction, i);
-            Holder<Biome> biomeHolder = getBiomeHolder(biomeSource, randomState, check);
+            Holder<Biome> biomeHolder = getBiomeHolder(resolver, check);
             if (!biomeHolder.is(matchingBiome)) {
                 break;
             }

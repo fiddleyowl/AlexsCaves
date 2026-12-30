@@ -13,8 +13,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.biome.BiomeSource;
-import net.minecraft.world.level.biome.Climate;
+import net.minecraft.world.level.biome.NoiseBiomeResolver;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.BooleanOp;
@@ -130,7 +129,7 @@ public class ACMath {
         return Math.clamp((float) (Math.round(clampTo100 / (float) scaleTo)) / (float) scaleTo, 0F, 1F);
     }
 
-    public static Set<Holder<Biome>> getBiomesWithinAtY(BiomeSource biomeSource, int x, int y, int z, int xzDist, Climate.Sampler sampler) {
+    public static Set<Holder<Biome>> getBiomesWithinAtY(NoiseBiomeResolver resolver, int x, int y, int z, int xzDist) {
         int i = QuartPos.fromBlock(x - xzDist);
         int j = QuartPos.fromBlock(y);
         int k = QuartPos.fromBlock(z - xzDist);
@@ -144,7 +143,7 @@ public class ACMath {
             for(int k2 = 0; k2 < k1; ++k2) {
                 int i3 = i + k2;
                 int k3 = k + j2;
-                set.add(biomeSource.getNoiseBiome(i3, j, k3, sampler));
+                set.add(resolver.getNoiseBiome(i3, j, k3));
             }
         }
         return set;

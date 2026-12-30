@@ -4,6 +4,7 @@ import com.github.alexmodguy.alexscaves.server.block.blockentity.ACBlockEntityRe
 import com.github.alexmodguy.alexscaves.server.block.blockentity.NuclearSirenBlockEntity;
 import com.github.alexmodguy.alexscaves.server.misc.ACMath;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -83,7 +84,7 @@ public class NuclearSirenBlock extends BaseEntityBlock implements SimpleWaterlog
         return true;
     }
 
-    public int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
+    public int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos, Direction direction) {
         if(level.getBlockEntity(pos) instanceof NuclearSirenBlockEntity nuclearSirenBlock){
             return nuclearSirenBlock.isActivated(state) ? 15 : 0;
         }

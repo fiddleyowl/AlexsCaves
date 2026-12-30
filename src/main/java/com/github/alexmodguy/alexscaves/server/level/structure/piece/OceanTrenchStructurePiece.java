@@ -120,7 +120,7 @@ public class OceanTrenchStructurePiece extends AbstractCaveGenerationStructurePi
     }
 
     private boolean ignoreHeight(WorldGenLevel level, boolean inFrozenOcean, BlockState blockState, BlockPos.MutableBlockPos mutableBlockPos) {
-        return blockState.isAir() || blockState.is(ACTagRegistry.TRENCH_GENERATION_IGNORES) || !blockState.getFluidState().isEmpty() || inFrozenOcean && (blockState.is(BlockTags.OVERWORLD_CARVER_REPLACEABLES) && mutableBlockPos.getY() > level.getSeaLevel() - 5);
+        return blockState.isAir() || blockState.is(ACTagRegistry.TRENCH_GENERATION_IGNORES) || !blockState.getFluidState().isEmpty() || inFrozenOcean && (!blockState.is(BlockTags.UNCARVABLE) && mutableBlockPos.getY() > level.getSeaLevel() - 5);
     }
 
     private void setWallBlock(WorldGenLevel level, BlockPos carve, int priorHeight) {

@@ -46,7 +46,7 @@ public abstract class SoundEngineMixin {
         }
     }
 
-    @Inject(method = "Lnet/minecraft/client/sounds/SoundEngine;tickNonPaused()V",
+    @Inject(method = "Lnet/minecraft/client/sounds/SoundEngine;tickInGameSound()V",
             at = @At("TAIL"))
     private void ac_tickNonPaused(CallbackInfo ci) {
         if((lastNukeSoundDampenBy != ClientProxy.masterVolumeNukeModifier || ClientProxy.masterVolumeNukeModifier > 0) && AlexsCaves.CLIENT_CONFIG.nuclearBombMufflesSounds.get()){

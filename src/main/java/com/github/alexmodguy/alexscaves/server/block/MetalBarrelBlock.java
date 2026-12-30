@@ -5,8 +5,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.stats.Stats;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.Container;
-import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.piglin.PiglinAi;
@@ -59,18 +57,6 @@ public class MetalBarrelBlock extends BarrelBlock {
             if (blockentity instanceof MetalBarrelBlockEntity) {
                 ((MetalBarrelBlockEntity) blockentity).setCustomName(stack.getHoverName());
             }
-        }
-    }
-
-    public void onRemove(BlockState state, Level level, BlockPos blockPos, BlockState newState, boolean force) {
-        if (state.hasBlockEntity() && (!(newState.getBlock() instanceof MetalBarrelBlock) || !newState.hasBlockEntity())) {
-            BlockEntity blockentity = level.getBlockEntity(blockPos);
-            if (blockentity instanceof Container) {
-                Containers.dropContents(level, blockPos, (Container)blockentity);
-                level.updateNeighbourForOutputSignal(blockPos, this);
-            }
-
-            level.removeBlockEntity(blockPos);
         }
     }
 

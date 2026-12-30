@@ -3,6 +3,7 @@ package com.github.alexmodguy.alexscaves.server.block;
 import com.github.alexmodguy.alexscaves.server.entity.ACEntityRegistry;
 import com.github.alexmodguy.alexscaves.server.entity.item.NuclearBombEntity;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
@@ -35,20 +36,23 @@ public class NuclearBombBlock extends Block {
         super(properties.mapColor(MapColor.METAL).strength(8, 1001).sound(ACSoundTypes.NUCLEAR_BOMB));
     }
 
-    public void onCaughtFire(BlockState state, Level level, BlockPos blockPos, @Nullable net.minecraft.core.Direction face, @Nullable LivingEntity igniter) {
+    @Override
+    public boolean onCaughtFire(BlockState state, Level level, BlockPos blockPos, @Nullable net.minecraft.core.Direction face, @Nullable LivingEntity igniter, ItemStack ignitionItem) {
         if (!level.isClientSide()) {
             NuclearBombEntity bomb = ACEntityRegistry.NUCLEAR_BOMB.get().create(level, EntitySpawnReason.TRIGGERED);
             bomb.setPos((double) blockPos.getX() + 0.5D, (double) blockPos.getY(), (double) blockPos.getZ() + 0.5D);
             level.addFreshEntity(bomb);
             level.playSound((Player) null, bomb.getX(), bomb.getY(), bomb.getZ(), SoundEvents.TNT_PRIMED, SoundSource.BLOCKS, 1.0F, 1.0F);
             level.gameEvent(igniter, GameEvent.PRIME_FUSE, blockPos);
+            return true;
         }
+        return false;
     }
 
     public void onPlace(BlockState state, Level level, BlockPos blockPos, BlockState blockState, boolean b) {
         if (!blockState.is(state.getBlock())) {
             if (level.hasNeighborSignal(blockPos)) {
-                onCaughtFire(state, level, blockPos, null, null);
+                onCaughtFire(state, level, blockPos, null, null, ItemStack.EMPTY);
                 level.removeBlock(blockPos, false);
             }
 
@@ -57,7 +61,7 @@ public class NuclearBombBlock extends Block {
 
     public void neighborChanged(BlockState state, Level level, BlockPos blockPos, Block block, Orientation orientation, boolean forced) {
         if (level.hasNeighborSignal(blockPos)) {
-            onCaughtFire(state, level, blockPos, null, null);
+            onCaughtFire(state, level, blockPos, null, null, ItemStack.EMPTY);
             level.removeBlock(blockPos, false);
         }
     }
@@ -66,8 +70,8 @@ public class NuclearBombBlock extends Block {
         if (!level.isClientSide()) {
             BlockPos blockpos = blockHitResult.getBlockPos();
             Entity entity = projectile.getOwner();
-            if (projectile.isOnFire() && projectile.mayInteract(level, blockpos)) {
-                onCaughtFire(state, level, blockpos, null, entity instanceof LivingEntity ? (LivingEntity) entity : null);
+            if (projectile.isOnFire() && projectile.mayInteract((ServerLevel) level, blockpos)) {
+                onCaughtFire(state, level, blockpos, null, entity instanceof LivingEntity ? (LivingEntity) entity : null, ItemStack.EMPTY);
                 level.removeBlock(blockpos, false);
             }
         }
@@ -82,7 +86,7 @@ public class NuclearBombBlock extends Block {
         if (!itemstack.is(Items.FLINT_AND_STEEL) && !itemstack.is(Items.FIRE_CHARGE)) {
             return super.useItemOn(itemstack, state, level, blockPos, player, hand, result);
         } else {
-            onCaughtFire(state, level, blockPos, result.getDirection(), player);
+            onCaughtFire(state, level, blockPos, result.getDirection(), player, itemstack);
             level.setBlock(blockPos, Blocks.AIR.defaultBlockState(), 11);
             Item item = itemstack.getItem();
             if (!player.isCreative()) {

@@ -33,7 +33,7 @@ public class AbyssalRuinsStructure extends Structure {
     public Optional<GenerationStub> findGenerationPoint(GenerationContext context) {
         Rotation rotation = Rotation.getRandom(context.random());
         LevelHeightAccessor levelHeight = context.heightAccessor();
-        int y = context.chunkGenerator().getBaseHeight(context.chunkPos().getMinBlockX(), context.chunkPos().getMinBlockZ(), Heightmap.Types.OCEAN_FLOOR_WG, levelHeight, context.randomState());
+        int y = context.chunkGenerator().getFirstFreeHeight(context.chunkPos().getMinBlockX(), context.chunkPos().getMinBlockZ(), Heightmap.Types.OCEAN_FLOOR_WG, levelHeight, context.randomState());
         if (y > context.chunkGenerator().getSeaLevel()) {
             return Optional.empty();
         }

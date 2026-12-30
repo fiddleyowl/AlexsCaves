@@ -12,6 +12,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.*;
@@ -150,27 +151,23 @@ public class MagnetBlock extends BaseEntityBlock {
                 if (!player.isCreative()) {
                     heldItem.shrink(1);
                 }
-                player.swing(handIn);
+                player.swing(handIn, SwingAnimation.DEFAULT, false);
                 return InteractionResult.SUCCESS;
             } else if (magnet.canRemoveRange() && magnet.isRetracterItem(heldItem)) {
                 magnet.increaseRange(-1);
                 if (!player.isCreative()) {
                     heldItem.shrink(1);
                 }
-                player.swing(handIn);
+                player.swing(handIn, SwingAnimation.DEFAULT, false);
                 return InteractionResult.SUCCESS;
             }
         }
         return super.useItemOn(heldItem, state, worldIn, pos, player, handIn, hit);
     }
 
-    public void onRemove(BlockState state, Level worldIn, BlockPos pos, BlockState newState, boolean isMoving) {
-        BlockEntity tileentity = worldIn.getBlockEntity(pos);
-        if (tileentity instanceof MagnetBlockEntity magnetBlockEntity && newState.getBlock() != state.getBlock()) {
-            magnetBlockEntity.dropIngots(this.azure);
-            worldIn.updateNeighbourForOutputSignal(pos, this);
-        }
-        super.onRemove(state, worldIn, pos, newState, isMoving);
+    @Override
+    protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel worldIn, BlockPos pos, boolean movedByPiston) {
+        worldIn.updateNeighbourForOutputSignal(pos, this);
     }
 
     @Nullable

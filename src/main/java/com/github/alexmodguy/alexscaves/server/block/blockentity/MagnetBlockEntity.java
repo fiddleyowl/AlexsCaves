@@ -244,6 +244,12 @@ public class MagnetBlockEntity extends BlockEntity {
         return this.getBlockState().getBlock() == ACBlockRegistry.AZURE_MAGNET.get();
     }
 
+    @Override
+    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+        super.preRemoveSideEffects(pos, state);
+        this.dropIngots(state.getBlock() == ACBlockRegistry.AZURE_MAGNET.get());
+    }
+
     public int getEffectiveRange() {
         int rangeModifier = extenderIngots - retracterIngots;
         int total = Math.clamp(5 + rangeModifier, 1, 64);

@@ -16,7 +16,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
 import net.minecraft.world.level.storage.SavedDataStorage;
-import net.neoforged.neoforge.common.WorldWorkerManager;
 import net.neoforged.neoforge.common.world.chunk.TicketHelper;
 import net.neoforged.neoforge.common.world.chunk.TicketSet;
 
@@ -34,6 +33,9 @@ public class ACWorldData extends SavedData {
     private Set<Integer> trackedLuxtructosaurusIds = new ObjectArraySet();
 
     private CaveBiomeMapWorldWorker lastMapWorker = null;
+    private static final List<CaveBiomeMapWorldWorker> MAP_WORKERS = new ArrayList<>();
+    private static long mapWorkerStartTime = -1;
+    private static int mapWorkerIndex = 0;
 
     private ACWorldData() {
         super();
@@ -131,7 +133,54 @@ public class ACWorldData extends SavedData {
             lastMapWorker.onWorkComplete(lastMapWorker.getLastFoundBiome());
         }
         lastMapWorker = new CaveBiomeMapWorldWorker(map, serverLevel, center, player, uuid);
-        WorldWorkerManager.addWorker(lastMapWorker);
+        addMapWorker(lastMapWorker);
+    }
+
+    public static synchronized void addMapWorker(CaveBiomeMapWorldWorker worker){
+        MAP_WORKERS.add(worker);
+    }
+
+    public static void tickMapWorkers(boolean start){
+        if(start){
+            mapWorkerStartTime = System.currentTimeMillis();
+            return;
+        }
+        mapWorkerIndex = 0;
+        CaveBiomeMapWorldWorker task = nextMapWorker();
+        if(task == null){
+            return;
+        }
+        long time = 50 - (System.currentTimeMillis() - mapWorkerStartTime);
+        if(time < 10){
+            time = 10;
+        }
+        long deadline = System.currentTimeMillis() + time;
+        while(System.currentTimeMillis() < deadline && task != null){
+            boolean again = task.doWork();
+            if(!task.hasWork()){
+                removeMapWorker(task);
+                task = nextMapWorker();
+            }else if(!again){
+                task = nextMapWorker();
+            }
+        }
+    }
+
+    @Nullable
+    private static synchronized CaveBiomeMapWorldWorker nextMapWorker(){
+        return mapWorkerIndex < MAP_WORKERS.size() ? MAP_WORKERS.get(mapWorkerIndex++) : null;
+    }
+
+    private static synchronized void removeMapWorker(CaveBiomeMapWorldWorker worker){
+        if(MAP_WORKERS.remove(worker)){
+            mapWorkerIndex--;
+        }
+    }
+
+    public static synchronized void clearMapWorkers(){
+        MAP_WORKERS.clear();
+        mapWorkerIndex = 0;
+        mapWorkerStartTime = -1;
     }
 
     public boolean isCaveMapTicking(){

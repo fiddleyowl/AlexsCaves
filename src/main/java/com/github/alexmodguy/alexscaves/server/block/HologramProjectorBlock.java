@@ -10,6 +10,7 @@ import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
@@ -31,6 +32,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.material.MapColor;
@@ -75,7 +77,7 @@ public class HologramProjectorBlock extends BaseEntityBlock implements SimpleWat
                 CompoundTag tag = customData.copyTag();
                 if (tag.contains("BoundEntityTag")) {
                     CompoundTag entity = tag.getCompoundOrEmpty("BoundEntityTag");
-                    Optional<EntityType<?>> optional = EntityType.by(entity);
+                    Optional<EntityType<?>> optional = EntityType.by(TagValueInput.create(ProblemReporter.DISCARDING, worldIn.registryAccess(), entity));
                     if (optional.isPresent()) {
                         entityType = optional.get();
                         entityTag = entity;

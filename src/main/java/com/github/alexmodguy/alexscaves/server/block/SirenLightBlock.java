@@ -150,8 +150,9 @@ public class SirenLightBlock extends BaseEntityBlock {
 
     @Override
     public InteractionResult useItemOn(ItemStack heldItem, BlockState state, Level worldIn, BlockPos pos, Player player, InteractionHand handIn, BlockHitResult hit) {
-        if (worldIn.getBlockEntity(pos) instanceof SirenLightBlockEntity sirenLightBlock && !player.isShiftKeyDown() && heldItem.getItem() instanceof DyeItem dyeItem) {
-            if (sirenLightBlock.setColor(dyeItem.getDyeColor().getTextColor())) {
+        if (worldIn.getBlockEntity(pos) instanceof SirenLightBlockEntity sirenLightBlock && !player.isShiftKeyDown() && heldItem.getItem() instanceof DyeItem) {
+            DyeColor dyeColor = DyeColor.getColor(heldItem);
+            if (dyeColor != null && sirenLightBlock.setColor(ACDyeColorHelper.getTextColor(dyeColor))) {
                 player.playSound(SoundEvents.DYE_USE);
                 if (!player.getAbilities().instabuild)
                     heldItem.shrink(1);

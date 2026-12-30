@@ -16,6 +16,7 @@ import com.github.alexmodguy.alexscaves.server.item.ExtinctionSpearItem;
 import com.github.alexmodguy.alexscaves.server.level.biome.ACBiomeRarity;
 import com.github.alexmodguy.alexscaves.server.level.biome.ACBiomeRegistry;
 import com.github.alexmodguy.alexscaves.server.level.biome.BiomeSourceAccessor;
+import com.github.alexmodguy.alexscaves.server.level.storage.ACWorldData;
 import com.github.alexmodguy.alexscaves.server.misc.ACSoundRegistry;
 import com.github.alexmodguy.alexscaves.server.misc.ACTagRegistry;
 import com.github.alexmodguy.alexscaves.server.potion.ACEffectRegistry;
@@ -87,6 +88,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModList;
@@ -98,6 +100,16 @@ import java.util.Map;
 import java.util.Optional;
 
 public class CommonEvents {
+
+    @SubscribeEvent
+    public void onServerTickPre(ServerTickEvent.Pre event) {
+        ACWorldData.tickMapWorkers(true);
+    }
+
+    @SubscribeEvent
+    public void onServerTickPost(ServerTickEvent.Post event) {
+        ACWorldData.tickMapWorkers(false);
+    }
 
     @SubscribeEvent
     public void syncBookRecipes(OnDatapackSyncEvent event) {
@@ -386,6 +398,7 @@ public class CommonEvents {
 
     @SubscribeEvent
     public void onServerStopping(ServerStoppingEvent event) {
+        ACWorldData.clearMapWorkers();
         if (AlexsCaves.COMMON_CONFIG.sugarRushSlowsTime.get()) {
             ServerTickRateTracker tracker = ServerTickRateTracker.getForServer(event.getServer());
             tracker.tickRateModifierList.clear();

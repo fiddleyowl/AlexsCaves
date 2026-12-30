@@ -195,7 +195,7 @@ public class DinosaurChopBlock extends Block implements SimpleWaterloggedBlock {
         }
     }
 
-    public int getAnalogOutputSignal(BlockState blockState, Level level, BlockPos blockPos) {
+    public int getAnalogOutputSignal(BlockState blockState, Level level, BlockPos blockPos, Direction direction) {
         return getOutputSignal(blockState.getValue(BITES));
     }
 

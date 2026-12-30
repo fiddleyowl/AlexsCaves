@@ -3,6 +3,7 @@ package com.github.alexmodguy.alexscaves.server.block.blockentity;
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import com.github.alexmodguy.alexscaves.client.particle.ACParticleRegistry;
 import com.github.alexmodguy.alexscaves.server.block.ACBlockRegistry;
+import com.github.alexmodguy.alexscaves.server.block.ACDyeColorHelper;
 import com.github.alexmodguy.alexscaves.server.block.ConfectionOvenBlock;
 import com.github.alexmodguy.alexscaves.server.block.poi.ACPOIRegistry;
 import com.github.alexmodguy.alexscaves.server.entity.ACEntityRegistry;
@@ -58,7 +59,7 @@ public class ConfectionOvenBlockEntity extends BlockEntity {
             entity.cooldown = -COOKING_TIME;
             DyeColor dyeColor = getDyeColorFromRockCandy(level, blockPos, state);
             if(dyeColor != null){
-                entity.gingerbreadTeamColor = dyeColor.getTextColor();
+                entity.gingerbreadTeamColor = ACDyeColorHelper.getTextColor(dyeColor);
             }else{
                 entity.gingerbreadTeamColor = (int)(Math.random() * 0XFFFFFF);
             }

@@ -55,7 +55,7 @@ public abstract class EntityMixin implements MagneticEntityAccessor {
     public abstract void refreshDimensions();
 
     @Shadow
-    protected boolean wasTouchingWater;
+    public boolean verticalCollision;
 
     @Shadow
     public abstract AABB getBoundingBox();
@@ -261,15 +261,10 @@ public abstract class EntityMixin implements MagneticEntityAccessor {
     @Inject(
             method = {"Lnet/minecraft/world/entity/Entity;move(Lnet/minecraft/world/entity/MoverType;Lnet/minecraft/world/phys/Vec3;)V"},
             remap = true,
-            cancellable = true,
-            at = {@At(
-                    value = "INVOKE",
-                    target = "Lnet/minecraft/world/level/block/Block;updateEntityAfterFallOn(Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/world/entity/Entity;)V",
-                    shift = At.Shift.AFTER
-            )}
+            at = @At(value = "RETURN")
     )
     public void ac_move(MoverType moverType, Vec3 vec3, CallbackInfo ci) {
-        if ((Object) this instanceof LivingEntity living && living.getItemBySlot(EquipmentSlot.FEET).is(ACItemRegistry.RAINBOUNCE_BOOTS.get())) {
+        if (this.verticalCollision && (Object) this instanceof LivingEntity living && living.getItemBySlot(EquipmentSlot.FEET).is(ACItemRegistry.RAINBOUNCE_BOOTS.get())) {
             RainbounceBootsItem.onEntityLand(living, vec3);
         }
     }

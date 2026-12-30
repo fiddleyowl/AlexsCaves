@@ -17,7 +17,7 @@ public class SugarGlassBlock extends TransparentBlock {
         super(properties.mapColor(MapColor.COLOR_LIGHT_BLUE).noOcclusion().requiresCorrectToolForDrops().strength(0.3F, 0.0F).sound(BlockSoundSets.GLASS));
     }
 
-    public void fallOn(Level level, BlockState state, BlockPos pos, Entity entityIn, float fallDistance) {
+    public void fallOn(Level level, BlockState state, BlockPos pos, Entity entityIn, double fallDistance) {
         if (!(entityIn.is(ACTagRegistry.CANDY_MOBS)) && !entityIn.isInLiquid() && !level.isClientSide()) {
             level.destroyBlock(pos, true);
         }

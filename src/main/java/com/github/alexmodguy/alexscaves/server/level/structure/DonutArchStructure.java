@@ -12,7 +12,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.QuartPos;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.biome.BiomeSource;
+import net.minecraft.world.level.biome.NoiseBiomeResolver;
 import net.minecraft.world.level.levelgen.*;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureType;
@@ -51,13 +51,13 @@ public class DonutArchStructure extends Structure {
         int j = context.chunkPos().getMinBlockZ();
         int k = context.chunkGenerator().getSeaLevel();
         BlockPos xzCoords = new BlockPos(i, -30, j);
-        int biomeUp = biomeContinuesInDirectionFor(context.biomeSource(), context.randomState(), Direction.UP, xzCoords, 25);
-        int biomeDown = biomeContinuesInDirectionFor(context.biomeSource(), context.randomState(), Direction.DOWN, xzCoords, 16);
+        int biomeUp = biomeContinuesInDirectionFor(context.noiseBiomeResolver(), Direction.UP, xzCoords, 25);
+        int biomeDown = biomeContinuesInDirectionFor(context.noiseBiomeResolver(), Direction.DOWN, xzCoords, 16);
         BlockPos center = xzCoords.below(biomeDown).above(5 + worldgenrandom.nextInt(Math.max(biomeUp, 10)));
         Direction donutFacing = Util.getRandom(ACMath.HORIZONTAL_DIRECTIONS, worldgenrandom);
         int donutRadius = 32;
-        int biomeLeft = biomeContinuesInDirectionFor(context.biomeSource(), context.randomState(), donutFacing.getClockWise(), center, donutRadius);
-        int biomeRight = biomeContinuesInDirectionFor(context.biomeSource(), context.randomState(), donutFacing.getCounterClockWise(), center, donutRadius);
+        int biomeLeft = biomeContinuesInDirectionFor(context.noiseBiomeResolver(), donutFacing.getClockWise(), center, donutRadius);
+        int biomeRight = biomeContinuesInDirectionFor(context.noiseBiomeResolver(), donutFacing.getCounterClockWise(), center, donutRadius);
         int widthChunks = (int) Math.ceil(biomeRight + biomeLeft) / 2 / DONUT_SECTION_WIDTH;
         int frostingType = worldgenrandom.nextInt(3);
         for (int chunkXZ = -widthChunks; chunkXZ <= widthChunks; chunkXZ++) {
@@ -68,15 +68,15 @@ public class DonutArchStructure extends Structure {
         }
     }
 
-    private static Holder<Biome> getBiomeHolder(BiomeSource biomeSource, RandomState randomState, BlockPos pos) {
-        return biomeSource.getNoiseBiome(QuartPos.fromBlock(pos.getX()), QuartPos.fromBlock(pos.getY()), QuartPos.fromBlock(pos.getZ()), randomState.sampler());
+    private static Holder<Biome> getBiomeHolder(NoiseBiomeResolver resolver, BlockPos pos) {
+        return resolver.getNoiseBiome(QuartPos.fromBlock(pos.getX()), QuartPos.fromBlock(pos.getY()), QuartPos.fromBlock(pos.getZ()));
     }
 
-    protected int biomeContinuesInDirectionFor(BiomeSource biomeSource, RandomState randomState, Direction direction, BlockPos start, int cutoff) {
+    protected int biomeContinuesInDirectionFor(NoiseBiomeResolver resolver, Direction direction, BlockPos start, int cutoff) {
         int i = 0;
         while (i < cutoff) {
             BlockPos check = start.relative(direction, i);
-            Holder<Biome> biomeHolder = getBiomeHolder(biomeSource, randomState, check);
+            Holder<Biome> biomeHolder = getBiomeHolder(resolver, check);
             if (!biomeHolder.is(ACBiomeRegistry.CANDY_CAVITY)) {
                 break;
             }
