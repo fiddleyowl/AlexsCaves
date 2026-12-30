@@ -1390,7 +1390,8 @@ public class TremorzillaEntity extends DinosaurEntity implements KeybindUsingMou
         }
     }
 
-    public int getExperienceReward() {
+    @Override
+    protected int getBaseExperienceReward(ServerLevel level) {
         return 70;
     }
 
