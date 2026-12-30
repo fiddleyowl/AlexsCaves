@@ -91,13 +91,13 @@ public class CaveInfoItem extends Item {
                     CaveBookProgress.Subcategory subcategory = progress.getLastUnlockedCategory(biomeStr);
                     Component biomeTitle = Component.translatable("biome." + biomeResourceKey.identifier().toString().replace(":", "."));
                     if(AlexsCaves.COMMON_CONFIG.onlyOneResearchNeeded.get()){
-                        player.displayClientMessage(Component.translatable("item.alexscaves.cave_codex.add_all", biomeTitle), true);
+                        player.sendOverlayMessage(Component.translatable("item.alexscaves.cave_codex.add_all", biomeTitle));
                     }else{
                         MutableComponent unlocked = Component.translatable("item.alexscaves.cave_codex.add", biomeTitle, Component.translatable("item.alexscaves.cave_book." + subcategory.toString().toLowerCase()));
                         if(subcategory == CaveBookProgress.Subcategory.SECRETS){
                             unlocked = unlocked.withStyle(ChatFormatting.LIGHT_PURPLE);
                         }
-                        player.displayClientMessage(unlocked, true);
+                        player.sendOverlayMessage(unlocked);
                     }
                 }
                 if(!player.isCreative()){
@@ -106,7 +106,7 @@ public class CaveInfoItem extends Item {
                 player.playSound(SoundEvents.EXPERIENCE_ORB_PICKUP);
                 return InteractionResult.CONSUME;
             }else{
-                player.displayClientMessage(Component.translatable("item.alexscaves.cave_codex.end").withStyle(ChatFormatting.RED), true);
+                player.sendOverlayMessage(Component.translatable("item.alexscaves.cave_codex.end").withStyle(ChatFormatting.RED));
             }
         }
         return InteractionResult.PASS;
