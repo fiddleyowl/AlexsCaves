@@ -195,7 +195,7 @@ public class SeaPigEntity extends WaterAnimal implements Bucketable {
         if (!level().isClientSide()) {
             LootTable loottable = level().getServer().reloadableRegistries().getLootTable(DIGESTION_LOOT_TABLE);
             List<ItemStack> items = loottable.getRandomItems((new LootParams.Builder((ServerLevel) this.level())).withParameter(LootContextParams.THIS_ENTITY, this).create(LootContextParamSets.PIGLIN_BARTER));
-            items.forEach(this::spawnAtLocation);
+            items.forEach(item -> this.spawnAtLocation((ServerLevel) this.level(), item));
         }
         this.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
     }
@@ -230,7 +230,7 @@ public class SeaPigEntity extends WaterAnimal implements Bucketable {
     public void calculateEntityAnimation(boolean flying) {
         float f1 = (float) Mth.length(this.getX() - this.xo, flying ? this.getY() - this.yo : 0, this.getZ() - this.zo);
         float f2 = Math.min(f1 * 128.0F, 1.0F);
-        this.walkAnimation.update(f2, 0.4F);
+        this.walkAnimation.update(f2, 0.4F, 1.0F);
 
     }
 

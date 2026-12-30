@@ -42,6 +42,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.*;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
+import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.polarbear.PolarBear;
@@ -75,7 +76,6 @@ import org.w3c.dom.Attr;
 import java.time.LocalDate;
 import java.time.temporal.ChronoField;
 import java.util.EnumSet;
-import java.util.function.Predicate;
 
 public class GummyBearEntity extends Animal implements IDancesToJukebox, IAnimatedEntity, PossessedByLicowitch, HasGummyColors {
 
@@ -178,7 +178,7 @@ public class GummyBearEntity extends Animal implements IDancesToJukebox, IAnimat
             }
         });
         this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
-        this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, SweetishFishEntity.class, 100, true, false, livingEntity -> livingEntity instanceof SweetishFishEntity sweetishFish && sweetishFish.getGummyColor() == this.getGummyColor()));
+        this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, SweetishFishEntity.class, 100, true, false, (livingEntity, level) -> livingEntity instanceof SweetishFishEntity sweetishFish && sweetishFish.getGummyColor() == this.getGummyColor()));
         this.targetSelector.addGoal(3, new ProtectBabiesGoal());
         this.targetSelector.addGoal(4, new NearestAttackableTargetGoal<>(this, Husk.class, true, false));
     }
@@ -301,7 +301,7 @@ public class GummyBearEntity extends Animal implements IDancesToJukebox, IAnimat
     }
 
     private void updateDigestionColors() {
-        Potion potion = BuiltInRegistries.POTION.get(digestingEffect);
+        Potion potion = BuiltInRegistries.POTION.getValue(digestingEffect);
         if (potion != null) {
             Holder<Potion> potionHolder = BuiltInRegistries.POTION.wrapAsHolder(potion);
             PotionContents potionContents = new PotionContents(potionHolder);
@@ -329,7 +329,7 @@ public class GummyBearEntity extends Animal implements IDancesToJukebox, IAnimat
     }
 
     public ItemStack createJellybean() {
-        Potion potion = BuiltInRegistries.POTION.get(digestingEffect);
+        Potion potion = BuiltInRegistries.POTION.getValue(digestingEffect);
         return potion == null ? new ItemStack(ACItemRegistry.JELLY_BEAN.get()) : ACEffectRegistry.createJellybean(potion);
     }
 
@@ -730,7 +730,7 @@ public class GummyBearEntity extends Animal implements IDancesToJukebox, IAnimat
     private class ProtectBabiesGoal extends NearestAttackableTargetGoal<Player> {
 
         public ProtectBabiesGoal() {
-            super(GummyBearEntity.this, Player.class, 20, true, true, (Predicate<LivingEntity>)null);
+            super(GummyBearEntity.this, Player.class, 20, true, true, (TargetingConditions.Selector)null);
         }
 
         public boolean canUse() {

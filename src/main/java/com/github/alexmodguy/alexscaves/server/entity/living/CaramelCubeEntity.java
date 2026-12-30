@@ -75,8 +75,8 @@ public class CaramelCubeEntity extends Monster implements PossessedByLicowitch {
         this.goalSelector.addGoal(2, new AttackGoal());
         this.goalSelector.addGoal(3, new RandomDirectionGoal());
         this.goalSelector.addGoal(4, new KeepOnJumpingGoal());
-        this.targetSelector.addGoal(1, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false, (y) -> {
-            return Math.abs(y.getY() - this.getY()) <= 4.0D;
+        this.targetSelector.addGoal(1, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false, (player, level) -> {
+            return Math.abs(player.getY() - this.getY()) <= 4.0D;
         }));
         this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Husk.class, true));
     }
@@ -139,7 +139,7 @@ public class CaramelCubeEntity extends Monster implements PossessedByLicowitch {
         }
     }
 
-    protected int calculateFallDamage(float f, float f1) {
+    protected int calculateFallDamage(double f, float f1) {
         return super.calculateFallDamage(f, f1) - 5;
     }
 
@@ -318,7 +318,7 @@ public class CaramelCubeEntity extends Monster implements PossessedByLicowitch {
                     }
                     slime.setCustomName(component);
                     slime.setNoAi(flag);
-                    slime.setInvulnerable(this.isInvulnerable());
+                    slime.setPermanentlyInvulnerable(this.isPermanentlyInvulnerable());
                     slime.setSlimeSize(j, true);
                     slime.snapTo(this.getX() + (double) f1, this.getY() + 0.5D, this.getZ() + (double) f2, this.random.nextFloat() * 360.0F, 0.0F);
                     this.level().addFreshEntity(slime);

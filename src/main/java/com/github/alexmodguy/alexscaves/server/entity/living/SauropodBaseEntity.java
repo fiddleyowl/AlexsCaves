@@ -17,6 +17,7 @@ import com.github.alexthe666.citadel.animation.IAnimatedEntity;
 import com.github.alexthe666.citadel.server.entity.IMultipartEntity;
 import com.github.alexthe666.citadel.server.entity.pathfinding.raycoms.ITallWalker;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -26,6 +27,7 @@ import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
@@ -33,6 +35,9 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.control.MoveControl;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.BlocksAttacks;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -107,8 +112,8 @@ public abstract class SauropodBaseEntity extends DinosaurEntity implements Shake
     public SauropodBaseEntity(EntityType entityType, Level level) {
         super(entityType, level);
         this.setPathfindingMalus(PathType.LAVA, 0.0F);
-        this.setPathfindingMalus(PathType.DANGER_FIRE, 0.0F);
-        this.setPathfindingMalus(PathType.DAMAGE_FIRE, 0.0F);
+        this.setPathfindingMalus(PathType.FIRE_IN_NEIGHBOR, 0.0F);
+        this.setPathfindingMalus(PathType.FIRE, 0.0F);
         this.moveControl = new SauropodMoveHelper();
         this.neckPart1 = new SauropodPartEntity(this, this, 3F, 3F);
         this.neckPart2 = new SauropodPartEntity(this, neckPart1, 2F, 2F);
@@ -426,10 +431,10 @@ public abstract class SauropodBaseEntity extends DinosaurEntity implements Shake
     }
 
     @Override
-    public void lerpMotion(double lerpX, double lerpY, double lerpZ) {
-        this.lxd = lerpX;
-        this.lyd = lerpY;
-        this.lzd = lerpZ;
+    public void lerpMotion(Vec3 movement) {
+        this.lxd = movement.x;
+        this.lyd = movement.y;
+        this.lzd = movement.z;
         this.setDeltaMovement(this.lxd, this.lyd, this.lzd);
     }
 
@@ -549,8 +554,22 @@ public abstract class SauropodBaseEntity extends DinosaurEntity implements Shake
         DamageSource damageSource = this.damageSources().mobAttack(this);
         for(LivingEntity living : level().getEntitiesOfClass(LivingEntity.class, aabb, EntitySelector.NO_CREATIVE_OR_SPECTATOR)){
             if(living != this && !living.isAlliedTo(this) && living.getType() != this.getType() && living.distanceToSqr(center.x, center.y, center.z) <= radius * radius){
-                if(living.isDamageSourceBlocked(damageSource) && disablesShields && living instanceof Player player){
-                    player.disableShield();
+                ItemStack blockingWith = living.getItemBlockingWith();
+                if(blockingWith != null && disablesShields && living instanceof Player player && !damageSource.is(DamageTypeTags.BYPASSES_SHIELD)){
+                    Entity directEntity = damageSource.getDirectEntity();
+                    boolean piercing = directEntity instanceof AbstractArrow arrow && arrow.getPierceLevel() > 0;
+                    Vec3 sourcePosition = damageSource.getSourcePosition();
+                    if(!piercing && sourcePosition != null){
+                        Vec3 viewVector = living.calculateViewVector(0.0F, living.getYHeadRot());
+                        Vec3 toSource = sourcePosition.subtract(living.position());
+                        toSource = new Vec3(toSource.x, 0.0, toSource.z).normalize();
+                        if(toSource.dot(viewVector) > 0.0){
+                            BlocksAttacks blocksAttacks = blockingWith.get(DataComponents.BLOCKS_ATTACKS);
+                            if(blocksAttacks != null && level() instanceof ServerLevel serverLevel){
+                                blocksAttacks.disable(serverLevel, player, 5.0F, blockingWith);
+                            }
+                        }
+                    }
                 }
                 if(living.hurtOrSimulate(damageSource, damageAmount)){
                     flag = true;

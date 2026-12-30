@@ -199,13 +199,16 @@ public class HullbreakerEntity extends WaterAnimal implements IAnimatedEntity, K
     private void populateDeathLootForHullbreaker(){
         DamageSource damageSource = getLastDamageSource();
         if(damageSource != null){
-            LootTable loottable = this.level().getServer().reloadableRegistries().getLootTable(this.getLootTable());
-            LootParams.Builder lootparams$builder = (new LootParams.Builder((ServerLevel)this.level())).withParameter(LootContextParams.THIS_ENTITY, this).withParameter(LootContextParams.ORIGIN, this.position()).withParameter(LootContextParams.DAMAGE_SOURCE, damageSource).withOptionalParameter(LootContextParams.ATTACKING_ENTITY, damageSource.getEntity()).withOptionalParameter(LootContextParams.DIRECT_ATTACKING_ENTITY, damageSource.getDirectEntity());
-            if (this.lastHurtByPlayer != null) {
-                lootparams$builder = lootparams$builder.withParameter(LootContextParams.LAST_DAMAGE_PLAYER, this.lastHurtByPlayer).withLuck(this.lastHurtByPlayer.getLuck());
+            LootTable loottable = this.getLootTable().map(key -> this.level().getServer().reloadableRegistries().getLootTable(key)).orElse(null);
+            if (loottable != null) {
+                LootParams.Builder lootparams$builder = (new LootParams.Builder((ServerLevel)this.level())).withParameter(LootContextParams.THIS_ENTITY, this).withParameter(LootContextParams.ORIGIN, this.position()).withParameter(LootContextParams.DAMAGE_SOURCE, damageSource).withOptionalParameter(LootContextParams.ATTACKING_ENTITY, damageSource.getEntity()).withOptionalParameter(LootContextParams.DIRECT_ATTACKING_ENTITY, damageSource.getDirectEntity());
+                Player lastHurtPlayer = this.getLastHurtByPlayer();
+                if (lastHurtPlayer != null) {
+                    lootparams$builder = lootparams$builder.withParameter(LootContextParams.LAST_DAMAGE_PLAYER, lastHurtPlayer).withLuck(lastHurtPlayer.getLuck());
+                }
+                LootParams lootparams = lootparams$builder.create(LootContextParamSets.ENTITY);
+                loottable.getRandomItems(lootparams, this.getLootTableSeed(), deathItems::add);
             }
-            LootParams lootparams = lootparams$builder.create(LootContextParamSets.ENTITY);
-            loottable.getRandomItems(lootparams, this.getLootTableSeed(), deathItems::add);
         }
         collectedLoot = true;
     }
@@ -381,7 +384,7 @@ public class HullbreakerEntity extends WaterAnimal implements IAnimatedEntity, K
     public void calculateEntityAnimation(boolean flying) {
         float f1 = (float) Mth.length(this.getX() - this.xo, this.getY() - this.yo, this.getZ() - this.zo);
         float f2 = Math.min(f1 * 3.0F, 1.0F);
-        this.walkAnimation.update(f2, 0.4F);
+        this.walkAnimation.update(f2, 0.4F, 1.0F);
     }
 
     @Override

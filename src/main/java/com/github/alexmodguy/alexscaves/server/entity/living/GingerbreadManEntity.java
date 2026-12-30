@@ -111,7 +111,7 @@ public class GingerbreadManEntity extends Monster implements IAnimatedEntity, ID
         this.setGuaranteedDrop(EquipmentSlot.OFFHAND);
         if(this.getNavigation() instanceof GroundPathNavigation groundPathNavigation){
             groundPathNavigation.setCanOpenDoors(true);
-            groundPathNavigation.setCanPassDoors(true);
+            groundPathNavigation.getNodeEvaluator().setCanPassDoors(true);
         }
     }
 
@@ -248,7 +248,9 @@ public class GingerbreadManEntity extends Monster implements IAnimatedEntity, ID
         }
         if(this.isOvenSpawned()){
             if(despawnFromOvenCooldown-- < 0){
-                this.kill();
+                if (this.level() instanceof ServerLevel killLevel) {
+                    this.kill(killLevel);
+                }
                 if (this.level() instanceof ServerLevel dropLevel) {
                     this.spawnAtLocation(dropLevel, this.getItemInHand(InteractionHand.MAIN_HAND));
                 }
@@ -388,7 +390,7 @@ public class GingerbreadManEntity extends Monster implements IAnimatedEntity, ID
     public void calculateEntityAnimation(boolean flying) {
         float f1 = (float) Mth.length(this.getX() - this.lastStepX, 0, this.getZ() - this.lastStepZ);
         float f2 = Math.min(f1 * 10.0F, 1.0F);
-        this.walkAnimation.update(f2, 0.4F);
+        this.walkAnimation.update(f2, 0.4F, 1.0F);
     }
 
     @Override
@@ -422,10 +424,10 @@ public class GingerbreadManEntity extends Monster implements IAnimatedEntity, ID
     }
 
     @Override
-    public void lerpMotion(double lerpX, double lerpY, double lerpZ) {
-        this.lxd = lerpX;
-        this.lyd = lerpY;
-        this.lzd = lerpZ;
+    public void lerpMotion(Vec3 movement) {
+        this.lxd = movement.x;
+        this.lyd = movement.y;
+        this.lzd = movement.z;
         this.setDeltaMovement(this.lxd, this.lyd, this.lzd);
     }
 

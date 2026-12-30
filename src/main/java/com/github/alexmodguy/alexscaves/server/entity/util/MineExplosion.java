@@ -235,15 +235,15 @@ public class MineExplosion {
                             lootcontext$builder.withParameter(LootContextParams.EXPLOSION_RADIUS, this.radius);
                         }
 
-                        blockstate.spawnAfterBreak(serverlevel, blockpos, ItemStack.EMPTY, flag1);
+                        blockstate.spawnAfterBreak(serverlevel, blockpos, ItemStack.EMPTY, flag1, this.getDirectSourceEntity());
                         blockstate.getDrops(lootcontext$builder).forEach((p_46074_) -> {
                             addBlockDrops(objectarraylist, p_46074_, blockpos1);
                         });
+                        if (dummyExplosion == null) {
+                            dummyExplosion = new ServerExplosion(serverlevel, null, null, null, new Vec3(this.x, this.y, this.z), this.radius, false, Explosion.BlockInteraction.KEEP);
+                        }
+                        blockstate.onBlockExploded(serverlevel, blockpos, dummyExplosion);
                     }
-                    if (dummyExplosion == null) {
-                        dummyExplosion = new Explosion(level, null, this.x, this.y, this.z, this.radius, false, Explosion.BlockInteraction.KEEP);
-                    }
-                    blockstate.onBlockExploded(level, blockpos, dummyExplosion);
                     Profiler.get().pop();
                 }
             }

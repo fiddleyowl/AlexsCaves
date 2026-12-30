@@ -33,7 +33,6 @@ import net.minecraft.world.entity.ai.goal.*;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.animal.Animal;
-import net.minecraft.world.entity.animal.FlyingAnimal;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -54,7 +53,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
-public class SubterranodonEntity extends DinosaurEntity implements PackAnimal, FlyingAnimal, KeybindUsingMount, FlyingMount {
+public class SubterranodonEntity extends DinosaurEntity implements PackAnimal, KeybindUsingMount, FlyingMount {
 
     private static final EntityDataAccessor<Boolean> FLYING = SynchedEntityData.defineId(SubterranodonEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> HOVERING = SynchedEntityData.defineId(SubterranodonEntity.class, EntityDataSerializers.BOOLEAN);
@@ -324,10 +323,10 @@ public class SubterranodonEntity extends DinosaurEntity implements PackAnimal, F
     }
 
     @Override
-    public void lerpMotion(double lerpX, double lerpY, double lerpZ) {
-        this.lxd = lerpX;
-        this.lyd = lerpY;
-        this.lzd = lerpZ;
+    public void lerpMotion(Vec3 movement) {
+        this.lxd = movement.x;
+        this.lyd = movement.y;
+        this.lzd = movement.z;
         this.setDeltaMovement(this.lxd, this.lyd, this.lzd);
     }
 
@@ -410,6 +409,11 @@ public class SubterranodonEntity extends DinosaurEntity implements PackAnimal, F
         return this.entityData.get(FLYING);
     }
 
+    @Override
+    protected boolean omnidirectionalAirMover() {
+        return true;
+    }
+
     public void setFlying(boolean flying) {
         if (flying && this.isBaby()) {
             flying = false;
@@ -468,7 +472,7 @@ public class SubterranodonEntity extends DinosaurEntity implements PackAnimal, F
         return (prevTailYaw + (tailYaw - prevTailYaw) * partialTick);
     }
 
-    protected void checkFallDamage(double y, boolean onGroundIn, BlockState state, BlockPos pos) {
+    protected void checkFallDamage(boolean onGround, BlockState state, BlockPos pos) {
     }
 
     public void resetPackFlags() {
@@ -589,7 +593,7 @@ public class SubterranodonEntity extends DinosaurEntity implements PackAnimal, F
     public void calculateEntityAnimation(boolean flying) {
         float f1 = (float) Mth.length(this.getX() - this.lastStepX, 0, this.getZ() - this.lastStepZ);
         float f2 = Math.min(f1 * 4.0F, 1.0F);
-        this.walkAnimation.update(f2, 0.4F);
+        this.walkAnimation.update(f2, 0.4F, 1.0F);
     }
 
     @Override

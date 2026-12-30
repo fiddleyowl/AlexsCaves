@@ -40,7 +40,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.ai.control.LookControl;
+import net.minecraft.world.entity.ai.control.StandardLookControl;
 import net.minecraft.world.entity.ai.control.MoveControl;
 import net.minecraft.world.entity.ai.control.SmoothSwimmingLookControl;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
@@ -59,6 +59,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Explosion;
+import net.minecraft.world.level.ServerExplosion;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -143,7 +144,8 @@ public class TremorzillaEntity extends DinosaurEntity implements KeybindUsingMou
     private int timeWithoutTarget = 0;
     public int timeSwimming;
     private boolean wasPreviouslyChild;
-    private final Explosion dummyExplosion;
+    @Nullable
+    private Explosion dummyExplosion;
     private int chargeSoundCooldown = 0;
     private boolean makingBeamSoundOnClient = false;
     private Player lastFedPlayer = null;
@@ -160,14 +162,13 @@ public class TremorzillaEntity extends DinosaurEntity implements KeybindUsingMou
         this.tailPart5 = new TremorzillaPartEntity(this, tailPart4, 2F, 1F);
         this.allParts = new TremorzillaPartEntity[]{tailPart1, tailPart2, tailPart3, tailPart4, tailPart5};
         this.setPathfindingMalus(PathType.UNPASSABLE_RAIL, 0.0F);
-        this.setPathfindingMalus(PathType.DAMAGE_OTHER, 8.0F);
+        this.setPathfindingMalus(PathType.DAMAGING, 8.0F);
         this.setPathfindingMalus(PathType.POWDER_SNOW, 8.0F);
         this.setPathfindingMalus(PathType.LAVA, 0.0F);
-        this.setPathfindingMalus(PathType.DAMAGE_FIRE, 0.0F);
-        this.setPathfindingMalus(PathType.DANGER_FIRE, 0.0F);
+        this.setPathfindingMalus(PathType.FIRE, 0.0F);
+        this.setPathfindingMalus(PathType.FIRE_IN_NEIGHBOR, 0.0F);
         this.setPathfindingMalus(PathType.WATER, 0.0F);
         this.setPathfindingMalus(PathType.LEAVES, 0.0F);
-        dummyExplosion = new Explosion(level(), null, this.getX(), this.getY(), this.getZ(), 10.0F, false, Explosion.BlockInteraction.KEEP, List.of());
     }
 
     protected PathNavigation createNavigation(Level level) {
@@ -176,7 +177,7 @@ public class TremorzillaEntity extends DinosaurEntity implements KeybindUsingMou
 
     protected void switchNavigator(boolean onLand) {
         if (onLand) {
-            this.lookControl = new LookControl(this);
+            this.lookControl = new StandardLookControl(this);
             this.moveControl = new MoveControl(this);
             this.navigation = createNavigation(level());
             this.isLandNavigator = true;
@@ -631,7 +632,7 @@ public class TremorzillaEntity extends DinosaurEntity implements KeybindUsingMou
             walkSpeed = 1.5F;
         }
         float f2 = Math.min(f1 * walkSpeed, 1.0F);
-        walkAnimation.update(f2, 0.4F);
+        walkAnimation.update(f2, 0.4F, 1.0F);
     }
 
     @Override
@@ -829,7 +830,7 @@ public class TremorzillaEntity extends DinosaurEntity implements KeybindUsingMou
                     BlockPos ground = BlockPos.containing(groundedVec.subtract(0, 0.5F, 0));
                     BlockState state = this.level().getBlockState(ground);
                     if (state.isSolid()) {
-                        level().addParticle(new BlockParticleOption(ParticleTypes.BLOCK, state), true, center.x + extraX, ground.getY() + extraY, center.z + extraZ, motionX, motionY, motionZ);
+                        level().addParticle(new BlockParticleOption(ParticleTypes.BLOCK, state), true, false, center.x + extraX, ground.getY() + extraY, center.z + extraZ, motionX, motionY, motionZ);
                     }
                 }
             }
@@ -884,18 +885,24 @@ public class TremorzillaEntity extends DinosaurEntity implements KeybindUsingMou
     }
 
     public boolean breakBlocksAround(Vec3 center, float radius, boolean square, boolean triggerExplosions, float dropChance) {
-        if (this.isBaby() || !(this.level() instanceof ServerLevel griefLevel && net.neoforged.neoforge.event.EventHooks.canEntityGrief(griefLevel, this)) || level().isClientSide()) {
+        if (this.isBaby() || level().isClientSide()) {
             return false;
+        }
+        if (!(this.level() instanceof ServerLevel griefLevel) || !net.neoforged.neoforge.event.EventHooks.canEntityGrief(griefLevel, this)) {
+            return false;
+        }
+        if (dummyExplosion == null) {
+            dummyExplosion = new ServerExplosion(griefLevel, null, null, null, this.position(), 10.0F, false, Explosion.BlockInteraction.KEEP);
         }
         boolean flag = false;
         for (BlockPos blockpos : BlockPos.betweenClosed(Mth.floor(center.x - radius), Mth.floor(center.y - radius), Mth.floor(center.z - radius), Mth.floor(center.x + radius), Mth.floor(center.y + radius), Mth.floor(center.z + radius))) {
             BlockState blockstate = this.level().getBlockState(blockpos);
             boolean nuke = blockstate.is(ACBlockRegistry.NUCLEAR_BOMB.get());
-            if (!blockstate.is(ACTagRegistry.NUKE_PROOF) && blockstate.blocksMotion() && (blockstate.getBlock().getExplosionResistance() <= 15 || nuke) && (square || blockpos.distToCenterSqr(center.x, center.y, center.z) < radius * radius)) {
+            if (!blockstate.is(ACTagRegistry.NUKE_PROOF) && blockstate.isSolid() && !blockstate.is(Blocks.COBWEB) && !blockstate.is(Blocks.BAMBOO_SAPLING) && (blockstate.getBlock().getExplosionResistance() <= 15 || nuke) && (square || blockpos.distToCenterSqr(center.x, center.y, center.z) < radius * radius)) {
                 if (random.nextFloat() <= dropChance && !nuke) {
                     level().destroyBlock(blockpos, true);
                 } else {
-                    blockstate.onBlockExploded(level(), blockpos, dummyExplosion);
+                    blockstate.onBlockExploded(griefLevel, blockpos, dummyExplosion);
                 }
                 if (triggerExplosions) {
                     if (nuke) {
@@ -1043,10 +1050,10 @@ public class TremorzillaEntity extends DinosaurEntity implements KeybindUsingMou
     }
 
     @Override
-    public void lerpMotion(double lerpX, double lerpY, double lerpZ) {
-        this.lxd = lerpX;
-        this.lyd = lerpY;
-        this.lzd = lerpZ;
+    public void lerpMotion(Vec3 movement) {
+        this.lxd = movement.x;
+        this.lyd = movement.y;
+        this.lzd = movement.z;
         this.setDeltaMovement(this.lxd, this.lyd, this.lzd);
     }
 
@@ -1419,7 +1426,8 @@ public class TremorzillaEntity extends DinosaurEntity implements KeybindUsingMou
         return 4;
     }
 
-    public float getScale() {
+    @Override
+    protected float sanitizeScale(float scale) {
         return this.isBaby() ? 0.15F : 1.0F;
     }
 

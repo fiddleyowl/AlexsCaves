@@ -107,7 +107,7 @@ public class WatcherEntity extends Monster implements IAnimatedEntity, Possesses
         };
         flyingpathnavigation.setCanOpenDoors(false);
         flyingpathnavigation.setCanFloat(false);
-        flyingpathnavigation.setCanPassDoors(true);
+        flyingpathnavigation.getNodeEvaluator().setCanPassDoors(true);
         return flyingpathnavigation;
     }
 
@@ -297,7 +297,7 @@ public class WatcherEntity extends Monster implements IAnimatedEntity, Possesses
         return false;
     }
 
-    protected void checkFallDamage(double y, boolean onGroundIn, BlockState state, BlockPos pos) {
+    protected void checkFallDamage(boolean onGround, BlockState state, BlockPos pos) {
     }
 
     private boolean stopPossession(Entity possessed) {
@@ -345,7 +345,7 @@ public class WatcherEntity extends Monster implements IAnimatedEntity, Possesses
     public void calculateEntityAnimation(boolean flying) {
         float f1 = (float) Mth.length(this.getX() - this.xo, this.getY() - this.yo, this.getZ() - this.zo);
         float f2 = Math.min(f1 * 6.0F, 1.0F);
-        this.walkAnimation.update(f2, 0.4F);
+        this.walkAnimation.update(f2, 0.4F, 1.0F);
     }
 
     public float getShadeAmount(float partialTick) {

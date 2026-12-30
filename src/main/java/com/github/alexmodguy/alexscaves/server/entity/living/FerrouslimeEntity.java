@@ -93,7 +93,7 @@ public class FerrouslimeEntity extends Monster {
         return true;
     }
 
-    protected void checkFallDamage(double y, boolean onGroundIn, BlockState state, BlockPos pos) {
+    protected void checkFallDamage(boolean onGround, BlockState state, BlockPos pos) {
     }
 
     protected void dropFromLootTable(ServerLevel level, DamageSource source, boolean b) {
@@ -266,7 +266,7 @@ public class FerrouslimeEntity extends Monster {
         ferrouslime.setHeadCount(heads);
         ferrouslime.setCustomName(component);
         ferrouslime.setNoAi(this.isNoAi());
-        ferrouslime.setInvulnerable(this.isInvulnerable());
+        ferrouslime.setPermanentlyInvulnerable(this.isPermanentlyInvulnerable());
         ferrouslime.mergeCooldown = cooldown;
         ferrouslime.setYRot(this.yHeadRot);
         ferrouslime.yBodyRot = this.yHeadRot;

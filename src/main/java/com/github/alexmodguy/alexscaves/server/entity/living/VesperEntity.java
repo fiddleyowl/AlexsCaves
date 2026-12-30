@@ -218,7 +218,8 @@ public class VesperEntity extends Monster implements IAnimatedEntity, Underzealo
                     underzealot.triggerIdleDigging();
                 }
                 this.stopRiding();
-                ForsakenEntity forsakenEntity = this.convertTo(ACEntityRegistry.FORSAKEN.get(), true);
+                ForsakenEntity forsakenEntity = this.convertTo(ACEntityRegistry.FORSAKEN.get(), ConversionParams.single(this, true, true), forsaken -> {
+                });
                 if (forsakenEntity != null) {
                     this.playSound(ACSoundRegistry.FORSAKEN_SPAWN.get(), 8.0F, 1.0F);
                     forsakenEntity.setAnimation(ForsakenEntity.ANIMATION_SUMMON);
@@ -269,7 +270,7 @@ public class VesperEntity extends Monster implements IAnimatedEntity, Underzealo
         builder.define(HANGING, false);
     }
 
-    protected void checkFallDamage(double y, boolean onGroundIn, BlockState state, BlockPos pos) {
+    protected void checkFallDamage(boolean onGround, BlockState state, BlockPos pos) {
     }
 
     public boolean isFlying() {
@@ -358,7 +359,7 @@ public class VesperEntity extends Monster implements IAnimatedEntity, Underzealo
     public void calculateEntityAnimation(boolean flying) {
         float f1 = (float) Mth.length(this.getX() - this.xo, this.getY() - this.yo, this.getZ() - this.zo);
         float f2 = Math.min(f1 * 4.0F, 1.0F);
-        this.walkAnimation.update(f2, 0.4F);
+        this.walkAnimation.update(f2, 0.4F, 1.0F);
     }
 
     private void doInitialPosing(LevelAccessor world) {

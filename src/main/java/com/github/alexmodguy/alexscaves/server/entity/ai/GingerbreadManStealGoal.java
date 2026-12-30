@@ -11,7 +11,10 @@ import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.item.ItemUtil;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
@@ -108,10 +111,10 @@ public class GingerbreadManStealGoal extends Goal {
         if(!canStealFromEntityType(entity)){
             return false;
         }
-        IItemHandler handler = entity.getCapability(Capabilities.ItemHandler.ENTITY);
+        ResourceHandler<ItemResource> handler = entity.getCapability(Capabilities.Item.ENTITY);
         if (handler != null) {
-            for (int i = 0; i < handler.getSlots(); i++) {
-                if (handler.getStackInSlot(i).is(ACTagRegistry.GINGERBREAD_MAN_STEALS)) {
+            for (int i = 0; i < handler.size(); i++) {
+                if (ItemUtil.getStack(handler, i).is(ACTagRegistry.GINGERBREAD_MAN_STEALS)) {
                     return true;
                 }
             }
@@ -127,21 +130,24 @@ public class GingerbreadManStealGoal extends Goal {
     }
 
     public ItemStack stealOneFrom(Entity entity) {
-        IItemHandler handler = entity.getCapability(Capabilities.ItemHandler.ENTITY);
+        ResourceHandler<ItemResource> handler = entity.getCapability(Capabilities.Item.ENTITY);
         if (handler != null) {
             List<Integer> validSlots = new ArrayList<>();
-            for (int i = 0; i < handler.getSlots(); i++) {
-                if (handler.getStackInSlot(i).is(ACTagRegistry.GINGERBREAD_MAN_STEALS)) {
+            for (int i = 0; i < handler.size(); i++) {
+                if (ItemUtil.getStack(handler, i).is(ACTagRegistry.GINGERBREAD_MAN_STEALS)) {
                     validSlots.add(i);
                 }
             }
             if (!validSlots.isEmpty()) {
                 int slotId = Util.getRandom(validSlots, gingerbreadMan.getRandom());
-                ItemStack stack = handler.getStackInSlot(slotId);
+                ItemStack stack = ItemUtil.getStack(handler, slotId);
                 ItemStack copy = stack.copy();
                 copy.setCount(1);
                 if (stack.is(ACTagRegistry.GINGERBREAD_MAN_STEALS)) {
-                    stack.shrink(1);
+                    try (Transaction transaction = Transaction.openRoot()) {
+                        handler.extract(slotId, handler.getResource(slotId), 1, transaction);
+                        transaction.commit();
+                    }
                 }
                 return copy;
             }

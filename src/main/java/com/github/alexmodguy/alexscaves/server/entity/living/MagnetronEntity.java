@@ -160,7 +160,7 @@ public class MagnetronEntity extends Monster implements IMultipartEntity {
         return false;
     }
 
-    protected void checkFallDamage(double y, boolean onGroundIn, BlockState state, BlockPos pos) {
+    protected void checkFallDamage(boolean onGround, BlockState state, BlockPos pos) {
     }
 
     public void buildParts() {
@@ -514,7 +514,6 @@ public class MagnetronEntity extends Monster implements IMultipartEntity {
         return (prevAttackPoseProgress + (this.attackPoseProgress - prevAttackPoseProgress) * partialTick) / 10F;
     }
 
-    @Override
     public AABB getBoundingBoxForCulling() {
         return isFormed() ? this.getBoundingBox().inflate(3.5F, 5, 3.5F) : this.getBoundingBox();
     }
@@ -636,7 +635,7 @@ public class MagnetronEntity extends Monster implements IMultipartEntity {
                 BlockState state = this.level().getBlockState(ground);
                 if (state.isSolid()) {
                     if (level().isClientSide()) {
-                        level().addParticle(new BlockParticleOption(ParticleTypes.BLOCK, state), true, center.x + extraX, ground.getY() + extraY, center.z + extraZ, motionX, motionY, motionZ);
+                            level().addParticle(new BlockParticleOption(ParticleTypes.BLOCK, state), true, false, center.x + extraX, ground.getY() + extraY, center.z + extraZ, motionX, motionY, motionZ);
                     }
                 }
             }

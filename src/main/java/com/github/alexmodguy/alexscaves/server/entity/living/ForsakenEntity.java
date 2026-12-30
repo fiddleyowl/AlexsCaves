@@ -33,6 +33,7 @@ import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.RandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
+import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.animal.golem.AbstractGolem;
 import net.minecraft.world.entity.monster.Monster;
@@ -43,7 +44,6 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
-import java.util.function.Predicate;
 
 public class ForsakenEntity extends Monster implements IAnimatedEntity, ShakesScreen {
     private static final EntityDataAccessor<Boolean> RUNNING = SynchedEntityData.defineId(ForsakenEntity.class, EntityDataSerializers.BOOLEAN);
@@ -84,7 +84,7 @@ public class ForsakenEntity extends Monster implements IAnimatedEntity, ShakesSc
     private boolean hasRunningAttributes = false;
     private int destroyBlocksTick = 10;
 
-    public static final Predicate<LivingEntity> TARGETING = (mob) -> {
+    public static final TargetingConditions.Selector TARGETING = (mob, level) -> {
         return !mob.is(ACTagRegistry.FORSAKEN_IGNORES);
     };
 
@@ -242,7 +242,7 @@ public class ForsakenEntity extends Monster implements IAnimatedEntity, ShakesSc
                         BlockState groundState = this.level().getBlockState(ground);
                         if (groundState.isSolid()) {
                             if (level().isClientSide()) {
-                                level().addParticle(new BlockParticleOption(ParticleTypes.BLOCK, groundState), true, smashPos.x + extraX, ground.getY() + extraY, smashPos.z + extraZ, motionX, motionY, motionZ);
+                                level().addParticle(new BlockParticleOption(ParticleTypes.BLOCK, groundState), true, false, smashPos.x + extraX, ground.getY() + extraY, smashPos.z + extraZ, motionX, motionY, motionZ);
                             }
                         }
                     }
@@ -343,7 +343,7 @@ public class ForsakenEntity extends Monster implements IAnimatedEntity, ShakesSc
         return this.currentAnimation == ANIMATION_SUMMON || this.currentAnimation == ANIMATION_GROUND_SMASH;
     }
 
-    protected void checkFallDamage(double y, boolean onGroundIn, BlockState state, BlockPos pos) {
+    protected void checkFallDamage(boolean onGround, BlockState state, BlockPos pos) {
     }
 
     public float getRunProgress(float partialTick) {
@@ -411,7 +411,7 @@ public class ForsakenEntity extends Monster implements IAnimatedEntity, ShakesSc
     public void calculateEntityAnimation(boolean flying) {
         float f1 = (float) Mth.length(this.getX() - this.xo, 0, this.getZ() - this.zo);
         float f2 = Math.min(f1 * 6.0F, 1.0F);
-        this.walkAnimation.update(f2, 0.4F);
+        this.walkAnimation.update(f2, 0.4F, 1.0F);
     }
 
     @Override
@@ -443,8 +443,8 @@ public class ForsakenEntity extends Monster implements IAnimatedEntity, ShakesSc
     }
 
     @Override
-    protected void customServerAiStep() {
-        super.customServerAiStep();
+    protected void customServerAiStep(ServerLevel level) {
+        super.customServerAiStep(level);
         if(this.isInWall()){
             if (this.destroyBlocksTick > 0) {
                 --this.destroyBlocksTick;

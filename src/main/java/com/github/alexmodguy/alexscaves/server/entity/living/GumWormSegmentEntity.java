@@ -9,7 +9,6 @@ import com.github.alexmodguy.alexscaves.server.entity.util.KeybindUsingMount;
 import com.github.alexmodguy.alexscaves.server.item.ACItemRegistry;
 import com.github.alexmodguy.alexscaves.server.item.CandyCaneHookItem;
 import com.github.alexmodguy.alexscaves.server.message.MountedEntityKeyMessage;
-import com.github.alexmodguy.alexscaves.server.misc.ACLoadedMods;
 import com.github.alexthe666.citadel.server.entity.CitadelEntityData;
 import com.github.alexthe666.citadel.server.entity.collision.ICustomCollisions;
 import net.minecraft.core.BlockPos;
@@ -52,16 +51,6 @@ public class GumWormSegmentEntity extends Entity implements ICustomCollisions, K
     private static final EntityDataAccessor<Integer> BACK_ENTITY_ID = SynchedEntityData.defineId(GumWormSegmentEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> INDEX = SynchedEntityData.defineId(GumWormSegmentEntity.class, EntityDataSerializers.INT);
     public boolean renderHurtFlag = false;
-    private int lSteps;
-    private double lx;
-    private double ly;
-    private double lz;
-    private double lyr;
-    private double lxr;
-    private double lxd;
-    private double lyd;
-    private double lzd;
-
     private float prevZRot;
     private float zRot;
 
@@ -74,9 +63,6 @@ public class GumWormSegmentEntity extends Entity implements ICustomCollisions, K
 
     public GumWormSegmentEntity(EntityType entityType, Level level) {
         super(entityType, level);
-        if(ACLoadedMods.isEntityCullingLoaded()){
-            this.noCulling = true;
-        }
     }
 
     @Override
@@ -260,18 +246,6 @@ public class GumWormSegmentEntity extends Entity implements ICustomCollisions, K
                 this.renderHurtFlag = gumWorm.hurtTime > 0 || gumWorm.deathTime > 0;
                 lastZRotDirection = gumWorm.getZRotDirection();
             }
-            if (this.lSteps > 0) {
-                double d5 = this.getX() + (this.lx - this.getX()) / (double) this.lSteps;
-                double d6 = this.getY() + (this.ly - this.getY()) / (double) this.lSteps;
-                double d7 = this.getZ() + (this.lz - this.getZ()) / (double) this.lSteps;
-                double lerpRot = Mth.wrapDegrees(this.lyr - (double) this.getYRot());
-                this.setYRot(this.getYRot() + (float) lerpRot / (float) this.lSteps);
-                this.setXRot(this.getXRot() + (float) (this.lxr - (double) this.getXRot()) / (float) this.lSteps);
-                --this.lSteps;
-                this.setPos(d5, d6, d7);
-            } else {
-                this.reapplyPosition();
-            }
             spawnDustParticles(false);
             Player clientPlayer = AlexsCaves.PROXY.getClientSidePlayer();
             if (clientPlayer != null && clientPlayer.isPassengerOfSameVehicle(this)) {
@@ -324,6 +298,7 @@ public class GumWormSegmentEntity extends Entity implements ICustomCollisions, K
                 this.setXRot(Mth.approachDegrees(this.getXRot(), f1, 5));
                 this.setYRot(Mth.approachDegrees(this.getYRot(), f2, 7));
                 this.move(MoverType.SELF, this.getDeltaMovement());
+                this.applyEffectsFromBlocks();
                 this.setDeltaMovement(this.getDeltaMovement().scale(0.9F));
                 if(this.hasControllingPassenger() && head instanceof GumWormEntity gumWorm){
                     if(gumWorm.getHook(true) == null && gumWorm.getHook(false) == null){
@@ -467,7 +442,7 @@ public class GumWormSegmentEntity extends Entity implements ICustomCollisions, K
             BlockPos lightPos = BlockPos.containing(this.getX(), surfaceY - 1.0F, this.getZ());
             BlockState state = level().getBlockState(lightPos);
             if(!state.isAir()){
-                level().addParticle(new BlockParticleOption(ACParticleRegistry.BIG_BLOCK_DUST.get(), state), true, this.getRandomX(0.8F), surfaceY + random.nextFloat(), this.getRandomZ(0.8F), (random.nextFloat() - 0.5F) * 0.2F, (random.nextFloat() - 0.5F) * 0.2F, (random.nextFloat() - 0.5F) * 0.2F);
+                level().addParticle(new BlockParticleOption(ACParticleRegistry.BIG_BLOCK_DUST.get(), state), true, false, this.getRandomX(0.8F), surfaceY + random.nextFloat(), this.getRandomZ(0.8F), (random.nextFloat() - 0.5F) * 0.2F, (random.nextFloat() - 0.5F) * 0.2F, (random.nextFloat() - 0.5F) * 0.2F);
             }
         }
     }
@@ -478,30 +453,12 @@ public class GumWormSegmentEntity extends Entity implements ICustomCollisions, K
     }
 
     @Override
-    public void lerpTo(double x, double y, double z, float yr, float xr, int steps) {
-        this.lx = x;
-        this.ly = y;
-        this.lz = z;
-        this.lyr = yr;
-        this.lxr = xr;
-        this.lSteps = steps;
-        this.setDeltaMovement(this.lxd, this.lyd, this.lzd);
-    }
-
-    @Override
-    public void lerpMotion(double lerpX, double lerpY, double lerpZ) {
-        this.lxd = lerpX;
-        this.lyd = lerpY;
-        this.lzd = lerpZ;
-        this.setDeltaMovement(this.lxd, this.lyd, this.lzd);
+    protected InterpolationHandler createInterpolationHandler() {
+        return LinearInterpolationHandler.create(this, 3);
     }
 
     public boolean shouldRenderAtSqrDistance(double distance) {
         return Math.sqrt(distance) < 1024.0D;
-    }
-
-    public AABB getBoundingBoxForCulling() {
-        return super.getBoundingBoxForCulling().inflate(8.0F);
     }
 
     public float getBodyZRot(float partialTicks) {
@@ -572,7 +529,7 @@ public class GumWormSegmentEntity extends Entity implements ICustomCollisions, K
     }
 
     @Override
-    public boolean canBeCollidedWith() {
+    public boolean canBeCollidedWith(Entity other) {
         return false;
     }
 
@@ -591,7 +548,7 @@ public class GumWormSegmentEntity extends Entity implements ICustomCollisions, K
     }
 
     @Override
-    public boolean isControlledByLocalInstance() {
+    protected boolean isLocalClientAuthoritative() {
         return this.isEffectiveAi();
     }
 

@@ -41,7 +41,8 @@ import net.minecraft.world.entity.ai.goal.target.OwnerHurtTargetGoal;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.ai.util.LandRandomPos;
 import net.minecraft.world.entity.animal.Animal;
-import net.minecraft.world.entity.animal.FlyingAnimal;
+import net.minecraft.world.entity.animal.bee.Bee;
+import net.minecraft.world.entity.animal.parrot.Parrot;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
@@ -392,7 +393,8 @@ public class TremorsaurusEntity extends DinosaurEntity implements KeybindUsingMo
         super.travel(vec3d);
     }
 
-    public float getScale() {
+    @Override
+    protected float sanitizeScale(float scale) {
         return this.isBaby() ? 0.25F : 1.0F;
     }
 
@@ -405,7 +407,7 @@ public class TremorsaurusEntity extends DinosaurEntity implements KeybindUsingMo
             walkSpeed = 2.0F;
         }
         float f2 = Math.min(f1 * walkSpeed, 1.0F);
-        walkAnimation.update(f2, 0.4F);
+        walkAnimation.update(f2, 0.4F, 1.0F);
     }
 
     public void playAmbientSound() {
@@ -597,7 +599,7 @@ public class TremorsaurusEntity extends DinosaurEntity implements KeybindUsingMo
                     boolean flag = false;
                     if (hitresult instanceof EntityHitResult entityHitResult) {
                         riderHitEntity = entityHitResult.getEntity();
-                        if (this.getRandom().nextBoolean() && riderHitEntity.getBbWidth() < 2.0F || riderHitEntity instanceof FlyingAnimal) {
+                        if (this.getRandom().nextBoolean() && riderHitEntity.getBbWidth() < 2.0F || riderHitEntity instanceof Bee || riderHitEntity instanceof Parrot || riderHitEntity instanceof SubterranodonEntity) {
                             flag = true;
                         }
                     } else {

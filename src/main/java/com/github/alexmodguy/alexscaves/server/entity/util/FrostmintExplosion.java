@@ -18,6 +18,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.item.PrimedTnt;
@@ -204,7 +205,8 @@ public class FrostmintExplosion {
                         }
                         if (entity instanceof LivingEntity living) {
                             boolean flag = false;
-                            for (ItemStack itemstack : living.getArmorSlots()) {
+                            for (EquipmentSlot slot : new EquipmentSlot[]{EquipmentSlot.FEET, EquipmentSlot.LEGS, EquipmentSlot.CHEST, EquipmentSlot.HEAD}) {
+                                ItemStack itemstack = living.getItemBySlot(slot);
                                 if (itemstack.is(net.minecraft.tags.ItemTags.FREEZE_IMMUNE_WEARABLES)) {
                                     flag = true;
                                     break;
@@ -251,15 +253,15 @@ public class FrostmintExplosion {
                             lootcontext$builder.withParameter(LootContextParams.EXPLOSION_RADIUS, this.radius);
                         }
 
-                        blockstate.spawnAfterBreak(serverlevel, blockpos, ItemStack.EMPTY, flag1);
+                        blockstate.spawnAfterBreak(serverlevel, blockpos, ItemStack.EMPTY, flag1, this.getDirectSourceEntity());
                         blockstate.getDrops(lootcontext$builder).forEach((p_46074_) -> {
                             addBlockDrops(objectarraylist, p_46074_, blockpos1);
                         });
+                        if (dummyExplosion == null) {
+                            dummyExplosion = new ServerExplosion(serverlevel, null, null, null, new Vec3(this.x, this.y, this.z), this.radius, false, Explosion.BlockInteraction.KEEP);
+                        }
+                        blockstate.onBlockExploded(serverlevel, blockpos, dummyExplosion);
                     }
-                    if (dummyExplosion == null) {
-                        dummyExplosion = new Explosion(level, null, this.x, this.y, this.z, this.radius, false, Explosion.BlockInteraction.KEEP);
-                    }
-                    blockstate.onBlockExploded(level, blockpos, dummyExplosion);
                     Profiler.get().pop();
                 }
             }

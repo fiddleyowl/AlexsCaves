@@ -225,7 +225,7 @@ public abstract class DeepOneBaseEntity extends PathfinderMob implements IAnimat
                             level().addFreshEntity(itemEntity);
                         }
                         double advancementRange = 20.0D;
-                        for (Player player : level().getNearbyPlayers(TargetingConditions.forNonCombat().range(advancementRange), this, this.getBoundingBox().inflate(advancementRange))) {
+                        for (Player player : ((ServerLevel) level()).getNearbyPlayers(TargetingConditions.forNonCombat().range(advancementRange), this, this.getBoundingBox().inflate(advancementRange))) {
                             if (player.distanceTo(this) < advancementRange) {
                                 ACAdvancementTriggerRegistry.DEEP_ONE_TRADE.get().triggerForEntity(player);
                             }
@@ -246,7 +246,6 @@ public abstract class DeepOneBaseEntity extends PathfinderMob implements IAnimat
 
     @Override
     public void aiStep() {
-        this.updateSwingTime();
         this.updateNoActionTime();
         super.aiStep();
     }
@@ -525,7 +524,7 @@ public abstract class DeepOneBaseEntity extends PathfinderMob implements IAnimat
         if (isDeepOneSwimming()) {
             float f1 = (float) Mth.length(this.getX() - this.xo, this.getY() - this.yo, this.getZ() - this.zo);
             float f2 = Math.min(f1 * 6.0F, 1.0F);
-            this.walkAnimation.update(f2, 0.4F);
+            this.walkAnimation.update(f2, 0.4F, 1.0F);
         } else {
             super.calculateEntityAnimation(flying);
         }
@@ -618,13 +617,13 @@ public abstract class DeepOneBaseEntity extends PathfinderMob implements IAnimat
         this.entityData.set(SOUNDS_ANGRY, angrySounding);
     }
 
-    public boolean isAlliedTo(Entity entityIn) {
+    protected boolean considersEntityAsAlly(Entity entityIn) {
         if (entityIn instanceof DeepOneBaseEntity) {
             return true;
         } else if (entityIn instanceof Player) {
-            return getReactionTo((Player) entityIn) == DeepOneReaction.HELPFUL || super.isAlliedTo(entityIn);
+            return getReactionTo((Player) entityIn) == DeepOneReaction.HELPFUL || super.considersEntityAsAlly(entityIn);
         } else {
-            return super.isAlliedTo(entityIn);
+            return super.considersEntityAsAlly(entityIn);
         }
     }
 

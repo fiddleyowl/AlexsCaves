@@ -239,7 +239,7 @@ public class TephraExplosion {
                             lootcontext$builder.withParameter(LootContextParams.EXPLOSION_RADIUS, this.radius);
                         }
 
-                        blockstate.spawnAfterBreak(serverlevel, blockpos, ItemStack.EMPTY, flag1);
+                        blockstate.spawnAfterBreak(serverlevel, blockpos, ItemStack.EMPTY, flag1, this.getDirectSourceEntity());
                         if (blockstate.is(ACTagRegistry.REGENERATES_AFTER_PRIMORDIAL_BOSS_FIGHT)) {
                             setToAir = false;
                         } else {
@@ -247,15 +247,15 @@ public class TephraExplosion {
                                 addBlockDrops(objectarraylist, p_46074_, blockpos1);
                             });
                         }
-                    }
-                    if (dummyExplosion == null) {
-                        dummyExplosion = new Explosion(level, null, this.x, this.y, this.z, this.radius, false, Explosion.BlockInteraction.KEEP);
-                    }
-                    if (blockstate.getFluidState().isEmpty() && !blockstate.is(ACBlockRegistry.FISSURE_PRIMAL_MAGMA.get())) {
-                        if (setToAir) {
-                            blockstate.onBlockExploded(level, blockpos, dummyExplosion);
-                        } else {
-                            level.setBlock(blockpos, ACBlockRegistry.FISSURE_PRIMAL_MAGMA.get().defaultBlockState().setValue(FissurePrimalMagmaBlock.REGEN_HEIGHT, 0), 3);
+                        if (blockstate.getFluidState().isEmpty() && !blockstate.is(ACBlockRegistry.FISSURE_PRIMAL_MAGMA.get())) {
+                            if (dummyExplosion == null) {
+                                dummyExplosion = new ServerExplosion(serverlevel, null, null, null, new Vec3(this.x, this.y, this.z), this.radius, false, Explosion.BlockInteraction.KEEP);
+                            }
+                            if (setToAir) {
+                                blockstate.onBlockExploded(serverlevel, blockpos, dummyExplosion);
+                            } else {
+                                serverlevel.setBlock(blockpos, ACBlockRegistry.FISSURE_PRIMAL_MAGMA.get().defaultBlockState().setValue(FissurePrimalMagmaBlock.REGEN_HEIGHT, 0), 3);
+                            }
                         }
                     }
                     Profiler.get().pop();
@@ -267,7 +267,7 @@ public class TephraExplosion {
             }
         }
         for (BlockPos blockpos2 : this.toBlow) {
-            if (this.random.nextInt(3) == 0 && this.level.getBlockState(blockpos2).isAir() && this.level.getBlockState(blockpos2.below()).isSolidRender(this.level, blockpos2.below())) {
+            if (this.random.nextInt(3) == 0 && this.level.getBlockState(blockpos2).isAir() && this.level.getBlockState(blockpos2.below()).isSolidRender()) {
                 this.level.setBlockAndUpdate(blockpos2, BaseFireBlock.getState(this.level, blockpos2));
             }
         }

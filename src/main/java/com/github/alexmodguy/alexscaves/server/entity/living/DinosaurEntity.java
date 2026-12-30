@@ -221,7 +221,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements IDancesToJ
     }
 
     public void onLayEggTick(BlockPos belowEgg, int time) {
-        this.walkAnimation.update(0.5F, 0.4F);
+        this.walkAnimation.update(0.5F, 0.4F, 1.0F);
         this.level().broadcastEntityEvent(this, (byte) 77);
     }
 
@@ -242,7 +242,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements IDancesToJ
                 BlockState groundState = this.level().getBlockState(ground.below());
                 if (groundState.isSolid()) {
                     if (level().isClientSide()) {
-                        level().addParticle(new BlockParticleOption(ParticleTypes.BLOCK, groundState), true, this.getX() + extraX, ground.getY(), this.getZ() + extraZ, motionX, motionY, motionZ);
+                        level().addParticle(new BlockParticleOption(ParticleTypes.BLOCK, groundState), true, false, this.getX() + extraX, ground.getY(), this.getZ() + extraZ, motionX, motionY, motionZ);
                     }
                 }
             }
@@ -331,8 +331,8 @@ public abstract class DinosaurEntity extends TamableAnimal implements IDancesToJ
         return type;
     }
 
-    public boolean startRiding(Entity entity, boolean force) {
-        boolean flag = super.startRiding(entity, force);
+    public boolean startRiding(Entity entity, boolean force, boolean sendEventAndTriggers) {
+        boolean flag = super.startRiding(entity, force, sendEventAndTriggers);
         if (flag && entity instanceof AbstractMinecart) {
             List<EntityType> nearbyDinosaurEntityTypes = new ArrayList<>();
             double advancementRange = 30.0D;
@@ -354,7 +354,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements IDancesToJ
     }
 
     @Override
-    public boolean isAlliedTo(Entity entityIn) {
+    protected boolean considersEntityAsAlly(Entity entityIn) {
         if (this.isTame()) {
             LivingEntity livingentity = this.getOwner();
             if (entityIn == livingentity) {
@@ -367,7 +367,7 @@ public abstract class DinosaurEntity extends TamableAnimal implements IDancesToJ
                 return livingentity.isAlliedTo(entityIn);
             }
         }
-        return super.isAlliedTo(entityIn);
+        return super.considersEntityAsAlly(entityIn);
     }
 
     public boolean canOwnerMount(Player player) {

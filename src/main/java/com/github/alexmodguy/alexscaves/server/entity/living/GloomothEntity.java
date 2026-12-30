@@ -161,7 +161,8 @@ public class GloomothEntity extends PathfinderMob implements UnderzealotSacrific
                     underzealot.triggerIdleDigging();
                 }
                 this.stopRiding();
-                WatcherEntity watcherEntity = this.convertTo(ACEntityRegistry.WATCHER.get(), true);
+                WatcherEntity watcherEntity = this.convertTo(ACEntityRegistry.WATCHER.get(), ConversionParams.single(this, true, true), watcher -> {
+                });
                 this.playSound(ACSoundRegistry.WATCHER_SPAWN.get(), 8.0F, 1.0F);
                 if (watcherEntity != null) {
                     net.neoforged.neoforge.event.EventHooks.onLivingConvert(this, watcherEntity);
@@ -235,7 +236,7 @@ public class GloomothEntity extends PathfinderMob implements UnderzealotSacrific
         return false;
     }
 
-    protected void checkFallDamage(double y, boolean onGroundIn, BlockState state, BlockPos pos) {
+    protected void checkFallDamage(boolean onGround, BlockState state, BlockPos pos) {
     }
 
     protected void playStepSound(BlockPos pos, BlockState state) {
@@ -252,7 +253,7 @@ public class GloomothEntity extends PathfinderMob implements UnderzealotSacrific
     public void calculateEntityAnimation(boolean flying) {
         float f1 = (float) Mth.length(this.getX() - this.xo, this.getY() - this.yo, this.getZ() - this.zo);
         float f2 = Math.min(f1 * 6.0F, 1.0F);
-        this.walkAnimation.update(f2, 0.4F);
+        this.walkAnimation.update(f2, 0.4F, 1.0F);
     }
 
     @Override

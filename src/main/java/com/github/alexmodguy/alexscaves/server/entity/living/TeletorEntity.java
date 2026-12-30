@@ -96,7 +96,7 @@ public class TeletorEntity extends Monster {
         };
         flyingpathnavigation.setCanOpenDoors(false);
         flyingpathnavigation.setCanFloat(false);
-        flyingpathnavigation.setCanPassDoors(true);
+        flyingpathnavigation.getNodeEvaluator().setCanPassDoors(true);
         return flyingpathnavigation;
     }
 
@@ -213,7 +213,7 @@ public class TeletorEntity extends Monster {
         return false;
     }
 
-    protected void checkFallDamage(double y, boolean onGroundIn, BlockState state, BlockPos pos) {
+    protected void checkFallDamage(boolean onGround, BlockState state, BlockPos pos) {
     }
 
     public Vec3 getTrailPosition(int pointer, int side, float partialTick) {
@@ -271,7 +271,7 @@ public class TeletorEntity extends Monster {
         Entity weapon = this.getWeapon();
         if (weapon instanceof MagneticWeaponEntity magneticWeapon) {
             ItemStack itemstack = magneticWeapon.getItemStack();
-            float f = this.getEquipmentDropChance(EquipmentSlot.MAINHAND);
+            float f = this.getDropChances().byEquipment(EquipmentSlot.MAINHAND);
             if (!itemstack.isEmpty() && !EnchantmentHelper.has(itemstack, EnchantmentEffectComponents.PREVENT_EQUIPMENT_DROP) && this.random.nextFloat() < f) {
                 if (itemstack.isDamageableItem()) {
                     itemstack.setDamageValue(itemstack.getMaxDamage() - this.random.nextInt(1 + this.random.nextInt(Math.max(itemstack.getMaxDamage() - 3, 1))));

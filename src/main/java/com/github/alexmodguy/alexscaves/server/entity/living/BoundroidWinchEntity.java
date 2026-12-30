@@ -280,7 +280,7 @@ public class BoundroidWinchEntity extends Monster {
         return (prevLatchProgress + (latchProgress - prevLatchProgress) * partialTicks) * 0.2F;
     }
 
-    protected void checkFallDamage(double y, boolean onGroundIn, BlockState state, BlockPos pos) {
+    protected void checkFallDamage(boolean onGround, BlockState state, BlockPos pos) {
     }
 
     public float getChainLength(float partialTick) {

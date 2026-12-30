@@ -17,6 +17,7 @@ import com.github.alexthe666.citadel.animation.IAnimatedEntity;
 import com.github.alexthe666.citadel.server.entity.CitadelEntityData;
 import com.google.common.collect.Lists;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -45,6 +46,7 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.monster.Witch;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.Consumable;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.ServerLevelAccessor;
@@ -100,6 +102,9 @@ public class LicowitchEntity extends Monster implements IAnimatedEntity {
 
     public LicowitchEntity(EntityType<? extends Monster> entityType, Level level) {
         super(entityType, level);
+        this.setDropChance(EquipmentSlot.MAINHAND, 0.0F);
+        this.setDropChance(EquipmentSlot.OFFHAND, 0.0F);
+        this.setDropChance(EquipmentSlot.SADDLE, 0.0F);
         this.moveControl = new MoveHelper();
     }
 
@@ -117,10 +122,10 @@ public class LicowitchEntity extends Monster implements IAnimatedEntity {
 
     public static boolean isWithinTowerSpawnBounds(ServerLevelAccessor level, BlockPos pos) {
         ResourceKey<Structure> structureKey = ResourceKey.create(Registries.STRUCTURE, Identifier.fromNamespaceAndPath(AlexsCaves.MODID, "licowitch_tower"));
-        Structure structure = level.registryAccess().registryOrThrow(Registries.STRUCTURE).get(structureKey);
+        Structure structure = level.registryAccess().lookupOrThrow(Registries.STRUCTURE).getValue(structureKey);
         if (structure != null) {
             StructureStart structureStart = level.getLevel().structureManager().getStructureAt(pos, structure);
-            if (structureStart.isValid()) {
+            if (structureStart != null) {
                 //stop spawning on the roof and floor
                 return pos.getY() < structureStart.getBoundingBox().maxY() - 9 && pos.getY() > structureStart.getBoundingBox().minY() + 2;
             }
@@ -281,6 +286,15 @@ public class LicowitchEntity extends Monster implements IAnimatedEntity {
         return this.getAnimation() == ANIMATION_EAT && this.getAnimationTick() > 10 && this.getAnimationTick() < 90 || super.isUsingItem();
     }
 
+    private void triggerItemUseEffects(ItemStack itemStack, int count) {
+        if (!itemStack.isEmpty() && this.isUsingItem()) {
+            Consumable consumable = itemStack.get(DataComponents.CONSUMABLE);
+            if (consumable != null) {
+                consumable.emitParticlesAndSounds(this.random, this, itemStack, count);
+            }
+        }
+    }
+
     private void tickPossessedEntity(Entity possessedEntity) {
         if (possessedEntity instanceof PossessedByLicowitch possessedByLicowitch) {
             possessedByLicowitch.setPossessedByLicowitchId(this.getId());
@@ -334,6 +348,9 @@ public class LicowitchEntity extends Monster implements IAnimatedEntity {
 
     public void readAdditionalSaveData(ValueInput compoundTag) {
         super.readAdditionalSaveData(compoundTag);
+        this.setDropChance(EquipmentSlot.MAINHAND, 0.0F);
+        this.setDropChance(EquipmentSlot.OFFHAND, 0.0F);
+        this.setDropChance(EquipmentSlot.SADDLE, 0.0F);
         for (UUID uuid : compoundTag.listOrEmpty("Possessed", UUIDUtil.CODEC)) {
             this.addPossessedUUID(uuid);
         }
@@ -344,11 +361,11 @@ public class LicowitchEntity extends Monster implements IAnimatedEntity {
     }
 
     @Override
-    protected float getEquipmentDropChance(EquipmentSlot slot) {
-        return slot.isArmor() ? super.getEquipmentDropChance(slot) : 0.0F;
+    public void setDropChance(EquipmentSlot slot, float percent) {
+        super.setDropChance(slot, slot.isArmor() ? percent : 0.0F);
     }
 
-    protected int calculateFallDamage(float f, float f1) {
+    protected int calculateFallDamage(double f, float f1) {
         return super.calculateFallDamage(f, f1) - 2;
     }
 
@@ -480,8 +497,8 @@ public class LicowitchEntity extends Monster implements IAnimatedEntity {
     }
 
     @Override
-    public void awardKillScore(Entity entity, int deathScore, DamageSource damageSource) {
-        super.awardKillScore(entity, deathScore, damageSource);
+    public void awardKillScore(Entity entity, DamageSource damageSource) {
+        super.awardKillScore(entity, damageSource);
         this.level().playSound((Player) null, this.blockPosition(), ACSoundRegistry.LICOWITCH_CELEBRATE.get(), SoundSource.HOSTILE, 0.3F, 0.9F + this.level().getRandom().nextFloat() * 0.2F);
     }
 

@@ -170,7 +170,7 @@ public class DeepOneMageEntity extends DeepOneBaseEntity {
         return false;
     }
 
-    protected void checkFallDamage(double y, boolean onGroundIn, BlockState state, BlockPos pos) {
+    protected void checkFallDamage(boolean onGround, BlockState state, BlockPos pos) {
     }
 
     public void useMagicAttack(LivingEntity target) {
@@ -261,7 +261,7 @@ public class DeepOneMageEntity extends DeepOneBaseEntity {
         };
         flyingpathnavigation.setCanOpenDoors(false);
         flyingpathnavigation.setCanFloat(false);
-        flyingpathnavigation.setCanPassDoors(true);
+        flyingpathnavigation.getNodeEvaluator().setCanPassDoors(true);
         return flyingpathnavigation;
     }
 

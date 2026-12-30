@@ -16,6 +16,7 @@ import com.github.alexthe666.citadel.animation.Animation;
 import com.github.alexthe666.citadel.animation.AnimationHandler;
 import com.github.alexthe666.citadel.animation.IAnimatedEntity;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -60,6 +61,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.Shapes;
+import net.neoforged.neoforge.event.entity.living.LivingFallEvent;
 import org.jetbrains.annotations.Nullable;
 
 public class CandicornEntity extends TamableAnimal implements KeybindUsingMount, IAnimatedEntity, PlayerRideableJumping, Saddleable, RidingMeterMount, PossessedByLicowitch {
@@ -235,17 +237,20 @@ public class CandicornEntity extends TamableAnimal implements KeybindUsingMount,
         this.entityData.set(CHARGING, bool);
     }
 
-    @Override
     public boolean isSaddleable() {
         return this.isAlive() && !this.isBaby() && this.isTame() ;
     }
 
-    @Override
     public void equipSaddle(ItemStack saddle, @Nullable SoundSource soundSource) {
         this.setSaddled(true);
         if (soundSource != null) {
             this.level().playSound((Player)null, this, SoundEvents.PIG_SADDLE, soundSource, 0.5F, 1.0F);
         }
+    }
+
+    @Override
+    public Holder<SoundEvent> getSaddleEquipSound() {
+        return SoundEvents.PIG_SADDLE;
     }
 
     public boolean isSaddled() {
@@ -635,16 +640,16 @@ public class CandicornEntity extends TamableAnimal implements KeybindUsingMount,
         return new Vec3(player.xxa * 0.35F, 0.0D, player.zza * 0.8F * f);
     }
 
-    protected int calculateFallDamage(float f1, float f2) {
+    protected int calculateFallDamage(double f1, float f2) {
         return Mth.ceil((f1 * 0.33F - 5.0F) * f2);
     }
 
     @Override
-    public boolean causeFallDamage(float f1, float f2, DamageSource damageSource) {
-        float[] ret = net.neoforged.neoforge.common.CommonHooks.onLivingFall(this, f1, f2);
-        if (ret == null) return false;
-        f1 = ret[0];
-        f2 = ret[1];
+    public boolean causeFallDamage(double f1, float f2, DamageSource damageSource) {
+        LivingFallEvent ret = net.neoforged.neoforge.common.CommonHooks.onLivingFall(this, f1, f2);
+        if (ret.isCanceled()) return false;
+        f1 = ret.getDistance();
+        f2 = ret.getDamageMultiplier();
 
         boolean flag = causeInternalFallDamage(f1, f2, damageSource);
         int i = this.calculateFallDamage(f1, f2);
@@ -658,11 +663,11 @@ public class CandicornEntity extends TamableAnimal implements KeybindUsingMount,
         }
     }
 
-    private boolean causeInternalFallDamage(float f1, float f2, DamageSource damageSource) {
-        float[] ret = net.neoforged.neoforge.common.CommonHooks.onLivingFall(this, f1, f2);
-        if (ret == null) return false;
-        f1 = ret[0];
-        f2 = ret[1];
+    private boolean causeInternalFallDamage(double f1, float f2, DamageSource damageSource) {
+        LivingFallEvent ret = net.neoforged.neoforge.common.CommonHooks.onLivingFall(this, f1, f2);
+        if (ret.isCanceled()) return false;
+        f1 = ret.getDistance();
+        f2 = ret.getDamageMultiplier();
 
         int i = this.calculateFallDamage(f1, f2);
         if (i > 0) {

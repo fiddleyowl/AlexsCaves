@@ -27,6 +27,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.*;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
+import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
@@ -48,7 +49,7 @@ import java.util.function.Predicate;
 
 public class GammaroachEntity extends PathfinderMob implements IAnimatedEntity {
 
-    private static final Predicate<LivingEntity> IRRADIATED_TARGET = (mob) -> {
+    private static final TargetingConditions.Selector IRRADIATED_TARGET = (mob, level) -> {
         return mob.hasEffect(ACEffectRegistry.IRRADIATED) && !(mob instanceof RaycatEntity);
     };
     private Animation currentAnimation;
@@ -141,8 +142,8 @@ public class GammaroachEntity extends PathfinderMob implements IAnimatedEntity {
         if (this.getAnimation() == ANIMATION_SPRAY) {
             if (this.getAnimationTick() == 10) {
                 AreaEffectCloud areaeffectcloud = new AreaEffectCloud(this.level(), this.getX(), this.getY() + 0.2F, this.getZ());
-                areaeffectcloud.setParticle(ACParticleRegistry.GAMMAROACH.get());
-                areaeffectcloud.setPotionContents(new PotionContents(java.util.Optional.empty(), java.util.Optional.of(0X77D60E), java.util.List.of()));
+                areaeffectcloud.setCustomParticle(ACParticleRegistry.GAMMAROACH.get());
+                areaeffectcloud.setPotionContents(new PotionContents(java.util.Optional.empty(), java.util.Optional.of(0X77D60E), java.util.List.of(), java.util.Optional.empty()));
                 areaeffectcloud.addEffect(new MobEffectInstance(ACEffectRegistry.IRRADIATED, 2000));
                 areaeffectcloud.setRadius(2.3F);
                 areaeffectcloud.setDuration(200);
@@ -220,7 +221,7 @@ public class GammaroachEntity extends PathfinderMob implements IAnimatedEntity {
     public void calculateEntityAnimation(boolean flying) {
         float f1 = (float) Mth.length(this.getX() - this.xo, flying ? this.getY() - this.yo : 0, this.getZ() - this.zo);
         float f2 = Math.min(f1 * 8.0F, 1.0F);
-        this.walkAnimation.update(f2, 0.4F);
+        this.walkAnimation.update(f2, 0.4F, 1.0F);
     }
 
     public float getStepHeight() {
@@ -333,7 +334,7 @@ public class GammaroachEntity extends PathfinderMob implements IAnimatedEntity {
                     GammaroachEntity.this.getNavigation().moveTo(pickupMonster, 1.0D);
                     GammaroachEntity.this.lookAt(pickupMonster, 180, 30);
                     if (GammaroachEntity.this.distanceTo(pickupMonster) < 1.5F + pickupMonster.getBbWidth()) {
-                        pickupMonster.startRiding(GammaroachEntity.this, true);
+                        pickupMonster.startRiding(GammaroachEntity.this, true, false);
                         pickupMonster.hurt(damageSources().cactus(), 1);
                     }
                 } else {
