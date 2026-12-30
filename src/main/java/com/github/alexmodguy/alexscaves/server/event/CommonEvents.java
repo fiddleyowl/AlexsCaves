@@ -44,6 +44,7 @@ import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.Prediction;
 import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
@@ -58,6 +59,7 @@ import net.minecraft.world.entity.animal.frog.Frog;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Creeper;
+import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.monster.zombie.Drowned;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
@@ -561,6 +563,16 @@ public class CommonEvents {
             ItemStack copy = event.getLeft().copy();
             copy.set(DataComponents.ENCHANTMENTS, mutableEnchants.toImmutable());
             event.setOutput(copy);
+        }
+    }
+
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public void onPeacefulDespawn(MobDespawnEvent event) {
+        // The old Monster check ran at despawn time. EntityType.Builder.notInPeaceful also blocks creation.
+        if (event.getResult() == MobDespawnEvent.Result.DEFAULT && event.getLevel().getDifficulty() == Difficulty.PEACEFUL
+                && (event.getEntity() instanceof Monster || event.getEntity() instanceof LuxtructosaurusEntity)
+                && event.getEntity().getType().builtInRegistryHolder().key().identifier().getNamespace().equals(AlexsCaves.MODID)) {
+            event.setResult(MobDespawnEvent.Result.ALLOW);
         }
     }
 

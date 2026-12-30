@@ -472,10 +472,6 @@ public class LuxtructosaurusEntity extends SauropodBaseEntity implements Enemy {
         }
     }
 
-    protected boolean shouldDespawnInPeaceful() {
-        return true;
-    }
-
     public boolean canFeelShake(Entity player) {
         return player.onGround() || this.getAnimation() == ANIMATION_ROAR && this.isAlive();
     }
