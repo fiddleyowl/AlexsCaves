@@ -43,6 +43,12 @@ public class ACMath {
 
     public static final StreamCodec<ByteBuf, Optional<Vec3>> OPTIONAL_VEC3_STREAM_CODEC = ByteBufCodecs.optional(VEC3_STREAM_CODEC);
 
+    public static float getTimeOfDay(long dayTime) {
+        double fraction = Mth.frac(dayTime / 24000.0D - 0.25D);
+        double offset = 0.5D - Math.cos(fraction * Math.PI) / 2.0D;
+        return (float) (fraction * 2.0D + offset) / 3.0F;
+    }
+
     public static float smin(float a, float b, float k) {
         float h = Math.max(k - Math.abs(a - b), 0.0F) / k;
         return Math.min(a, b) - h * h * k * (1.0F / 4.0F);

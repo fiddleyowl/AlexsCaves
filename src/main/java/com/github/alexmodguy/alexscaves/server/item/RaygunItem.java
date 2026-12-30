@@ -9,6 +9,7 @@ import com.github.alexmodguy.alexscaves.server.entity.living.TremorzillaEntity;
 import com.github.alexmodguy.alexscaves.server.message.UpdateEffectVisualityEntityMessage;
 import com.github.alexmodguy.alexscaves.server.message.UpdateItemTagMessage;
 import com.github.alexmodguy.alexscaves.server.misc.ACDamageTypes;
+import com.github.alexmodguy.alexscaves.server.misc.ACMath;
 import com.github.alexmodguy.alexscaves.server.misc.ACSoundRegistry;
 import com.github.alexmodguy.alexscaves.server.misc.ACTagRegistry;
 import com.github.alexmodguy.alexscaves.server.potion.ACEffectRegistry;
@@ -112,7 +113,7 @@ public class RaygunItem extends Item implements UpdatesStackTags, AlwaysCombinab
             int charge = getCharge(stack);
             if (charge > 0 && level.getRandom().nextFloat() < 0.02F) {
                 BlockPos playerPos = entity.blockPosition().above();
-                float timeOfDay = (float) Mth.frac(level.getOverworldClockTime() / 24000.0D - 0.25D); //night starts at 0.259 and ends at 0.74
+                float timeOfDay = ACMath.getTimeOfDay(level.getOverworldClockTime()); //night starts at 0.259 and ends at 0.74
                 if (level.canSeeSky(playerPos) && level.isBrightOutside() && !level.dimensionType().hasFixedTime() && (timeOfDay < 0.259 || timeOfDay > 0.74)) {
                     setCharge(stack, charge - 1);
                     setUseTime(stack, 0);
