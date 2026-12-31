@@ -43,4 +43,10 @@ public class StunnedEffect extends MobEffect {
     public boolean shouldApplyEffectTickThisTick(int duration, int amplifier) {
         return duration > 0;
     }
+
+    public static void applyClientTick(LivingEntity entity) {
+        if (entity.getDeltaMovement().y > 0) {
+            entity.setDeltaMovement(entity.getDeltaMovement().multiply(1, 0.1D, 1));
+        }
+    }
 }

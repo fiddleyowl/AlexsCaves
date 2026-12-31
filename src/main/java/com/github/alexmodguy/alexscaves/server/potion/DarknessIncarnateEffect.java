@@ -76,6 +76,12 @@ public class DarknessIncarnateEffect extends MobEffect {
         return duration > 0;
     }
 
+    public static void applyClientTick(LivingEntity entity) {
+        entity.fallDistance = 0.0F;
+        if (entity.onGround()) {
+            entity.setDeltaMovement(entity.getDeltaMovement().add(0, 0.1, 0));
+        }
+    }
 
     public void toggleFlight(LivingEntity living, boolean flight) {
         if (!living.level().isClientSide() && living instanceof ServerPlayer player) {

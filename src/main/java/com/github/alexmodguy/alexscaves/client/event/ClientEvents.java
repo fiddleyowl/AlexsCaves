@@ -22,8 +22,10 @@ import com.github.alexmodguy.alexscaves.server.level.biome.ACBiomeRegistry;
 import com.github.alexmodguy.alexscaves.server.level.biome.BiomeSampler;
 import com.github.alexmodguy.alexscaves.server.misc.ACVanillaMapUtil;
 import com.github.alexmodguy.alexscaves.server.potion.ACEffectRegistry;
+import com.github.alexmodguy.alexscaves.server.potion.BubbledEffect;
 import com.github.alexmodguy.alexscaves.server.potion.DarknessIncarnateEffect;
 import com.github.alexmodguy.alexscaves.server.potion.DeepsightEffect;
+import com.github.alexmodguy.alexscaves.server.potion.StunnedEffect;
 import com.github.alexthe666.citadel.client.event.EventGetOutlineColor;
 import com.github.alexthe666.citadel.client.event.EventLivingRenderer;
 import com.github.alexthe666.citadel.client.event.EventPosePlayerHand;
@@ -1060,6 +1062,18 @@ public class ClientEvents {
 
     @SubscribeEvent
     public void onClientTick(ClientTickEvent.Post event) {
+        Player localPlayer = Minecraft.getInstance().player;
+        if (localPlayer != null) {
+            if (localPlayer.hasEffect(ACEffectRegistry.BUBBLED)) {
+                BubbledEffect.applyClientTick(localPlayer);
+            }
+            if (localPlayer.hasEffect(ACEffectRegistry.DARKNESS_INCARNATE)) {
+                DarknessIncarnateEffect.applyClientTick(localPlayer);
+            }
+            if (localPlayer.hasEffect(ACEffectRegistry.STUNNED)) {
+                StunnedEffect.applyClientTick(localPlayer);
+            }
+        }
         Entity cameraEntity = Minecraft.getInstance().getCameraEntity();
         float partialTicks = AlexsCaves.PROXY.getPartialTicks();
         // Tick down bubbled effect visual timers

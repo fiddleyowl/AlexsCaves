@@ -64,6 +64,16 @@ public class BubbledEffect extends MobEffect {
         return true;
     }
 
+    public static void applyClientTick(LivingEntity entity) {
+        if (entity.canBreatheUnderwater()) {
+            if (!entity.is(ACTagRegistry.RESISTS_BUBBLED) && !entity.onGround()) {
+                entity.setDeltaMovement(entity.getDeltaMovement().add(0, -0.08, 0));
+            }
+        } else if (!MobEffectUtil.hasWaterBreathing(entity) && !(entity instanceof Player player && player.getAbilities().invulnerable)) {
+            entity.setDeltaMovement(entity.getDeltaMovement().multiply(0.8F, 1.0F, 0.8F));
+        }
+    }
+
     @Override
     public void onEffectStarted(LivingEntity entity, int amplifier) {
         // Send initial sync to clients when effect starts
