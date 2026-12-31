@@ -2,6 +2,7 @@
   "description": {
     "translate": "enchantment.alexscaves.taxing_bellow"
   },
+  "exclusive_set": "#alexscaves:exclusive_taxing_bellow",
   "supported_items": "#alexscaves:magic_conch_enchantable",
   "weight": 2,
   "max_level": 1,
