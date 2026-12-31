@@ -13,9 +13,10 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.Connection;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.ContainerHelper;
-import net.minecraft.world.InteractionHand;
+import net.minecraft.world.Containers;
 import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -47,6 +48,7 @@ public class AbyssalAltarBlockEntity extends BaseContainerBlockEntity implements
     private static final int[] slotsTop = new int[]{0};
     private ItemStack popStack;
     private LivingEntity lastInteracter;
+    private UUID popReceiver;
     private UUID placingPlayer = null;
     private long lastInteractionTime = 0;
     private boolean slideImpulse;
@@ -69,49 +71,77 @@ public class AbyssalAltarBlockEntity extends BaseContainerBlockEntity implements
                 }
             }
         }
-        if (entity.popStack != null && !level.isClientSide()) {
+        if (entity.popStack != null && level instanceof ServerLevel serverLevel) {
             if (entity.popDelay++ > 6) {
                 ItemStack drop = entity.popStack.copy();
                 Vec3 angleAdd = new Vec3(0, 0, 1).yRot(entity.itemAngle * ((float) Math.PI / 180F));
                 Vec3 vec3 = Vec3.atCenterOf(entity.worldPosition).add(0, 0.5F, 0).add(angleAdd);
                 ItemEntity itemEntity = new ItemEntity(level, vec3.x, vec3.y, vec3.z, drop);
-                if (entity.lastInteracter != null) {
-                    itemEntity.setThrower(entity.lastInteracter);
-                    boolean kill = true;
-                    if (entity.lastInteracter instanceof Player player) {
-                        boolean fullInv = !hasInventorySpaceFor(player.getInventory(), drop);
-                        if (!player.addItem(drop.copy()) || player.getAbilities().instabuild && fullInv) {
-                            kill = false;
-                        }
-                    } else if (entity.lastInteracter instanceof DeepOneBaseEntity deepOne) {
-                        deepOne.swapItemsForAnimation(itemEntity.getItem());
-                        deepOne.setItemInHand(InteractionHand.MAIN_HAND, itemEntity.getItem());
+                LivingEntity receiver = entity.lastInteracter;
+                if (receiver == null && entity.popReceiver != null && serverLevel.getEntity(entity.popReceiver) instanceof LivingEntity living) {
+                    receiver = living;
+                }
+                if (receiver != null && receiver.isAlive() && receiver.level() == level) {
+                    itemEntity.setThrower(receiver);
+                    if (receiver instanceof Player player) {
+                        giveToPlayer(player.getInventory(), drop);
+                    } else if (receiver instanceof DeepOneBaseEntity deepOne && deepOne.getAnimation() != deepOne.getTradingAnimation()) {
+                        deepOne.swapItemsForAnimation(drop.copy());
                         deepOne.setAnimation(deepOne.getTradingAnimation());
+                        deepOne.setAnimationTick(0);
                         deepOne.playSound(deepOne.getAdmireSound());
                         if (entity.placingPlayer != null) {
                             deepOne.addReputation(entity.placingPlayer, 5);
                             entity.placingPlayer = null;
                         }
-                        kill = true;
+                        drop.setCount(0);
                     }
-                    itemEntity.setItem(drop);
-                    if (kill) {
-                        entity.lastInteracter.onItemPickup(itemEntity);
-                        entity.lastInteracter.take(itemEntity, drop.getCount());
+                    if (drop.isEmpty()) {
+                        itemEntity.setItem(entity.popStack.copy());
+                        receiver.onItemPickup(itemEntity);
+                        receiver.take(itemEntity, entity.popStack.getCount());
                         itemEntity.discard();
-                    }else{
-                        level.addFreshEntity(itemEntity);
-                        itemEntity.setDefaultPickUpDelay();
+                    }
+                }
+                if (!drop.isEmpty()) {
+                    itemEntity.setDefaultPickUpDelay();
+                    if (!level.addFreshEntity(itemEntity)) {
+                        entity.popStack = drop;
+                        entity.popDelay = 0;
+                        entity.setChanged();
+                        return;
                     }
                 }
                 entity.popStack = null;
                 entity.lastInteracter = null;
+                entity.popReceiver = null;
+                entity.setChanged();
             }
         }
     }
 
-    private static boolean hasInventorySpaceFor(Inventory inventory, ItemStack drop) {
-        return inventory.getSlotWithRemainingSpace(drop) != -1 || inventory.getFreeSlot() != -1;
+    private static void giveToPlayer(Inventory inventory, ItemStack drop) {
+        // Inventory.add discards overflow for creative players. Only offer what fits.
+        while (!drop.isEmpty()) {
+            int slot = inventory.getSlotWithRemainingSpace(drop);
+            if (slot == -1) {
+                slot = inventory.getFreeSlot();
+            }
+            if (slot == -1) {
+                break;
+            }
+            int space = inventory.getMaxStackSize(drop) - inventory.getItem(slot).getCount();
+            inventory.add(slot, drop.split(space));
+        }
+    }
+
+    @Override
+    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+        super.preRemoveSideEffects(pos, state);
+        if (level instanceof ServerLevel && popStack != null) {
+            Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), popStack);
+            popStack = null;
+        }
     }
 
     public void onEntityInteract(LivingEntity entity, boolean flip) {
@@ -127,8 +157,11 @@ public class AbyssalAltarBlockEntity extends BaseContainerBlockEntity implements
         }
         Vec3 vec3 = entity.position().subtract(Vec3.atCenterOf(this.worldPosition));
         itemAngle = Mth.wrapDegrees((float) (Mth.atan2(vec3.x, vec3.z) * (double) (180F / (float) Math.PI)));
-        lastInteracter = entity;
-        popDelay = 0;
+        if (flip) {
+            lastInteracter = entity;
+            popReceiver = entity.getUUID();
+            popDelay = 0;
+        }
         resetSlideAnimation();
         if(!level.isClientSide()){
             BlockPos blockPos = this.getBlockPos();
@@ -231,9 +264,10 @@ public class AbyssalAltarBlockEntity extends BaseContainerBlockEntity implements
         super.loadAdditional(compound);
         this.stacks = NonNullList.withSize(this.getContainerSize(), ItemStack.EMPTY);
         ContainerHelper.loadAllItems(compound, this.stacks);
-        if (compound.child("PopStack").isPresent()) {
-            this.popStack = compound.read("PopStack", ItemStack.CODEC).orElse(ItemStack.EMPTY);
-        }
+        this.popStack = compound.read("PopStack", ItemStack.CODEC).orElse(null);
+        this.lastInteracter = null;
+        this.popReceiver = compound.read("PopReceiver", UUIDUtil.CODEC).orElse(null);
+        this.popDelay = compound.getIntOr("PopDelay", 0);
         placingPlayer = compound.read("PlayerUUID", UUIDUtil.CODEC).orElse(null);
         slideProgress = compound.getFloatOr("SlideAmount", 0.0F);
         prevSlideProgress = compound.getFloatOr("PrevSlideAmount", 0.0F);
@@ -247,6 +281,8 @@ public class AbyssalAltarBlockEntity extends BaseContainerBlockEntity implements
         ContainerHelper.saveAllItems(compound, this.stacks);
         if (this.popStack != null && !this.popStack.isEmpty()) {
             compound.store("PopStack", ItemStack.CODEC, this.popStack);
+            compound.storeNullable("PopReceiver", UUIDUtil.CODEC, this.popReceiver);
+            compound.putInt("PopDelay", this.popDelay);
         }
         if (this.placingPlayer != null) {
             compound.store("PlayerUUID", UUIDUtil.CODEC, this.placingPlayer);
@@ -266,7 +302,7 @@ public class AbyssalAltarBlockEntity extends BaseContainerBlockEntity implements
 
     @Override
     public boolean canPlaceItemThroughFace(int index, ItemStack stack, Direction direction) {
-        return true;
+        return popStack == null;
     }
 
     @Override
@@ -301,7 +337,7 @@ public class AbyssalAltarBlockEntity extends BaseContainerBlockEntity implements
 
     @Override
     public boolean canPlaceItem(int index, ItemStack stack) {
-        return true;
+        return popStack == null;
     }
 
     @Override
@@ -339,7 +375,7 @@ public class AbyssalAltarBlockEntity extends BaseContainerBlockEntity implements
 
     @Override
     protected Component getDefaultName() {
-        return Component.translatable("block.alexsmobs.capsid");
+        return Component.translatable("block.alexscaves.abyssal_altar");
     }
 
     @Override

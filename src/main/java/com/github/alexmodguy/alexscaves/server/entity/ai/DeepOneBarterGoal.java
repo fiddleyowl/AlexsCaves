@@ -103,7 +103,7 @@ public class DeepOneBarterGoal extends Goal {
             mob.setTradingLockedTime(50);
             mob.getNavigation().stop();
             if (mob.level().getBlockEntity(altarPos) instanceof AbyssalAltarBlockEntity altar) {
-                if (altar.getItem(0).is(ACTagRegistry.DEEP_ONE_BARTERS)) {
+                if (mob.getAnimation() != mob.getTradingAnimation() && altar.getItem(0).is(ACTagRegistry.DEEP_ONE_BARTERS)) {
                     if (altar.queueItemDrop(altar.getItem(0))) {
                         mob.level().broadcastEntityEvent(mob, (byte) 69);
                         altar.onEntityInteract(mob, true);

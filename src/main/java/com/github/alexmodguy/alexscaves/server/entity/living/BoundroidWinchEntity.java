@@ -121,7 +121,7 @@ public class BoundroidWinchEntity extends Monster {
 
     public void readAdditionalSaveData(ValueInput compound) {
         super.readAdditionalSaveData(compound);
-        compound.read("HeadUUID", UUIDUtil.CODEC).ifPresent(this::setHeadUUID);
+        compound.read("BodyUUID", UUIDUtil.CODEC).or(() -> compound.read("HeadUUID", UUIDUtil.CODEC)).ifPresent(this::setHeadUUID);
     }
 
 

@@ -231,6 +231,8 @@ public abstract class DeepOneBaseEntity extends PathfinderMob implements IAnimat
                             }
                         }
                         spawnedLootItem = true;
+                    } else if (!spawnedLootItem) {
+                        this.spawnAtLocation((ServerLevel) level(), getMainHandItem().copy());
                     }
                     restoreSwappedItem();
                 }
@@ -365,6 +367,9 @@ public abstract class DeepOneBaseEntity extends PathfinderMob implements IAnimat
         if (!swappedItem.isEmpty()) {
             compound.store("SwappedItem", ItemStack.CODEC, swappedItem);
         }
+        if (this.getAnimation() == getTradingAnimation() && !spawnedLootItem && getMainHandItem().is(ACTagRegistry.DEEP_ONE_BARTERS)) {
+            compound.putInt("BarterTick", this.getAnimationTick());
+        }
         compound.putBoolean("ConchSummoned", this.isSummoned());
         if (summonerUUID != null) {
             compound.store("ConchUUID", UUIDUtil.CODEC, summonerUUID);
@@ -377,8 +382,13 @@ public abstract class DeepOneBaseEntity extends PathfinderMob implements IAnimat
         if (compound.getInt("AltarX").isPresent() && compound.getInt("AltarY").isPresent() && compound.getInt("AltarZ").isPresent()) {
             this.setLastAltarPos(new BlockPos(compound.getIntOr("AltarX", 0), compound.getIntOr("AltarY", 0), compound.getIntOr("AltarZ", 0)));
         }
-        if (compound.child("SwappedWeapon").isPresent()) {
-            swappedItem = compound.read("SwappedWeapon", ItemStack.CODEC).orElse(ItemStack.EMPTY);
+        swappedItem = compound.read("SwappedItem", ItemStack.CODEC).orElse(ItemStack.EMPTY);
+        if (getLastAltarPos() != null && getMainHandItem().is(ACTagRegistry.DEEP_ONE_BARTERS)) {
+            compound.getInt("BarterTick").ifPresent(tick -> {
+                this.setAnimation(getTradingAnimation());
+                this.setAnimationTick(tick);
+                this.setTradingLockedTime(getTradingAnimation().getDuration() - tick);
+            });
         }
         this.setSummoned(compound.getBooleanOr("ConchSummoned", false));
         if (compound.read("ConchUUID", UUIDUtil.CODEC).isPresent()) {
@@ -628,7 +638,7 @@ public abstract class DeepOneBaseEntity extends PathfinderMob implements IAnimat
     }
 
     public void swapItemsForAnimation(ItemStack item) {
-        if (!this.getItemInHand(InteractionHand.MAIN_HAND).isEmpty()) {
+        if (swappedItem.isEmpty()) {
             swappedItem = this.getItemInHand(InteractionHand.MAIN_HAND).copy();
         }
         this.setItemInHand(InteractionHand.MAIN_HAND, item);
@@ -637,6 +647,7 @@ public abstract class DeepOneBaseEntity extends PathfinderMob implements IAnimat
 
     public void restoreSwappedItem() {
         this.setItemInHand(InteractionHand.MAIN_HAND, swappedItem);
+        swappedItem = ItemStack.EMPTY;
     }
 
     public float getSummonProgress(float partialTicks) {

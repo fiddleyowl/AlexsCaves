@@ -101,9 +101,15 @@ public class AbyssalAltarBlock extends BaseEntityBlock implements SimpleWaterlog
     @Override
     public InteractionResult useItemOn(ItemStack heldItem, BlockState state, Level worldIn, BlockPos pos, Player player, InteractionHand handIn, BlockHitResult hit) {
         if (worldIn.getBlockEntity(pos) instanceof AbyssalAltarBlockEntity altarBlockEntity && !player.isShiftKeyDown()) {
+            if (worldIn.isClientSide()) {
+                return InteractionResult.SUCCESS;
+            }
             ItemStack copy = heldItem.copy();
             copy.setCount(1);
             if (altarBlockEntity.getItem(0).isEmpty()) {
+                if (!altarBlockEntity.canPlaceItem(0, copy)) {
+                    return InteractionResult.FAIL;
+                }
                 altarBlockEntity.setItem(0, copy);
                 altarBlockEntity.onEntityInteract(player, false);
                 if (!player.isCreative()) {
@@ -125,7 +131,7 @@ public class AbyssalAltarBlock extends BaseEntityBlock implements SimpleWaterlog
     protected InteractionResult useWithoutItem(BlockState state, Level worldIn, BlockPos pos, Player player, BlockHitResult hit) {
         if (worldIn.getBlockEntity(pos) instanceof AbyssalAltarBlockEntity altarBlockEntity && !player.isShiftKeyDown()) {
             if (!altarBlockEntity.getItem(0).isEmpty()) {
-                if (altarBlockEntity.queueItemDrop(altarBlockEntity.getItem(0).copy())) {
+                if (!worldIn.isClientSide() && altarBlockEntity.queueItemDrop(altarBlockEntity.getItem(0).copy())) {
                     altarBlockEntity.onEntityInteract(player, true);
                     altarBlockEntity.setItem(0, ItemStack.EMPTY);
                 }
