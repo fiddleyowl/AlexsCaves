@@ -89,6 +89,7 @@ public class ACTagRegistry {
     public static final TagKey<EntityType<?>> MOTH_DUST_ENRAGES = registerEntityTag("moth_dust_enrages");
     public static final TagKey<EntityType<?>> RESISTS_TOTEM_OF_POSSESSION = registerEntityTag("resists_totem_of_possession");
     public static final TagKey<EntityType<?>> CANDY_MOBS = registerEntityTag("candy_mobs");
+    public static final TagKey<EntityType<?>> FLYING_ANIMALS = registerCommonEntityTag("flying_animals");
     public static final TagKey<Structure> ON_UNDERGROUND_CABIN_MAPS = registerStructureTag("on_underground_cabin_maps");
     public static final TagKey<Structure> GINGERBREAD_MEN_WANDER_THROUGH = registerStructureTag("gingerbread_men_wander_through");
     public static final TagKey<Structure> ORE_PROTECTED = registerStructureTag("ore_protected");
@@ -97,6 +98,10 @@ public class ACTagRegistry {
 
     private static TagKey<EntityType<?>> registerEntityTag(String name) {
         return TagKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath(AlexsCaves.MODID, name));
+    }
+
+    private static TagKey<EntityType<?>> registerCommonEntityTag(String name) {
+        return TagKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath("c", name));
     }
 
     private static TagKey<Item> registerCommonItemTag(String name) {

@@ -1,7 +1,7 @@
 package com.github.alexmodguy.alexscaves.server.entity.ai;
 
 import com.github.alexmodguy.alexscaves.server.entity.living.TremorsaurusEntity;
-import com.github.alexmodguy.alexscaves.server.entity.living.SubterranodonEntity;
+import com.github.alexmodguy.alexscaves.server.misc.ACTagRegistry;
 import com.github.alexmodguy.alexscaves.server.misc.ACSoundRegistry;
 import com.github.alexthe666.citadel.animation.Animation;
 import com.github.alexthe666.citadel.animation.IAnimatedEntity;
@@ -9,8 +9,6 @@ import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.Goal;
-import net.minecraft.world.entity.animal.bee.Bee;
-import net.minecraft.world.entity.animal.parrot.Parrot;
 
 import java.util.EnumSet;
 
@@ -71,7 +69,7 @@ public class TremorsaurusMeleeGoal extends Goal {
     }
 
     private boolean isFlyingTarget() {
-        return tremorsaurus.getTarget() instanceof Bee || tremorsaurus.getTarget() instanceof Parrot || tremorsaurus.getTarget() instanceof SubterranodonEntity;
+        return tremorsaurus.getTarget() != null && tremorsaurus.getTarget().is(ACTagRegistry.FLYING_ANIMALS);
     }
 
     private boolean tryAnimation(Animation animation) {

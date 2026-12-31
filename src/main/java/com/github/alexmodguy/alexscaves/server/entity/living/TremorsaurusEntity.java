@@ -42,8 +42,6 @@ import net.minecraft.world.entity.ai.goal.target.OwnerHurtTargetGoal;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.ai.util.LandRandomPos;
 import net.minecraft.world.entity.animal.Animal;
-import net.minecraft.world.entity.animal.bee.Bee;
-import net.minecraft.world.entity.animal.parrot.Parrot;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
@@ -599,7 +597,7 @@ public class TremorsaurusEntity extends DinosaurEntity implements KeybindUsingMo
                     boolean flag = false;
                     if (hitresult instanceof EntityHitResult entityHitResult) {
                         riderHitEntity = entityHitResult.getEntity();
-                        if (this.getRandom().nextBoolean() && riderHitEntity.getBbWidth() < 2.0F || riderHitEntity instanceof Bee || riderHitEntity instanceof Parrot || riderHitEntity instanceof SubterranodonEntity) {
+                        if (this.getRandom().nextBoolean() && riderHitEntity.getBbWidth() < 2.0F || riderHitEntity.is(ACTagRegistry.FLYING_ANIMALS)) {
                             flag = true;
                         }
                     } else {
