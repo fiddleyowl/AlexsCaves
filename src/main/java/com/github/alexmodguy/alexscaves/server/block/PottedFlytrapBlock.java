@@ -23,8 +23,13 @@ public class PottedFlytrapBlock extends FlowerPotBlock {
         this.registerDefaultState(this.defaultBlockState().setValue(OPEN, Boolean.valueOf(true)));
     }
 
+    // FlowerPotBlock now handles random ticks specifically for eyeblossoms.
+    @Override
+    protected boolean isRandomlyTicking(BlockState state) {
+        return this.isRandomlyTicking;
+    }
+
     public void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource randomSource) {
-        super.randomTick(state, level, pos, randomSource);
         if (state.getValue(OPEN)) {
             level.setBlock(pos, state.setValue(OPEN, false), 2);
             level.scheduleTick(pos, this, 100 + randomSource.nextInt(100));

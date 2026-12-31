@@ -17,7 +17,7 @@ public class BlockItemWithSupplierLore extends BlockItemWithSupplier {
     private final DeferredHolder<Block, Block> block;
 
     public BlockItemWithSupplierLore(DeferredHolder<Block, Block> blockSupplier, Properties props) {
-        super(blockSupplier, props);
+        super(blockSupplier, props.overrideDescription(blockSupplier.get().getDescriptionId()));
         this.block = blockSupplier;
     }
 
