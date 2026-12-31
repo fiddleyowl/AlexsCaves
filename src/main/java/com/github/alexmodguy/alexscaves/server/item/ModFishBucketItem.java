@@ -2,6 +2,7 @@ package com.github.alexmodguy.alexscaves.server.item;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -55,10 +56,19 @@ public class ModFishBucketItem extends MobBucketItem {
         Entity entity = getFishType().spawn(serverLevel, stack, (Player) null, pos, EntitySpawnReason.BUCKET, true, false);
         if (entity instanceof Bucketable) {
             Bucketable bucketable = (Bucketable) entity;
-            bucketable.loadFromBucketTag(stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag());
+            bucketable.loadFromBucketTag(getBucketTag(stack));
             bucketable.setFromBucket(true);
         }
         addExtraAttributes(entity, stack);
+    }
+
+    private static CompoundTag getBucketTag(ItemStack stack) {
+        CompoundTag tag = stack.getOrDefault(DataComponents.BUCKET_ENTITY_DATA, CustomData.EMPTY).copyTag();
+        CompoundTag customTag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
+        if (!customTag.isEmpty()) {
+            tag.merge(customTag);
+        }
+        return tag;
     }
 
     protected void addExtraAttributes(Entity entity, ItemStack stack) {
