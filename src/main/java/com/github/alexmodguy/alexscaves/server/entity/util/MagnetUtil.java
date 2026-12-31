@@ -7,6 +7,7 @@ import com.github.alexmodguy.alexscaves.server.entity.item.MovingMetalBlockEntit
 import com.github.alexmodguy.alexscaves.server.message.PlayerJumpFromMagnetMessage;
 import com.github.alexmodguy.alexscaves.server.misc.ACTagRegistry;
 import com.github.alexmodguy.alexscaves.server.potion.ACEffectRegistry;
+import com.github.alexthe666.citadel.server.entity.RiderInput;
 import com.google.common.base.Predicates;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -82,7 +83,9 @@ public class MagnetUtil {
                     }
                     magneticAccessor.postMagnetJump();
                 }
-                float detract = living.xxa * living.xxa + living.yya * living.yya + living.zza * living.zza;
+                float sideways = getSidewaysInput(living);
+                float forward = getForwardInput(living);
+                float detract = sideways * sideways + living.yya * living.yya + forward * forward;
                 overrideByWalking -= Math.min(1.0F, Math.sqrt(detract) * 0.7F);
             }
             if (!isEntityOnMovingMetal(entity)) {
@@ -136,19 +139,29 @@ public class MagnetUtil {
     private static Vec3 processMovementControls(float dist, LivingEntity living, Direction dir) {
         double dSpeed = living.getAttributeValue(Attributes.MOVEMENT_SPEED);
         float jump = isEntityJumping(living) && getStandingOnMagnetSurface(living) != null ? 0.75F : -0.1F;
+        float sideways = getSidewaysInput(living);
+        float forward = getForwardInput(living);
 
         if (dir == Direction.UP) {
             return new Vec3(living.getDeltaMovement().x * 0.98, -living.getDeltaMovement().y - jump, living.getDeltaMovement().z * 0.98);
         } else if (dir == Direction.NORTH) {
-            return new Vec3(-living.xxa * dSpeed * 0.6F, living.zza * dSpeed, jump);
+            return new Vec3(-sideways * dSpeed * 0.6F, forward * dSpeed, jump);
         } else if (dir == Direction.SOUTH) {
-            return new Vec3(living.xxa * dSpeed * 0.6F, living.zza * dSpeed, -jump);
+            return new Vec3(sideways * dSpeed * 0.6F, forward * dSpeed, -jump);
         } else if (dir == Direction.EAST) {
-            return new Vec3(-jump, living.zza * dSpeed, -living.xxa * dSpeed * 0.6F);
+            return new Vec3(-jump, forward * dSpeed, -sideways * dSpeed * 0.6F);
         } else if (dir == Direction.WEST) {
-            return new Vec3(jump, living.zza * dSpeed, living.xxa * dSpeed * 0.6F);
+            return new Vec3(jump, forward * dSpeed, sideways * dSpeed * 0.6F);
         }
         return living.getDeltaMovement();
+    }
+
+    private static float getSidewaysInput(LivingEntity living) {
+        return living instanceof Player player ? RiderInput.sideways(player) : living.xxa;
+    }
+
+    private static float getForwardInput(LivingEntity living) {
+        return living instanceof Player player ? RiderInput.forward(player) : living.zza;
     }
 
     public static Vec3 getEntityMagneticDelta(Entity entity) {
