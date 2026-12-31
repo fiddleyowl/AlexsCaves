@@ -1,0 +1,55 @@
+{
+  "values": {
+    "alexscaves:ancient_leaves": {
+      "can_villager_compost": true
+    },
+    "alexscaves:ancient_sapling": {
+      "can_villager_compost": true
+    },
+    "alexscaves:archaic_vine": {
+      "can_villager_compost": true
+    },
+    "alexscaves:curly_fern": {
+      "can_villager_compost": true
+    },
+    "alexscaves:cycad": {
+      "can_villager_compost": true
+    },
+    "alexscaves:fern_thatch": {
+      "can_villager_compost": true
+    },
+    "alexscaves:fiddlehead": {
+      "can_villager_compost": true
+    },
+    "alexscaves:flytrap": {
+      "can_villager_compost": true
+    },
+    "alexscaves:pewen_branch": {
+      "can_villager_compost": true
+    },
+    "alexscaves:pewen_pines": {
+      "can_villager_compost": true
+    },
+    "alexscaves:pewen_sapling": {
+      "can_villager_compost": true
+    },
+    "alexscaves:pewen_sap": {
+      "can_villager_compost": true
+    },
+    "alexscaves:pine_nuts": {
+      "can_villager_compost": true
+    },
+    "alexscaves:thornwood_branch": {
+      "can_villager_compost": true
+    },
+    "alexscaves:thornwood_sapling": {
+      "can_villager_compost": true
+    },
+    "alexscaves:tree_star": {
+      "can_villager_compost": true
+    },
+    "alexscaves:underweed": {
+      "can_villager_compost": true
+    }
+  }
+}
