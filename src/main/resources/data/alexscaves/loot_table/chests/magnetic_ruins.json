@@ -58,7 +58,8 @@
               "type": "minecraft:set_damage"
             },
             {
-              "type": "minecraft:enchant_randomly"
+              "type": "minecraft:enchant_randomly",
+              "options": "#minecraft:on_random_loot"
             }
           ]
         },
@@ -214,6 +215,7 @@
           "type": "minecraft:item",
           "modifier": {
             "type": "minecraft:enchant_with_levels",
+            "options": "#minecraft:on_random_loot",
             "levels": 30
           },
           "name": "minecraft:book",

@@ -20,7 +20,8 @@
         {
           "type": "minecraft:item",
           "modifier": {
-            "type": "minecraft:enchant_randomly"
+            "type": "minecraft:enchant_randomly",
+            "options": "#minecraft:on_random_loot"
           },
           "name": "minecraft:fishing_rod",
           "weight": 7

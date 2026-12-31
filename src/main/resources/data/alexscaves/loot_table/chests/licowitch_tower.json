@@ -181,6 +181,7 @@
           "type": "minecraft:item",
           "modifier": {
             "type": "minecraft:enchant_with_levels",
+            "options": "#minecraft:on_random_loot",
             "levels": 14
           },
           "name": "minecraft:book",
