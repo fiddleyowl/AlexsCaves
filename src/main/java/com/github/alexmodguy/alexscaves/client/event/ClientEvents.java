@@ -85,6 +85,7 @@ import net.neoforged.neoforge.client.gui.VanillaHudLayers;
 import net.neoforged.neoforge.common.NeoForge;
 // NeoForge 1.21 tick events are now in net.neoforged.neoforge.event.tick.*
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.minecraft.util.TriState;
@@ -1061,9 +1062,9 @@ public class ClientEvents {
     }
 
     @SubscribeEvent
-    public void onClientTick(ClientTickEvent.Post event) {
-        Player localPlayer = Minecraft.getInstance().player;
-        if (localPlayer != null) {
+    public void tickPlayerEffects(PlayerTickEvent.Pre event) {
+        Player localPlayer = event.getEntity();
+        if (localPlayer == Minecraft.getInstance().player) {
             if (localPlayer.hasEffect(ACEffectRegistry.BUBBLED)) {
                 BubbledEffect.applyClientTick(localPlayer);
             }
@@ -1074,6 +1075,10 @@ public class ClientEvents {
                 StunnedEffect.applyClientTick(localPlayer);
             }
         }
+    }
+
+    @SubscribeEvent
+    public void onClientTick(ClientTickEvent.Post event) {
         Entity cameraEntity = Minecraft.getInstance().getCameraEntity();
         float partialTicks = AlexsCaves.PROXY.getPartialTicks();
         // Tick down bubbled effect visual timers
