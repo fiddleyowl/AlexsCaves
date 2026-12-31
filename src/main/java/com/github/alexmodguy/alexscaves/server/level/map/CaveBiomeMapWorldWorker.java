@@ -94,7 +94,7 @@ public class CaveBiomeMapWorldWorker {
                 for (int blockY : searchedHeights) {
                     int quartY = QuartPos.fromBlock(blockY);
                     Biome biome = resolver.getNoiseBiome(quartX, quartY, quartZ).value();
-                    if (verifyBiomeRespectRegistry(serverLevel, biome, biomeResourceKey)) {
+                    if (verifyBiomeRespectRegistry(serverLevel, biome, biomeResourceKey) && serverLevel.getBiome(nextBlockX, blockY, nextBlockZ).is(biomeResourceKey)) {
                         lastBiomePos = new BlockPos(nextBlockX, blockY, nextBlockZ);
                     }
                 }
@@ -191,6 +191,10 @@ public class CaveBiomeMapWorldWorker {
             }
             yCentered = biomeCorner.atY((int) (Math.floor(biomeUp * 0.25F)) - biomeDown);
         }
+        // Check the block biome too. The sampled cave can end above the old target depth.
+        if (!serverLevel.getBiome(yCentered).is(biomeResourceKey)) {
+            yCentered = biomeCorner;
+        }
         while (biomeNorth < 800 && getNoiseBiomeAtPos(resolver, yCentered.north(biomeNorth)).is(biomeResourceKey)) {
             biomeNorth += 8;
         }
@@ -203,7 +207,12 @@ public class CaveBiomeMapWorldWorker {
         while (biomeWest < 800 && getNoiseBiomeAtPos(resolver, yCentered.west(biomeWest)).is(biomeResourceKey)) {
             biomeWest += 8;
         }
-        return yCentered.offset(biomeEast - biomeWest, 0, biomeSouth - biomeNorth);
+        BlockPos center = yCentered.offset(biomeEast - biomeWest, 0, biomeSouth - biomeNorth);
+        if (serverLevel.getBiome(center).is(biomeResourceKey)) {
+            return center;
+        }
+        BlockPos midpoint = yCentered.offset((biomeEast - biomeWest) / 2, 0, (biomeSouth - biomeNorth) / 2);
+        return serverLevel.getBiome(midpoint).is(biomeResourceKey) ? midpoint : yCentered;
     }
 
     private Holder<Biome> getNoiseBiomeAtPos(NoiseBiomeResolver resolver, BlockPos pos){

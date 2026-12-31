@@ -119,6 +119,7 @@ public class AlexsCaves {
         ACEntityDataRegistry.DEF_REG.register(modEventBus);
         ACAttachmentRegistry.DEF_REG.register(modEventBus);
         ACPOIRegistry.DEF_REG.register(modEventBus);
+        modEventBus.addListener(ACVanillaMapUtil::registerMapDecorations);
         ACFeatureRegistry.DEF_REG.register(modEventBus);
         ACFeatureRegistry.PLACEMENT_MODIFIERS.register(modEventBus);
         ACSurfaceRuleConditionRegistry.DEF_REG.register(modEventBus);

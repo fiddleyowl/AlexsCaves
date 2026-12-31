@@ -2,18 +2,16 @@ package com.github.alexmodguy.alexscaves.server.misc;
 
 import com.github.alexmodguy.alexscaves.AlexsCaves;
 import net.minecraft.core.Holder;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.saveddata.maps.MapDecorationType;
 import net.minecraft.world.level.saveddata.maps.MapDecorationTypes;
-
-import java.util.Optional;
+import net.neoforged.neoforge.registries.RegisterEvent;
 
 /**
  * Helper for map decoration types.
- * In 1.21, MapDecorationType is data-driven and uses Holder<MapDecorationType>.
- * Custom map decoration types should be registered via data packs.
  */
 public class ACVanillaMapUtil {
 
@@ -25,13 +23,14 @@ public class ACVanillaMapUtil {
     public static final ResourceKey<MapDecorationType> UNDERGROUND_CABIN_MAP_KEY = ResourceKey.create(
             Registries.MAP_DECORATION_TYPE, UNDERGROUND_CABIN_MAP_DECORATION_ID);
 
-    /**
-     * Gets the map decoration holder for underground cabin maps.
-     * Falls back to MANSION decoration if custom type is not registered.
-     */
+    public static void registerMapDecorations(RegisterEvent event) {
+        // Use the mansion sprite as a fallback for renderers that don't draw our custom icon.
+        event.register(Registries.MAP_DECORATION_TYPE, UNDERGROUND_CABIN_MAP_DECORATION_ID,
+                () -> new MapDecorationType(MapDecorationTypes.WOODLAND_MANSION.value().assetId(), true, false));
+    }
+
     public static Holder<MapDecorationType> getUndergroundCabinDecoration() {
-        // Use MANSION as a fallback since it's similar in style to explorer maps
-        return MapDecorationTypes.WOODLAND_MANSION;
+        return BuiltInRegistries.MAP_DECORATION_TYPE.getOrThrow(UNDERGROUND_CABIN_MAP_KEY);
     }
 
     /**

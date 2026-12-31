@@ -501,9 +501,7 @@ public class ClientProxy extends CommonProxy {
     }
 
     private void registerItemProperties(RegisterEvent event) {
-        if (BuiltInRegistries.MAP_DECORATION_TYPE.containsKey(ACVanillaMapUtil.UNDERGROUND_CABIN_MAP_DECORATION_ID)) {
-            event.register(NeoForgeClientRegistries.Keys.MAP_DECORATION_RENDERER, ACVanillaMapUtil.UNDERGROUND_CABIN_MAP_DECORATION_ID, () -> ClientEvents::renderVanillaMapDecoration);
-        }
+        event.register(NeoForgeClientRegistries.Keys.MAP_DECORATION_RENDERER, ACVanillaMapUtil.UNDERGROUND_CABIN_MAP_DECORATION_ID, () -> ClientEvents::renderVanillaMapDecoration);
         for (ModelProperty property : ModelProperty.values()) {
             Identifier id = Identifier.fromNamespaceAndPath(AlexsCaves.MODID, property.name().toLowerCase(Locale.ROOT));
             event.register(ClientRegistries.RANGE_SELECT_ITEM_MODEL_PROPERTY_TYPE, id, property::type);

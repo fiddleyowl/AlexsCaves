@@ -5,7 +5,7 @@
   "given_item_modifier": [
     {
       "type": "minecraft:exploration_map",
-      "decoration": "minecraft:mansion",
+      "decoration": "alexscaves:underground_cabin",
       "destination": "#alexscaves:on_underground_cabin_maps",
       "search_radius": 100
     },
