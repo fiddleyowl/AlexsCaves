@@ -54,8 +54,8 @@ public class MagicConchItem extends Item {
                 int maxMage = 1 + randomSource.nextInt(1);
                 if(chartingLevel > 0){
                     maxNormal += randomSource.nextInt(Math.max(chartingLevel - 1, 2));
-                    maxKnights += randomSource.nextInt(Math.max(chartingLevel - 2, 0));
-                    maxMage += randomSource.nextInt(Math.max(chartingLevel - 3, 0));
+                    maxKnights += randomSource.nextInt(Math.max(chartingLevel - 2, 1));
+                    maxMage += randomSource.nextInt(Math.max(chartingLevel - 3, 1));
                 }
                 int normal = 0;
                 int knights = 0;

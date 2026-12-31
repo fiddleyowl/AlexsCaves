@@ -93,7 +93,7 @@ public class ACCreativeTabRegistry {
                 output.accept(ACEffectRegistry.createSplashPotion(ACEffectRegistry.LONG_MAGNETIZING_POTION.get()));
                 output.accept(ACEffectRegistry.createLingeringPotion(ACEffectRegistry.MAGNETIZING_POTION.get()));
                 output.accept(ACEffectRegistry.createLingeringPotion(ACEffectRegistry.LONG_MAGNETIZING_POTION.get()));
-                // Enchantments are now data-driven in 1.21, added via creative tab events or datapacks
+                ACEnchantmentRegistry.addAllEnchantsToCreativeTab(enabledFeatures, output, ACItemRegistry.GALENA_GAUNTLET.get(), ACItemRegistry.RESISTOR_SHIELD.get());
             })
             .build());
 
@@ -214,7 +214,7 @@ public class ACCreativeTabRegistry {
                 add(output, ACBlockRegistry.PRIMAL_MAGMA.get());
                 add(output, ACBlockRegistry.FLOOD_BASALT.get());
                 add(output, ACBlockRegistry.VOLCANIC_CORE.get());
-                // Enchantments are now data-driven in 1.21
+                ACEnchantmentRegistry.addAllEnchantsToCreativeTab(enabledFeatures, output, ACItemRegistry.PRIMITIVE_CLUB.get(), ACItemRegistry.EXTINCTION_SPEAR.get());
             })
             .build());
 
@@ -317,7 +317,7 @@ public class ACCreativeTabRegistry {
                 add(output, ACBlockRegistry.RED_RADON_LAMP.get());
                 add(output, ACBlockRegistry.BLACK_RADON_LAMP.get());
                 add(output, ACBlockRegistry.TREMORZILLA_EGG.get());
-                // Enchantments are now data-driven in 1.21
+                ACEnchantmentRegistry.addAllEnchantsToCreativeTab(enabledFeatures, output, ACItemRegistry.RAYGUN.get());
             })
             .build());
 
@@ -413,7 +413,7 @@ public class ACCreativeTabRegistry {
                 output.accept(ACEffectRegistry.createSplashPotion(ACEffectRegistry.LONG_GLOWING_POTION.get()));
                 output.accept(ACEffectRegistry.createLingeringPotion(ACEffectRegistry.GLOWING_POTION.get()));
                 output.accept(ACEffectRegistry.createLingeringPotion(ACEffectRegistry.LONG_GLOWING_POTION.get()));
-                // Enchantments are now data-driven in 1.21
+                ACEnchantmentRegistry.addAllEnchantsToCreativeTab(enabledFeatures, output, ACItemRegistry.ORTHOLANCE.get(), ACItemRegistry.MAGIC_CONCH.get(), ACItemRegistry.SEA_STAFF.get());
             })
             .build());
 
@@ -502,7 +502,7 @@ public class ACCreativeTabRegistry {
                 output.accept(ACEffectRegistry.createLingeringPotion(ACEffectRegistry.HASTE_POTION.get()));
                 output.accept(ACEffectRegistry.createLingeringPotion(ACEffectRegistry.LONG_HASTE_POTION.get()));
                 output.accept(ACEffectRegistry.createLingeringPotion(ACEffectRegistry.STRONG_HASTE_POTION.get()));
-                // Enchantments are now data-driven in 1.21
+                ACEnchantmentRegistry.addAllEnchantsToCreativeTab(enabledFeatures, output, ACItemRegistry.TOTEM_OF_POSSESSION.get(), ACItemRegistry.DESOLATE_DAGGER.get(), ACItemRegistry.DREADBOW.get());
             })
             .build());
 
@@ -647,7 +647,7 @@ public class ACCreativeTabRegistry {
                 output.accept(ACEffectRegistry.createSplashPotion(ACEffectRegistry.LONG_SUGAR_RUSH_POTION.get()));
                 output.accept(ACEffectRegistry.createLingeringPotion(ACEffectRegistry.SUGAR_RUSH_POTION.get()));
                 output.accept(ACEffectRegistry.createLingeringPotion(ACEffectRegistry.LONG_SUGAR_RUSH_POTION.get()));
-                // Enchantments are now data-driven in 1.21
+                ACEnchantmentRegistry.addAllEnchantsToCreativeTab(enabledFeatures, output, ACItemRegistry.SHOT_GUM.get(), ACItemRegistry.CANDY_CANE_HOOK.get(), ACItemRegistry.SUGAR_STAFF.get());
             })
             .build());
 

@@ -13,6 +13,7 @@
     "ChunkStatusMixin",
     "AquaticFeatureMixin",
     "CorrodentCollisionMixin",
+    "EnchantmentHelperMixin",
     "EnchantRandomlyFunctionMixin",
     "EnchantWithLevelsFunctionMixin",
     "EntityMixin",

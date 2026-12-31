@@ -4,7 +4,15 @@ import com.github.alexmodguy.alexscaves.AlexsCaves;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.enchantment.EnchantmentInstance;
+
+import java.util.Arrays;
+import java.util.List;
 
 /**
  * Enchantments are now data-driven in NeoForge 1.21.
@@ -156,16 +164,11 @@ public class ACEnchantmentRegistry {
         AlexsCaves.LOGGER.info("ACEnchantmentRegistry: Enchantments are now data-driven in 1.21");
     }
     
-    /**
-     * In 1.21, enchantments are data-driven and EnchantmentCategory no longer exists.
-     * This method is now a no-op. Enchanted books should be added through data packs
-     * or by manually iterating through the enchantment registry at runtime.
-     * 
-     * @param output The creative tab output
-     * @param itemKey A marker parameter (previously EnchantmentCategory, now unused)
-     */
-    public static void addAllEnchantsToCreativeTab(net.minecraft.world.item.CreativeModeTab.Output output, Object itemKey) {
-        // No-op in 1.21 - enchantments are now data-driven
-        // Enchanted books for custom enchantments would need to be added through datapack or manual registry iteration
+    public static void addAllEnchantsToCreativeTab(CreativeModeTab.ItemDisplayParameters parameters, CreativeModeTab.Output output, Item... items) {
+        List<ItemStack> stacks = Arrays.stream(items).map(Item::getDefaultInstance).toList();
+        parameters.holders().lookup(Registries.ENCHANTMENT).ifPresent(enchantments -> enchantments.listElements()
+                .filter(ACEnchantmentLootFilter::isCavesEnchantment)
+                .filter(enchantment -> stacks.stream().anyMatch(stack -> stack.supportsEnchantment(enchantment)))
+                .forEach(enchantment -> output.accept(EnchantmentHelper.createBook(new EnchantmentInstance(enchantment, enchantment.value().getMaxLevel())))));
     }
 }

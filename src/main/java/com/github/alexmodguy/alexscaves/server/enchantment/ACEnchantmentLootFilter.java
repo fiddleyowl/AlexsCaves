@@ -5,6 +5,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.world.item.enchantment.Enchantment;
 
 import java.util.ArrayList;
@@ -27,7 +28,8 @@ public final class ACEnchantmentLootFilter {
     public static List<Holder<Enchantment>> lootCandidates(HolderLookup.Provider registryAccess, Optional<HolderSet<Enchantment>> options) {
         HolderLookup.RegistryLookup<Enchantment> lookup = registryAccess.lookupOrThrow(Registries.ENCHANTMENT);
         boolean includeCaves = AlexsCaves.COMMON_CONFIG.enchantmentsInLoot.get();
-        boolean openPool = options.isEmpty() || options.get() instanceof HolderSet.Named<?>;
+        boolean openPool = options.isEmpty() || options.get() instanceof HolderSet.Named<?> tag
+                && (tag.key().equals(EnchantmentTags.ON_RANDOM_LOOT) || tag.key().equals(EnchantmentTags.TRADEABLE));
         LinkedHashSet<Holder<Enchantment>> candidates = new LinkedHashSet<>();
         (options.isPresent() ? options.get().stream() : lookup.listElements().map(holder -> (Holder<Enchantment>) holder))
                 .filter(candidate -> includeCaves || !isCavesEnchantment(candidate))
